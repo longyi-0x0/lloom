@@ -5,17 +5,10 @@ const { dirname, resolve } = require("node:path");
 const { spawnSync } = require("node:child_process");
 const { test } = require("node:test");
 
-const fixturePaths = ["examples/panel.lloom", "packages/gallery/docs/gallery.lloom", "apps/gallery-web/docs/gallery.lloom"];
+const fixturePaths = ["examples/panel.lloom", "apps/gallery-web/docs/components.lloom", "apps/gallery-web/docs/gallery.lloom"];
 const repo = resolve(__dirname, "..");
 
-test("exposes the gallery independently and bundles the same UI into offline HTML", async t => {
-  const { mountGallery } = require("@lonyi/lloom-gallery");
-  assert.equal(typeof mountGallery, "function");
-  assert.equal(typeof (await import("@lonyi/lloom-gallery")).mountGallery, "function");
-  const css = readFileSync(require.resolve("@lonyi/lloom-gallery/ui.css"), "utf8");
-  assert.match(css, /\.lloom-gallery/);
-  assert.doesNotMatch(css, /(?:^|[{}])\s*(?:body|:root)\s*\{/);
-
+test("bundles the web gallery and layer stack into offline HTML", t => {
   const temporary = mkdtempSync(resolve(tmpdir(), "lloom-gallery-"));
   t.after(() => rmSync(temporary, { recursive: true, force: true }));
   const output = resolve(temporary, "gallery.html");
@@ -30,6 +23,7 @@ test("exposes the gallery independently and bundles the same UI into offline HTM
   assert.equal(result.status, 0, result.stderr);
   const html = readFileSync(output, "utf8");
   assert.match(html, /<style>[\s\S]*\.lloom-gallery/);
+  assert.match(html, /\.lloom-layer-stack/);
   assert.doesNotMatch(html, /<script[^>]+src=|<link[^>]+rel="stylesheet"/);
   const data = html.match(/<script type="application\/json" id="gallery-data">([^<]+)<\/script>/);
   assert.ok(data);
@@ -38,12 +32,12 @@ test("exposes the gallery independently and bundles the same UI into offline HTM
   assert.deepEqual(catalog.diagnostics, []);
 });
 
-test("ships reusable UI designs and resolves their installed relative imports", () => {
+test("resolves relative imports in the application designs", () => {
   const { readDocument } = require("@lonyi/lloom-core");
-  const editor = require.resolve("@lonyi/lloom-design/editor.lloom");
-  const gallery = require.resolve("@lonyi/lloom-gallery/gallery.lloom");
-  const panel = require.resolve("@lonyi/lloom-gallery/examples/panel.lloom");
-  const actions = require.resolve("@lonyi/lloom-gallery/examples/04-imports/actions.lloom");
+  const editor = resolve(repo, "apps/design-web/docs/editor.lloom");
+  const gallery = resolve(repo, "apps/gallery-web/docs/components.lloom");
+  const panel = resolve(repo, "examples/panel.lloom");
+  const actions = resolve(repo, "examples/04-imports/actions.lloom");
 
   const importedPaths = new Set();
   function read(path, region) {
@@ -61,7 +55,7 @@ test("ships reusable UI designs and resolves their installed relative imports", 
   assert.equal(read(gallery, "GalleryView").id, "GalleryView");
   assert.ok(importedPaths.has(panel));
   assert.ok(read(actions).width > 0);
-  assert.ok(importedPaths.has(require.resolve("@lonyi/lloom-gallery/examples/04-imports/tokens.lloom")));
+  assert.ok(importedPaths.has(resolve(repo, "examples/04-imports/tokens.lloom")));
 });
 
 test("scans local declarations once and retains unaffected previews when a project has errors", async () => {

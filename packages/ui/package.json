@@ -1,13 +1,17 @@
 {
-  "name": "@lonyi/lloom-gallery",
-  "version": "0.3.1",
-  "description": "Embeddable lloom component gallery UI",
+  "name": "@lonyi/lloom-ui",
+  "version": "0.1.1",
+  "description": "Composable lloom preview components",
   "license": "MIT",
   "type": "module",
   "repository": {
     "type": "git",
     "url": "https://github.com/longyi-0x0/lloom.git",
-    "directory": "packages/gallery"
+    "directory": "packages/ui"
+  },
+  "dependencies": {
+    "@lonyi/lloom-core": "workspace:*",
+    "@lonyi/lloom-renderer-svg": "workspace:*"
   },
   "exports": {
     ".": {
@@ -20,16 +24,14 @@
         "default": "./dist/index.cjs"
       }
     },
-    "./ui.css": "./dist/ui.css",
-    "./gallery.lloom": "./dist/lloom/packages/gallery/docs/gallery.lloom",
-    "./examples/*.lloom": "./dist/lloom/examples/*.lloom"
+    "./ui.css": "./dist/ui.css"
   },
   "files": [
     "dist",
     "LICENSE"
   ],
   "scripts": {
-    "build": "node ../../scripts/build-package.mjs --css --lloom=packages/gallery/docs/gallery.lloom \"--lloom=examples/**/*.lloom\"",
+    "build": "node ../../scripts/build-package.mjs --css",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "prepack": "pnpm run build"
   }

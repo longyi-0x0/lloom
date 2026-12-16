@@ -4,9 +4,9 @@
 
 `apps/` 下的工作区提供独立的运行入口。Design 管理浏览器页面、本地文档读取和下载。Gallery 管理目录选择、文件扫描、组件数据生成和离线导出。CLI 和 MCP 分别面向终端和 STDIO 客户端，通过 npm 分发。
 
-`packages/` 下的工作区提供可组合的能力。Core 提供 DSL 与文档模型，Renderer SVG 负责 SVG 渲染，Extension API 定义宿主契约，Tools 提供协议无关的工具定义。Design UI 和 Gallery UI 分别提供编辑和展示组件。两个 UI 包都可按公开的 JavaScript、类型与 CSS 入口独立嵌入。
+`packages/` 下的工作区提供可组合的能力。Core 提供 DSL 与文档模型，Renderer SVG 负责 SVG 渲染，Extension API 定义宿主契约，Tools 提供协议无关的工具定义。UI 提供 SVG 图片、3D 分层预览和旋转控制，通过 JavaScript、类型声明和 CSS 入口发布。
 
-可嵌入界面的设计稿放在 [Design UI](../packages/design/docs/editor.lloom) 和 [Gallery UI](../packages/gallery/docs/gallery.lloom) 的 `docs/` 下。[Design Web](../apps/design-web/docs/lloom.lloom) 和 [Gallery Web](../apps/gallery-web/docs/gallery.lloom) 的入口稿通过具名导入组装这些 Region，再加入各自的文件栏或项目操作。Gallery UI 设计稿引用 [发布面板示例](../examples/panel.lloom)，它也是 Design Web 的默认文档。
+Design Web 维护编辑器布局和[工作区设计稿](../apps/design-web/docs/editor.lloom)。Gallery Web 维护画廊布局、[组件设计稿](../apps/gallery-web/docs/components.lloom)和离线入口。VS Code 扩展使用自己的紧凑布局和主题变量。
 
 ## 从旧目录迁移
 
@@ -14,24 +14,25 @@
 | --- | --- |
 | `packages/cli/` | `apps/cli/`，npm 包名和 `lloom` 命令保持兼容 |
 | `packages/mcp/` | `apps/mcp/`，npm 包名和 `lloom-mcp` 命令保持兼容 |
-| `packages/design-ui/` | `packages/design/`，公开入口为 `@lonyi/lloom-design` 和 `@lonyi/lloom-design/ui.css` |
-| `packages/gallery-ui/` | `packages/gallery/`，公开入口为 `@lonyi/lloom-gallery` 和 `@lonyi/lloom-gallery/ui.css` |
 | `apps/design/` | `apps/design-web/`，应用工作区名为 `@lonyi/lloom-design-web` |
 | `apps/gallery/` | `apps/gallery-web/`，应用工作区名为 `@lonyi/lloom-gallery-web` |
-| `apps/gallery/docs/panel.lloom` | `examples/panel.lloom`，供 Gallery UI 设计稿和 Design Web 默认页共用 |
+| `apps/gallery/docs/panel.lloom` | `examples/panel.lloom`，供 Gallery Web 设计稿和 Design Web 默认页共用 |
 
 MCP 在应用中公开 `createLloomServer()` 和 `createLocalToolRegistry()`，支持已有的自定义注册表调用方式。
 
 ## 依赖关系
 
-箭头从调用方指向被依赖方。Core 对 Extension API 使用类型依赖。Gallery App 将解析和渲染结果交给 Gallery UI。
+箭头从调用方指向被依赖方。Core 对 Extension API 使用类型依赖。Gallery Web 通过 UI 包生成可序列化的预览数据。
 
 ```mermaid
 graph TD
-  Design["apps/design-web"] --> DesignUI["packages/design"]
-  DesignUI --> Core["packages/core"]
-  DesignUI --> SVG["packages/renderer-svg"]
-  Gallery["apps/gallery-web"] --> GalleryUI["packages/gallery"]
+  Design["apps/design-web"] --> UI["packages/ui"]
+  UI --> Core["packages/core"]
+  UI --> SVG["packages/renderer-svg"]
+  Gallery["apps/gallery-web"] --> UI
+  Design --> Core
+  Design --> SVG
+  VSCode["VS Code Webview"] --> UI
   Gallery --> Core
   Gallery --> SVG
   CLI["apps/cli"] --> Core
@@ -53,12 +54,11 @@ graph TD
 2. `pnpm run build` 按依赖顺序构建。TypeScript 包生成 ESM、CommonJS 和对应声明，两个 UI 包另外生成 `ui.css`。两个浏览器应用将公开包入口打包到各自的 `dist/`，继续通过仓库根目录的静态服务器访问。
 3. `pnpm run typecheck` 构建并检查全部 TypeScript 工作区。`pnpm test` 构建并运行 `test/*.test.cjs`。开发时可从根目录运行 `pnpm --filter '@lonyi/lloom-design-web...' run build` 或 `pnpm --filter '@lonyi/lloom-gallery-web...' run build`，同时构建指定应用及其工作区依赖。
 4. 构建后运行 `pnpm --dir <工作区目录> pack` 生成 npm 归档。pnpm 会在归档中将 `workspace:*` 替换为依赖版本。CLI 应用打包原生脚本，MCP 同时打包 STDIO 入口和程序化 API。
-5. 推送版本更新到 `main` 后，工作流先运行测试，再按依赖顺序发布尚未发布的公开版本。公开工作区包含 Design UI（`@lonyi/lloom-design`）和 Gallery UI（`@lonyi/lloom-gallery`）。Design App 和 Gallery App 为私有工作区。[Publish to npm 工作流](https://github.com/longyi-0x0/lloom/actions/workflows/publish-npm.yml)
+5. 推送版本更新到 `main` 后，工作流先运行测试，再按依赖顺序发布尚未发布的公开版本。共享 UI 的公开包名为 `@lonyi/lloom-ui`。Design App 和 Gallery App 为私有工作区。[Publish to npm 工作流](https://github.com/longyi-0x0/lloom/actions/workflows/publish-npm.yml)
 6. 有 `@lonyi` 发布权限的维护者可在构建工作区后首次发布两个 UI 包。包创建后，分别配置 npm Trusted Publishing（GitHub 所有者 `longyi-0x0`、仓库 `lloom`、工作流 `publish-npm.yml`），启用 `Allow npm publish`。
 
 ```sh
-pnpm --dir packages/design publish --access public
-pnpm --dir packages/gallery publish --access public
+pnpm --dir packages/ui publish --access public
 ```
 
 ## 完整源码树

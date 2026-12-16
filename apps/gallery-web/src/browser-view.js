@@ -1,5 +1,6 @@
-import { mountGallery } from "@lonyi/lloom-gallery";
-import "@lonyi/lloom-gallery/ui.css";
+import { mountGallery } from "./gallery.js";
+import "./gallery.css";
+import "@lonyi/lloom-ui/ui.css";
 import "./styles.css";
 
 export function mountBrowserGallery(container, options) {

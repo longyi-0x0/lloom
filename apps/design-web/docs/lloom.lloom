@@ -1,4 +1,4 @@
-import { Editor } from "../../../packages/design/docs/editor.lloom"
+import { Editor } from "./editor.lloom"
 
 region lloom (1200, 744) {
   layer Document "文件栏" {

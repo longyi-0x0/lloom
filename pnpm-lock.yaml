@@ -11,12 +11,6 @@ importers:
       '@lonyi/lloom-core':
         specifier: workspace:*
         version: link:packages/core
-      '@lonyi/lloom-design':
-        specifier: workspace:*
-        version: link:packages/design
-      '@lonyi/lloom-gallery':
-        specifier: workspace:*
-        version: link:packages/gallery
       '@lonyi/lloom-mcp':
         specifier: workspace:*
         version: link:apps/mcp
@@ -26,6 +20,9 @@ importers:
       '@lonyi/lloom-tools':
         specifier: workspace:*
         version: link:packages/tools
+      '@lonyi/lloom-ui':
+        specifier: workspace:*
+        version: link:packages/ui
       '@modelcontextprotocol/sdk':
         specifier: 1.32.2
         version: 1.32.2(zod@4.6.7)
@@ -47,21 +44,27 @@ importers:
 
   apps/design-web:
     dependencies:
-      '@lonyi/lloom-design':
+      '@lonyi/lloom-core':
         specifier: workspace:*
-        version: link:../../packages/design
+        version: link:../../packages/core
+      '@lonyi/lloom-renderer-svg':
+        specifier: workspace:*
+        version: link:../../packages/renderer-svg
+      '@lonyi/lloom-ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
 
   apps/gallery-web:
     dependencies:
       '@lonyi/lloom-core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@lonyi/lloom-gallery':
-        specifier: workspace:*
-        version: link:../../packages/gallery
       '@lonyi/lloom-renderer-svg':
         specifier: workspace:*
         version: link:../../packages/renderer-svg
+      '@lonyi/lloom-ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
     devDependencies:
       esbuild:
         specifier: 0.25.12
@@ -95,18 +98,7 @@ importers:
         specifier: workspace:*
         version: link:../extension-api
 
-  packages/design:
-    dependencies:
-      '@lonyi/lloom-core':
-        specifier: workspace:*
-        version: link:../core
-      '@lonyi/lloom-renderer-svg':
-        specifier: workspace:*
-        version: link:../renderer-svg
-
   packages/extension-api: {}
-
-  packages/gallery: {}
 
   packages/renderer-svg:
     dependencies:
@@ -115,6 +107,15 @@ importers:
         version: link:../core
 
   packages/tools: {}
+
+  packages/ui:
+    dependencies:
+      '@lonyi/lloom-core':
+        specifier: workspace:*
+        version: link:../core
+      '@lonyi/lloom-renderer-svg':
+        specifier: workspace:*
+        version: link:../renderer-svg
 
 packages:
 

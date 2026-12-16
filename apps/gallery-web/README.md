@@ -1,6 +1,6 @@
 # lloom 组件画廊
 
-Gallery App 管理本地项目选择、读取、扫描、重新扫描和离线 HTML 导出。浏览器和离线版都使用 [Gallery UI](../../packages/gallery/README.md) 展示组件目录。
+Gallery App 管理本地项目选择、读取、扫描、重新扫描和离线 HTML 导出。浏览器和离线版共用本应用的画廊布局，并使用 [lloom UI](../../packages/ui/README.md) 展示合成与 3D 分层预览。
 
 ## 本地浏览
 
@@ -23,7 +23,7 @@ node apps/gallery-web/export.mjs <项目目录> <输出.html>
 
 ## 设计稿
 
-[应用入口稿](docs/gallery.lloom) 导入 [Gallery UI 设计稿](../../packages/gallery/docs/gallery.lloom)，加上本地项目操作和扫描提示，组成 24 个 1200 × 760 的静态界面状态。图中九个组件使用真实的 Region 定义和 [`@gallery` 注解](../../docs/annotations.md#画廊注解)。
+[应用入口稿](docs/gallery.lloom) 导入 [画廊组件设计稿](docs/components.lloom)，加上本地项目操作和扫描提示，组成 24 个 1200 × 760 的静态界面状态。图中九个组件使用真实的 Region 定义和 [`@gallery` 注解](../../docs/annotations.md#画廊注解)。
 
 可通过[状态选择器](http://127.0.0.1:4173/apps/gallery-web/design-preview.html)查看设计稿，也可以[在 Design 中打开](../design-web/index.html?document=gallery)。浏览器预览和 CLI 会解析两层设计稿及示例的具名导入。在 Gallery 中扫描设计稿时，选择仓库根目录，让扫描同时包含应用、包和 [发布面板示例](../../examples/panel.lloom)。
 
@@ -35,7 +35,7 @@ node apps/gallery-web/export.mjs <项目目录> <输出.html>
 | `@gallery("数据展示/图表")` | 构建趋势 | [panel.lloom](../../examples/panel.lloom) |
 | `@gallery("数据展示")` | 指标卡片、Signal | [panel.lloom](../../examples/panel.lloom) |
 | `@gallery("基础控件")` | 按钮、徽标 | [panel.lloom](../../examples/panel.lloom) |
-| `@gallery("基础控件")` | 城市选择器 | [Gallery UI 设计稿](../../packages/gallery/docs/gallery.lloom) |
+| `@gallery("基础控件")` | 城市选择器 | [画廊组件设计稿](docs/components.lloom) |
 
 「未分组」汇总根目录组件，路径中没有这一段。粉色文件夹表示子分组，淡紫色空心菱形表示组件，书签表示状态。
 

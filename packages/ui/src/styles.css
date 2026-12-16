@@ -1,0 +1,38 @@
+.lloom-layer-stack {
+  display: grid;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 220px;
+  place-items: center;
+  container-type: size;
+  overflow: clip;
+  cursor: grab;
+  touch-action: none;
+}
+
+.lloom-layer-stack.is-orbiting { cursor: grabbing; }
+
+.lloom-layer-stack-scene {
+  display: grid;
+  inline-size: min(66cqw, calc(62cqh * var(--lloom-layer-ratio)));
+  aspect-ratio: var(--lloom-layer-ratio);
+  perspective: 1200px;
+  transform-style: preserve-3d;
+}
+
+.lloom-layer-stack-scene > img {
+  grid-area: 1 / 1;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  object-fit: fill;
+  background: var(--lloom-layer-surface, rgb(128 128 128 / 10%));
+  outline: 1px solid var(--lloom-layer-outline, rgb(128 128 128 / 45%));
+  pointer-events: none;
+  transform: translate(calc(var(--lloom-layer-depth) * 9cqw), calc(-1 * var(--lloom-layer-depth) * 20cqh))
+    rotateX(var(--lloom-orbit-tilt)) rotateZ(var(--lloom-orbit-rotation))
+    translateZ(calc(var(--lloom-layer-depth) * min(22cqh, 140px)));
+}

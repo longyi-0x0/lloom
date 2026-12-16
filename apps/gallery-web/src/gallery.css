@@ -116,7 +116,7 @@
 :where(.lloom-gallery) .card strong, :where(.lloom-gallery) .card > .muted { display: block; margin: 6px 9px 0; overflow-wrap: anywhere; }
 :where(.lloom-gallery) .card strong { margin-top: 10px; font-size: 16px; }
 :where(.lloom-gallery) .stage { min-width: 0; display: grid; place-items: center; border-radius: 12px; background: var(--stage); padding: 22px; }
-:where(.lloom-gallery) .stage img { display: block; max-width: 100%; height: auto; filter: drop-shadow(0 1px 1px #252f4620); }
+:where(.lloom-gallery) .stage > img { display: block; max-width: 100%; height: auto; filter: drop-shadow(0 1px 1px #252f4620); }
 :where(.lloom-gallery) .thumb {
   --tint: #e4dfff;
   height: 106px;
@@ -159,7 +159,7 @@
 :where(.lloom-gallery) .preview-tools { padding-bottom: 5px; justify-content: flex-end; overflow-wrap: anywhere; text-align: right; }
 :where(.lloom-gallery) .full-preview { min-height: clamp(270px, calc(100dvh - 182px), 578px); }
 :where(.lloom-gallery) .full-preview.natural { display: flex; overflow: auto; }
-:where(.lloom-gallery) .natural img { max-width: none; flex: none; margin: auto; }
+:where(.lloom-gallery) .natural > img { max-width: none; flex: none; margin: auto; }
 :where(.lloom-gallery) .source { margin: 0; background: #1c2034; color: #e3e7ff; border-radius: 12px; padding: 20px 0; height: clamp(270px, calc(100dvh - 182px), 578px); overflow: auto; tab-size: 2; }
 :where(.lloom-gallery) .source-line { display: flex; width: max-content; min-width: 100%; padding: 1px 20px 1px 0; font: 14px/1.8 "IBM Plex Mono", ui-monospace, monospace; }
 :where(.lloom-gallery) .source-line.highlighted { background: #373760; box-shadow: inset 3px 0 #ab9dff; }
@@ -190,3 +190,5 @@
   :where(.lloom-gallery) .detail-top .control, :where(.lloom-gallery) .preview-tools .control { min-width: 0; }
   :where(.lloom-gallery) .preview-tools { flex-wrap: wrap; gap: 3px 8px; }
 }
+
+:where(.lloom-gallery) .full-preview.layered { display: grid; grid-template-rows: minmax(220px, 1fr); }

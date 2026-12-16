@@ -98,15 +98,31 @@ test("loads from ESM and runs the standalone CLI", async () => {
   assert.match(invalid.stderr, /--operations/);
 });
 
-test("ships UI JavaScript and styling through independent exports", async () => {
-  const commonjs = require("@lonyi/lloom-design");
-  const esm = await import("@lonyi/lloom-design");
-  assert.equal(typeof commonjs.LloomEditor, "function");
-  assert.equal(typeof esm.LloomEditor, "function");
-  const css = readFileSync(require.resolve("@lonyi/lloom-design/ui.css"), "utf8");
-  assert.match(css, /\.lloom-editor/);
-  assert.match(css, /\.fd-layer-view/);
-  assert.match(css, /\.fd-refs/);
+test("ships reusable UI and renders state layers in a common viewport", async () => {
+  const commonjs = require("@lonyi/lloom-ui");
+  const esm = await import("@lonyi/lloom-ui");
+  for (const name of ["createSvgImage", "mountOrbit", "mountLayerStack", "renderComponentPreview"]) {
+    assert.equal(typeof commonjs[name], "function");
+    assert.equal(typeof esm[name], "function");
+  }
+  const css = readFileSync(require.resolve("@lonyi/lloom-ui/ui.css"), "utf8");
+  assert.match(css, /\.lloom-layer-stack/);
+  assert.doesNotMatch(css, /\.lloom-(?:editor|gallery)/);
+
+  const document = require("@lonyi/lloom-core").readDocument(`
+region Card (80, 40) {
+  layer Label { text label (2, 12) "Card" }
+  layer Body { rect body (0, 0, 80, 40) }
+  state Complete { Label Body }
+  state Shell { Body }
+}`);
+  const preview = esm.renderComponentPreview(document, "Complete");
+  assert.deepEqual(preview.stack.layers.map(layer => layer.name), ["Body", "Label"]);
+  assert.equal(preview.stack.width, 80);
+  assert.equal(preview.stack.height, 40);
+  assert.match(preview.stack.layers[1].markup, /viewBox="0 0 80 40".*Card/);
+  assert.doesNotMatch(preview.stack.layers[0].markup, /Card/);
+  assert.equal(esm.renderComponentPreview(document, "Shell").stack, undefined);
 });
 
 test("renders scoped tokens, translated groups, and text boxes while preserving declarations", async () => {

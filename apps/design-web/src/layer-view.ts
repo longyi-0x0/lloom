@@ -1,3 +1,4 @@
+import { mountOrbit, type OrbitAngles } from "@lonyi/lloom-ui";
 import type { Rectangle } from "@lonyi/lloom-core";
 
 export interface FdLayer {
@@ -17,8 +18,6 @@ export interface FdLayerReference {
   label: string;
   box: readonly [left: number, top: number, width: number, height: number];
 }
-
-const defaultOrbit = { tilt: 0, rotation: 0 };
 
 export function mountFdLayerView(
   root: HTMLElement,
@@ -52,7 +51,7 @@ export function mountFdLayerView(
   modes.setAttribute("aria-label", "视角");
   const stackMode = button("分层", () => onChange({ ...state, mode: "stack" }));
   const topMode = button("合成", () => onChange({ ...state, mode: "top" }));
-  const resetOrbit = button("↺", () => setOrbit(defaultOrbit));
+  const resetOrbit = button("↺", () => orbit.reset());
   resetOrbit.title = "重置视角";
   resetOrbit.setAttribute("aria-label", "重置视角");
   resetOrbit.className = "fd-orbit-reset";
@@ -261,34 +260,18 @@ export function mountFdLayerView(
   let state: FdViewState = { mode: "top", layerId: layers[0]?.id ?? "" };
   let overviewMode: Exclude<FdViewState["mode"], "detail"> = "top";
   const entries = new Map<string, ReturnType<typeof createEntry>>();
-  let orbit = defaultOrbit;
-  let gesture: { pointerId: number; x: number; y: number; start: typeof orbit } | undefined;
-  let didDrag = false;
   let tilesScroll = 0;
-
-  function setOrbit({ tilt, rotation }: typeof orbit) {
-    const offset = rotation - defaultOrbit.rotation;
-    orbit = {
-      tilt: Math.max(0, Math.min(85, tilt)),
-      rotation: defaultOrbit.rotation + ((offset + 180) % 360 + 360) % 360 - 180,
-    };
-    stage.style.setProperty("--fd-orbit-tilt", `${orbit.tilt}deg`);
-    stage.style.setProperty("--fd-orbit-rotation", `${orbit.rotation}deg`);
-  }
-
-  function endOrbit() {
-    if (!gesture) return;
-    const { pointerId } = gesture;
-    gesture = undefined;
-    stage.classList.remove("is-orbiting");
-    if (stage.hasPointerCapture(pointerId)) stage.releasePointerCapture(pointerId);
-  }
+  const orbit = mountOrbit(stage, {
+    active: () => state.mode === "stack",
+    tiltProperty: "--fd-orbit-tilt",
+    rotationProperty: "--fd-orbit-rotation",
+  });
 
   function update(next: FdViewState) {
     const previous = state;
     if (previous.mode === "tiles" && next.mode !== "tiles") tilesScroll = scene.scrollTop;
     if (next.mode !== state.mode) stage.dataset.previousMode = state.mode;
-    if (next.mode !== "stack") endOrbit();
+    if (next.mode !== "stack") orbit.stop();
     state = next;
     overviewMode = state.mode === "detail" ? state.overviewMode ?? overviewMode : state.mode;
     const detail = state.mode === "detail";
@@ -392,40 +375,6 @@ export function mountFdLayerView(
     back.focus({ preventScroll: true });
   }
 
-  stage.addEventListener("pointerdown", event => {
-    if (!event.isPrimary || event.button !== 0) return;
-    didDrag = false;
-    if (state.mode !== "stack" || resetOrbit.contains(event.target as Node)) return;
-    gesture = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, start: orbit };
-  });
-  stage.addEventListener("pointermove", event => {
-    if (event.pointerId !== gesture?.pointerId) return;
-    const dx = event.clientX - gesture.x;
-    const dy = event.clientY - gesture.y;
-    if (!didDrag) {
-      if (Math.hypot(dx, dy) < 5) return;
-      stage.setPointerCapture(event.pointerId);
-      stage.classList.add("is-orbiting");
-      didDrag = true;
-    }
-    setOrbit({ tilt: gesture.start.tilt + dy * 0.35, rotation: gesture.start.rotation + dx * 0.45 });
-  });
-  for (const type of ["pointerup", "pointercancel", "lostpointercapture"] as const) {
-    stage.addEventListener(type, event => {
-      if (event.pointerId === gesture?.pointerId && (type !== "lostpointercapture" || event.target === stage)) endOrbit();
-    });
-  }
-  stage.addEventListener("pointerleave", event => {
-    if (!didDrag && event.pointerId === gesture?.pointerId) endOrbit();
-  });
-  for (const type of ["click", "dblclick"] as const) {
-    stage.addEventListener(type, event => {
-      if (!didDrag || !event.detail) return;
-      event.preventDefault();
-      event.stopPropagation();
-    }, true);
-  }
-
   const listeners = new AbortController();
   const { workspace } = controls;
   workspace.addEventListener("pointerdown", event => {
@@ -449,16 +398,8 @@ export function mountFdLayerView(
       event.preventDefault();
       return;
     }
-    if (state.mode === "stack" &&
-        (event.target === resetOrbit || (event.target as HTMLElement).classList.contains("fd-layer-target"))) {
-      const horizontal = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
-      const vertical = event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0;
-      if (horizontal || vertical) {
-        event.preventDefault();
-        setOrbit({ tilt: orbit.tilt + vertical * 8, rotation: orbit.rotation + horizontal * 12 });
-        return;
-      }
-    }
+    if ((event.target === resetOrbit || (event.target as HTMLElement).classList.contains("fd-layer-target")) &&
+        orbit.handleKey(event, -1)) return;
     if (event.key !== "Escape" || state.mode !== "detail") return;
     event.preventDefault();
     event.stopPropagation();
@@ -467,22 +408,21 @@ export function mountFdLayerView(
 
   stage.append(backdrop, scene);
   root.replaceChildren(stage);
-  setOrbit(defaultOrbit);
   syncLayers();
 
   return {
     update,
     viewport() {
-      return { orbit, tilesScroll: state.mode === "tiles" ? scene.scrollTop : tilesScroll };
+      return { orbit: orbit.angles, tilesScroll: state.mode === "tiles" ? scene.scrollTop : tilesScroll };
     },
-    restoreViewport(view: { orbit: typeof orbit; tilesScroll: number }) {
-      setOrbit(view.orbit);
+    restoreViewport(view: { orbit: OrbitAngles; tilesScroll: number }) {
+      orbit.set(view.orbit);
       tilesScroll = view.tilesScroll;
       if (state.mode === "tiles") scene.scrollTop = tilesScroll;
     },
     focusLayer,
     destroy() {
-      endOrbit();
+      orbit.destroy();
       listeners.abort();
       stage.remove();
     },

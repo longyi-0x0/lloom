@@ -39,8 +39,7 @@ node apps/cli/cli.cjs render examples/02-buttons.lloom > buttons.svg
 - 扫描本地项目或导出离线画廊见 [Gallery App](apps/gallery-web/README.md)。
 - 在终端检查、查看大纲、渲染或生成补丁提案见 [CLI (`@lonyi/lloom-cli`)](apps/cli/README.md)。
 - 配置 STDIO 服务或调用局部编辑工具见 [MCP (`@lonyi/lloom-mcp`)](apps/mcp/README.md)。
-- 嵌入 Region、图层、状态与对象编辑器见 [Design UI (`@lonyi/lloom-design`)](packages/design/README.md)。
-- 用宿主数据展示组件目录、预览、源码和诊断见 [Gallery UI (`@lonyi/lloom-gallery`)](packages/gallery/README.md)。
+- 嵌入合成 SVG、3D 分层预览和旋转交互见 [lloom UI (`@lonyi/lloom-ui`)](packages/ui/README.md)。
 - [Core (`@lonyi/lloom-core`)](packages/core/README.md)：DSL 解析、文档模型、对象查询、页面索引与补丁提案。
 - [SVG Renderer (`@lonyi/lloom-renderer-svg`)](packages/renderer-svg/README.md)：原生 SVG 合成、分层视图与取景渲染。
 - [Extension API (`@lonyi/lloom-extension-api`)](packages/extension-api/README.md)：导入解析与 SVG 验证的宿主回调类型契约。

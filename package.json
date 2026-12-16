@@ -13,11 +13,10 @@
   },
   "devDependencies": {
     "@lonyi/lloom-core": "workspace:*",
-    "@lonyi/lloom-design": "workspace:*",
-    "@lonyi/lloom-gallery": "workspace:*",
     "@lonyi/lloom-mcp": "workspace:*",
     "@lonyi/lloom-renderer-svg": "workspace:*",
     "@lonyi/lloom-tools": "workspace:*",
+    "@lonyi/lloom-ui": "workspace:*",
     "@modelcontextprotocol/sdk": "1.32.2",
     "esbuild": "0.25.12",
     "typescript": "5.9.3"

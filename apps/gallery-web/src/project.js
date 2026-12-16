@@ -1,5 +1,7 @@
 import { readDocuments, readSourceRegions, resolveStateLayers } from "@lonyi/lloom-core";
-import { renderPlan, stackedFrames } from "@lonyi/lloom-renderer-svg";
+import { stackedFrames } from "@lonyi/lloom-renderer-svg";
+
+import { renderComponentPreview } from "@lonyi/lloom-ui";
 
 const root = "https://gallery.invalid/project/";
 const fileUrl = (path, base = root) => new URL(path.split("/").map(encodeURIComponent).join("/"), base).href;
@@ -84,7 +86,7 @@ export function scanProject(files, readErrors = []) {
       if (doc) {
         for (const item of component.states.length ? component.states : [component]) {
           try {
-            item.preview = renderPlan(doc, { state: item === component ? undefined : item.id });
+            item.preview = renderComponentPreview(doc, item === component ? undefined : item.id);
           } catch (error) {
             item.problem = error.message;
             diagnostics.push({ path, line: item.firstLine ?? line, message: error.message });

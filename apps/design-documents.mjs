@@ -7,8 +7,8 @@ export const designDocuments = {
 };
 
 const dependencies = new Map([
-  [designDocuments.design.href, [new URL("packages/design/docs/editor.lloom", repository)]],
-  [designDocuments.gallery.href, [new URL("packages/gallery/docs/gallery.lloom", repository), designDocuments.panel]],
+  [designDocuments.design.href, [new URL("apps/design-web/docs/editor.lloom", repository)]],
+  [designDocuments.gallery.href, [new URL("apps/gallery-web/docs/components.lloom", repository), designDocuments.panel]],
 ]);
 
 async function readSource(url) {

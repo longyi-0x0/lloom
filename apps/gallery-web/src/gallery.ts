@@ -1,8 +1,11 @@
+import { createSvgImage, mountLayerStack, type LayerStack } from "@lonyi/lloom-ui";
+
 export interface GalleryPreview {
   width: number;
   height: number;
   markup: string;
   hasPortals?: boolean;
+  stack?: LayerStack;
 }
 
 export interface GalleryState {
@@ -136,12 +139,10 @@ export function mountGallery(container: HTMLElement, options: GalleryOptions = {
   }
 
   function previewImage(preview: GalleryPreview, label: string) {
-    const img = el("img");
+    const img = createSvgImage(container.ownerDocument, preview.markup, label);
     img.width = preview.width;
     img.height = preview.height;
-    img.alt = label;
     img.loading = "lazy";
-    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(preview.markup.toWellFormed());
     return img;
   }
 
@@ -514,6 +515,28 @@ export function mountGallery(container: HTMLElement, options: GalleryOptions = {
         scale.textContent = natural ? "适应画布" : "原始尺寸";
       });
       tools.append(scale);
+      const stack = preview.stack;
+      if (stack) {
+        const reset = button("重置视角", () => activeStack?.reset());
+        reset.hidden = true;
+        const toggle = button("分层", () => {
+          if (activeStack) {
+            activeStack.destroy();
+            activeStack = undefined;
+            frame.replaceChildren(previewImage(preview, title));
+          } else {
+            frame.replaceChildren();
+            activeStack = mountLayerStack(frame, stack, title + "分层视图");
+          }
+          const layered = Boolean(activeStack);
+          frame.classList.toggle("layered", layered);
+          toggle.setAttribute("aria-pressed", String(layered));
+          scale.hidden = layered;
+          reset.hidden = !layered;
+        });
+        toggle.setAttribute("aria-pressed", "false");
+        tools.append(toggle, reset);
+      }
       main.append(frame);
     } else {
       notice("无法预览 " + title, problem ?? "", catalog.diagnostics.length ?
@@ -521,7 +544,11 @@ export function mountGallery(container: HTMLElement, options: GalleryOptions = {
     }
   }
 
+  let activeStack: ReturnType<typeof mountLayerStack> | undefined;
+
   function renderMain() {
+    activeStack?.destroy();
+    activeStack = undefined;
     main.replaceChildren();
     const params = tab();
     if (message) {
@@ -588,6 +615,7 @@ export function mountGallery(container: HTMLElement, options: GalleryOptions = {
       navigate();
     },
     destroy() {
+      activeStack?.destroy();
       destroyed = true;
       unsubscribe?.();
       clearTimeout(toastTimer);

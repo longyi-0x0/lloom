@@ -11,9 +11,12 @@
     "directory": "apps/design-web"
   },
   "dependencies": {
-    "@lonyi/lloom-design": "workspace:*"
+    "@lonyi/lloom-ui": "workspace:*",
+    "@lonyi/lloom-core": "workspace:*",
+    "@lonyi/lloom-renderer-svg": "workspace:*"
   },
   "scripts": {
-    "build": "esbuild src/index.js --bundle --format=esm --target=es2024 --outdir=dist"
+    "build": "esbuild src/index.js --bundle --format=esm --target=es2024 --outdir=dist",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
   }
 }

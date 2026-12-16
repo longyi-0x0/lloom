@@ -1,3 +1,4 @@
+import { createSvgImage } from "@lonyi/lloom-ui";
 import {
   address, bounds, isInstance, mergeEditedVisible, readDocument,
   proposePatch, referenceMap, resolveStateLayers, revision, writeDocument,
@@ -30,10 +31,9 @@ function option(select: HTMLSelectElement, label: string, value: string) {
 }
 
 function mountImage(parent: HTMLElement, svg: string, className: string) {
-  const image = make(parent, "img");
+  const image = createSvgImage(parent.ownerDocument, svg);
   image.className = className;
-  image.alt = "";
-  image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  parent.append(image);
 }
 
 const visibleLayers = (document: Document, stateId?: string) =>

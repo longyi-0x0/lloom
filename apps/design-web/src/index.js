@@ -1,5 +1,5 @@
-import { LloomEditor } from "@lonyi/lloom-design";
-import "@lonyi/lloom-design/ui.css";
+import { LloomEditor } from "./editor.js";
+import "./styles.css";
 import { designDocuments, loadDesignDocument } from "../../design-documents.mjs";
 
 const dirty = document.querySelector("#dirty");
