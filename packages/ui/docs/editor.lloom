@@ -31,7 +31,7 @@ region Editor (1200, 680) {
 
 region OverviewWorkspace (1200, 680) {
   layer StateList "状态选单" {
-    StateList menu (342, 267, 213, 170)
+    StateList menu (340, 312, 213, 210)
   }
   layer LeftPanel "图层面板靠左" {
     ViewToolbar tools (0, 0, 1200, 62)
@@ -302,15 +302,15 @@ region StateIndex (30, 48) {
   }
 }
 
-region StateList (213, 170) {
+region StateList (213, 210) {
   layer Entries "状态列表" {
-    rect menu (0.5, 0.5, 212, 169) { fill: #fdfcff stroke: #d9cdee radius: 15 }
+    rect menu (0.5, 0.5, 212, 209) { fill: #fdfcff stroke: #d9cdee radius: 15 }
     text heading (16, 29) "状态" { size: 13 weight: 700 color: #695d78 }
     rect active (8, 41, 197, 34) { fill: #eee9f8 radius: 8 }
     text full (16, 63) "完整画面" { size: 14 weight: 700 color: #5932cf }
-    path selected "M178 58 L183 63 L191 54" { fill: none stroke: #5932cf strokeWidth: 1.8 }
     text content (16, 103) "仅发布面板" { size: 14 color: #241932 }
     text background (16, 142) "仅画布背景" { size: 14 color: #241932 }
+    text all (16, 181) "全部图层" { size: 14 color: #241932 }
   }
 }
 

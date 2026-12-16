@@ -23,7 +23,7 @@ node apps/gallery-web/export.mjs <项目目录> <输出.html>
 
 ## 设计稿
 
-[应用入口稿](docs/gallery.lloom) 导入 [画廊组件设计稿](../../packages/ui/docs/gallery.lloom)，加上本地项目操作和扫描提示，组成 24 个 1200 × 760 的静态界面状态。图中九个组件使用真实的 Region 定义和 [`@gallery` 注解](../../docs/annotations.md#画廊注解)。
+[应用入口稿](docs/gallery.lloom) 导入 [画廊组件设计稿](../../packages/ui/docs/gallery.lloom)，加上本地项目操作和扫描提示，组成 26 个 1200 × 760 的静态界面状态。图中九个组件使用真实的 Region 定义和 [`@gallery` 注解](../../docs/annotations.md#画廊注解)。
 
 可通过[状态选择器](http://127.0.0.1:4173/apps/gallery-web/design-preview.html)查看设计稿，也可以[在 Design 中打开](../design-web/index.html?document=gallery)。浏览器预览和 CLI 会解析两层设计稿及示例的具名导入。在 Gallery 中扫描设计稿时，选择仓库根目录，让扫描同时包含应用、包和 [发布面板示例](../../packages/ui/docs/panel.lloom)。
 
@@ -48,6 +48,7 @@ node apps/gallery-web/export.mjs <项目目录> <输出.html>
 | `Collapsed`、`Nested` | 收起或选中「图表」文件夹。 |
 | `Component` | 构建趋势的说明、ID、尺寸和两个状态的同尺寸预览。 |
 | `Preview`、`Summary` | 完整趋势、趋势摘要的单状态预览。 |
+| `Natural`、`Layered` | 完整趋势的原始尺寸和分层预览。分层状态展示图表、标注和重置视角控件。 |
 | `Source`、`SummarySource` | 展示文档注释、画廊路径和显示名，高亮对应的状态声明。 |
 | `Stateless`、`MetricSource` | 指标卡片的默认预览和源码。 |
 | `PortalComparison` | 左右对照选择器的收起和展开状态，两侧触发框等大并对齐。 |

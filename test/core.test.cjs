@@ -19,12 +19,12 @@ test("round-trips nested regions and finds declaration sites", () => {
   assert.deepEqual(referenceMap(document).references.map(item => item.target), [
     "Panel.Dashboard.header", "Panel.Dashboard.trend", "Panel.Dashboard.footer",
     "Panel.Dashboard.checks", "Panel.Dashboard.build", "Panel.Dashboard.reviews",
-    "Header.Content.status", "Footer.Actions.cancel", "Footer.Actions.save",
+    "Header.Content.status", "BuildTrend.ChartDetails.labels", "Footer.Actions.cancel", "Footer.Actions.save",
     "Metric.Content.indicator", "Badge.Content.indicator",
   ]);
   assert.equal(inspect(document, "Metric").definitionReferences, 3);
   assert.deepEqual(check(document), []);
-  assert.equal(outline(document, { depth: 0 }).length, 8);
+  assert.equal(outline(document, { depth: 0 }).length, 9);
 });
 
 test("renders an instance and state comparison repeatedly without a DOM", () => {

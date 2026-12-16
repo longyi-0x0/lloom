@@ -1,4 +1,4 @@
-import { Panel, Header, BuildTrend, Footer, Metric, Badge, Signal, Button } from "./panel.lloom"
+import { Panel, Header, BuildTrend, BuildTrendLabels, Footer, Metric, Badge, Signal, Button } from "./panel.lloom"
 
 token Color = {
   Accent: #604bef
@@ -51,6 +51,12 @@ region GalleryView (1200, 760) {
   }
   layer Preview {
     RegionPage content (280, 0, 920, 760) { state: "Preview" }
+  }
+  layer Natural {
+    RegionPage content (280, 0, 920, 760) { state: "Natural" }
+  }
+  layer Layered {
+    RegionPage content (280, 0, 920, 760) { state: "Layered" }
   }
   layer Summary {
     RegionPage content (280, 0, 920, 760) { state: "Summary" }
@@ -119,6 +125,8 @@ region GalleryView (1200, 760) {
   state Nested "子分组 · 图表" { ChartsFolder NavFolder }
   state Component "组件 · 构建趋势全部状态" { Component NavTrend }
   state Preview "完整趋势 · 预览" { Preview NavFull }
+  state Natural "完整趋势 · 原始尺寸" { Natural NavFull }
+  state Layered "完整趋势 · 分层" { Layered NavFull }
   state Source "完整趋势 · 源码" { Source NavFull }
   state Summary "趋势摘要 · 预览" { Summary NavSummary }
   state SummarySource "趋势摘要 · 源码" { SummarySource NavSummary }
@@ -472,11 +480,33 @@ region RegionPage (920, 760) {
     path indicator "M32 128 h30" { stroke: Color.Accent strokeWidth: 2 fill: none }
     text source (94, 114) "源码" { size: 14 weight: 600 color: #737c96 }
 
-    Control scale (768, 86, 120, 36) { label: "适应画布" }
     rect stage (32, 150, 856, 578) { radius: 12 fill: Color.Stage }
+  }
+  layer Scale {
+    Control scale (768, 86, 120, 36) { label: "原始尺寸" }
+  }
+  layer FullScale {
+    Control scale (636, 86, 120, 36) { label: "原始尺寸" }
+  }
+  layer Fit {
+    Control scale (636, 86, 120, 36) { label: "适应画布" }
+  }
+  layer LayerToggle {
+    Control toggle (768, 86, 120, 36) { label: "分层" }
+  }
+  layer OrbitControls {
+    Control toggle (636, 86, 120, 36) { label: "分层" }
+    Control reset (768, 86, 120, 36) { label: "重置视角" }
   }
   layer Full {
     BuildTrend trend (144, 361, 632, 156) { state: "Full" }
+  }
+  layer Layered {
+    rect chartPlane (162, 451, 528, 130.33) { fill: #e7e9f0 stroke: #a0a2a9 }
+    BuildTrend chart (162, 451, 528, 130.33) { state: "Summary" }
+    rect labelsPlane (234, 298, 528, 130.33) { fill: #808080 opacity: 0.1 }
+    rect labelsOutline (234, 298, 528, 130.33) { fill: none stroke: #a0a2a9 }
+    BuildTrendLabels labels (234, 298, 528, 130.33)
   }
   layer Summary {
     BuildTrend trend (144, 361, 632, 156) { state: "Summary" }
@@ -494,6 +524,9 @@ region RegionPage (920, 760) {
   }
   layer ChartSize {
     text dimensions (750, 110) "632 × 156" { size: 13 align: end color: #737c96 }
+  }
+  layer FullSize {
+    text dimensions (618, 110) "632 × 156" { size: 13 align: end color: #737c96 }
   }
   layer ChartOrigin {
     text origin (750, 110) "panel.lloom   /   BuildTrend" { size: 13 align: end color: #737c96 }
@@ -594,21 +627,23 @@ region RegionPage (920, 760) {
   }
   layer OpenCity {
     CitySelect city (340, 351, 240, 40) { state: "Expanded" }
-    text bounds (750, 110) "240 × 40   ·   展开后 240 × 176" { size: 13 align: end color: #737c96 }
+    text bounds (750, 110) "240 × 40 · 可见范围 240 × 176" { size: 13 align: end color: #737c96 }
   }
   layer ClosedCity {
     CitySelect city (340, 351, 240, 40) { state: "Default" }
   }
   state Component { Base ComponentList }
-  state Preview { Base Detail ChartPath FullTitle Canvas ChartSize Full }
-  state Summary { Base Detail ChartPath SummaryTitle Canvas ChartSize Summary }
+  state Preview { Base Detail ChartPath FullTitle Canvas FullSize FullScale LayerToggle Full }
+  state Natural { Base Detail ChartPath FullTitle Canvas FullSize Fit LayerToggle Full }
+  state Layered { Base Detail ChartPath FullTitle Canvas FullSize OrbitControls Layered }
+  state Summary { Base Detail ChartPath SummaryTitle Canvas ChartSize Scale Summary }
   state Source { Base Detail ChartPath FullTitle Code ChartOrigin FullLine Definition }
   state SummarySource { Base Detail ChartPath SummaryTitle Code ChartOrigin SummaryLine Definition }
-  state Stateless { Base Detail MetricPath MetricTitle Canvas MetricSize MetricArtwork }
+  state Stateless { Base Detail MetricPath MetricTitle Canvas MetricSize Scale MetricArtwork }
   state MetricSource { Base Detail MetricPath MetricTitle Code MetricOrigin MetricCode }
   state PortalComparison { Base SelectList }
-  state PortalClosed { Base Detail CityPath ClosedTitle Canvas CitySize ClosedCity }
-  state PortalPreview { Base Detail CityPath OpenTitle Canvas OpenCity }
+  state PortalClosed { Base Detail CityPath ClosedTitle Canvas CitySize Scale ClosedCity }
+  state PortalPreview { Base Detail CityPath OpenTitle Canvas Scale OpenCity }
   state PortalSource { Base Detail CityPath OpenTitle Code CityOrigin PortalLine CityCode }
 }
 

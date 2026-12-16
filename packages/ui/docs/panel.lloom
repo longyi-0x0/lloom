@@ -31,9 +31,7 @@ region Header "面板标题" (632, 56) {
 @gallery("数据展示/图表")
 region BuildTrend "构建趋势" (632, 156) {
   layer ChartDetails "图表标注" {
-    text window (600, 29) "Last 7 days" { size: 12 align: "end" color: "#bcb0cc" }
-    text firstDay (32, 143) "Mon" { size: 12 color: "#bcb0cc" }
-    text lastDay (600, 143) "Sun" { size: 12 align: "end" color: "#bcb0cc" }
+    BuildTrendLabels labels (0, 0, 632, 156)
   }
   layer Chart "构建趋势" {
     rect chartCard (0.5, 0.5, 631, 155) { fill: "#30243e" stroke: "#4e3d61" radius: 12 }
@@ -120,4 +118,12 @@ region Button "按钮" (90, 36) {
   }
   state Primary { PrimaryBase PrimaryLabel }
   state Secondary { SecondaryBase SecondaryLabel }
+}
+
+region BuildTrendLabels (632, 156) {
+  layer Labels {
+    text window (600, 29) "Last 7 days" { size: 12 align: "end" color: "#bcb0cc" }
+    text firstDay (32, 143) "Mon" { size: 12 color: "#bcb0cc" }
+    text lastDay (600, 143) "Sun" { size: 12 align: "end" color: "#bcb0cc" }
+  }
 }
