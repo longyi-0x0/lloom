@@ -33,7 +33,7 @@ export function createLloomServer(registry: ToolRegistry = createLocalToolRegist
   const instructions = registry.get(toolDefinitions.guide.name)
     ? "Call lloom.guide when writing a .lloom file for the first time. It provides a runnable example and a check and render workflow."
     : undefined;
-  const server = new Server({ name: "lloom", version: "0.3.0" }, { capabilities: { tools: {} }, instructions });
+  const server = new Server({ name: "lloom", version: "0.3.1" }, { capabilities: { tools: {} }, instructions });
   const validator = new AjvJsonSchemaValidator();
 
   server.setRequestHandler(ListToolsRequestSchema, () => ({ tools: registry.list() }));

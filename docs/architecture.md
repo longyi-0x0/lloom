@@ -57,5 +57,5 @@ graph TD
    - `pnpm run typecheck`：构建并执行全部 TypeScript 检查。
    - `pnpm test`：构建并运行 `test/*.test.cjs` 全部测试。
 3. **打包**：先在根目录完成 `pnpm run build`，再执行 `pnpm --dir <工作区目录> pack` 生成 npm 归档。pnpm 会在归档中把 `workspace:*` 替换为本地依赖的具体版本。
-4. **发布**：基础包为 `@lonyi/lloom-extension-api`、`@lonyi/lloom-core`、`@lonyi/lloom-renderer-svg` 和 `@lonyi/lloom-cli`。MCP 发布 `@lonyi/lloom-mcp` 及其依赖 `@lonyi/lloom-tools`。更新版本后，手动触发 [Publish to npm 工作流](https://github.com/longyi-0x0/lloom/actions/workflows/publish-npm.yml)。pnpm 按依赖顺序发布尚未发布的版本，并跳过私有工作区。
+4. **发布**：基础包为 `@lonyi/lloom-extension-api`、`@lonyi/lloom-core`、`@lonyi/lloom-renderer-svg` 和 `@lonyi/lloom-cli`。MCP 发布 `@lonyi/lloom-mcp` 及其依赖 `@lonyi/lloom-tools`。把版本更新推送到 `main` 后，[Publish to npm 工作流](https://github.com/longyi-0x0/lloom/actions/workflows/publish-npm.yml) 会先运行测试，再按依赖顺序发布尚未发布的版本。pnpm 会跳过已发布的版本和私有工作区。
 5. **首次发布**：有 `@lonyi` 发布权限的维护者登录 npm 后，从仓库根目录运行 `pnpm -r publish --access public`。包创建后，在 npm 上为每个包配置 Trusted Publishing（GitHub 所有者 `longyi-0x0`、仓库 `lloom`、工作流 `publish-npm.yml`）。

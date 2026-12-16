@@ -41,7 +41,7 @@ jobs:
       - run: pnpm test
 
   publish:
-    if: github.event_name == 'workflow_dispatch' && github.repository == 'longyi-0x0/lloom' && github.ref == 'refs/heads/main'
+    if: github.repository == 'longyi-0x0/lloom' && github.ref == 'refs/heads/main'
     needs: verify
     runs-on: ubuntu-latest
     permissions:
