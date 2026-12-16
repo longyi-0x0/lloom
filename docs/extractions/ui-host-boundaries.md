@@ -16,7 +16,7 @@ Web 和离线 HTML 继续共用 Gallery 布局。两个预览宿主自行提供�
 
 ## 第一阶段：提取单个 Region 的预览数据
 
-@lonyi/lloom-ui 的根入口继续提供原有导出。/preview 提供无 DOM 的预览数据生成，/stage 提供 SVG 图片与分层舞台，/orbit 提供旋转交互。buildRegionPreview(source, region, document?, problem?) 返回 { component, diagnostics }。行号从 1 开始。无状态时生成组件预览，有状态时逐状态生成。文档解析失败时保留可用源码位置，单状态失败时保留其他预览。文件级错误由宿主记录一次。
+通过 @lonyi/lloom-ui 的子路径导入。/preview 提供无 DOM 的预览数据生成，/stage 提供 SVG 图片与分层舞台，/orbit 提供旋转交互。buildRegionPreview(source, region, document?, problem?) 返回 { component, diagnostics }。行号从 1 开始。无状态时生成组件预览，有状态时逐状态生成。文档解析失败时保留可用源码位置，单状态失败时保留其他预览。文件级错误由宿主记录一次。
 
 输入的 Document 留在生成端。输出为可 JSON 序列化的普通对象，沿用 ComponentPreview 的 markup、尺寸及可选 stack，分层数据含宽高和按顺序排列的图层名称与 SVG。宿主补充 path、group 和诊断路径，保持离线 HTML 与 Webview 现有数据格式。重新扫描或文档更新后按有效 ID 恢复选择，失效时回退到首项。
 
@@ -34,7 +34,7 @@ Web 和离线 HTML 继续共用 Gallery 布局。两个预览宿主自行提供�
 ## 迁移与验收
 
 1. 先用同一组样例分别覆盖两端的无注解、无状态、多状态、导入失败、部分渲染失败和源码行号。记录预期差异。
-2. 在 Gallery 接入共享数据函数，运行 test/gallery.test.cjs 并检查离线导出、Portal 对照和 JSON 往返。插件优先使用共享构建函数，对锁定的旧版 UI 提供兼容实现。待 UI 发布后升级插件锁文件并删除兼容实现，核对窄窗口、主题、源码跳转和文档更新。
+2. 在 Gallery 接入共享数据函数，运行 test/gallery.test.cjs 并检查离线导出、Portal 对照和 JSON 往返。插件目前锁定 UI 0.1.2。待新版 UI 发布后升级插件依赖并接入 /preview 与 /stage，核对窄窗口、主题、源码跳转和文档更新。
 3. 验证舞台重复挂载、键盘旋转、复位和销毁。保留 ui.css 与 editor.lloom、gallery.lloom、panel.lloom 导出。设计稿可作为组合示例，新增宿主在自己的 docs 中定义页面。
 4. 独立迁移编辑会话，验证切换 Region、替换源码、编辑失败及左右换栏时的选区行为。
 

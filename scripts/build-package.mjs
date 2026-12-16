@@ -20,8 +20,9 @@ const settings = {
 };
 
 const declarations = (await readdir("src")).filter(file => /\.d\.(ts|cts)$/.test(file));
-const entries = ["index", ...process.argv.slice(2).filter(arg => arg.startsWith("--entry="))
-  .map(arg => arg.slice("--entry=".length))];
+const entries = process.argv.slice(2).filter(arg => arg.startsWith("--entry="))
+  .map(arg => arg.slice("--entry=".length));
+if (!entries.length) entries.push("index");
 await Promise.all([
   ...entries.flatMap(entry => [
     build({ ...settings, entryPoints: [`src/${entry}.ts`], format: "cjs", outfile: `dist/${entry}.cjs` }),

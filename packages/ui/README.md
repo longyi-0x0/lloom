@@ -7,7 +7,8 @@ npm install @lonyi/lloom-ui
 ```
 
 ```ts
-import { createSvgImage, mountLayerStack, renderComponentPreview } from "@lonyi/lloom-ui";
+import { renderComponentPreview } from "@lonyi/lloom-ui/preview";
+import { createSvgImage, mountLayerStack } from "@lonyi/lloom-ui/stage";
 import "@lonyi/lloom-ui/ui.css";
 
 const preview = renderComponentPreview(documentModel, stateId);
