@@ -2,6 +2,8 @@
 
 可嵌入的 lloom 组件画廊。宿主提供组件目录、SVG 预览、源码和诊断，画廊负责分组、搜索、详情、状态对照和源码高亮。
 
+仓库中的[画廊设计稿](docs/gallery.lloom)包含目录、详情、搜索和诊断等界面。Gallery Web 的[页面设计稿](../../apps/gallery-web/docs/gallery.lloom)导入画廊并加上本地项目操作。
+
 ## 嵌入画廊
 
 ```ts

@@ -1,17 +1,13 @@
 {
-  "name": "@lonyi/lloom-design",
+  "name": "@lonyi/lloom-gallery",
   "version": "0.3.0",
-  "description": "Embeddable lloom design editor UI",
+  "description": "Embeddable lloom component gallery UI",
   "license": "MIT",
   "type": "module",
   "repository": {
     "type": "git",
     "url": "https://github.com/longyi-0x0/lloom.git",
-    "directory": "packages/design-ui"
-  },
-  "dependencies": {
-    "@lonyi/lloom-core": "workspace:*",
-    "@lonyi/lloom-renderer-svg": "workspace:*"
+    "directory": "packages/gallery"
   },
   "exports": {
     ".": {

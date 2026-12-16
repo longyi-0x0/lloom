@@ -5,7 +5,7 @@ const { dirname, resolve } = require("node:path");
 const { spawnSync } = require("node:child_process");
 const { test } = require("node:test");
 
-const fixturePaths = ["examples/panel.lloom", "apps/gallery/docs/gallery.lloom"];
+const fixturePaths = ["examples/panel.lloom", "packages/gallery/docs/gallery.lloom", "apps/gallery-web/docs/gallery.lloom"];
 const repo = resolve(__dirname, "..");
 
 test("exposes the gallery independently and bundles the same UI into offline HTML", async t => {
@@ -25,7 +25,7 @@ test("exposes the gallery independently and bundles the same UI into offline HTM
     mkdirSync(dirname(destination), { recursive: true });
     copyFileSync(resolve(repo, path), destination);
   }
-  const exporter = resolve(__dirname, "../apps/gallery/export.mjs");
+  const exporter = resolve(__dirname, "../apps/gallery-web/export.mjs");
   const result = spawnSync(process.execPath, [exporter, project, output], { encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr);
   const html = readFileSync(output, "utf8");
@@ -39,7 +39,7 @@ test("exposes the gallery independently and bundles the same UI into offline HTM
 });
 
 test("scans local declarations once and retains unaffected previews when a project has errors", async () => {
-  const { isRegionFile, scanProject } = await import("../apps/gallery/src/project.js");
+  const { isRegionFile, scanProject } = await import("../apps/gallery-web/src/project.js");
   const candidates = ["view.lloom", "UPPER.LLOOM", "notes.txt"];
   assert.deepEqual(candidates.filter(isRegionFile), candidates.slice(0, 2));
   const { components, diagnostics } = scanProject([
@@ -76,7 +76,7 @@ region Broken (20, 20) { layer Main { Missing (0, 0, 20, 20) } }` },
 });
 
 test("uses the same comparison viewport for both states of a Portal component", async () => {
-  const { scanProject } = await import("../apps/gallery/src/project.js");
+  const { scanProject } = await import("../apps/gallery-web/src/project.js");
   const catalog = scanProject(fixturePaths.map(path => ({
     path,
     source: readFileSync(resolve(repo, path), "utf8"),
@@ -90,7 +90,7 @@ test("uses the same comparison viewport for both states of a Portal component", 
 });
 
 test("validates @gallery annotations in gallery scanner", async () => {
-  const { scanProject } = await import("../apps/gallery/src/project.js");
+  const { scanProject } = await import("../apps/gallery-web/src/project.js");
   const { components, diagnostics } = scanProject([
     { path: "empty-segment.lloom", source: '@gallery("Controls//Buttons")\nregion A (10, 10) { layer Main {} }' },
     { path: "duplicate.lloom", source: '@gallery("A")\n@gallery("B")\nregion B (10, 10) { layer Main {} }' },

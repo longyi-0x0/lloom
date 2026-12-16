@@ -68,7 +68,7 @@ async function exportGallery(project, output) {
 
 const [project, output, ...extra] = process.argv.slice(2);
 if (!project || !output || extra.length || !/\.html?$/i.test(output)) {
-  console.error("用法：node apps/gallery/export.mjs <项目目录> <输出.html>");
+  console.error("用法：node apps/gallery-web/export.mjs <项目目录> <输出.html>");
   process.exitCode = 1;
 } else {
   try {

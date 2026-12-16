@@ -6,7 +6,7 @@
 
 `packages/` 下的工作区提供可组合的能力。Core 提供 DSL 与文档模型，Renderer SVG 负责 SVG 渲染，Extension API 定义宿主契约，Tools 提供协议无关的工具定义。Design UI 和 Gallery UI 分别提供编辑和展示组件。两个 UI 包都可按公开的 JavaScript、类型与 CSS 入口独立嵌入。
 
-Gallery 的设计稿位于 `apps/gallery/docs/`。设计稿引用 `examples/panel.lloom`，这个发布面板示例也用于 Design 的默认文档。应用代码按清单引用所需包。
+可嵌入界面的设计稿放在 [Design UI](../packages/design/docs/editor.lloom) 和 [Gallery UI](../packages/gallery/docs/gallery.lloom) 的 `docs/` 下。[Design Web](../apps/design-web/docs/lloom.lloom) 和 [Gallery Web](../apps/gallery-web/docs/gallery.lloom) 的入口稿通过具名导入组装这些 Region，再加入各自的文件栏或项目操作。Gallery UI 设计稿引用 [发布面板示例](../examples/panel.lloom)，它也是 Design Web 的默认文档。
 
 ## 从旧目录迁移
 
@@ -14,11 +14,11 @@ Gallery 的设计稿位于 `apps/gallery/docs/`。设计稿引用 `examples/pane
 | --- | --- |
 | `packages/cli/` | `apps/cli/`，npm 包名和 `lloom` 命令保持兼容 |
 | `packages/mcp/` | `apps/mcp/`，npm 包名和 `lloom-mcp` 命令保持兼容 |
-| `apps/design/src/` 下的编辑器和样式 | `packages/design-ui/`，仍使用 `@lonyi/lloom-design` 与 `@lonyi/lloom-design/ui.css` |
-| `apps/design/index.html` 中的应用逻辑 | `apps/design/src/index.js`，应用工作区名为 `@lonyi/lloom-design-app` |
-| `apps/gallery/src/view.js` 和组件样式 | `packages/gallery-ui/`，公开入口为 `@lonyi/lloom-gallery` 和 `@lonyi/lloom-gallery/ui.css` |
-| `apps/gallery/src/` 下的项目加载和离线入口 | 仍在 `apps/gallery/`，应用工作区名为 `@lonyi/lloom-gallery-app` |
-| `apps/gallery/docs/panel.lloom` | `examples/panel.lloom`，供 Gallery 设计稿和 Design 默认页共用 |
+| `packages/design-ui/` | `packages/design/`，公开入口为 `@lonyi/lloom-design` 和 `@lonyi/lloom-design/ui.css` |
+| `packages/gallery-ui/` | `packages/gallery/`，公开入口为 `@lonyi/lloom-gallery` 和 `@lonyi/lloom-gallery/ui.css` |
+| `apps/design/` | `apps/design-web/`，应用工作区名为 `@lonyi/lloom-design-web` |
+| `apps/gallery/` | `apps/gallery-web/`，应用工作区名为 `@lonyi/lloom-gallery-web` |
+| `apps/gallery/docs/panel.lloom` | `examples/panel.lloom`，供 Gallery UI 设计稿和 Design Web 默认页共用 |
 
 MCP 在应用中公开 `createLloomServer()` 和 `createLocalToolRegistry()`，支持已有的自定义注册表调用方式。
 
@@ -28,10 +28,10 @@ MCP 在应用中公开 `createLloomServer()` 和 `createLocalToolRegistry()`，�
 
 ```mermaid
 graph TD
-  Design["apps/design"] --> DesignUI["packages/design-ui"]
+  Design["apps/design-web"] --> DesignUI["packages/design"]
   DesignUI --> Core["packages/core"]
   DesignUI --> SVG["packages/renderer-svg"]
-  Gallery["apps/gallery"] --> GalleryUI["packages/gallery-ui"]
+  Gallery["apps/gallery-web"] --> GalleryUI["packages/gallery"]
   Gallery --> Core
   Gallery --> SVG
   CLI["apps/cli"] --> Core
@@ -51,14 +51,14 @@ graph TD
 
 1. 在仓库根目录运行 `pnpm install --frozen-lockfile`。需要 Node.js 22 或更新版本。工作区依然由 `pnpm-workspace.yaml` 的 `apps/*` 和 `packages/*` 匹配，内部依赖通过 `workspace:*` 连接。
 2. `pnpm run build` 按依赖顺序构建。TypeScript 包生成 ESM、CommonJS 和对应声明，两个 UI 包另外生成 `ui.css`。两个浏览器应用将公开包入口打包到各自的 `dist/`，继续通过仓库根目录的静态服务器访问。
-3. `pnpm run typecheck` 构建并检查全部 TypeScript 工作区。`pnpm test` 构建并运行 `test/*.test.cjs`。开发时可从根目录运行 `pnpm --filter '@lonyi/lloom-design-app...' run build` 或 `pnpm --filter '@lonyi/lloom-gallery-app...' run build`，同时构建指定应用及其工作区依赖。
+3. `pnpm run typecheck` 构建并检查全部 TypeScript 工作区。`pnpm test` 构建并运行 `test/*.test.cjs`。开发时可从根目录运行 `pnpm --filter '@lonyi/lloom-design-web...' run build` 或 `pnpm --filter '@lonyi/lloom-gallery-web...' run build`，同时构建指定应用及其工作区依赖。
 4. 构建后运行 `pnpm --dir <工作区目录> pack` 生成 npm 归档。pnpm 会在归档中将 `workspace:*` 替换为依赖版本。CLI 应用打包原生脚本，MCP 同时打包 STDIO 入口和程序化 API。
 5. 推送版本更新到 `main` 后，工作流先运行测试，再按依赖顺序发布尚未发布的公开版本。公开工作区包含 Design UI（`@lonyi/lloom-design`）和 Gallery UI（`@lonyi/lloom-gallery`）。Design App 和 Gallery App 为私有工作区。[Publish to npm 工作流](https://github.com/longyi-0x0/lloom/actions/workflows/publish-npm.yml)
 6. 有 `@lonyi` 发布权限的维护者可在构建工作区后首次发布两个 UI 包。包创建后，分别配置 npm Trusted Publishing（GitHub 所有者 `longyi-0x0`、仓库 `lloom`、工作流 `publish-npm.yml`），启用 `Allow npm publish`。
 
 ```sh
-pnpm --dir packages/design-ui publish --access public
-pnpm --dir packages/gallery-ui publish --access public
+pnpm --dir packages/design publish --access public
+pnpm --dir packages/gallery publish --access public
 ```
 
 ## 完整源码树
@@ -75,7 +75,7 @@ lloom/
 │   │   ├── cli.cjs
 │   │   ├── package.json
 │   │   └── README.md
-│   ├── design/
+│   ├── design-web/
 │   │   ├── docs/
 │   │   │   └── lloom.lloom
 │   │   ├── src/
@@ -83,7 +83,7 @@ lloom/
 │   │   ├── index.html
 │   │   ├── package.json
 │   │   └── README.md
-│   ├── gallery/
+│   ├── gallery-web/
 │   │   ├── docs/
 │   │   │   └── gallery.lloom
 │   │   ├── src/
@@ -98,15 +98,16 @@ lloom/
 │   │   ├── index.html
 │   │   ├── package.json
 │   │   └── README.md
-│   └── mcp/
-│       ├── src/
-│       │   ├── index.cts
-│       │   ├── index.ts
-│       │   └── local-tools.ts
-│       ├── package.json
-│       ├── README.md
-│       ├── server.mjs
-│       └── tsconfig.json
+│   ├── mcp/
+│   │   ├── src/
+│   │   │   ├── index.cts
+│   │   │   ├── index.ts
+│   │   │   └── local-tools.ts
+│   │   ├── package.json
+│   │   ├── README.md
+│   │   ├── server.mjs
+│   │   └── tsconfig.json
+│   └── design-documents.mjs
 ├── docs/
 │   ├── syntax/
 │   │   ├── elements.md
@@ -145,7 +146,9 @@ lloom/
 │   │   ├── package.json
 │   │   ├── README.md
 │   │   └── tsconfig.json
-│   ├── design-ui/
+│   ├── design/
+│   │   ├── docs/
+│   │   │   └── editor.lloom
 │   │   ├── src/
 │   │   │   ├── canvas-controls.ts
 │   │   │   ├── design-view.css
@@ -169,7 +172,9 @@ lloom/
 │   │   ├── package.json
 │   │   ├── README.md
 │   │   └── tsconfig.json
-│   ├── gallery-ui/
+│   ├── gallery/
+│   │   ├── docs/
+│   │   │   └── gallery.lloom
 │   │   ├── src/
 │   │   │   ├── index.cts
 │   │   │   ├── index.ts

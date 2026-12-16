@@ -1,27 +1,17 @@
 import { LloomEditor } from "@lonyi/lloom-design";
 import "@lonyi/lloom-design/ui.css";
+import { designDocuments, loadDesignDocument } from "../../design-documents.mjs";
 
 const dirty = document.querySelector("#dirty");
 const status = document.querySelector("#error");
 const filename = document.querySelector("#filename");
 const picker = document.querySelector("input");
-const bundled = {
-  panel: new URL("../../examples/panel.lloom", document.baseURI),
-  design: new URL("./docs/lloom.lloom", document.baseURI),
-  gallery: new URL("../gallery/docs/gallery.lloom", document.baseURI),
-};
-async function readBundled(url) {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error("无法读取 " + url.pathname);
-  return response.text();
-}
 const documentKey = new URLSearchParams(location.search).get("document");
-const initial = Object.hasOwn(bundled, documentKey) ? bundled[documentKey] : bundled.panel;
+const initial = Object.hasOwn(designDocuments, documentKey) ? designDocuments[documentKey] : designDocuments.panel;
 try {
-  const panelSource = await readBundled(bundled.panel);
-  const panelExample = { id: bundled.panel.href, source: panelSource };
+  const initialDocument = await loadDesignDocument(initial);
   let name = initial.pathname.split("/").at(-1);
-  let source = initial === bundled.panel ? panelSource : await readBundled(initial);
+  let source = initialDocument.source;
   filename.textContent = filename.title = name;
   let exported = source;
   let openRequest = 0;
@@ -29,13 +19,7 @@ try {
     dirty.textContent = source === exported ? "" : "有未下载的修改";
   }
   const options = {
-    documentOptions: {
-      get id() { return name === "gallery.lloom" ? bundled.gallery.href : name; },
-      resolveImport(specifier, importer) {
-        if (importer === bundled.gallery.href && new URL(specifier, importer).href === panelExample.id)
-          return panelExample;
-      },
-    },
+    documentOptions: initialDocument.options,
     onChange(next) {
       source = next;
       status.textContent = "";
@@ -55,10 +39,13 @@ try {
     try {
       if (!file.name.toLowerCase().endsWith(".lloom")) throw new Error("请选择 .lloom 文件。");
       const next = await file.text();
+      const bundledUrl = Object.values(designDocuments).find(url => url.pathname.split("/").at(-1) === file.name);
+      const documentOptions = bundledUrl ? (await loadDesignDocument(bundledUrl, next)).options : { id: file.name };
       if (request !== openRequest) return;
       if (source !== exported && !confirm("当前文档有未下载的修改。仍然打开新文档？")) return;
       source = exported = next;
       name = file.name;
+      options.documentOptions = documentOptions;
       filename.textContent = name;
       filename.title = name;
       status.textContent = "";

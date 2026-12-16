@@ -1,27 +1,13 @@
 import { readDocument } from "@lonyi/lloom-core";
 import { renderPlan } from "@lonyi/lloom-renderer-svg";
+import { designDocuments, loadDesignDocument } from "../../design-documents.mjs";
 
 const stateList = document.querySelector("select");
 const preview = document.querySelector("img");
 const status = document.querySelector('[role="alert"]');
-const designUrl = new URL("./docs/gallery.lloom", document.baseURI);
-const panelUrl = new URL("../../examples/panel.lloom", document.baseURI);
-
-async function load(url) {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error("无法读取 " + url.pathname);
-  return response.text();
-}
-
 try {
-  const [source, panelSource] = await Promise.all([load(designUrl), load(panelUrl)]);
-  const design = readDocument(source, undefined, {
-    id: designUrl.href,
-    resolveImport(specifier, importer) {
-      if (new URL(specifier, importer).href === panelUrl.href)
-        return { id: panelUrl.href, source: panelSource };
-    },
-  });
+  const { source, options } = await loadDesignDocument(designDocuments.gallery);
+  const design = readDocument(source, undefined, options);
   for (const state of design.states) stateList.add(new Option(state.name, state.id));
   let previewUrl;
   function render() {

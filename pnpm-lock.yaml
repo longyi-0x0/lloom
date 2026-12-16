@@ -13,10 +13,10 @@ importers:
         version: link:packages/core
       '@lonyi/lloom-design':
         specifier: workspace:*
-        version: link:packages/design-ui
+        version: link:packages/design
       '@lonyi/lloom-gallery':
         specifier: workspace:*
-        version: link:packages/gallery-ui
+        version: link:packages/gallery
       '@lonyi/lloom-mcp':
         specifier: workspace:*
         version: link:apps/mcp
@@ -45,20 +45,20 @@ importers:
         specifier: workspace:*
         version: link:../../packages/renderer-svg
 
-  apps/design:
+  apps/design-web:
     dependencies:
       '@lonyi/lloom-design':
         specifier: workspace:*
-        version: link:../../packages/design-ui
+        version: link:../../packages/design
 
-  apps/gallery:
+  apps/gallery-web:
     dependencies:
       '@lonyi/lloom-core':
         specifier: workspace:*
         version: link:../../packages/core
       '@lonyi/lloom-gallery':
         specifier: workspace:*
-        version: link:../../packages/gallery-ui
+        version: link:../../packages/gallery
       '@lonyi/lloom-renderer-svg':
         specifier: workspace:*
         version: link:../../packages/renderer-svg
@@ -95,7 +95,7 @@ importers:
         specifier: workspace:*
         version: link:../extension-api
 
-  packages/design-ui:
+  packages/design:
     dependencies:
       '@lonyi/lloom-core':
         specifier: workspace:*
@@ -106,7 +106,7 @@ importers:
 
   packages/extension-api: {}
 
-  packages/gallery-ui: {}
+  packages/gallery: {}
 
   packages/renderer-svg:
     dependencies:

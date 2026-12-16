@@ -2,6 +2,8 @@
 
 可嵌入的 lloom 编辑器，提供 Region 导航、图层管理、合成和分层画布、对象编辑、状态对照、引用图与源码编辑。
 
+仓库中的[编辑器工作区设计稿](docs/editor.lloom)包含合成、分层、对照和编辑状态。Design Web 的[页面设计稿](../../apps/design-web/docs/lloom.lloom)导入工作区并加上文件栏。
+
 ## 嵌入编辑器
 
 为容器设置可用高度，并通过包的公开入口导入 JavaScript 和样式。

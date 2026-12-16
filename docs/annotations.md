@@ -5,7 +5,7 @@
 注解的语义完全由各个 App 或宿主自行赋予，Core 不内置特定注解，只将解析到的注解列表保存在 `region.annotations` 中。以下仅介绍本仓库中两个 App 约定的注解用法：
 
 - **应用页面索引**（`@page`、`@device`、`@entry`）：用于 Design 视角下的多页面、多设备版本组织。
-- **组件画廊**（`@gallery`）：用于 [Gallery](../apps/gallery/README.md) 扫描与目录分组。
+- **组件画廊**（`@gallery`）：用于 [Gallery](../apps/gallery-web/README.md) 扫描与目录分组。
 
 同一个 Region 可以同时声明多类应用注解或任意自定义注解。Region、图层与状态的写法见[核心语法](syntax/README.md)。
 
@@ -97,7 +97,7 @@ Core 不内置 `@page`、`@device`、`@entry` 或 `@gallery` 的语义校验，�
 
 ## 画廊注解（`@gallery`）
 
-`@gallery` 将 Region 加入 [Gallery](../apps/gallery/README.md) 的组件目录。
+`@gallery` 将 Region 加入 [Gallery](../apps/gallery-web/README.md) 的组件目录。
 
 ```lloom
 @gallery("数据展示/图表")

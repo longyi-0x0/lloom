@@ -8,7 +8,7 @@ token Color = {
   Stage: #f3f5fc
 }
 
-region Gallery (1200, 760) {
+region GalleryView (1200, 760) {
   layer NavAll {
     Catalog sidebar (0, 0, 280, 760) { state: "All" }
   }
@@ -36,12 +36,6 @@ region Gallery (1200, 760) {
   }
   layer NavNoneFound {
     Catalog sidebar (0, 0, 280, 760) { state: "NoneFound" }
-  }
-  layer NavLoading {
-    Catalog sidebar (0, 0, 280, 760) { state: "Loading" }
-  }
-  layer NavEmpty {
-    Catalog sidebar (0, 0, 280, 760) { state: "Empty" }
   }
   layer NavBroken {
     Catalog sidebar (0, 0, 280, 760) { state: "Broken" }
@@ -82,12 +76,6 @@ region Gallery (1200, 760) {
   layer ChartsFolder {
     Browse content (280, 0, 920, 760) { state: "Folder" }
   }
-  layer Loading {
-    Notice content (280, 0, 920, 760) { state: "Loading" }
-  }
-  layer Empty {
-    Notice content (280, 0, 920, 760) { state: "Empty" }
-  }
   layer Broken {
     Notice content (280, 0, 920, 760) { state: "Broken" }
   }
@@ -124,37 +112,27 @@ region Gallery (1200, 760) {
   layer PortalSource {
     RegionPage content (280, 0, 920, 760) { state: "PortalSource" }
   }
-  layer LocalControls "本地项目与扫描操作" {
-    path divider "M20 690 H260" { stroke: #e2e5ef fill: none }
-    path refresh "M186 722 A6 6 0 1 0 185 727 M186 717 V722 H181" { stroke: Color.Accent strokeWidth: 1.5 fill: none }
-    text rescan (195, 729) "重新扫描" { size: 12 weight: 500 color: Color.Accent }
-    circle online (32, 724, 4) { fill: #20b48b }
-    text root (46, 729) "examples" { size: 13 color: #50576c }
-  }
-  state Overview "全部组件" { Overview NavAll LocalControls }
-  state StaticHTML "静态 HTML · 全部组件" { Overview NavAll }
-  state RootComponents "根目录组件" { RootComponents LocalControls }
-  state Group "分组 · 数据展示" { Group NavData LocalControls }
-  state Collapsed "收起子分组" { Group NavCollapsed LocalControls }
-  state Nested "子分组 · 图表" { ChartsFolder NavFolder LocalControls }
-  state Component "组件 · 构建趋势全部状态" { Component NavTrend LocalControls }
-  state Preview "完整趋势 · 预览" { Preview NavFull LocalControls }
-  state Source "完整趋势 · 源码" { Source NavFull LocalControls }
-  state Summary "趋势摘要 · 预览" { Summary NavSummary LocalControls }
-  state SummarySource "趋势摘要 · 源码" { SummarySource NavSummary LocalControls }
-  state BasicGroup "分组 · 基础控件" { BasicGroup NavBasicGroup LocalControls }
-  state Stateless "指标卡片 · 默认预览" { Stateless NavMetric LocalControls }
-  state MetricSource "指标卡片 · 源码" { MetricSource NavMetric LocalControls }
-  state PortalComparison "城市选择器 · 全部状态" { PortalComparison NavSelect LocalControls }
-  state PortalClosed "城市选择器 · 收起" { PortalClosed NavClosed LocalControls }
-  state PortalPreview "城市选择器 · 展开" { PortalPreview NavOpened LocalControls }
-  state PortalSource "城市选择器 · 浮层源码" { PortalSource NavOpened LocalControls }
-  state Search "搜索组件和状态" { Preview NavResults LocalControls }
-  state NoResults "搜索无结果" { Preview NavNoneFound LocalControls }
-  state Loading "正在扫描组件" { Loading NavLoading }
-  state Empty "画廊为空" { Empty NavEmpty }
-  state Broken "组件导入失败" { Broken NavBroken LocalControls }
-  state Diagnostics "扫描诊断" { Diagnostics NavIssues LocalControls }
+  state Overview "全部组件" { Overview NavAll }
+  state RootComponents "根目录组件" { RootComponents }
+  state Group "分组 · 数据展示" { Group NavData }
+  state Collapsed "收起子分组" { Group NavCollapsed }
+  state Nested "子分组 · 图表" { ChartsFolder NavFolder }
+  state Component "组件 · 构建趋势全部状态" { Component NavTrend }
+  state Preview "完整趋势 · 预览" { Preview NavFull }
+  state Source "完整趋势 · 源码" { Source NavFull }
+  state Summary "趋势摘要 · 预览" { Summary NavSummary }
+  state SummarySource "趋势摘要 · 源码" { SummarySource NavSummary }
+  state BasicGroup "分组 · 基础控件" { BasicGroup NavBasicGroup }
+  state Stateless "指标卡片 · 默认预览" { Stateless NavMetric }
+  state MetricSource "指标卡片 · 源码" { MetricSource NavMetric }
+  state PortalComparison "城市选择器 · 全部状态" { PortalComparison NavSelect }
+  state PortalClosed "城市选择器 · 收起" { PortalClosed NavClosed }
+  state PortalPreview "城市选择器 · 展开" { PortalPreview NavOpened }
+  state PortalSource "城市选择器 · 浮层源码" { PortalSource NavOpened }
+  state Search "搜索组件和状态" { Preview NavResults }
+  state NoResults "搜索无结果" { Preview NavNoneFound }
+  state Broken "组件导入失败" { Broken NavBroken }
+  state Diagnostics "扫描诊断" { Diagnostics NavIssues }
 }
 
 region Catalog (280, 760) {
@@ -638,18 +616,6 @@ region Notice (920, 760) {
   layer Base {
     rect surface (0, 0, 920, 760) { radius: 0 fill: #ffffff }
   }
-  layer LoadingView {
-    rect tile (430, 242, 60, 60) { radius: 18 fill: #efedff }
-    path icon "M473 272 A13 13 0 1 1 460 259" { stroke: Color.Accent strokeWidth: 3 fill: none }
-    text title (460, 348) "正在扫描组件…" { size: 22 weight: 600 color: #1b2036 align: center }
-  }
-  layer EmptyView {
-    rect tile (430, 242, 60, 60) { radius: 18 fill: #efedff }
-    path books "M448 260 V284 M456 260 V284 M464 260 L472 284" { stroke: Color.Accent strokeWidth: 4 fill: none }
-    text title (460, 348) "画廊里还没有组件" { size: 22 weight: 600 color: #1b2036 align: center }
-    text detail (460, 381) "在要展示的组件声明前加上 @gallery，保存后重新扫描。" { size: 14 weight: 500 color: #737c96 align: center }
-    Control action (400, 412, 120, 36) { label: "重新扫描" fillColor: Color.Accent ink: #ffffff }
-  }
   layer BrokenView {
     rect tile (430, 242, 60, 60) { radius: 18 fill: #efedff }
     path alert "M460 259 L474 284 H446 Z M460 267 V275 M460 278 V280" { stroke: #e97136 strokeWidth: 2 fill: none }
@@ -679,8 +645,6 @@ region Notice (920, 760) {
       text hintParse (24, 105) "请在图层末尾补上右大括号 }。" { size: 14 color: #735246 }
     }
   }
-  state Loading { Base LoadingView }
-  state Empty { Base EmptyView }
   state Broken { Base BrokenView }
   state Issues { Base Report }
 }

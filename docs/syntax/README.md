@@ -51,4 +51,4 @@ node apps/cli/cli.cjs check buttons.lloom
 node apps/cli/cli.cjs render buttons.lloom > buttons.svg
 ```
 
-参见[完整示例目录](../../examples/README.md)和[编辑器自身设计稿](../../apps/design/docs/lloom.lloom)。
+参见[完整示例目录](../../examples/README.md)和[编辑器自身设计稿](../../apps/design-web/docs/lloom.lloom)。

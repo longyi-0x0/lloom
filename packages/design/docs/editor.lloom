@@ -1,52 +1,32 @@
-region lloom (1200, 744) {
-  layer Document "文件栏" {
-    DocumentBar file (0, 0, 1200, 64)
-  }
+region Editor (1200, 680) {
   layer Overview "合成" {
-    OverviewWorkspace overview (0, 64, 1200, 680) { state: "Browsing" }
+    OverviewWorkspace overview (0, 0, 1200, 680) { state: "Browsing" }
   }
   layer StateIndexOpen "状态目录展开" {
-    OverviewWorkspace overview (0, 64, 1200, 680) { state: "StateIndexOpen" }
+    OverviewWorkspace overview (0, 0, 1200, 680) { state: "StateIndexOpen" }
   }
   layer PanelOnRight "图层面板靠右" {
-    OverviewWorkspace overview (0, 64, 1200, 680) { state: "RightPanel" }
+    OverviewWorkspace overview (0, 0, 1200, 680) { state: "RightPanel" }
   }
   layer Layers "分层" {
-    LayerWorkspace layers (0, 64, 1200, 680)
+    LayerWorkspace layers (0, 0, 1200, 680)
   }
   layer TiledStates "状态对照" {
-    TileWorkspace tiles (0, 64, 1200, 680) { state: "States" }
+    TileWorkspace tiles (0, 0, 1200, 680) { state: "States" }
   }
   layer TiledViews "视图对照" {
-    TileWorkspace tiles (0, 64, 1200, 680) { state: "Views" }
+    TileWorkspace tiles (0, 0, 1200, 680) { state: "Views" }
   }
   layer Editing "编辑" {
-    EditWorkspace editing (0, 64, 1200, 680)
+    EditWorkspace editing (0, 0, 1200, 680)
   }
-  state Overview "合成 · 默认视角" { Overview Document }
-  state StatesOpen "合成 · 展开状态目录" { StateIndexOpen Document }
-  state PanelRight "合成 · 面板靠右" { PanelOnRight Document }
-  state Layers "分层 · 查看结构" { Layers Document }
-  state Tiles "对照 · 全部状态" { TiledStates Document }
-  state TilesByView "对照 · 全部视图" { TiledViews Document }
-  state Edit "编辑 · 选中对象" { Editing Document }
-}
-
-region DocumentBar (1200, 64) {
-  layer Controls "文件操作" {
-    rect brandTile (18, 15, 32, 32) { fill: #5932cf radius: 9 }
-    path mark "M23 28 L34 22 L45 28 L34 34 Z M23 34 L34 40 L45 34" {
-      fill: none stroke: #ffffff strokeWidth: 1.4
-    }
-    text product (59, 37) "lloom" { size: 16 weight: 700 color: #241932 }
-    path separator "M174 21 V42" { fill: none stroke: #e4deee }
-    text filename (186, 36) "panel.lloom" { size: 13 color: #695d78 }
-    Button open (1002, 14, 84, 36) { label: "打开…" fillColor: #f6f2fb borderColor: #e4deee ink: #241932 }
-    Button download (1098, 14, 84, 36) { label: "下载" fillColor: #241932 borderColor: #241932 ink: #ffffff }
-  }
-  layer Surface "文件栏底色" {
-    rect bar (0, 0, 1200, 64) { fill: #fdfcff }
-  }
+  state Overview "合成 · 默认视角" { Overview }
+  state StatesOpen "合成 · 展开状态目录" { StateIndexOpen }
+  state PanelRight "合成 · 面板靠右" { PanelOnRight }
+  state Layers "分层 · 查看结构" { Layers }
+  state Tiles "对照 · 全部状态" { TiledStates }
+  state TilesByView "对照 · 全部视图" { TiledViews }
+  state Edit "编辑 · 选中对象" { Editing }
 }
 
 region OverviewWorkspace (1200, 680) {
@@ -396,18 +376,6 @@ region Coordinate (90, 56) {
     text caption (0, 14) label { size: 13 color: #695d78 }
     rect field (0.5, 21.5, 89, 34) { fill: #ffffff stroke: #e4deee radius: 6 }
     text number (11, 43) value { size: 14 color: #241932 }
-  }
-}
-
-region Button (84, 36) {
-  prop label = "打开…"
-  prop fillColor = #ffffff
-  prop borderColor = #e4deee
-  prop ink = #241932
-
-  layer Control "按钮" {
-    rect face (0.5, 0.5, 83, 35) { fill: fillColor stroke: borderColor radius: 7 }
-    text caption (42, 23) label { size: 14 weight: 700 align: middle color: ink }
   }
 }
 
