@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.longyi-0x0/lloom",
+  "title": "Lloom",
+  "description": "Inspect, render, and edit local Lloom design documents.",
+  "repository": {
+    "url": "https://github.com/longyi-0x0/lloom",
+    "source": "github",
+    "subfolder": "packages/mcp"
+  },
+  "version": "0.3.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@lonyi/lloom-mcp",
+      "version": "0.3.0",
+      "transport": { "type": "stdio" }
+    }
+  ]
+}

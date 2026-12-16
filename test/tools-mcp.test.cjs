@@ -4,6 +4,8 @@ const { Client } = require("@modelcontextprotocol/sdk/client/index.js");
 const { InMemoryTransport } = require("@modelcontextprotocol/sdk/inMemory.js");
 const { ToolRegistry, toolDefinitions } = require("@lonyi/lloom-tools");
 const { createLloomServer } = require("@lonyi/lloom-mcp");
+const serverMetadata = require("../server.json");
+const serverPackage = require("../packages/mcp/package.json");
 
 test("discovers and calls only registered tools over MCP", async () => {
   const registry = new ToolRegistry();
@@ -62,7 +64,17 @@ test("stdio exposes the local inspect, propose, preview and apply workflow", asy
     assert.ok(!response.isError, JSON.stringify(response.content));
     return response.structuredContent;
   };
-  assert.equal((await client.listTools()).tools.length, 8);
+  assert.equal(serverMetadata.name, serverPackage.mcpName);
+  assert.equal(serverMetadata.version, serverPackage.version);
+  assert.deepEqual(serverMetadata.packages.map(({ identifier, version, transport }) => ({ identifier, version, transport })), [
+    { identifier: serverPackage.name, version: serverPackage.version, transport: { type: "stdio" } },
+  ]);
+  assert.equal(client.getServerVersion().version, serverPackage.version);
+  assert.deepEqual(client.getServerCapabilities().tools, {});
+  const { tools } = await client.listTools();
+  assert.equal(tools.length, 8);
+  assert.equal(tools.find(tool => tool.name === "lloom.render").annotations.readOnlyHint, true);
+  assert.equal(tools.find(tool => tool.name === "lloom.apply").annotations.destructiveHint, true);
   assert.match(client.getInstructions(), /lloom\.guide/);
   const guide = await result("guide", {});
   assert.equal(guide.repository, "https://github.com/longyi-0x0/lloom");

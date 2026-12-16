@@ -2,7 +2,30 @@
 
 Lloom 的 Model Context Protocol (MCP) 服务端，基于 `@lonyi/lloom-tools` 自动发现工具并按 JSON Schema 校验输入输出。
 
-## 启动本地服务
+## 在 MCP 客户端安装
+
+需要 Node.js 22 或更新版本。在支持通过命令启动 STDIO 服务的 MCP 客户端中，将命令设为 `npx`，参数设为 `-y` 和 `@lonyi/lloom-mcp`。使用 `mcpServers` 配置格式的客户端可以粘贴以下配置。
+
+```json
+{
+  "mcpServers": {
+    "lloom": {
+      "command": "npx",
+      "args": ["-y", "@lonyi/lloom-mcp"]
+    }
+  }
+}
+```
+
+Codex CLI 使用同一个 STDIO 启动命令。
+
+```sh
+codex mcp add lloom -- npx -y @lonyi/lloom-mcp
+```
+
+服务在客户端所在的机器上读写 `.lloom` 文件。向工具传入绝对路径可以避免客户端工作目录不同导致的路径解析问题。MCP Registry 使用仓库中的 [server.json](https://github.com/longyi-0x0/lloom/blob/main/server.json) 描述安装方式。
+
+## 从源码启动服务
 
 在仓库根目录运行 `pnpm run build` 后，执行以下命令启动 stdio 服务（默认注册全部 8 项本地工具，调用名称带 `lloom.` 前缀）：
 

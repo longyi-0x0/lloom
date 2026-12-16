@@ -45,9 +45,10 @@ export function createLloomServer(registry: ToolRegistry = createLocalToolRegist
       const input = validator.getValidator<ToolObject>(tool.inputSchema as JsonSchemaType)(params.arguments ?? {});
       if (!input.valid) throw new Error(input.errorMessage);
       const result = await registry.invoke(tool.name, input.data);
-      const output = validator.getValidator<ToolObject>(tool.outputSchema as JsonSchemaType)(result);
+      const response = toolResponse(input.data, result);
+      const output = validator.getValidator<ToolObject>(tool.outputSchema as JsonSchemaType)(response.structuredContent);
       if (!output.valid) throw new Error(output.errorMessage);
-      return toolResponse(input.data, output.data);
+      return response;
     } catch (error) {
       return { content: [{ type: "text", text: error instanceof Error ? error.message : String(error) }], isError: true };
     }

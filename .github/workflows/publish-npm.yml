@@ -14,6 +14,7 @@ on:
       - 'package.json'
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
+      - 'server.json'
       - 'tsconfig.json'
   workflow_dispatch:
 

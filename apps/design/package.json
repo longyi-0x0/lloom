@@ -1,6 +1,7 @@
 {
   "name": "@lonyi/lloom-design",
   "version": "0.3.0",
+  "private": true,
   "description": "Lloom editor and embeddable editor UI",
   "license": "MIT",
   "type": "module",

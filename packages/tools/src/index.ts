@@ -46,6 +46,7 @@ const file = { type: "string", minLength: 1, description: "Local .lloom path. Us
 const target = { type: "string", minLength: 1, description: "Reuse the exact target from outline or query, e.g. Panel.Main.card. Anonymous elements use @index and can shift after edits." };
 const proposalId = { type: "string", minLength: 1, description: "Session-scoped ID returned by propose. Use instead of file when previewing." };
 const rectangle = { type: "array", items: number, minItems: 4, maxItems: 4 };
+const localReadOnly = { readOnlyHint: true, openWorldHint: false };
 
 function object(properties: ObjectSchema["properties"], required: string[]): ObjectSchema {
   return { type: "object", properties, required, additionalProperties: false };
@@ -101,7 +102,7 @@ export const toolDefinitions = {
   guide: {
     name: "lloom.guide",
     description: "Start here when creating a .lloom file or learning the Lloom DSL. Returns a runnable starter, validation steps, and links to the GitHub repository, syntax reference and examples.",
-    annotations: { readOnlyHint: true, openWorldHint: false },
+    annotations: localReadOnly,
     inputSchema: object({}, []),
     outputSchema: object({
       repository: string,
@@ -113,6 +114,7 @@ export const toolDefinitions = {
   },
   check: {
     name: "lloom.check",
+    annotations: localReadOnly,
     description: "Check layout diagnostics for a file or an unsaved proposal. When given a target, check its containing Region.",
     inputSchema: object({ file, proposalId, target }, []),
     outputSchema: object({
@@ -124,6 +126,7 @@ export const toolDefinitions = {
   },
   outline: {
     name: "lloom.outline",
+    annotations: localReadOnly,
     description: "List Regions, layers and named elements. Reuse returned targets and revision for inspect and propose. A target selects its containing Region.",
     inputSchema: object({ file, target, depth: { ...index, maximum: 5, description: "Default 1. Use 2 to include anonymous elements and expand instances." } }, ["file"]),
     outputSchema: object({
@@ -133,6 +136,7 @@ export const toolDefinitions = {
   },
   inspect: {
     name: "lloom.inspect",
+    annotations: localReadOnly,
     description: "Read one object’s properties, content, bounds and references. Optionally read its DSL source in chunks.",
     inputSchema: object({ file, target, sourceOffset: { ...index, description: "Omit for properties only. Start at 0 and repeat with nextOffset." } }, ["file", "target"]),
     outputSchema: object({
@@ -144,6 +148,7 @@ export const toolDefinitions = {
   },
   query: {
     name: "lloom.query",
+    annotations: localReadOnly,
     description: "Find elements including anonymous ones. Combine filters for scope, type, name, bounding area and state.",
     inputSchema: object({
       file, target, type: string, name: { ...string, description: "Case-sensitive substring of id, type, text content or layer name" },
@@ -154,6 +159,7 @@ export const toolDefinitions = {
   },
   render: {
     name: "lloom.render",
+    annotations: localReadOnly,
     description: "Render a file or unsaved proposal. Compare selected or all states of one Region on a common frame. Choose png for a visual preview or svg for markup (default).",
     inputSchema: object({
       file, proposalId, target,
@@ -186,6 +192,7 @@ export const toolDefinitions = {
   },
   propose: {
     name: "lloom.propose",
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     description: "Validate 1–100 ordered edits without writing the file. Use the revision and exact targets from outline, inspect or query. Preview the proposal with check or render.",
     inputSchema: object({ file, baseRevision: string, operations, includeSource: { type: "boolean", description: "Return the complete proposed source when true." } }, ["file", "baseRevision", "operations"]),
     outputSchema: object({
