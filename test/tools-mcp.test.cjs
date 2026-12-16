@@ -5,7 +5,7 @@ const { InMemoryTransport } = require("@modelcontextprotocol/sdk/inMemory.js");
 const { ToolRegistry, toolDefinitions } = require("@lonyi/lloom-tools");
 const { createLloomServer } = require("@lonyi/lloom-mcp");
 const serverMetadata = require("../server.json");
-const serverPackage = require("../packages/mcp/package.json");
+const serverPackage = require("../apps/mcp/package.json");
 
 test("discovers and calls only registered tools over MCP", async () => {
   const registry = new ToolRegistry();
@@ -55,7 +55,7 @@ test("stdio exposes the local inspect, propose, preview and apply workflow", asy
   await writeFile(file, original);
   const client = new Client({ name: "test", version: "1" });
   await client.connect(new StdioClientTransport({
-    command: process.execPath, args: [resolve(__dirname, "../packages/mcp/server.mjs")],
+    command: process.execPath, args: [resolve(__dirname, "../apps/mcp/server.mjs")],
   }));
   t.after(() => client.close());
   const call = async (name, args) => client.callTool({ name: "lloom." + name, arguments: args });
@@ -81,7 +81,7 @@ test("stdio exposes the local inspect, propose, preview and apply workflow", asy
   const starterFile = join(directory, "starter.lloom");
   await writeFile(starterFile, guide.starterSource);
   assert.deepEqual((await result("check", { file: starterFile })).rows, []);
-  assert.match((await result("render", { file: starterFile })).markup, /Hello, Lloom/);
+  assert.match((await result("render", { file: starterFile })).markup, /Hello, lloom/);
   const unsupportedFile = join(directory, "component.txt");
   await writeFile(unsupportedFile, component);
   const unsupported = await call("check", { file: unsupportedFile });

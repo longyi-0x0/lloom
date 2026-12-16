@@ -22,7 +22,7 @@ region Header "面板标题" (632, 56) {
   layer Content "标题与状态" {
     rect headerSurface (0, 0, 632, 56) { fill: "#21182d" radius: 8 }
     text title (0, 23) "Release dashboard" { size: 32 weight: 700 color: "#f7f0ff" }
-    text version (0, 49) "Lloom / v0.2.0" { size: 14 color: "#bcb0cc" }
+    text version (0, 49) "lloom / v0.2.0" { size: 14 color: "#bcb0cc" }
     Badge status (488, 9, 144, 32) { label: "Review pending" accent: "#fac1a6" tint: "#49333c" }
   }
 }

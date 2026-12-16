@@ -9,7 +9,7 @@ const {
 
 const { renderPlan, stackedFrames } = require("@lonyi/lloom-renderer-svg");
 
-const example = resolve(__dirname, "../apps/gallery/docs/panel.lloom");
+const example = resolve(__dirname, "../examples/panel.lloom");
 const source = readFileSync(example, "utf8");
 
 test("round-trips nested regions and finds declaration sites", () => {
@@ -82,7 +82,7 @@ test("lets the host validate SVG after applying a batch", async () => {
 test("loads from ESM and runs the standalone CLI", async () => {
   const esm = await import("@lonyi/lloom-core");
   assert.equal(esm.readDocument(source).id, "Panel");
-  const cli = resolve(__dirname, "../packages/cli/cli.cjs");
+  const cli = resolve(__dirname, "../apps/cli/cli.cjs");
   const result = spawnSync(process.execPath, [cli, "render", example], { encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /^<svg /);

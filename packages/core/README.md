@@ -1,6 +1,6 @@
 # @lonyi/lloom-core
 
-Lloom DSL、文档模型、对象查询和补丁提案。提供 ESM、CommonJS 和 TypeScript 声明。浏览器宿主需提供标准文本编码和 Web Crypto。
+lloom DSL、文档模型、对象查询和补丁提案。提供 ESM、CommonJS 和 TypeScript 声明。浏览器宿主需提供标准文本编码和 Web Crypto。
 
 ```js
 import { readDocument, outline, revision, proposePatch } from "@lonyi/lloom-core";

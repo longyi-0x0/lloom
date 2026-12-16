@@ -1,7 +1,7 @@
 {
   "name": "@lonyi/lloom-core",
   "version": "0.3.1",
-  "description": "Parse, inspect and edit Lloom designs",
+  "description": "Parse, inspect and edit lloom designs",
   "license": "MIT",
   "type": "module",
   "repository": {

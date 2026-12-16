@@ -1,6 +1,6 @@
 # @lonyi/lloom-cli
 
-Lloom 命令行工具，用于在终端检查、大纲查看、SVG 渲染及生成局部补丁提案。需要 Node.js 22 或更新版本。
+lloom 命令行工具，用于在终端检查、大纲查看、SVG 渲染及生成局部补丁提案。需要 Node.js 22 或更新版本。
 
 ## 用法
 
@@ -8,7 +8,7 @@ Lloom 命令行工具，用于在终端检查、大纲查看、SVG 渲染及生�
 lloom <check|outline|render|propose> <file> [--target path] [--state id] [--viewport visible|design] [--operations file]
 ```
 
-从源码仓库运行时可使用 `node packages/cli/cli.cjs ...`。CLI 接受 `.lloom` 文件，并从磁盘自动解析指向 `.lloom` 文件的相对路径具名导入。
+从源码仓库运行时可使用 `node apps/cli/cli.cjs ...`。CLI 接受 `.lloom` 文件，并从磁盘自动解析指向 `.lloom` 文件的相对路径具名导入。
 
 ## 命令说明
 
@@ -29,15 +29,15 @@ lloom <check|outline|render|propose> <file> [--target path] [--state id] [--view
 ## 示例
 
 ```sh
-node packages/cli/cli.cjs check examples/02-buttons.lloom
-node packages/cli/cli.cjs outline examples/02-buttons.lloom
-node packages/cli/cli.cjs render examples/02-buttons.lloom > buttons.svg
-node packages/cli/cli.cjs render examples/05-selector.lloom --state Expanded > open.svg
-node packages/cli/cli.cjs render examples/06-trip.lloom --viewport design > cropped.svg
+node apps/cli/cli.cjs check examples/02-buttons.lloom
+node apps/cli/cli.cjs outline examples/02-buttons.lloom
+node apps/cli/cli.cjs render examples/02-buttons.lloom > buttons.svg
+node apps/cli/cli.cjs render examples/05-selector.lloom --state Expanded > open.svg
+node apps/cli/cli.cjs render examples/06-trip.lloom --viewport design > cropped.svg
 ```
 
 生成补丁提案时，把 `outline` 返回的 `revision` 用作操作文件的 `baseRevision`。例如操作 `{"op":"update","target":"Demo.Actions.submit","dx":4}` 会把提交按钮向右移动 4 个坐标单位：
 
 ```sh
-node packages/cli/cli.cjs propose examples/02-buttons.lloom --operations edit.json
+node apps/cli/cli.cjs propose examples/02-buttons.lloom --operations edit.json
 ```

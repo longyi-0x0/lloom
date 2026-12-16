@@ -1,4 +1,4 @@
-region Lloom (1200, 744) {
+region lloom (1200, 744) {
   layer Document "文件栏" {
     DocumentBar file (0, 0, 1200, 64)
   }
@@ -38,7 +38,7 @@ region DocumentBar (1200, 64) {
     path mark "M23 28 L34 22 L45 28 L34 34 Z M23 34 L34 40 L45 34" {
       fill: none stroke: #ffffff strokeWidth: 1.4
     }
-    text product (59, 37) "Lloom" { size: 16 weight: 700 color: #241932 }
+    text product (59, 37) "lloom" { size: 16 weight: 700 color: #241932 }
     path separator "M174 21 V42" { fill: none stroke: #e4deee }
     text filename (186, 36) "panel.lloom" { size: 13 color: #695d78 }
     Button open (1002, 14, 84, 36) { label: "打开…" fillColor: #f6f2fb borderColor: #e4deee ink: #241932 }
@@ -415,7 +415,7 @@ region SamplePanel (680, 392) {
   layer Dashboard "发布面板" {
     rect surface (12, 12, 656, 368) { fill: #21182d stroke: #4e3d61 radius: 16 }
     text heading (32, 63) "发布面板" { size: 31 weight: 700 color: #f7f0ff }
-    text subtitle (33, 93) "Lloom / v0.2.0" { size: 15 color: #bcb0cc }
+    text subtitle (33, 93) "lloom / v0.2.0" { size: 15 color: #bcb0cc }
     rect status (532, 43, 116, 32) { fill: #49333c radius: 16 }
     circle pending (550, 59, 4) { fill: #fac1a6 }
     text review (565, 64) "等待审核" { size: 14 weight: 700 color: #fac1a6 }

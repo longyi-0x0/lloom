@@ -14,6 +14,7 @@
   "devDependencies": {
     "@lonyi/lloom-core": "workspace:*",
     "@lonyi/lloom-design": "workspace:*",
+    "@lonyi/lloom-gallery": "workspace:*",
     "@lonyi/lloom-mcp": "workspace:*",
     "@lonyi/lloom-renderer-svg": "workspace:*",
     "@lonyi/lloom-tools": "workspace:*",

@@ -1,6 +1,6 @@
 # @lonyi/lloom-tools
 
-协议无关的 Lloom 工具契约与注册表，定义工具名称、描述、输入输出 JSON Schema 与执行接口。可在无平台依赖的环境中使用。
+协议无关的 lloom 工具契约与注册表，定义工具名称、描述、输入输出 JSON Schema 与执行接口。可在无平台依赖的环境中使用。
 
 ## 提供的工具定义（`toolDefinitions`）
 

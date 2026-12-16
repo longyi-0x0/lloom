@@ -36,14 +36,15 @@ async function scanDirectory(root) {
 }
 
 async function exportGallery(project, output) {
-  const [catalog, css, bundle] = await Promise.all([
+  const [catalog, bundle] = await Promise.all([
     scanDirectory(project),
-    readFile(new URL("./src/styles.css", import.meta.url), "utf8"),
     build({
       entryPoints: [fileURLToPath(new URL("./src/static.js", import.meta.url))],
-      bundle: true, write: false, format: "iife", target: "es2024",
+      outdir: "dist", bundle: true, write: false, format: "iife", target: "es2024",
     }),
   ]);
+  const css = bundle.outputFiles.find(file => file.path.endsWith(".css")).text;
+  const script = bundle.outputFiles.find(file => file.path.endsWith(".js")).text;
   const data = JSON.stringify(catalog).replaceAll("<", "\\u003c");
   const title = basename(project).replaceAll("&", "&amp;").replaceAll("<", "&lt;");
   await writeFile(output, `<!doctype html>
@@ -51,14 +52,14 @@ async function exportGallery(project, output) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${title} · Lloom 组件画廊</title>
+<title>${title} · lloom 组件画廊</title>
 <link rel="icon" href="data:,">
 <style>${css}</style>
 </head>
 <body>
-<div id="gallery"></div>
+<main id="gallery"></main>
 <script type="application/json" id="gallery-data">${data}</script>
-<script>${bundle.outputFiles[0].text}</script>
+<script>${script}</script>
 </body>
 </html>
 `, "utf8");

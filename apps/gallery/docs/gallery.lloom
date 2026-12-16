@@ -1,4 +1,4 @@
-import { Panel, Header, BuildTrend, Footer, Metric, Badge, Signal, Button } from "./panel.lloom"
+import { Panel, Header, BuildTrend, Footer, Metric, Badge, Signal, Button } from "../../../examples/panel.lloom"
 
 token Color = {
   Accent: #604bef
@@ -164,7 +164,7 @@ region Catalog (280, 760) {
     path back "M22 38 L36 30 L50 38 L36 46 Z" { fill: #4832ce }
     path middle "M22 32 L36 24 L50 32 L36 40 Z" { fill: #7864ff }
     path front "M22 26 L36 18 L50 26 L36 34 Z" { fill: #a99bff }
-    text name (61, 38) "Lloom" { size: 18 weight: 700 color: #181b2e }
+    text name (61, 38) "lloom" { size: 18 weight: 700 color: #181b2e }
     text gallery (190, 37) "画廊" { size: 14 weight: 600 color: #6250e6 }
     rect searchField (20, 63, 240, 40) { radius: 10 fill: #ffffff stroke: #dee1eb }
     circle lens (40, 82, 6) { stroke: #80869b strokeWidth: 1.6 fill: none }

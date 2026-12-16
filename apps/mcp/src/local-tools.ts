@@ -12,7 +12,7 @@ import { ToolRegistry, toolDefinitions, type ToolObject } from "@lonyi/lloom-too
 const repository = "https://github.com/longyi-0x0/lloom";
 
 const maxBytes = 8 * 1024 * 1024;
-const isLloomFile = (file: string) => file.toLowerCase().endsWith(".lloom");
+const isDocumentFile = (file: string) => file.toLowerCase().endsWith(".lloom");
 const diagnosticCodes = new Map([
   ["入口未引用", "unused-region"],
   ["超出画布", "out-of-bounds"],
@@ -28,9 +28,9 @@ function readFile(file: string) {
 }
 
 function designPath(input: string) {
-  if (!isLloomFile(input)) throw new Error("Expected a .lloom path.");
+  if (!isDocumentFile(input)) throw new Error("Expected a .lloom path.");
   const file = realpathSync(input);
-  if (!isLloomFile(file)) throw new Error("Expected a .lloom file.");
+  if (!isDocumentFile(file)) throw new Error("Expected a .lloom file.");
   return file;
 }
 
@@ -39,7 +39,7 @@ async function load(file: string, source = readFile(file)) {
   const options: DocumentOptions = {
     id: file,
     resolveImport(specifier, importer) {
-      if (!/^\.\.?\//.test(specifier) || !isLloomFile(specifier))
+      if (!/^\.\.?\//.test(specifier) || !isDocumentFile(specifier))
         throw new Error("Expected a relative .lloom import: " + specifier);
       const id = designPath(resolve(dirname(importer), specifier));
       let imported = imports.get(id);
@@ -132,7 +132,7 @@ export function createLocalToolRegistry() {
     starterSource: `region Card (240, 120) {
   layer Main {
     rect surface (8, 8, 224, 104) { fill: #edf2fa radius: 8 }
-    text title (24, 48) "Hello, Lloom" { size: 18 color: #243142 }
+    text title (24, 48) "Hello, lloom" { size: 18 color: #243142 }
   }
 }
 `,

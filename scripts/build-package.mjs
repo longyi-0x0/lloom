@@ -8,7 +8,7 @@ await rm("dist", { recursive: true, force: true });
 execFileSync(process.execPath, [tsc, "-p", "tsconfig.json"], { stdio: "inherit" });
 
 const license = new URL("../LICENSE", import.meta.url);
-const banner = { js: "/*! Lloom\n" + (await readFile(license, "utf8")).trimEnd() + "\n*/" };
+const banner = { js: "/*! lloom\n" + (await readFile(license, "utf8")).trimEnd() + "\n*/" };
 const settings = {
   entryPoints: ["src/index.ts"],
   bundle: true,

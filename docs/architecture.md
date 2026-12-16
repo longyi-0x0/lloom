@@ -1,61 +1,220 @@
 # 架构与开发指南
 
-## 工作区结构
+## 工作区职责
 
-```text
-lloom/
-├── packages/
-│   ├── core/            # DSL 解析、文档与对象模型、状态解析、页面索引、补丁提案
-│   ├── extension-api/   # 平台无关的宿主回调类型（ImportResolver、SvgValidator）
-│   ├── renderer-svg/    # 原生 SVG 合成、分层与取景渲染
-│   ├── cli/             # lloom 命令行入口
-│   ├── tools/           # 协议无关的工具定义、JSON Schema 与注册表
-│   └── mcp/             # MCP stdio 服务端与工具校验
-├── apps/
-│   ├── design/          # 浏览器设计编辑器与可嵌入 UI（设计稿位于 docs/）
-│   └── gallery/         # 组件目录扫描、浏览器画廊与离线 HTML 导出（设计稿位于 docs/）
-├── docs/
-│   ├── syntax/          # 核心 DSL 语法
-│   ├── annotations.md   # @page / @device / @entry / @gallery 注解规范
-│   └── architecture.md  # 本文档
-├── examples/            # 可直接渲染的单文件与多文件示例
-├── skills/              # Agent Skills（lloom-document）
-├── scripts/             # 工作区公共构建脚本
-└── test/                # 自动化测试
-```
+`apps/` 下的工作区提供独立的运行入口。Design 管理浏览器页面、本地文档读取和下载。Gallery 管理目录选择、文件扫描、组件数据生成和离线导出。CLI 和 MCP 分别面向终端和 STDIO 客户端，通过 npm 分发。
 
-## 包依赖关系
+`packages/` 下的工作区提供可组合的能力。Core 提供 DSL 与文档模型，Renderer SVG 负责 SVG 渲染，Extension API 定义宿主契约，Tools 提供协议无关的工具定义。Design UI 和 Gallery UI 分别提供编辑和展示组件。两个 UI 包都可按公开的 JavaScript、类型与 CSS 入口独立嵌入。
 
-箭头从调用方指向被依赖方。`core` 对 `extension-api` 仅存在类型依赖；`tools` 与 `extension-api` 均可在无平台依赖的环境中使用。
+Gallery 的设计稿位于 `apps/gallery/docs/`。设计稿引用 `examples/panel.lloom`，这个发布面板示例也用于 Design 的默认文档。应用代码按清单引用所需包。
+
+## 从旧目录迁移
+
+| 旧位置 | 现在的位置 |
+| --- | --- |
+| `packages/cli/` | `apps/cli/`，npm 包名和 `lloom` 命令保持兼容 |
+| `packages/mcp/` | `apps/mcp/`，npm 包名和 `lloom-mcp` 命令保持兼容 |
+| `apps/design/src/` 下的编辑器和样式 | `packages/design-ui/`，仍使用 `@lonyi/lloom-design` 与 `@lonyi/lloom-design/ui.css` |
+| `apps/design/index.html` 中的应用逻辑 | `apps/design/src/index.js`，应用工作区名为 `@lonyi/lloom-design-app` |
+| `apps/gallery/src/view.js` 和组件样式 | `packages/gallery-ui/`，公开入口为 `@lonyi/lloom-gallery` 和 `@lonyi/lloom-gallery/ui.css` |
+| `apps/gallery/src/` 下的项目加载和离线入口 | 仍在 `apps/gallery/`，应用工作区名为 `@lonyi/lloom-gallery-app` |
+| `apps/gallery/docs/panel.lloom` | `examples/panel.lloom`，供 Gallery 设计稿和 Design 默认页共用 |
+
+MCP 在应用中公开 `createLloomServer()` 和 `createLocalToolRegistry()`，支持已有的自定义注册表调用方式。
+
+## 依赖关系
+
+箭头从调用方指向被依赖方。Core 对 Extension API 使用类型依赖。Gallery App 将解析和渲染结果交给 Gallery UI。
 
 ```mermaid
 graph TD
-  Design["apps/design"] --> Core
-  Design --> SVG["renderer-svg"]
-  Gallery["apps/gallery"] --> Core
+  Design["apps/design"] --> DesignUI["packages/design-ui"]
+  DesignUI --> Core["packages/core"]
+  DesignUI --> SVG["packages/renderer-svg"]
+  Gallery["apps/gallery"] --> GalleryUI["packages/gallery-ui"]
+  Gallery --> Core
   Gallery --> SVG
-  CLI["cli"] --> Core
+  CLI["apps/cli"] --> Core
   CLI --> SVG
-  SVG --> Core["core"]
-  Core -. 类型 .-> API["extension-api"]
-  MCP["mcp"] --> Tools["tools"]
-  MCP --> SDK["MCP SDK"]
-  MCP --> Core
+  MCP["apps/mcp"] --> Core
   MCP --> SVG
-  Gallery -. 设计稿导入 .-> Example["apps/gallery/docs/panel.lloom"]
-  Design -. 示例与设计稿加载 .-> Example
-  Design -. 设计稿加载 .-> GallerySource["apps/gallery/docs/gallery.lloom"]
+  MCP --> Tools["packages/tools"]
+  MCP --> SDK["MCP SDK"]
+  MCP --> Resvg["@resvg/resvg-js"]
+  SVG --> Core
+  Core -. 类型 .-> API["packages/extension-api"]
 ```
 
-第三方渲染器和适配器可通过 [Core](../packages/core/README.md) 的公开模型与 [Extension API](../packages/extension-api/README.md) 接入。工具插件可通过 [Tools](../packages/tools/README.md) 注册表实现，核心仓库不依赖任何外部插件仓库。
+第三方渲染器和适配器可通过 [Core](../packages/core/README.md) 的公开模型与 [Extension API](../packages/extension-api/README.md) 接入。工具插件可以使用 [Tools](../packages/tools/README.md) 中的注册表。
 
 ## 构建、测试与发布
 
-1. **安装依赖**：在仓库根目录运行 `pnpm install --frozen-lockfile`（需要 Node.js >= 22）。`pnpm-workspace.yaml` 定义工作区，内部依赖通过 `workspace:*` 连接。
-2. **构建与测试**：
-   - `pnpm run build`：按依赖顺序构建全部工作区。
-   - `pnpm run typecheck`：构建并执行全部 TypeScript 检查。
-   - `pnpm test`：构建并运行 `test/*.test.cjs` 全部测试。
-3. **打包**：先在根目录完成 `pnpm run build`，再执行 `pnpm --dir <工作区目录> pack` 生成 npm 归档。pnpm 会在归档中把 `workspace:*` 替换为本地依赖的具体版本。
-4. **发布**：基础包为 `@lonyi/lloom-extension-api`、`@lonyi/lloom-core`、`@lonyi/lloom-renderer-svg` 和 `@lonyi/lloom-cli`。MCP 发布 `@lonyi/lloom-mcp` 及其依赖 `@lonyi/lloom-tools`。把版本更新推送到 `main` 后，[Publish to npm 工作流](https://github.com/longyi-0x0/lloom/actions/workflows/publish-npm.yml) 会先运行测试，再按依赖顺序发布尚未发布的版本。pnpm 会跳过已发布的版本和私有工作区。
-5. **首次发布**：有 `@lonyi` 发布权限的维护者登录 npm 后，从仓库根目录运行 `pnpm -r publish --access public`。包创建后，在 npm 上为每个包配置 Trusted Publishing（GitHub 所有者 `longyi-0x0`、仓库 `lloom`、工作流 `publish-npm.yml`），并勾选 `Allow npm publish`。
+1. 在仓库根目录运行 `pnpm install --frozen-lockfile`。需要 Node.js 22 或更新版本。工作区依然由 `pnpm-workspace.yaml` 的 `apps/*` 和 `packages/*` 匹配，内部依赖通过 `workspace:*` 连接。
+2. `pnpm run build` 按依赖顺序构建。TypeScript 包生成 ESM、CommonJS 和对应声明，两个 UI 包另外生成 `ui.css`。两个浏览器应用将公开包入口打包到各自的 `dist/`，继续通过仓库根目录的静态服务器访问。
+3. `pnpm run typecheck` 构建并检查全部 TypeScript 工作区。`pnpm test` 构建并运行 `test/*.test.cjs`。开发时可从根目录运行 `pnpm --filter '@lonyi/lloom-design-app...' run build` 或 `pnpm --filter '@lonyi/lloom-gallery-app...' run build`，同时构建指定应用及其工作区依赖。
+4. 构建后运行 `pnpm --dir <工作区目录> pack` 生成 npm 归档。pnpm 会在归档中将 `workspace:*` 替换为依赖版本。CLI 应用打包原生脚本，MCP 同时打包 STDIO 入口和程序化 API。
+5. 推送版本更新到 `main` 后，工作流先运行测试，再按依赖顺序发布尚未发布的公开版本。公开工作区包含 Design UI（`@lonyi/lloom-design`）和 Gallery UI（`@lonyi/lloom-gallery`）。Design App 和 Gallery App 为私有工作区。[Publish to npm 工作流](https://github.com/longyi-0x0/lloom/actions/workflows/publish-npm.yml)
+6. 有 `@lonyi` 发布权限的维护者可在构建工作区后首次发布两个 UI 包。包创建后，分别配置 npm Trusted Publishing（GitHub 所有者 `longyi-0x0`、仓库 `lloom`、工作流 `publish-npm.yml`），启用 `Allow npm publish`。
+
+```sh
+pnpm --dir packages/design-ui publish --access public
+pnpm --dir packages/gallery-ui publish --access public
+```
+
+## 完整源码树
+
+下列目录树包括仓库文件，省略本地安装目录和构建产物。
+
+```text
+lloom/
+├── .github/
+│   └── workflows/
+│       └── publish-npm.yml
+├── apps/
+│   ├── cli/
+│   │   ├── cli.cjs
+│   │   ├── package.json
+│   │   └── README.md
+│   ├── design/
+│   │   ├── docs/
+│   │   │   └── lloom.lloom
+│   │   ├── src/
+│   │   │   └── index.js
+│   │   ├── index.html
+│   │   ├── package.json
+│   │   └── README.md
+│   ├── gallery/
+│   │   ├── docs/
+│   │   │   └── gallery.lloom
+│   │   ├── src/
+│   │   │   ├── browser-view.js
+│   │   │   ├── design-preview.js
+│   │   │   ├── index.js
+│   │   │   ├── project.js
+│   │   │   ├── static.js
+│   │   │   └── styles.css
+│   │   ├── design-preview.html
+│   │   ├── export.mjs
+│   │   ├── index.html
+│   │   ├── package.json
+│   │   └── README.md
+│   └── mcp/
+│       ├── src/
+│       │   ├── index.cts
+│       │   ├── index.ts
+│       │   └── local-tools.ts
+│       ├── package.json
+│       ├── README.md
+│       ├── server.mjs
+│       └── tsconfig.json
+├── docs/
+│   ├── syntax/
+│   │   ├── elements.md
+│   │   ├── file.md
+│   │   ├── README.md
+│   │   ├── region.md
+│   │   ├── rendering.md
+│   │   └── tokens.md
+│   ├── annotations.md
+│   └── architecture.md
+├── examples/
+│   ├── 04-imports/
+│   │   ├── actions.lloom
+│   │   ├── button.lloom
+│   │   └── tokens.lloom
+│   ├── 01-landscape.lloom
+│   ├── 02-buttons.lloom
+│   ├── 03-reading-card.lloom
+│   ├── 05-selector.lloom
+│   ├── 06-trip.lloom
+│   ├── panel.lloom
+│   └── README.md
+├── packages/
+│   ├── core/
+│   │   ├── src/
+│   │   │   ├── document.cjs
+│   │   │   ├── index.cts
+│   │   │   ├── index.ts
+│   │   │   ├── layer-edit.cjs
+│   │   │   ├── objects.cjs
+│   │   │   ├── patch.cjs
+│   │   │   ├── runtime.cjs
+│   │   │   ├── runtime.d.cts
+│   │   │   ├── state.cjs
+│   │   │   └── types.ts
+│   │   ├── package.json
+│   │   ├── README.md
+│   │   └── tsconfig.json
+│   ├── design-ui/
+│   │   ├── src/
+│   │   │   ├── canvas-controls.ts
+│   │   │   ├── design-view.css
+│   │   │   ├── design-view.ts
+│   │   │   ├── editor.css
+│   │   │   ├── editor.ts
+│   │   │   ├── index.cts
+│   │   │   ├── index.ts
+│   │   │   ├── layer-view.css
+│   │   │   ├── layer-view.ts
+│   │   │   ├── references.css
+│   │   │   ├── references.ts
+│   │   │   └── styles.css
+│   │   ├── package.json
+│   │   ├── README.md
+│   │   └── tsconfig.json
+│   ├── extension-api/
+│   │   ├── src/
+│   │   │   ├── index.cts
+│   │   │   └── index.ts
+│   │   ├── package.json
+│   │   ├── README.md
+│   │   └── tsconfig.json
+│   ├── gallery-ui/
+│   │   ├── src/
+│   │   │   ├── index.cts
+│   │   │   ├── index.ts
+│   │   │   └── styles.css
+│   │   ├── package.json
+│   │   ├── README.md
+│   │   └── tsconfig.json
+│   ├── renderer-svg/
+│   │   ├── src/
+│   │   │   ├── index.cts
+│   │   │   ├── index.ts
+│   │   │   ├── render-plan.d.ts
+│   │   │   ├── render-plan.js
+│   │   │   ├── render.d.ts
+│   │   │   ├── render.js
+│   │   │   └── types.ts
+│   │   ├── package.json
+│   │   ├── README.md
+│   │   └── tsconfig.json
+│   └── tools/
+│       ├── src/
+│       │   ├── index.cts
+│       │   └── index.ts
+│       ├── package.json
+│       ├── README.md
+│       └── tsconfig.json
+├── scripts/
+│   └── build-package.mjs
+├── skills/
+│   └── lloom-document/
+│       ├── references/
+│       │   ├── composition.md
+│       │   ├── editing.md
+│       │   └── verification.md
+│       └── SKILL.md
+├── test/
+│   ├── core.test.cjs
+│   ├── gallery.test.cjs
+│   └── tools-mcp.test.cjs
+├── .gitignore
+├── LICENSE
+├── package.json
+├── pnpm-lock.yaml
+├── pnpm-workspace.yaml
+├── README.md
+├── server.json
+└── tsconfig.json
+```

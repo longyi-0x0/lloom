@@ -1,8 +1,8 @@
 {
-  "name": "@lonyi/lloom-design",
+  "name": "@lonyi/lloom-design-app",
   "version": "0.3.0",
   "private": true,
-  "description": "Lloom editor and embeddable editor UI",
+  "description": "Standalone browser editor for lloom documents",
   "license": "MIT",
   "type": "module",
   "repository": {
@@ -11,29 +11,9 @@
     "directory": "apps/design"
   },
   "dependencies": {
-    "@lonyi/lloom-core": "workspace:*",
-    "@lonyi/lloom-renderer-svg": "workspace:*"
+    "@lonyi/lloom-design": "workspace:*"
   },
-  "exports": {
-    ".": {
-      "import": {
-        "types": "./dist/index.d.ts",
-        "default": "./dist/index.js"
-      },
-      "require": {
-        "types": "./dist/index.d.cts",
-        "default": "./dist/index.cjs"
-      }
-    },
-    "./ui.css": "./dist/ui.css"
-  },
-  "files": [
-    "dist",
-    "LICENSE"
-  ],
   "scripts": {
-    "build": "node ../../scripts/build-package.mjs --css",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
-    "prepack": "pnpm run build"
+    "build": "esbuild src/index.js --bundle --format=esm --target=es2024 --outdir=dist"
   }
 }

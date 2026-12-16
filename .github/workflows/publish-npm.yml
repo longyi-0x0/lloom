@@ -1,4 +1,4 @@
-name: Verify Lloom and publish to npm
+name: Verify lloom and publish to npm
 
 on:
   push:

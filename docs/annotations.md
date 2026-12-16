@@ -1,6 +1,6 @@
 # 注解与应用约定
 
-[注解（Annotation）](syntax/region.md#注解)是 Lloom 的通用元数据语法，以 `@name` 或 `@name("...")` 的形式写在 `region` 声明之前。Core 在解析与序列化时会按原顺序保留所有符合语法的注解，而在平常执行和普通渲染时会直接忽略它们。
+[注解（Annotation）](syntax/region.md#注解)是 lloom 的通用元数据语法，以 `@name` 或 `@name("...")` 的形式写在 `region` 声明之前。Core 在解析与序列化时会按原顺序保留所有符合语法的注解，而在平常执行和普通渲染时会直接忽略它们。
 
 注解的语义完全由各个 App 或宿主自行赋予，Core 不内置特定注解，只将解析到的注解列表保存在 `region.annotations` 中。以下仅介绍本仓库中两个 App 约定的注解用法：
 

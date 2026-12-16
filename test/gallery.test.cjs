@@ -1,7 +1,42 @@
 const assert = require("node:assert/strict");
-const { readFileSync } = require("node:fs");
-const { resolve } = require("node:path");
+const { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync } = require("node:fs");
+const { tmpdir } = require("node:os");
+const { dirname, resolve } = require("node:path");
+const { spawnSync } = require("node:child_process");
 const { test } = require("node:test");
+
+const fixturePaths = ["examples/panel.lloom", "apps/gallery/docs/gallery.lloom"];
+const repo = resolve(__dirname, "..");
+
+test("exposes the gallery independently and bundles the same UI into offline HTML", async t => {
+  const { mountGallery } = require("@lonyi/lloom-gallery");
+  assert.equal(typeof mountGallery, "function");
+  assert.equal(typeof (await import("@lonyi/lloom-gallery")).mountGallery, "function");
+  const css = readFileSync(require.resolve("@lonyi/lloom-gallery/ui.css"), "utf8");
+  assert.match(css, /\.lloom-gallery/);
+  assert.doesNotMatch(css, /(?:^|[{}])\s*(?:body|:root)\s*\{/);
+
+  const temporary = mkdtempSync(resolve(tmpdir(), "lloom-gallery-"));
+  t.after(() => rmSync(temporary, { recursive: true, force: true }));
+  const output = resolve(temporary, "gallery.html");
+  const project = resolve(temporary, "project");
+  for (const path of fixturePaths) {
+    const destination = resolve(project, path);
+    mkdirSync(dirname(destination), { recursive: true });
+    copyFileSync(resolve(repo, path), destination);
+  }
+  const exporter = resolve(__dirname, "../apps/gallery/export.mjs");
+  const result = spawnSync(process.execPath, [exporter, project, output], { encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+  const html = readFileSync(output, "utf8");
+  assert.match(html, /<style>[\s\S]*\.lloom-gallery/);
+  assert.doesNotMatch(html, /<script[^>]+src=|<link[^>]+rel="stylesheet"/);
+  const data = html.match(/<script type="application\/json" id="gallery-data">([^<]+)<\/script>/);
+  assert.ok(data);
+  const catalog = JSON.parse(data[1]);
+  assert.equal(catalog.components.length, 9);
+  assert.deepEqual(catalog.diagnostics, []);
+});
 
 test("scans local declarations once and retains unaffected previews when a project has errors", async () => {
   const { isRegionFile, scanProject } = await import("../apps/gallery/src/project.js");
@@ -42,10 +77,9 @@ region Broken (20, 20) { layer Main { Missing (0, 0, 20, 20) } }` },
 
 test("uses the same comparison viewport for both states of a Portal component", async () => {
   const { scanProject } = await import("../apps/gallery/src/project.js");
-  const paths = ["apps/gallery/docs/panel.lloom", "apps/gallery/docs/gallery.lloom"];
-  const catalog = scanProject(paths.map(path => ({
+  const catalog = scanProject(fixturePaths.map(path => ({
     path,
-    source: readFileSync(resolve(__dirname, "..", path), "utf8"),
+    source: readFileSync(resolve(repo, path), "utf8"),
   })));
   assert.equal(catalog.components.length, 9);
   assert.deepEqual(catalog.diagnostics, []);

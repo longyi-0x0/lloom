@@ -1,6 +1,6 @@
 # @lonyi/lloom-extension-api
 
-平台无关的 Lloom 宿主回调类型契约。独立适配器或浏览器/编辑器宿主可通过这些接口将文档导入解析与 SVG 验证接入 `@lonyi/lloom-core`。
+平台无关的 lloom 宿主回调类型契约。独立适配器或浏览器/编辑器宿主可通过这些接口将文档导入解析与 SVG 验证接入 `@lonyi/lloom-core`。
 
 ## 导出类型
 

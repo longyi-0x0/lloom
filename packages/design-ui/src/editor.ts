@@ -161,7 +161,7 @@ export class LloomEditor {
       }
       this.currentRegion = document.id;
     } catch (error) {
-      make(this.content, "p", "无法打开 Lloom 文档：" + message(error)).setAttribute("role", "alert");
+      make(this.content, "p", "无法打开 lloom 文档：" + message(error)).setAttribute("role", "alert");
       make(this.content, "button", "编辑 DSL").onclick = () => this.editSource();
       return;
     }
@@ -765,11 +765,11 @@ export class LloomEditor {
   }
 
   private editSource() {
-    const { dialog, body } = this.openDialog("编辑 Lloom 源码");
+    const { dialog, body } = this.openDialog("编辑 lloom 源码");
     make(body, "p", "首个 Region 是入口。修改共享定义会更新所有引用。");
     const input = make(body, "textarea");
     input.className = "local-fd-source";
-    input.setAttribute("aria-label", "Lloom 源码");
+    input.setAttribute("aria-label", "lloom 源码");
     input.value = this.source;
     input.spellcheck = false;
     const status = make(body, "p");

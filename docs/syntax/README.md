@@ -1,4 +1,4 @@
-# Lloom 核心语法
+# lloom 核心语法
 
 一个 `.lloom` 文件可以声明多个 Region。每个 Region 定义一块画布，普通图层 `layer` 和浮层 `portal` 并列写在画布内。两者都能容纳图元、编组和实例，状态 `state` 按 ID 选择其中的成员。
 
@@ -47,8 +47,8 @@ region Button (120, 36) {
 在已构建的仓库根目录执行以下命令，确认无诊断后打开 `buttons.svg`。
 
 ```sh
-node packages/cli/cli.cjs check buttons.lloom
-node packages/cli/cli.cjs render buttons.lloom > buttons.svg
+node apps/cli/cli.cjs check buttons.lloom
+node apps/cli/cli.cjs render buttons.lloom > buttons.svg
 ```
 
 参见[完整示例目录](../../examples/README.md)和[编辑器自身设计稿](../../apps/design/docs/lloom.lloom)。

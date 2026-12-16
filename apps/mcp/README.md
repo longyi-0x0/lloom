@@ -1,6 +1,6 @@
 # @lonyi/lloom-mcp
 
-Lloom 的 Model Context Protocol (MCP) 服务端，基于 `@lonyi/lloom-tools` 自动发现工具并按 JSON Schema 校验输入输出。
+lloom 的 Model Context Protocol (MCP) 服务端，基于 `@lonyi/lloom-tools` 自动发现工具并按 JSON Schema 校验输入输出。
 
 ## 在 MCP 客户端安装
 
@@ -30,7 +30,7 @@ codex mcp add lloom -- npx -y @lonyi/lloom-mcp
 在仓库根目录运行 `pnpm run build` 后，执行以下命令启动 stdio 服务（默认注册全部 8 项本地工具，调用名称带 `lloom.` 前缀）：
 
 ```sh
-node packages/mcp/server.mjs
+node apps/mcp/server.mjs
 ```
 
 本地工具接受 `.lloom` 文件路径。相对文件路径以服务进程的工作目录为准；文档内的相对导入以声明导入的文件所在目录为准。
@@ -46,7 +46,7 @@ node packages/mcp/server.mjs
 
 ## 自定义工具服务端
 
-宿主可调用 `createLocalToolRegistry()` 复用默认工具实现，或传入自定义的 `ToolRegistry`：
+应用的 npm 入口也提供 `createLloomServer()` 与 `createLocalToolRegistry()`。宿主可以复用默认工具实现，或将自定义的 `ToolRegistry` 交给 MCP 服务端。工具定义、Schema 和注册表由 [Tools](../../packages/tools/README.md) 提供。
 
 ```js
 import { ToolRegistry, toolDefinitions } from "@lonyi/lloom-tools";

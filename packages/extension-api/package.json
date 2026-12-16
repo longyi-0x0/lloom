@@ -1,7 +1,7 @@
 {
   "name": "@lonyi/lloom-extension-api",
   "version": "0.3.1",
-  "description": "Platform-neutral Lloom host contracts",
+  "description": "Platform-neutral lloom host contracts",
   "license": "MIT",
   "type": "module",
   "repository": {

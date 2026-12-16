@@ -1,3 +1,79 @@
+export interface GalleryPreview {
+  width: number;
+  height: number;
+  markup: string;
+  hasPortals?: boolean;
+}
+
+export interface GalleryState {
+  id: string;
+  name: string;
+  firstLine?: number;
+  lastLine?: number;
+  preview?: GalleryPreview;
+  comparison?: GalleryPreview;
+  problem?: string;
+}
+
+export interface GalleryComponent {
+  id: string;
+  name: string;
+  path: string;
+  group: readonly string[];
+  description?: string;
+  width?: number;
+  height?: number;
+  line: number;
+  source: string;
+  problem?: string;
+  preview?: GalleryPreview;
+  states: readonly GalleryState[];
+}
+
+export interface GalleryDiagnostic {
+  path: string;
+  line?: number;
+  message: string;
+}
+
+export interface GalleryCatalog {
+  components: readonly GalleryComponent[];
+  diagnostics: readonly GalleryDiagnostic[];
+}
+
+export interface GalleryNavigation {
+  read(): string;
+  go(hash: string, replace: boolean): void;
+  subscribe(listener: () => void): () => void;
+  shareUrl?(hash: string): string;
+  scroll?(content: HTMLElement): void;
+}
+
+export interface GalleryMessage {
+  title: string;
+  detail?: string;
+  action?: HTMLElement;
+  icon?: "grid" | "folder" | "refresh";
+  busy?: boolean;
+}
+
+export interface GalleryOptions {
+  navigation?: GalleryNavigation;
+  footer?: HTMLElement;
+  emptyMessage?: GalleryMessage;
+  diagnosticsLabel?: string;
+}
+
+export interface GalleryView {
+  showMessage(message: GalleryMessage, reset?: boolean): void;
+  update(catalog: GalleryCatalog, options?: { resetMissingSelection?: boolean }): void;
+  destroy(): void;
+}
+
+type GalleryGroup = { groups: Map<string, GalleryGroup>; entries: GalleryComponent[] };
+type RouteParams = Record<string, string> | URLSearchParams;
+type Label = string | Node | (string | Node)[];
+
 const icons = {
   logo: '<path fill="#4933d3" d="m1 16 11-6 11 6-11 6z"/><path fill="#7864ff" d="m1 11 11-6 11 6-11 6z"/><path fill="#a99bff" d="m1 6 11-6 11 6-11 6z"/>',
   search: '<circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 5 5"/>',
@@ -11,69 +87,70 @@ const icons = {
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
 };
 
-function el(tag, className, ...children) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  node.append(...children);
-  return node;
-}
-
-function icon(name) {
-  const node = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  node.setAttribute("viewBox", "0 0 24 24");
-  node.setAttribute("aria-hidden", "true");
-  node.setAttribute("class", "icon icon-" + name);
-  node.innerHTML = icons[name];
-  return node;
-}
-
-const route = (component, state) => ({ file: component.path, region: component.id, ...(state && { state: state.id }) });
-const groupRoute = path => ({ group: JSON.stringify(path) });
-const href = params => "#" + new URLSearchParams(params);
-const groupKey = path => JSON.stringify(path);
-const dimensions = (w, h) => w + " × " + h;
+const route = (component: GalleryComponent, state?: GalleryState) => ({ file: component.path, region: component.id, ...(state && { state: state.id }) });
+const groupRoute = (path: readonly string[]) => ({ group: JSON.stringify(path) });
+const href = (params: RouteParams) => "#" + new URLSearchParams(params);
+const groupKey = (path: readonly string[]) => JSON.stringify(path);
+const dimensions = (w: number, h: number) => w + " × " + h;
 const rootLabel = "未分组";
-const emptyGroup = () => ({ groups: new Map(), entries: [] });
+const emptyGroup = (): GalleryGroup => ({ groups: new Map(), entries: [] });
 
-function tree(components) {
+function tree(components: readonly GalleryComponent[]) {
   const root = emptyGroup();
   for (const component of components) {
     let group = root;
     for (const segment of component.group) {
       if (!group.groups.has(segment)) group.groups.set(segment, emptyGroup());
-      group = group.groups.get(segment);
+      group = group.groups.get(segment)!;
     }
     group.entries.push(component);
   }
   return root;
 }
 
-function button(label, action, className = "control") {
-  const node = el("button", className, label);
-  node.type = "button";
-  node.addEventListener("click", action);
-  return node;
-}
+export function mountGallery(container: HTMLElement, options: GalleryOptions = {}): GalleryView {
+  const { navigation, footer, emptyMessage, diagnosticsLabel = "诊断" } = options;
+  const document = container.ownerDocument;
+  const root = el("div", "lloom-gallery");
+  function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", ...children: (string | Node)[]) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    node.append(...children);
+    return node;
+  }
 
-function previewImage(preview, label) {
-  const img = el("img");
-  img.width = preview.width;
-  img.height = preview.height;
-  img.alt = label;
-  img.loading = "lazy";
-  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(preview.markup.toWellFormed());
-  return img;
-}
+  function icon(name: keyof typeof icons) {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    node.setAttribute("viewBox", "0 0 24 24");
+    node.setAttribute("aria-hidden", "true");
+    node.setAttribute("class", "icon icon-" + name);
+    node.innerHTML = icons[name];
+    return node;
+  }
 
-function stage(preview, label, className = "") {
-  if (!preview) return el("div", "stage unavailable " + className, "无法预览");
-  return el("div", "stage " + className, previewImage(preview, label));
-}
+  function button(label: string | Node, action: () => void, className = "control") {
+    const node = el("button", className, label);
+    node.type = "button";
+    node.addEventListener("click", action);
+    return node;
+  }
 
-export function mountGallery(container, controls) {
+  function previewImage(preview: GalleryPreview, label: string) {
+    const img = el("img");
+    img.width = preview.width;
+    img.height = preview.height;
+    img.alt = label;
+    img.loading = "lazy";
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(preview.markup.toWellFormed());
+    return img;
+  }
+
+  function stage(preview: GalleryPreview | undefined, label: string, className = "") {
+    if (!preview) return el("div", "stage unavailable " + className, "无法预览");
+    return el("div", "stage " + className, previewImage(preview, label));
+  }
+
   const shell = el("div", "shell");
-  const status = el("div", "project-status");
-  status.setAttribute("aria-live", "polite");
   const live = el("div", "sr-only");
   live.setAttribute("role", "status");
   const search = el("input");
@@ -88,38 +165,53 @@ export function mountGallery(container, controls) {
   clear.setAttribute("aria-label", "清除搜索");
   clear.hidden = true;
   const searchBox = el("div", "search", icon("search"), search, clear);
-  const brand = el("a", "brand", icon("logo"), el("strong", "", "Lloom"), el("span", "", "画廊"));
-  brand.href = "#";
+  const brand = el("a", "brand", icon("logo"), el("strong", "", "lloom"), el("span", "", "画廊"));
   const nav = el("nav", "catalog");
   nav.setAttribute("aria-label", "组件目录");
   const sidebar = el("aside", "sidebar", brand, searchBox, nav);
-  const main = el("main", "content");
-  const open = controls && button("打开目录", controls.onOpen);
-  const rescan = controls && button("重新扫描", controls.onRescan);
-  if (controls) sidebar.append(el("footer", "", status, el("div", "project-actions", open, rescan)));
+  const main = el("section", "content");
+  if (footer) sidebar.append(footer);
   shell.append(sidebar, main, live);
-  container.append(shell);
+  root.append(shell);
+  container.append(root);
 
-  let catalog = { components: [], diagnostics: [] };
+  let catalog: GalleryCatalog = { components: [], diagnostics: [] };
   let groups = emptyGroup();
-  let loading = false;
-  let projectName;
-  const folded = new Set();
-  const expanded = new Set();
-  const tab = () => new URLSearchParams(location.hash.slice(1));
+  let message: GalleryMessage | undefined;
+  let currentHash = navigation?.read() || "#";
+  let destroyed = false;
+  const folded = new Set<string>();
+  const expanded = new Set<string>();
+  const tab = () => new URLSearchParams(currentHash.slice(1));
   const selectedComponent = () => {
     const params = tab();
     return catalog.components.find(item => item.path === params.get("file") && item.id === params.get("region"));
   };
 
-  function link(label, params, className, ...children) {
-    const node = el("a", className, label, ...children);
-    node.href = href(params);
-    if ((location.hash || "#") === node.getAttribute("href")) node.setAttribute("aria-current", "page");
+  function setRoute(hash: string, replace = false) {
+    const next = hash || "#";
+    if (next === currentHash) return;
+    currentHash = next;
+    navigation?.go(next, replace);
+    navigate();
+  }
+
+  function bindLink(node: HTMLAnchorElement, hash: string) {
+    node.href = hash;
+    if (currentHash === hash) node.setAttribute("aria-current", "page");
+    node.addEventListener("click", event => {
+      if (event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      setRoute(hash);
+    });
     return node;
   }
 
-  function navLink(label, params, symbol, count, hint) {
+  function link(label: string | Node, params: RouteParams, className: string, ...children: (string | Node)[]) {
+    return bindLink(el("a", className, label, ...children), href(params));
+  }
+
+  function navLink(label: Label, params: RouteParams, symbol?: keyof typeof icons, count?: string | number, hint?: Label) {
     const caption = el("span", "row-label", ...[label].flat());
     if (hint) caption.append(el("span", "result-id", ...[hint].flat()));
     const node = link("", params, "row-link", ...(symbol ? [icon(symbol)] : []), caption);
@@ -130,14 +222,14 @@ export function mountGallery(container, controls) {
     return node;
   }
 
-  function toggle(label, isOpen, action) {
+  function toggle(label: string, isOpen: boolean, action: () => void) {
     const node = button(icon("chevron"), action, "toggle" + (isOpen ? " expanded" : ""));
     node.setAttribute("aria-label", label);
     node.setAttribute("aria-expanded", String(isOpen));
     return node;
   }
 
-  function groupRow(group, path) {
+  function groupRow(group: GalleryGroup, path: readonly string[]) {
     const name = path.at(-1) ?? rootLabel;
     const key = groupKey(path);
     const isOpen = !folded.has(key);
@@ -160,7 +252,7 @@ export function mountGallery(container, controls) {
     return item;
   }
 
-  function componentRow(component) {
+  function componentRow(component: GalleryComponent) {
     const key = href(route(component));
     const isOpen = expanded.has(key);
     const item = el("div", "branch");
@@ -176,11 +268,11 @@ export function mountGallery(container, controls) {
     return item;
   }
 
-  function searchResults(query) {
-    const results = [];
+  function searchResults(query: string) {
+    const results: HTMLElement[] = [];
     const pattern = new RegExp(query.replace(/[|\\{}()[\]^$+*?.]/g, "\\$&"), "iu");
-    const match = text => pattern.test(text);
-    const highlight = text => {
+    const match = (text: string) => pattern.test(text);
+    const highlight = (text: string) => {
       const hit = pattern.exec(text);
       return hit ? [
         text.slice(0, hit.index),
@@ -188,7 +280,7 @@ export function mountGallery(container, controls) {
         text.slice(hit.index + hit[0].length),
       ] : text;
     };
-    function findGroups(group, path = []) {
+    function findGroups(group: GalleryGroup, path: string[] = []) {
       for (const [segment, child] of group.groups) {
         const next = [...path, segment];
         const label = next.join(" / ");
@@ -198,7 +290,7 @@ export function mountGallery(container, controls) {
     }
     findGroups(groups);
     if (groups.entries.length && match(rootLabel)) results.push(navLink(highlight(rootLabel), groupRoute([]), "folder"));
-    const groupedHits = new Map();
+    const groupedHits = new Map<string, { path: readonly string[]; hits: HTMLElement[] }>();
     for (const component of catalog.components) {
       const hits = [];
       if (match(component.name) || match(component.id)) hits.push(navLink(
@@ -214,7 +306,7 @@ export function mountGallery(container, controls) {
       if (hits.length) {
         const key = groupKey(component.group);
         if (!groupedHits.has(key)) groupedHits.set(key, { path: component.group, hits: [] });
-        groupedHits.get(key).hits.push(...hits);
+        groupedHits.get(key)!.hits.push(...hits);
       }
     }
     for (const { path, hits } of groupedHits.values()) {
@@ -226,16 +318,14 @@ export function mountGallery(container, controls) {
 
   function renderNav() {
     const focus = !nav.contains(document.activeElement) ? -1 :
-      [...nav.querySelectorAll("a,button")].indexOf(document.activeElement);
+      [...nav.querySelectorAll("a,button")].findIndex(node => node === document.activeElement);
     nav.replaceChildren();
     const query = search.value.trim();
     clear.hidden = !query;
-    const waitingForProject = controls && projectName === undefined;
-    search.disabled = loading || Boolean(waitingForProject);
-    nav.setAttribute("aria-busy", String(loading));
-    if (waitingForProject) return;
-    if (loading) {
-      nav.append(el("p", "nav-message", "正在扫描组件…"));
+    search.disabled = message !== undefined;
+    nav.setAttribute("aria-busy", String(Boolean(message?.busy)));
+    if (message) {
+      if (message.busy) nav.append(el("p", "nav-message", message.title));
       return;
     }
     if (query) {
@@ -251,22 +341,22 @@ export function mountGallery(container, controls) {
       for (const [name, group] of groups.groups) nav.append(groupRow(group, [name]));
     }
     if (catalog.diagnostics.length)
-      nav.append(el("div", "diagnostics-link", navLink("扫描诊断", { diagnostics: "1" }, "warning", catalog.diagnostics.length)));
-    if (focus >= 0) nav.querySelectorAll("a,button")[focus]?.focus();
+      nav.append(el("div", "diagnostics-link", navLink(diagnosticsLabel, { diagnostics: "1" }, "warning", catalog.diagnostics.length)));
+    if (focus >= 0) nav.querySelectorAll<HTMLElement>("a,button")[focus]?.focus();
   }
 
-  function galleryCard(component) {
+  function galleryCard(component: GalleryComponent) {
     const preview = component.states[0]?.preview ?? component.preview;
     const card = link("", route(component), "card");
     const thumb = preview && preview.width <= 32 && preview.height <= 32 ? "thumb thumb-icon" : "thumb";
     card.append(stage(preview, component.name, thumb));
-    const meta = [component.width && dimensions(component.width, component.height),
+    const meta = [componentSize(component),
       component.states.length && component.states.length + " 个状态"].filter(Boolean).join(" · ");
     card.append(el("strong", "", component.name), el("span", "muted", meta || component.id));
     return card;
   }
 
-  function breadcrumbs(path, component) {
+  function breadcrumbs(path: readonly string[], component?: GalleryComponent) {
     const node = el("div", "breadcrumbs");
     for (let i = 0; i < path.length; i++) {
       if (i) node.append(" / ");
@@ -279,20 +369,24 @@ export function mountGallery(container, controls) {
     return node;
   }
 
-  function notice(title, detail, action, symbol = "grid") {
+  function notice(title: string, detail = "", action?: HTMLElement, symbol: keyof typeof icons = "grid") {
     main.append(el("div", "notice", icon(symbol), el("h1", "", title), el("p", "muted", detail),
       ...(action ? [action] : [])));
   }
 
-  function renderListing(params) {
-    let path;
+  function inGroup(path: readonly string[]) {
+    return catalog.components.filter(component => path.length
+      ? path.every((part, index) => component.group[index] === part)
+      : !component.group.length);
+  }
+
+  function renderListing(params: URLSearchParams) {
+    let path: string[] | undefined;
     if (params.has("group")) {
-      try { path = JSON.parse(params.get("group")); } catch { path = []; }
+      try { path = JSON.parse(params.get("group")!); } catch { path = []; }
       if (!Array.isArray(path) || path.some(item => typeof item !== "string")) path = [];
     }
-    const cards = path ? catalog.components.filter(component =>
-      path.length ? path.every((part, index) => component.group[index] === part) : !component.group.length
-    ) : catalog.components;
+    const cards = path ? inGroup(path) : catalog.components;
 
     if (path) {
       main.append(el("header", "listing-header", el("h1", "", path.join(" / ") || rootLabel),
@@ -309,26 +403,29 @@ export function mountGallery(container, controls) {
     }
   }
 
-  async function copy(text) {
+  async function copy(text: string) {
     try {
-      await navigator.clipboard.writeText(text);
+      const clipboard = document.defaultView?.navigator.clipboard;
+      if (!clipboard) throw new Error("Clipboard unavailable");
+      await clipboard.writeText(text);
+      if (destroyed) return;
       live.textContent = "已复制";
       showToast("已复制");
     } catch {
-      // Clipboard access can be unavailable when viewing an exported file.
+      if (destroyed) return;
       const field = el("textarea", "clipboard");
       field.value = text;
       const dialog = el("dialog", "copy-dialog", el("p", "", "请手动复制选中的内容"), field);
       dialog.append(button("关闭", () => dialog.close()));
       dialog.addEventListener("close", () => dialog.remove());
-      document.body.append(dialog);
+      shell.append(dialog);
       dialog.showModal();
       field.select();
     }
   }
 
-  let toastTimer;
-  function showToast(message) {
+  let toastTimer: ReturnType<typeof setTimeout> | undefined;
+  function showToast(message: string) {
     const previous = shell.querySelector(".toast");
     previous?.remove();
     clearTimeout(toastTimer);
@@ -337,13 +434,14 @@ export function mountGallery(container, controls) {
     toastTimer = setTimeout(() => toast.remove(), 1800);
   }
 
-  function sourceView(component, state) {
+  function sourceView(component: GalleryComponent, state?: GalleryState) {
     const code = el("pre", "source");
     code.tabIndex = 0;
     code.setAttribute("aria-label", component.path + " 源码");
     component.source.split(/\r?\n/).forEach((text, index) => {
       const line = component.line + index;
-      const highlighted = state && line >= state.firstLine && line <= state.lastLine;
+      const highlighted = state?.firstLine !== undefined && state.lastLine !== undefined &&
+        line >= state.firstLine && line <= state.lastLine;
       const start = text.trimStart();
       const color = start.startsWith("//") ? "comment" : start.startsWith("@") ? "annotation" :
         start.startsWith("region ") ? "declaration" : "";
@@ -355,16 +453,22 @@ export function mountGallery(container, controls) {
     return code;
   }
 
-  function renderComponent(component, params) {
+  function componentSize({ width, height }: GalleryComponent) {
+    return width === undefined || height === undefined ? "" : dimensions(width, height);
+  }
+
+  function renderComponent(component: GalleryComponent, params: URLSearchParams) {
     const state = component.states.find(item => item.id === params.get("state"));
     const source = params.get("view") === "source";
     const title = state?.name ?? component.name;
     const summary = !state && component.states.length && !component.problem;
-    const meta = state ? "" : component.id + (summary ? " · " + dimensions(component.width, component.height) : "");
+    const size = componentSize(component);
+    const meta = state ? "" : [component.id, summary && size].filter(Boolean).join(" · ");
     const heading = el("div", "title-line", el("h1", "", title), el("span", "muted", meta));
     const top = el("div", "detail-top",
-      el("div", "", breadcrumbs(component.group, state && component), heading),
-      button("复制链接", () => copy(location.href)));
+      el("div", "", breadcrumbs(component.group, state && component), heading));
+    const shareUrl = navigation?.shareUrl?.(currentHash);
+    if (shareUrl) top.append(button("复制链接", () => copy(shareUrl)));
     main.append(top);
 
     if (summary) {
@@ -390,8 +494,8 @@ export function mountGallery(container, controls) {
     const tabs = el("div", "tabs",
       link("预览", routeParams, "tab" + (source ? "" : " active")),
       link("源码", { ...routeParams, view: "source" }, "tab" + (source ? " active" : "")));
-    const info = source ? component.path + " / " + component.id : component.width ?
-      dimensions(component.width, component.height) + (preview?.hasPortals ?
+    const info = source ? component.path + " / " + component.id : size ?
+      size + (preview?.hasPortals ?
         " · 可见范围 " + dimensions(preview.width, preview.height) : "") : "";
     const tools = el("div", "preview-tools", el("span", "muted", info));
     main.append(el("div", "toolbar", tabs, tools));
@@ -420,26 +524,26 @@ export function mountGallery(container, controls) {
   function renderMain() {
     main.replaceChildren();
     const params = tab();
-    if (controls && projectName === undefined) {
-      notice("打开项目目录", "选择存放 .lloom 文件的项目根目录。", button("打开目录", controls.onOpen), "folder");
-    } else if (loading) {
-      notice("正在扫描组件…", "", undefined, "refresh");
+    if (message) {
+      notice(message.title, message.detail, message.action, message.icon);
     } else if (params.has("diagnostics") || (!catalog.components.length && catalog.diagnostics.length)) {
-      main.append(el("h1", "", "扫描诊断"), el("p", "muted", catalog.diagnostics.length + " 条诊断"));
+      main.append(el("h1", "", diagnosticsLabel), el("p", "muted", catalog.diagnostics.length + " 条诊断"));
       for (const diagnostic of catalog.diagnostics) main.append(el("article", "diagnostic",
         el("h2", "", diagnostic.path + (diagnostic.line ? " / 第 " + diagnostic.line + " 行" : "")),
         el("p", "", diagnostic.message)));
     } else {
       const component = selectedComponent();
       if (component) renderComponent(component, params);
-      else if (!catalog.components.length) notice("画廊里还没有组件", "在要展示的组件声明前加上 @gallery。",
-        controls && button("重新扫描", controls.onRescan));
+      else if (!catalog.components.length) notice(emptyMessage?.title ?? "画廊里还没有组件",
+        emptyMessage?.detail, emptyMessage?.action, emptyMessage?.icon);
       else if (params.has("region")) notice("未找到组件", "", link("全部组件", {}, "control"));
       else renderListing(params);
     }
   }
 
   function navigate() {
+    if (currentHash === "#") brand.setAttribute("aria-current", "page");
+    else brand.removeAttribute("aria-current");
     const component = selectedComponent();
     if (component) {
       expanded.add(href(route(component)));
@@ -449,50 +553,45 @@ export function mountGallery(container, controls) {
     renderMain();
   }
 
-  window.addEventListener("hashchange", () => {
-    navigate();
-    if (window.matchMedia("(max-width: 760px)").matches) main.scrollIntoView();
-    else window.scrollTo(0, 0);
-  });
+  bindLink(brand, "#");
   search.addEventListener("input", renderNav);
-  if (controls) {
-    status.textContent = "未打开项目";
-    rescan.hidden = true;
-    navigate();
-  }
+  const unsubscribe = navigation?.subscribe(() => {
+    const next = navigation.read() || "#";
+    if (next !== currentHash) {
+      currentHash = next;
+      navigate();
+    }
+    navigation.scroll?.(main);
+  });
+  navigate();
+
   return {
-    loading(name, reset) {
-      loading = true;
-      projectName = name;
-      status.textContent = name;
-      status.title = name;
-      status.classList.remove("scanned");
-      if (rescan) {
-        rescan.hidden = false;
-        rescan.disabled = true;
-      }
+    showMessage(next, reset = false) {
+      message = next;
       if (reset) {
         search.value = "";
         folded.clear();
         expanded.clear();
-        history.replaceState(null, "", location.pathname + location.search);
+        currentHash = "#";
+        navigation?.go("#", true);
       }
       navigate();
     },
-    update(result) {
+    update(result, { resetMissingSelection = false } = {}) {
       catalog = result;
-      loading = false;
+      message = undefined;
       groups = tree(catalog.components);
-      if (controls && tab().has("region") && !selectedComponent())
-        history.replaceState(null, "", location.pathname + location.search);
-      if (rescan) rescan.disabled = false;
-      if (controls) {
-        const count = " · " + catalog.components.length + " 个组件";
-        status.replaceChildren(projectName, el("span", "sr-only", count));
-        status.title = projectName + count;
-        status.classList.add("scanned");
+      if (resetMissingSelection && tab().has("region") && !selectedComponent()) {
+        currentHash = "#";
+        navigation?.go("#", true);
       }
       navigate();
+    },
+    destroy() {
+      destroyed = true;
+      unsubscribe?.();
+      clearTimeout(toastTimer);
+      root.remove();
     },
   };
 }

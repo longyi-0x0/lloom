@@ -1,6 +1,6 @@
-# Lloom
+# lloom
 
-Lloom 用 UTF-8 文本定义可复用的 Region、图层和局部状态，提供设计语言与核心模型、原生 SVG 渲染器、命令行、MCP 服务、浏览器编辑器和组件画廊。设计文档的扩展名为 `.lloom`。
+lloom 用 UTF-8 文本定义可复用的 Region、图层和局部状态，提供设计语言与核心模型、原生 SVG 渲染器、命令行、MCP 服务、浏览器编辑器和组件画廊。设计文档的扩展名为 `.lloom`。
 
 ## 快速开始
 
@@ -9,12 +9,12 @@ Lloom 用 UTF-8 文本定义可复用的 Region、图层和局部状态，提供
 ```sh
 pnpm install --frozen-lockfile
 pnpm test
-node packages/cli/cli.cjs check examples/02-buttons.lloom
-node packages/cli/cli.cjs outline examples/02-buttons.lloom
-node packages/cli/cli.cjs render examples/02-buttons.lloom > buttons.svg
+node apps/cli/cli.cjs check examples/02-buttons.lloom
+node apps/cli/cli.cjs outline examples/02-buttons.lloom
+node apps/cli/cli.cjs render examples/02-buttons.lloom > buttons.svg
 ```
 
-生成局部补丁提案等更多命令见 [CLI 文档](packages/cli/README.md)。
+生成局部补丁提案等更多命令见 [CLI 文档](apps/cli/README.md)。
 
 ## 在浏览器预览
 
@@ -29,17 +29,21 @@ node packages/cli/cli.cjs render examples/02-buttons.lloom > buttons.svg
 
 - [核心语法](docs/syntax/README.md)：Region、图层与状态、注解、Token、具名导入、图元、文本框和 Portal。
 - [注解与应用约定](docs/annotations.md)：内建应用注解（`@page`、`@device`、`@entry`、`@gallery`）及自定义扩展说明。
-- [示例目录](examples/README.md)：可直接渲染的 6 组单文件与多文件示例。
-- [Lloom 文档技能](skills/lloom-document/SKILL.md)：面向 AI Agent 的 DSL 编写、局部补丁与渲染验收指南。
+- 可直接渲染的单文件与多文件示例见[示例目录](examples/README.md)。
+- [lloom 文档技能](skills/lloom-document/SKILL.md)：面向 AI Agent 的 DSL 编写、局部补丁与渲染验收指南。
 
-### 架构与开发包
+### 应用与开发包
 
-- [架构与开发指南](docs/architecture.md)：工作区职责、包依赖关系、构建测试与 npm 发布流程。
+- 工作区职责、依赖关系、构建与发布流程见[架构与开发指南](docs/architecture.md)。
+- 在浏览器打开和编辑本地文档见 [Design App](apps/design/README.md)。
+- 扫描本地项目或导出离线画廊见 [Gallery App](apps/gallery/README.md)。
+- 在终端检查、查看大纲、渲染或生成补丁提案见 [CLI (`@lonyi/lloom-cli`)](apps/cli/README.md)。
+- 配置 STDIO 服务或调用局部编辑工具见 [MCP (`@lonyi/lloom-mcp`)](apps/mcp/README.md)。
+- 嵌入 Region、图层、状态与对象编辑器见 [Design UI (`@lonyi/lloom-design`)](packages/design-ui/README.md)。
+- 用宿主数据展示组件目录、预览、源码和诊断见 [Gallery UI (`@lonyi/lloom-gallery`)](packages/gallery-ui/README.md)。
 - [Core (`@lonyi/lloom-core`)](packages/core/README.md)：DSL 解析、文档模型、对象查询、页面索引与补丁提案。
 - [SVG Renderer (`@lonyi/lloom-renderer-svg`)](packages/renderer-svg/README.md)：原生 SVG 合成、分层视图与取景渲染。
-- [CLI (`@lonyi/lloom-cli`)](packages/cli/README.md)：终端检查、大纲、渲染与补丁提案命令。
 - [Extension API (`@lonyi/lloom-extension-api`)](packages/extension-api/README.md)：导入解析与 SVG 验证的宿主回调类型契约。
 - [Tools (`@lonyi/lloom-tools`)](packages/tools/README.md)：协议无关的工具定义、JSON Schema 与注册表。
-- [MCP (`@lonyi/lloom-mcp`)](packages/mcp/README.md)：stdio MCP 服务端与局部编辑工作流。
 
 本仓库按 [MIT](LICENSE) 授权。

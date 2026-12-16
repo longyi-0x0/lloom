@@ -54,7 +54,7 @@ function object(properties: ObjectSchema["properties"], required: string[]): Obj
 
 const operationNames = ["update", "svg", "insert", "replace", "remove", "move", "state", "extract"];
 const index = { type: "integer", minimum: 0 };
-const source = { type: "string", description: "Lloom source" };
+const source = { type: "string", description: "lloom source" };
 
 function operation(op: string, properties: ObjectSchema["properties"] = {}, required: string[] = []) {
   return object({ op: { const: op }, target, ...properties }, ["op", "target", ...required]);
@@ -101,7 +101,7 @@ const outlineRow = object({
 export const toolDefinitions = {
   guide: {
     name: "lloom.guide",
-    description: "Start here when creating a .lloom file or learning the Lloom DSL. Returns a runnable starter, validation steps, and links to the GitHub repository, syntax reference and examples.",
+    description: "Start here when creating a .lloom file or learning the lloom DSL. Returns a runnable starter, validation steps, and links to the GitHub repository, syntax reference and examples.",
     annotations: localReadOnly,
     inputSchema: object({}, []),
     outputSchema: object({

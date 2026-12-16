@@ -2,13 +2,13 @@
   "name": "@lonyi/lloom-mcp",
   "version": "0.3.1",
   "mcpName": "io.github.longyi-0x0/lloom",
-  "description": "Lloom Model Context Protocol server",
+  "description": "lloom Model Context Protocol server",
   "license": "MIT",
   "type": "module",
   "repository": {
     "type": "git",
     "url": "https://github.com/longyi-0x0/lloom.git",
-    "directory": "packages/mcp"
+    "directory": "apps/mcp"
   },
   "dependencies": {
     "@lonyi/lloom-core": "workspace:*",

@@ -1,7 +1,7 @@
 {
-  "name": "@lonyi/lloom-gallery",
+  "name": "@lonyi/lloom-gallery-app",
   "version": "0.3.0",
-  "description": "Browse Lloom components and export a standalone gallery",
+  "description": "Browse lloom components and export a standalone gallery",
   "license": "MIT",
   "type": "module",
   "repository": {
@@ -11,10 +11,14 @@
   },
   "dependencies": {
     "@lonyi/lloom-core": "workspace:*",
-    "@lonyi/lloom-renderer-svg": "workspace:*"
+    "@lonyi/lloom-renderer-svg": "workspace:*",
+    "@lonyi/lloom-gallery": "workspace:*"
   },
   "devDependencies": {
     "esbuild": "0.25.12"
   },
-  "private": true
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/index.js src/design-preview.js --bundle --format=esm --target=es2024 --outdir=dist"
+  }
 }

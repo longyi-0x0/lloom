@@ -1,6 +1,6 @@
 # @lonyi/lloom-renderer-svg
 
-Lloom 的原生 SVG 渲染器，支持合成渲染、分层视图、状态对照以及裁剪取景。提供 ESM、CommonJS 与 TypeScript 声明。
+lloom 的原生 SVG 渲染器，支持合成渲染、分层视图、状态对照以及裁剪取景。提供 ESM、CommonJS 与 TypeScript 声明。
 
 ## 用法
 

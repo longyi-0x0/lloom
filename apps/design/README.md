@@ -1,26 +1,14 @@
-# Lloom Design
+# lloom Design
 
-Lloom 的浏览器设计编辑器与可嵌入 UI 组件。
+lloom 的独立浏览器编辑器负责选择与读取本地文件、管理未下载的修改和下载文档。Region、图层、状态和对象编辑由 [Design UI](../../packages/design-ui/README.md) 提供。
 
 从仓库根目录运行 `pnpm run build` 并启动静态服务器后（方式见[根 README](../../README.md#在浏览器预览)），打开 `/apps/design/`。可通过 `?document=design` 打开编辑器自身设计稿，或通过 `?document=gallery` 打开 [Gallery 设计稿](../gallery/README.md#设计稿)。
 
-## 嵌入编辑器
-
-```js
-import { LloomEditor } from "@lonyi/lloom-design";
-import "@lonyi/lloom-design/ui.css";
-
-const editor = new LloomEditor(container, source, {
-  onChange(nextSource) { source = nextSource; },
-  onError(error) { console.error(error); },
-});
-```
-
-为容器设置可用高度。编辑器提供 Region 导航、状态目录、合成和分层画布、状态和视图对照、对象编辑、引用图、子 Region 表单和源码编辑。宿主通过 `onChange` 接收完整 DSL 文本并管理文件读写。外部文件更新调用 `editor.setSource(source)`，卸载时调用 `editor.destroy()`。UI 样式允许宿主提供主题色。
+其他浏览器应用或插件可以直接使用 [Design UI 的公开入口](../../packages/design-ui/README.md)。
 
 ## 编辑器自身设计稿
 
-[docs/lloom.lloom](docs/lloom.lloom) 用 Lloom 的 Region、图层和状态描述编辑器本身。桌面设计采用 1200 × 744 的画布：浅紫色工作台承载浮动图层、属性面板和底部工具栏，深色的 `SamplePanel` 是为演示界面而简化的发布示例。
+[docs/lloom.lloom](docs/lloom.lloom) 用 lloom 的 Region、图层和状态描述编辑器本身。桌面设计采用 1200 × 744 的画布：浅紫色工作台承载浮动图层、属性面板和底部工具栏，深色的 `SamplePanel` 是为演示界面而简化的发布示例。
 
 页面目录、项目入口和设备版本的 `@page` / `@device` / `@entry` 写法见[注解与项目索引](../../docs/annotations.md)。
 
@@ -37,10 +25,6 @@ const editor = new LloomEditor(container, source, {
 打开 [Design 设计稿入口](index.html?document=design)，从画布侧边状态目录切换设计画面；点击「对照」可并列查看各状态，点击「编辑 Region」可修改设计稿中的对象。也可以用 CLI 验证并导出默认画面：
 
 ```sh
-node packages/cli/cli.cjs check apps/design/docs/lloom.lloom
-node packages/cli/cli.cjs render apps/design/docs/lloom.lloom > lloom.svg
+node apps/cli/cli.cjs check apps/design/docs/lloom.lloom
+node apps/cli/cli.cjs render apps/design/docs/lloom.lloom > lloom.svg
 ```
-
----
-
-共享 UI 经维护者授权按 MIT 发布。图层视图、引用图和对应样式来自 `longyi-0x0/frontend-components` 的 `e395ae93633551ca85ee8250a900e807e797892e`，原路径为 `components/fd-view/`。工具栏、表单和源码编辑界面来自 `longyi-0x0/obsidian` 的 `7253572c95b72a04f3c49dd38efc62106c67c2ca`，原路径为 `plugins/local-fd-view/`。

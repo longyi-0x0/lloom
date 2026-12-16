@@ -82,8 +82,8 @@ Page
 将第一个示例保存为 `select.lloom`。以下命令分别导出 240 × 176 的完整浮层和 240 × 40 的设计视口。
 
 ```sh
-node packages/cli/cli.cjs render select.lloom --state Expanded > expanded.svg
-node packages/cli/cli.cjs render select.lloom --state Expanded --viewport design > device.svg
+node apps/cli/cli.cjs render select.lloom --state Expanded > expanded.svg
+node apps/cli/cli.cjs render select.lloom --state Expanded --viewport design > device.svg
 ```
 
 SVG Renderer 的 JavaScript API 对应 `renderPlan(document, { state: "Expanded", viewport: "design" })`。省略 `viewport` 时按可见边界取景。通过 `states` 对照多个状态时，各预览使用同一取景范围。
