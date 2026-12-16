@@ -10,7 +10,7 @@
     "directory": "packages/core"
   },
   "dependencies": {
-    "@lonyi/lloom-extension-api": "0.3.0"
+    "@lonyi/lloom-extension-api": "workspace:*"
   },
   "exports": {
     ".": {
@@ -31,6 +31,6 @@
   "scripts": {
     "build": "node ../../scripts/build-package.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "prepack": "npm run build"
+    "prepack": "pnpm run build"
   }
 }

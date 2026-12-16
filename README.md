@@ -4,11 +4,11 @@ Lloom 用 UTF-8 文本定义可复用的 Region、图层和局部状态，提供
 
 ## 快速开始
 
-需要 Node.js 22 或更新版本。在仓库根目录执行以下命令安装依赖、测试并运行 CLI：
+需要 Node.js 22 或更新版本，以及 `package.json` 中 `packageManager` 指定的 pnpm 版本。若已安装 Corepack，可运行 `corepack enable` 启用 pnpm。在仓库根目录安装依赖、测试并运行 CLI：
 
 ```sh
-npm ci
-npm test
+pnpm install --frozen-lockfile
+pnpm test
 node packages/cli/cli.cjs check examples/02-buttons.rgw
 node packages/cli/cli.cjs outline examples/02-buttons.rgw
 node packages/cli/cli.cjs render examples/02-buttons.rgw > buttons.svg
@@ -18,7 +18,7 @@ node packages/cli/cli.cjs render examples/02-buttons.rgw > buttons.svg
 
 ## 在浏览器预览
 
-运行 `npm run build` 后，从仓库根目录启动静态服务器（例如 `python3 -m http.server 4173 --bind 127.0.0.1`）：
+运行 `pnpm run build` 后，从仓库根目录启动静态服务器（例如 `python3 -m http.server 4173 --bind 127.0.0.1`）：
 
 - **Design 编辑器**：打开 [apps/design/](http://127.0.0.1:4173/apps/design/)，支持打开本地文档、编辑与下载，也可通过 `?document=design` 查看[编辑器自身设计稿](http://127.0.0.1:4173/apps/design/?document=design)。详见 [Design 文档](apps/design/README.md)。
 - **Gallery 组件画廊**：打开 [apps/gallery/](http://127.0.0.1:4173/apps/gallery/)，扫描本地项目目录展示组件状态、源码与诊断，或导出离线 HTML。详见 [Gallery 文档](apps/gallery/README.md)。

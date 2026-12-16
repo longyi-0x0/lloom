@@ -4,7 +4,7 @@ Lloom 的 Model Context Protocol (MCP) 服务端，基于 `@lonyi/lloom-tools` �
 
 ## 启动本地服务
 
-在仓库根目录运行 `npm run build` 后，执行以下命令启动 stdio 服务（默认注册全部 8 项本地工具，调用名称带 `lloom.` 前缀）：
+在仓库根目录运行 `pnpm run build` 后，执行以下命令启动 stdio 服务（默认注册全部 8 项本地工具，调用名称带 `lloom.` 前缀）：
 
 ```sh
 node packages/mcp/server.mjs

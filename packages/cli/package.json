@@ -10,8 +10,8 @@
     "directory": "packages/cli"
   },
   "dependencies": {
-    "@lonyi/lloom-core": "0.3.0",
-    "@lonyi/lloom-renderer-svg": "0.3.0"
+    "@lonyi/lloom-core": "workspace:*",
+    "@lonyi/lloom-renderer-svg": "workspace:*"
   },
   "bin": {
     "lloom": "./cli.cjs"

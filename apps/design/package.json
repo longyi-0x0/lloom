@@ -10,8 +10,8 @@
     "directory": "apps/design"
   },
   "dependencies": {
-    "@lonyi/lloom-core": "0.3.0",
-    "@lonyi/lloom-renderer-svg": "0.3.0"
+    "@lonyi/lloom-core": "workspace:*",
+    "@lonyi/lloom-renderer-svg": "workspace:*"
   },
   "exports": {
     ".": {
@@ -33,6 +33,6 @@
   "scripts": {
     "build": "node ../../scripts/build-package.mjs --css",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "prepack": "npm run build"
+    "prepack": "pnpm run build"
   }
 }

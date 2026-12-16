@@ -2,7 +2,7 @@
 
 Lloom 的浏览器设计编辑器与可嵌入 UI 组件。
 
-从仓库根目录运行 `npm run build` 并启动静态服务器后（方式见[根 README](../../README.md#在浏览器预览)），打开 `/apps/design/`。可通过 `?document=design` 打开编辑器自身设计稿，或通过 `?document=gallery` 打开 [Gallery 设计稿](../gallery/README.md#设计稿)。
+从仓库根目录运行 `pnpm run build` 并启动静态服务器后（方式见[根 README](../../README.md#在浏览器预览)），打开 `/apps/design/`。可通过 `?document=design` 打开编辑器自身设计稿，或通过 `?document=gallery` 打开 [Gallery 设计稿](../gallery/README.md#设计稿)。
 
 ## 嵌入编辑器
 

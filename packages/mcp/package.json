@@ -10,9 +10,9 @@
     "directory": "packages/mcp"
   },
   "dependencies": {
-    "@lonyi/lloom-core": "0.3.0",
-    "@lonyi/lloom-renderer-svg": "0.3.0",
-    "@lonyi/lloom-tools": "0.3.0",
+    "@lonyi/lloom-core": "workspace:*",
+    "@lonyi/lloom-renderer-svg": "workspace:*",
+    "@lonyi/lloom-tools": "workspace:*",
     "@modelcontextprotocol/sdk": "1.32.2",
     "@resvg/resvg-js": "2.6.2"
   },
@@ -36,7 +36,7 @@
   "scripts": {
     "build": "node ../../scripts/build-package.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "prepack": "npm run build"
+    "prepack": "pnpm run build"
   },
   "bin": {
     "lloom-mcp": "./server.mjs"

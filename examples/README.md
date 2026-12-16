@@ -13,7 +13,7 @@
 
 ## 检查与渲染
 
-需要 Node.js 22 或更新版本。在仓库根目录运行 `npm ci` 和 `npm run build` 后，执行以下命令。将文件路径换成表中任一入口即可查看其他示例。
+需要 Node.js 22 或更新版本。在仓库根目录运行 `pnpm install --frozen-lockfile` 和 `pnpm run build` 后，执行以下命令。将文件路径换成表中任一入口即可查看其他示例。
 
 ```sh
 node packages/cli/cli.cjs check examples/02-buttons.rgw

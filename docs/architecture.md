@@ -51,11 +51,11 @@ graph TD
 
 ## 构建、测试与发布
 
-1. **安装依赖**：在仓库根目录运行 `npm ci`（需要 Node.js >= 22）。根 `workspaces` 已按构建依赖顺序排列。
+1. **安装依赖**：在仓库根目录运行 `pnpm install --frozen-lockfile`（需要 Node.js >= 22）。`pnpm-workspace.yaml` 定义工作区，内部依赖通过 `workspace:*` 连接。
 2. **构建与测试**：
-   - `npm run build`：构建全部工作区。
-   - `npm run typecheck`：构建并执行全部 TypeScript 检查。
-   - `npm test`：构建并运行 `test/*.test.cjs` 全部测试。
-3. **打包**：先在根目录完成 `npm run build`，再执行 `npm pack --workspace <包名>` 生成 npm 归档。
-4. **发布**：`main` 分支的变更会触发 GitHub Actions 验证。发布时需同步更新公共工作区版本、内部依赖版本及根锁文件，然后手动触发 [Publish to npm 工作流](https://github.com/longyi-0x0/lloom/actions/workflows/publish-npm.yml)（按依赖顺序发布未发布版本；`apps/gallery` 为私有工作区）。
+   - `pnpm run build`：按依赖顺序构建全部工作区。
+   - `pnpm run typecheck`：构建并执行全部 TypeScript 检查。
+   - `pnpm test`：构建并运行 `test/*.test.cjs` 全部测试。
+3. **打包**：先在根目录完成 `pnpm run build`，再执行 `pnpm --dir <工作区目录> pack` 生成 npm 归档。pnpm 会在归档中把 `workspace:*` 替换为本地依赖的具体版本。
+4. **发布**：`main` 分支的变更会触发 GitHub Actions 验证。更新公共工作区的版本后，手动触发 [Publish to npm 工作流](https://github.com/longyi-0x0/lloom/actions/workflows/publish-npm.yml)。pnpm 按依赖顺序发布尚未发布的版本，私有工作区 `apps/gallery` 会被跳过。
 5. **新包 Trusted Publishing**：新包首次发布需由拥有 npm scope 权限的维护者引导，随后在 npm 上为每个包配置 Trusted Publishing（GitHub 所有者 `longyi-0x0`、仓库 `lloom`、工作流 `publish-npm.yml`）。

@@ -2,25 +2,22 @@
   "name": "lloom",
   "private": true,
   "license": "MIT",
+  "packageManager": "pnpm@10.34.10",
   "engines": {
     "node": ">=22"
   },
-  "workspaces": [
-    "packages/extension-api",
-    "packages/core",
-    "packages/renderer-svg",
-    "packages/cli",
-    "packages/tools",
-    "packages/mcp",
-    "apps/design",
-    "apps/gallery"
-  ],
   "scripts": {
-    "build": "npm run build --workspaces --if-present",
-    "typecheck": "npm run build && npm run typecheck --workspaces --if-present",
-    "test": "npm run build && node --test test/*.test.cjs"
+    "build": "pnpm -r run build",
+    "typecheck": "pnpm run build && pnpm -r run typecheck",
+    "test": "pnpm run build && node --test test/*.test.cjs"
   },
   "devDependencies": {
+    "@lonyi/lloom-core": "workspace:*",
+    "@lonyi/lloom-design": "workspace:*",
+    "@lonyi/lloom-mcp": "workspace:*",
+    "@lonyi/lloom-renderer-svg": "workspace:*",
+    "@lonyi/lloom-tools": "workspace:*",
+    "@modelcontextprotocol/sdk": "1.32.2",
     "esbuild": "0.25.12",
     "typescript": "5.9.3"
   }
