@@ -1,0 +1,12 @@
+/// 日落明信片。先画天空，再用两条山脊遮住太阳下缘。
+@gallery("卡片")
+region Sunset "山间日落" (400, 264) {
+  layer Scene "风景" {
+    rect sky (0, 0, 400, 264) { fill: #ffdfbc }
+    circle sun (282, 100, 50) { fill: #ff754c }
+    path ridge "M0 144 L84 72 L188 154 L260 112 L320 142 L400 88 V264 H0 Z" { fill: #ae6564 }
+    path hill "M0 110 Q96 176 216 148 T400 152 V264 H0 Z" { fill: #233e46 }
+    text title (24, 214) "暮色山谷" { size: 26 weight: 700 color: #fff4de }
+    text edition (24, 240) "VALLEY AT DUSK    /    01" { size: 12 color: #ffdfbc }
+  }
+}

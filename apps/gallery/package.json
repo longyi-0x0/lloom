@@ -1,0 +1,17 @@
+{
+  "name": "@lonyi/lloom-gallery",
+  "version": "0.3.0",
+  "description": "Browse Lloom components and export a standalone gallery",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/longyi-0x0/lloom.git",
+    "directory": "apps/gallery"
+  },
+  "dependencies": {
+    "@lonyi/lloom-core": "0.3.0",
+    "@lonyi/lloom-renderer-svg": "0.3.0"
+  },
+  "private": true
+}

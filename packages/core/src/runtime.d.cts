@@ -1,0 +1,40 @@
+import type { SvgValidator } from "@lonyi/lloom-extension-api";
+import type {
+  Document, DocumentOptions, Element, Layer, ObjectDescription, PatchInput, PatchProposal,
+  Rectangle, Reference, Region, RegionInput, SourceRegion, Value,
+} from "./types.js";
+
+export function readDocument(source: string, regionId?: string, options?: DocumentOptions): Document;
+export function readDocuments(source: string, options?: DocumentOptions): Document[];
+export function readSourceRegions(source: string): SourceRegion[];
+export function writeDocument(document: RegionInput | Document | { regions: Region[] }): string;
+export function replaceRegion(source: string, definition: string): { id: string; after: string };
+export function isInstance(element: Pick<Element, "type">): boolean;
+export function mergeEditedVisible(document: Document, stateId: string | undefined, editedTopFirst: Layer[]): Document;
+export function scrubStates(states: Region["states"], layerIds: Set<string>): Region["states"];
+export function part(id: string): string;
+export function address(region: Region, layer?: Layer, element?: Element, index?: number): string;
+export function bounds(element: Element): Rectangle | undefined;
+export function locate(document: Document, target: string): {
+  r: Region; l?: Layer; e?: Element; node: Region | Layer | Element; list: (Region | Layer | Element)[]; index: number;
+};
+export function referenceMap(document: Document): {
+  definitions: { id: string; width: number; height: number; layers: number }[];
+  references: Reference[];
+};
+export function inspect(document: Document, target: string): Omit<ObjectDescription, "states"> & {
+  definitionReferences: number; sites: string[]; states?: Region["states"] | string[];
+  props?: Region["props"]; attrs?: Element["attrs"]; content?: Value; bounds?: Rectangle;
+  definition?: string; sharedBy?: number;
+};
+export function read(document: Document, options: { target: string; offset?: number }): {
+  target: string; source: string; nextOffset: number | null;
+};
+export function outline(document: Document, options: { target?: string; depth?: number }): ObjectDescription[];
+export function query(document: Document, options: {
+  target?: string; type?: string; name?: string; area?: Rectangle; state?: string;
+}): ObjectDescription[];
+export function check(document: Document, target?: string): { target: string; warning: string; box?: Rectangle }[];
+export function resolveStateLayers(region: Region, stateId?: string): Layer[] | null;
+export function revision(source: string): Promise<string>;
+export function proposePatch(input: PatchInput, validateSvg?: SvgValidator, documentOptions?: DocumentOptions): Promise<PatchProposal>;

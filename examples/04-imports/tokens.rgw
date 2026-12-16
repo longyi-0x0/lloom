@@ -1,0 +1,26 @@
+token Accent = #604bef
+
+token Color = {
+  Brand: {
+    Primary: Accent
+    Hover: #5140d8
+  }
+
+  Text: {
+    OnBrand: #ffffff
+    Muted: #737c96
+  }
+}
+
+token Size = {
+  Button: {
+    Width: 120
+    Height: 36
+  }
+  Radius: 8
+  Caption: 14
+}
+
+token Copy = {
+  Confirm: "确认"
+}

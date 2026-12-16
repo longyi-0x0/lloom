@@ -1,0 +1,43 @@
+# Lloom 示例
+
+按编号阅读，或在 [Gallery](../apps/gallery/README.md) 中选择整个 `examples/` 目录，一次查看六个示例。每个入口的 `@gallery` 用于[画廊分组](../docs/annotations.md#画廊注解)。
+
+| 入口 | 观察重点 | 动手试试 |
+| --- | --- | --- |
+| [01 山间日落](01-landscape.rgw) | [图元与绘制顺序](../docs/syntax/elements.md#图元和属性) | 把太阳移到两条山脊之后绘制，观察遮挡变化。 |
+| [02 按钮状态](02-buttons.rgw) | [参数、图层与状态](../docs/syntax/region.md) | 将取消按钮的状态改为 `Primary`，保留原来的文字。 |
+| [03 阅读卡片](03-reading-card.rgw) | [编组、内嵌 SVG 与文本框](../docs/syntax/elements.md) | 移动 `Book`，再把正文宽度从 336 改为 240，观察换行。 |
+| [04 共享设计变量](04-imports/actions.rgw) | [具名导入](../docs/syntax/file.md#跨文件引用)与 [Token](../docs/syntax/tokens.md) | 修改 `Accent`，观察哪个按钮覆盖了默认背景色。 |
+| [05 城市选择器](05-selector.rgw) | [普通图层与浮层](../docs/syntax/region.md#普通图层与浮层) | 比较收起、展开和负坐标提示三种状态的取景范围。 |
+| [06 单程行程](06-trip.rgw) | [跨容器定位与渲染](../docs/syntax/rendering.md) | 移除出发城市的 `state: "Expanded"`，观察页面可见高度的变化。 |
+
+## 检查与渲染
+
+需要 Node.js 22 或更新版本。在仓库根目录运行 `npm ci` 和 `npm run build` 后，执行以下命令。将文件路径换成表中任一入口即可查看其他示例。
+
+```sh
+node packages/cli/cli.cjs check examples/02-buttons.rgw
+node packages/cli/cli.cjs outline examples/02-buttons.rgw
+node packages/cli/cli.cjs render examples/02-buttons.rgw > buttons.svg
+node packages/cli/cli.cjs render examples/02-buttons.rgw --target Demo.Actions.submit > submit.svg
+```
+
+## 多文件示例
+
+示例 04 从 [tokens.rgw](04-imports/tokens.rgw) 声明颜色、尺寸和文字，在 [button.rgw](04-imports/button.rgw) 中设置组件默认值，再由 [actions.rgw](04-imports/actions.rgw) 放置两个按钮。纯 Token 文件没有画布入口，通过导入它的文件检查和渲染。
+
+示例 06 直接导入示例 05 的 `Select`。复制这两个示例时请保留相对路径。
+
+## 比较状态与视口
+
+```sh
+node packages/cli/cli.cjs render examples/05-selector.rgw --state Default > closed.svg
+node packages/cli/cli.cjs render examples/05-selector.rgw --state Expanded > open.svg
+node packages/cli/cli.cjs render examples/05-selector.rgw --state Hint > hint.svg
+node packages/cli/cli.cjs render examples/06-trip.rgw > trip.svg
+node packages/cli/cli.cjs render examples/06-trip.rgw --viewport design > cropped.svg
+```
+
+选择器收起时为 256 × 40，展开后为 256 × 168。提示框向左伸出 40、向上伸出 64，完整预览为 296 × 104。
+
+行程表单中，出发城市的菜单从 `(24, 132)` 开始，高 120。完整预览为 584 × 252。使用 `--viewport design` 时按 584 × 152 的原始画布裁剪，菜单只露出顶部 20 个单位。

@@ -1,0 +1,29 @@
+/// 未指定状态时只显示普通图层。两种浮层分别由 Expanded 和 Hint 选中。
+@gallery("控件")
+region Select "城市选择器" (256, 40) {
+  prop city = "杭州"
+  layer Trigger {
+    rect field (0.5, 0.5, 255, 39) { fill: #ffffff stroke: #b9c3db radius: 8 }
+    text value (14, 25) city { size: 15 color: #222943 }
+    path arrow "M226 17 L232 23 L238 17" { stroke: #545f7b strokeWidth: 2 fill: none }
+  }
+
+  // 菜单与选择框之间留出 8 个单位。
+  portal Menu (0, 48, 256, 120) {
+    rect surface (0.5, 0.5, 255, 119) { fill: #ffffff stroke: #b9c3db radius: 8 }
+    rect active (4, 4, 248, 36) { fill: #eeecff radius: 6 }
+    text current (14, 27) "杭州" { size: 15 color: #5542cb }
+    path tick "M226 22 L230 26 L238 17" { stroke: #5542cb strokeWidth: 2 fill: none }
+    text second (14, 66) "上海" { size: 15 color: #222943 }
+    text third (14, 104) "苏州" { size: 15 color: #222943 }
+  }
+
+  portal Tip (-40, -64, 184, 36) {
+    rect bubble (0, 0, 184, 36) { fill: #222943 radius: 8 }
+    text note (92, 23) "请选择一个出发城市" { align: center color: #ffffff size: 14 }
+  }
+
+  state Default { Trigger }
+  state Expanded { Trigger Menu }
+  state Hint { Trigger Tip }
+}

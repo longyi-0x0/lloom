@@ -1,0 +1,72 @@
+name: Verify Lloom and publish to npm
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-npm.yml'
+      - 'apps/**'
+      - 'packages/**'
+      - 'scripts/**'
+      - 'test/**'
+      - 'examples/**'
+      - 'LICENSE'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tsconfig.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-lloom-npm
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm test
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'longyi-0x0/lloom' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm run build
+      - name: Publish unpublished workspace versions in dependency order
+        shell: bash
+        run: |
+          for workspace in $(node -p 'require("./package.json").workspaces.filter(path => !require("./" + path + "/package.json").private).join(" ")'); do
+            spec=$(node -p '((pkg) => pkg.name + "@" + pkg.version)(require("./" + process.argv[1] + "/package.json"))' "$workspace")
+            if result=$(npm view "$spec" version --json --prefer-online); then
+              if [[ -n "$result" ]]; then
+                echo "$spec is already published."
+                continue
+              fi
+            elif ! node -e 'if (JSON.parse(process.argv[1]).error?.code !== "E404") process.exit(1)' "$result"; then
+              exit 1
+            fi
+            npm publish --workspace "$workspace" --access public
+          done

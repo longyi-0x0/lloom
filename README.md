@@ -1,1 +1,45 @@
-# lloom
+# Lloom
+
+Lloom 用 UTF-8 文本定义可复用的 Region、图层和局部状态，提供设计语言与核心模型、原生 SVG 渲染器、命令行、MCP 服务、浏览器编辑器和组件画廊。
+
+## 快速开始
+
+需要 Node.js 22 或更新版本。在仓库根目录执行以下命令安装依赖、测试并运行 CLI：
+
+```sh
+npm ci
+npm test
+node packages/cli/cli.cjs check examples/02-buttons.rgw
+node packages/cli/cli.cjs outline examples/02-buttons.rgw
+node packages/cli/cli.cjs render examples/02-buttons.rgw > buttons.svg
+```
+
+生成局部补丁提案等更多命令见 [CLI 文档](packages/cli/README.md)。
+
+## 在浏览器预览
+
+运行 `npm run build` 后，从仓库根目录启动静态服务器（例如 `python3 -m http.server 4173 --bind 127.0.0.1`）：
+
+- **Design 编辑器**：打开 [apps/design/](http://127.0.0.1:4173/apps/design/)，支持打开本地文档、编辑与下载，也可通过 `?document=design` 查看[编辑器自身设计稿](http://127.0.0.1:4173/apps/design/?document=design)。详见 [Design 文档](apps/design/README.md)。
+- **Gallery 组件画廊**：打开 [apps/gallery/](http://127.0.0.1:4173/apps/gallery/)，扫描本地项目目录展示组件状态、源码与诊断，或导出离线 HTML。详见 [Gallery 文档](apps/gallery/README.md)。
+
+## 文档导航
+
+### 语言与示例
+
+- [核心语法](docs/syntax/README.md)：Region、图层与状态、注解、Token、具名导入、图元、文本框和 Portal。
+- [注解与应用约定](docs/annotations.md)：内建应用注解（`@page`、`@device`、`@entry`、`@gallery`）及自定义扩展说明。
+- [示例目录](examples/README.md)：可直接渲染的 6 组单文件与多文件示例。
+- [Lloom 文档技能](skills/lloom-document/SKILL.md)：面向 AI Agent 的 DSL 编写、局部补丁与渲染验收指南。
+
+### 架构与开发包
+
+- [架构与开发指南](docs/architecture.md)：工作区职责、包依赖关系、构建测试与 npm 发布流程。
+- [Core (`@lonyi/lloom-core`)](packages/core/README.md)：DSL 解析、文档模型、对象查询、页面索引与补丁提案。
+- [SVG Renderer (`@lonyi/lloom-renderer-svg`)](packages/renderer-svg/README.md)：原生 SVG 合成、分层视图与取景渲染。
+- [CLI (`@lonyi/lloom-cli`)](packages/cli/README.md)：终端检查、大纲、渲染与补丁提案命令。
+- [Extension API (`@lonyi/lloom-extension-api`)](packages/extension-api/README.md)：导入解析与 SVG 验证的宿主回调类型契约。
+- [Tools (`@lonyi/lloom-tools`)](packages/tools/README.md)：协议无关的工具定义、JSON Schema 与注册表。
+- [MCP (`@lonyi/lloom-mcp`)](packages/mcp/README.md)：stdio MCP 服务端与局部编辑工作流。
+
+本仓库按 [MIT](LICENSE) 授权。

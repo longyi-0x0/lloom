@@ -1,0 +1,166 @@
+const { isInstance, walkElements, writeElement, writeRegion } = require("./document.cjs");
+const { resolveStateLayers } = require("./state.cjs");
+
+// Escape the delimiter even for quoted DSL identifiers containing periods.
+const part = (id) => encodeURIComponent(id).replaceAll(".", "%2E");
+const address = (r, l, e, i) =>
+  [part(r.id), l && part(l.id), e && (e.id ? part(e.id) : "@" + i)].filter(Boolean).join(".");
+function locate(doc, target) {
+  const parts = target.split(".");
+  if (parts.length > 3 || parts.some((p) => !p)) throw new Error("请使用定义路径 Region.Layer.Element");
+  if (parts[2]?.startsWith("@") && !/^@(0|[1-9]\d*)$/.test(parts[2]))
+    throw new Error("匿名元素需要从零开始的下标");
+  const [rid, lid, eid] = parts.map(decodeURIComponent);
+  const r = doc.regions.find((item) => item.id === rid);
+  const l = r?.layers.find((item) => item.id === lid);
+  const e = parts[2]?.startsWith("@")
+    ? l?.elements[Number(eid.slice(1))]
+    : eid && l?.elements.find((item) => item.id === eid);
+  if (e?.id && parts[2]?.startsWith("@")) throw new Error("命名元素请使用 " + address(r, l, e));
+  if (!r || (lid && !l) || (eid && !e)) throw new Error("未知对象 " + target);
+  const node = e || l || r;
+  const list = e ? l.elements : l ? r.layers : doc.regions;
+  return { r, l, e, node, list, index: list.indexOf(node) };
+}
+
+function bounds(e) {
+  if (!e.coords?.length) return;
+  const [x, y, w, h] = e.coords;
+  if (e.type === "circle") return [x - w, y - w, 2 * w, 2 * w];
+  if (e.type === "text" && e.coords.length === 2) return [x, y, 0, 0]; // baseline anchor only
+  return e.coords;
+}
+
+function intersects([x, y, w, h], [left, top, width, height]) {
+  return x <= left + width && left <= x + w && y <= top + height && top <= y + h;
+}
+
+// Read declaration sites once per definition, independent of active states and reuse.
+function referenceMap(doc) {
+  const definitions = doc.regions.map(({ id, width, height, layers }) => ({
+    id, width, height, layers: layers.length,
+  }));
+  const references = [];
+  for (const r of doc.regions) {
+    for (const l of r.layers) {
+      l.elements.forEach((e, i) => {
+        if (!isInstance(e)) return;
+        references.push({
+          from: r.id, to: e.type, layer: l.id, instance: e.id ?? "@" + i,
+          coords: e.coords, state: e.attrs.state, target: address(r, l, e, i),
+        });
+      });
+    }
+  }
+  return { definitions, references };
+}
+
+function describe(r, l, e, i) {
+  const target = address(r, l, e, i);
+  if (e) return { target, type: e.type, coords: e.coords, characters: e.source?.length };
+  if (l) return { target, name: l.name, elements: l.elements.length, ...(l.portal && { type: "portal", coords: l.portal }) };
+  return { target, ...(r.name && { name: r.name }), size: [r.width, r.height], layers: r.layers.length, states: r.states.map((s) => s.id) };
+}
+
+function inspect(doc, target) {
+  const { r, l, e, index } = locate(doc, target);
+  const { references } = referenceMap(doc);
+  const sites = references.filter(site => site.to === r.id).map(site => site.target);
+  return {
+    ...describe(r, l, e, index),
+    definitionReferences: sites.length,
+    sites: sites.slice(0, 32),
+    ...(e
+      ? {
+          attrs: e.attrs,
+          content: e.content,
+          bounds: bounds(e),
+          ...(isInstance(e) && { definition: part(e.type), sharedBy: references.filter(site => site.to === e.type).length }),
+        }
+      : l
+        ? { states: r.states.filter((s) => s.layers.includes(l.id)).map((s) => s.id) }
+        : { props: r.props, states: r.states }),
+  };
+}
+
+function read(doc, { target, offset = 0 }) {
+  const { r, l, e } = locate(doc, target);
+  const source = e ? writeElement(e) : l ? writeRegion({ ...r, layers: [l], states: [] }) : writeRegion(r);
+  let end = Math.min(offset + 4000, source.length);
+  if (/[\uDC00-\uDFFF]/.test(source.charAt(end))) end--;
+  return { target, source: source.slice(offset, end), nextOffset: end < source.length ? end : null };
+}
+
+function outline(doc, { target, depth = 1 }) {
+  const rows = [];
+  const expanded = new Map();
+  function visit(r, remaining, via) {
+    if (expanded.get(r) >= remaining) return;
+    expanded.set(r, remaining);
+    rows.push({ ...describe(r), via });
+    if (!remaining) return;
+    for (const l of r.layers) {
+      rows.push(describe(r, l));
+      l.elements.forEach((e, i) => {
+        if (!isInstance(e) && !e.id && remaining < 2) return;
+        const brief = describe(r, l, e, i);
+        rows.push(brief);
+        if (remaining > 1 && isInstance(e)) visit(locate(doc, part(e.type)).r, remaining - 1, brief.target);
+      });
+    }
+  }
+  if (target) visit(locate(doc, target).r, depth);
+  else for (const r of doc.regions) visit(r, depth);
+  return rows;
+}
+
+function query(doc, { target, type, name, area, state }) {
+  const rows = [];
+  const restrict = target && locate(doc, target);
+  for (const r of restrict ? [restrict.r] : doc.regions) {
+    if (state && !restrict && !r.states.some(s => s.id === state)) continue;
+    const layers = resolveStateLayers(r, state) ?? r.layers;
+    for (const l of layers) {
+      if (restrict?.l && l !== restrict.l) continue;
+      l.elements.forEach((e, i) => {
+        if (restrict?.e && restrict.e !== e) return;
+        if (type && e.type !== type) return;
+        if (name && ![e.id, e.type, e.content, l.name].some((s) => typeof s === "string" && s.includes(name)))
+          return;
+        if (area && (!bounds(e) || !intersects(bounds(e), area))) return;
+        rows.push(describe(r, l, e, i));
+      });
+    }
+  }
+  return rows;
+}
+
+function check(doc, target) {
+  const problems = [];
+  const byId = new Map(doc.regions.map((r) => [r.id, r]));
+  const used = new Set();
+  function mark(r) {
+    if (used.has(r)) return;
+    used.add(r);
+    for (const l of r.layers) for (const e of walkElements(l.elements)) if (isInstance(e)) mark(byId.get(e.type));
+  }
+  mark(doc.regions[0]);
+  for (const r of target ? [locate(doc, target).r] : doc.regions) {
+    if (!used.has(r)) problems.push({ target: part(r.id), warning: "入口未引用" });
+    for (const l of r.layers)
+      l.elements.forEach((e, i) => {
+        const box = bounds(e);
+        if (!box) return;
+        const [x, y, w, h] = box;
+        const path = address(r, l, e, i);
+        if (x < 0 || y < 0 || x + w > (l.portal?.[2] ?? r.width) || y + h > (l.portal?.[3] ?? r.height))
+          problems.push({ target: path, warning: "超出画布", box });
+        const child = byId.get(e.type);
+        if (child && Math.abs((w * child.height) / (h * child.width) - 1) > 0.001)
+          problems.push({ target: path, warning: "非等比缩放" });
+      });
+  }
+  return problems;
+}
+
+module.exports = { referenceMap, address, part, locate, bounds, inspect, read, outline, query, check };

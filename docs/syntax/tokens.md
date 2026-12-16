@@ -1,0 +1,128 @@
+# Token 语法
+
+核心和 CLI 已支持本页语法。基础写法见[核心语法](README.md)。
+
+`token` 声明文件级、只读的设计变量。用它记录多个组件共享的颜色、字号、间距和尺寸。需要让每个实例自行设置的值用 `prop`，其默认值可以来自 Token。
+
+## 声明与取值
+
+单个值直接用 `=` 声明。多个相关的值可以放进对象，成员用 `:` 赋值。用 `.` 沿层级读取叶子值。
+
+叶子可以是数字、颜色、字符串或指向其他叶子的引用。对象可以嵌套，成员之间使用空白或换行，无需逗号或分号。
+
+**tokens.rgw**
+
+```rgw
+token Accent = #604bef
+
+token Color = {
+  Brand: {
+    Primary: Accent
+    Hover: #5140d8
+  }
+
+  Text: {
+    OnBrand: #ffffff
+    Muted: #737c96
+  }
+}
+
+token Size = {
+  Button: {
+    Width: 120
+    Height: 36
+  }
+  Radius: 8
+  Caption: 14
+}
+
+token Copy = {
+  Confirm: "确认"
+}
+```
+
+### 路径与叶子值
+
+`Color.Brand.Primary` 先指向 `Accent`，最终得到 `#604bef`。修改 `Accent` 后，所有沿该路径引用它的默认值都会随之改变。`Color.Brand` 本身是分组，不能直接作为填充色。
+
+| 形式 | 示例 | 结果 |
+| --- | --- | --- |
+| 直接引用 | `Accent` | `#604bef` |
+| 嵌套路径 | `Size.Button.Width` | 数字 `120` |
+| 字符串引用 | `Copy.Confirm` | 文字「确认」 |
+| 带引号的路径 | `"Copy.Confirm"` | 原样显示「Copy.Confirm」 |
+
+### 引用解析与名称优先级
+
+按完整路径解析，不把未找到的路径静默当成文字。引用链必须终止于具体值。同名的局部参数优先于文件 Token。单段裸值兼容既有写法，例如 `none` 和 `center`。点路径和 Token 声明中的引用必须解析成功。
+
+## 在组件中使用
+
+允许在样式属性、文字内容、参数默认值、实例参数、坐标和尺寸中使用类型匹配的值。坐标与尺寸在解析后继续遵守现有数值约束。
+
+Token 在声明文件内共享。被导入的组件在原文件中解析自己的依赖，调用方只需导入自己直接使用的名称。
+
+下面使用[跨文件导入](file.md#跨文件引用)。`tokens.rgw` 可以只声明 Token，没有画布入口。`button.rgw` 中第一个 Region 仍是入口。
+
+### 设置组件默认值
+
+**button.rgw**
+
+```rgw
+import { Color, Size, Copy } from "./tokens.rgw"
+
+/// 用于确认、提交等主要操作。
+region Button "按钮" (Size.Button.Width, Size.Button.Height) {
+  prop label = Copy.Confirm
+  prop background = Color.Brand.Primary
+
+  layer Content {
+    rect surface (0, 0, Size.Button.Width, Size.Button.Height) {
+      fill: background
+      radius: Size.Radius
+    }
+    text caption (60, 23) label {
+      color: Color.Text.OnBrand
+      size: Size.Caption
+      align: center
+    }
+  }
+}
+```
+
+### 在实例中覆盖参数
+
+实例可以覆盖 `prop`，不能给 Token 或其某个成员重新赋值。
+
+**actions.rgw**
+
+```rgw
+import { Button } from "./button.rgw"
+import { Color } from "./tokens.rgw"
+
+region Actions (280, 68) {
+  layer Content {
+    Button confirm (12, 16, 120, 36)
+    Button submit (148, 16, 120, 36) {
+      label: "提交"
+      background: Color.Brand.Hover
+    }
+  }
+}
+```
+
+第一个按钮使用默认文字和主色。第二个按钮只覆盖自身的 `label` 和 `background`。两个实例仍共用同一份 Token 定义。`Color.Brand.Hover` 在此处只是颜色名，不会自动创建鼠标交互。
+
+## 首版语法限制
+
+首版不引入数组、函数、条件、算术表达式或对象展开。若多个文字属性归为 `Typography.Heading`，先逐项写 `size: Typography.Heading.Size` 和 `weight: Typography.Heading.Weight`。
+
+## 建议的错误提示
+
+| 写法 | 应说明的问题 |
+| --- | --- |
+| `fill: Color.Brand.Missing` | 在 `Color.Brand` 下找不到 `Missing` |
+| `fill: Color.Brand` | 引用指向分组，需要具体颜色 |
+| `radius: Copy.Confirm` | 需要数字，得到字符串 |
+| `token A = B` 与 `token B = A` | 循环引用，给出路径 `A → B → A` |
+| `token Size = { SM: 8 SM: 12 }` | 同一层级重复声明 `SM` |

@@ -1,0 +1,26 @@
+@gallery("控件")
+region Demo "按钮状态" (280, 68) {
+  layer Actions "操作区" {
+    Button cancel (12, 16, 120, 36) { label: "取消" state: "Secondary" }
+    Button submit (148, 16, 120, 36) { label: "提交" state: "Primary" }
+  }
+}
+
+region Button (120, 36) {
+  prop label = "确认"
+
+  layer Caption "文字" {
+    text caption (60, 23) label {
+      size: 14 weight: 600 align: center color: #ffffff
+    }
+  }
+  layer Brand "主色背景" {
+    rect surface (0, 0, 120, 36) { fill: #604bef radius: 8 }
+  }
+  layer Neutral "中性背景" {
+    rect surface (0, 0, 120, 36) { fill: #50576c radius: 8 }
+  }
+
+  state Primary "主要按钮" { Brand Caption }
+  state Secondary "次要按钮" { Neutral Caption }
+}

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lloom 编辑器</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./dist/ui.css">
+<style>
+  body {
+    margin: 0;
+    height: 100dvh;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    font: 13px/1.4 Inter, "Segoe UI", system-ui, sans-serif;
+    color: #241932;
+  }
+  body > header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    min-height: 64px;
+    box-sizing: border-box;
+    gap: 8px 12px;
+    padding: 11px 22px;
+    color: #241932;
+    background: #fdfcff;
+    border-bottom: 1px solid #e4deee;
+  }
+  .document-brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 17px;
+    font-weight: 750;
+    letter-spacing: -.025em;
+  }
+  .document-mark {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    color: #ffffff;
+    background: #5932cf;
+  }
+  .document-mark::before,
+  .document-mark::after {
+    grid-area: 1 / 1;
+    width: 12px;
+    height: 12px;
+    border: 1.5px solid currentColor;
+    border-radius: 2px;
+    transform: translateY(-2px) rotate(45deg) skew(-10deg, -10deg) scaleY(.8);
+    content: "";
+  }
+  .document-mark::after { transform: translateY(3px) rotate(45deg) skew(-10deg, -10deg) scaleY(.8); }
+  body > header button {
+    min-height: 35px;
+    border: 1px solid #e4deee;
+    border-radius: 7px;
+    background: #f6f2fb;
+    padding: 6px 14px;
+    color: #241932;
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  body > header button:hover { background: #eee8f7; }
+  body > header button:focus-visible { outline: 2px solid #5932cf; outline-offset: 2px; }
+  #filename {
+    margin: 0;
+    border-inline-start: 1px solid #e4deee;
+    padding-inline-start: 12px;
+    color: #695d78;
+    font: 12px/1.4 "IBM Plex Mono", Consolas, monospace;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: min(28vw, 400px);
+  }
+  #open { margin-inline-start: auto; }
+  #download { border-color: #241932; background: #241932; color: #ffffff; }
+  #download:hover { background: #453654; }
+  #dirty { color: #6d418b; font-size: 12px; }
+  #dirty:empty, #error:empty { display: none; }
+  #error:not(:empty) { flex-basis: 100%; color: #a42d43; }
+  @media (max-width: 620px) {
+    body > header { gap: 7px; padding: 7px 10px; }
+    body > header button { min-height: 44px; padding-inline: 8px; }
+    #filename { padding-inline-start: 7px; }
+    #dirty:not(:empty) { order: 1; flex-basis: 100%; }
+  }
+  @media (max-width: 460px) {
+    .document-brand { width: 32px; overflow: hidden; }
+    .document-mark { flex: 0 0 32px; }
+    #filename { max-width: 38vw; }
+  }
+</style>
+<script type="importmap">
+  {
+    "imports": {
+      "@lonyi/lloom-core": "../../packages/core/dist/index.js",
+      "@lonyi/lloom-renderer-svg": "../../packages/renderer-svg/dist/index.js"
+    }
+  }
+</script>
+<header>
+  <span class="document-brand"><span class="document-mark" aria-hidden="true"></span>Lloom</span>
+  <h1 id="filename">panel.rgw</h1>
+  <input type="file" accept=".fd,.rgw,text/plain" hidden>
+  <span id="dirty" role="status"></span>
+  <button type="button" id="open">打开…</button>
+  <button type="button" id="download">下载</button>
+  <span id="error" role="alert"></span>
+</header>
+<main></main>
+<script type="module">
+  import { LloomEditor } from "./dist/index.js";
+
+  const dirty = document.querySelector("#dirty");
+  const status = document.querySelector("#error");
+  const filename = document.querySelector("#filename");
+  const picker = document.querySelector("input");
+  const bundled = {
+    panel: new URL("../gallery/docs/panel.rgw", import.meta.url),
+    design: new URL("./docs/lloom.rgw", import.meta.url),
+    gallery: new URL("../gallery/docs/gallery.rgw", import.meta.url),
+  };
+  async function readBundled(url) {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("无法读取 " + url.pathname);
+    return response.text();
+  }
+  const documentKey = new URLSearchParams(location.search).get("document");
+  const initial = Object.hasOwn(bundled, documentKey) ? bundled[documentKey] : bundled.panel;
+  try {
+    const panelSource = await readBundled(bundled.panel);
+    const panelExample = { id: bundled.panel.href, source: panelSource };
+    let name = initial.pathname.split("/").at(-1);
+    let source = initial === bundled.panel ? panelSource : await readBundled(initial);
+    filename.textContent = filename.title = name;
+    let exported = source;
+    let openRequest = 0;
+    function updateFileStatus() {
+      dirty.textContent = source === exported ? "" : "有未下载的修改";
+    }
+    const options = {
+      documentOptions: {
+        get id() { return name === "gallery.rgw" ? bundled.gallery.href : name; },
+        resolveImport(specifier, importer) {
+          if (importer === bundled.gallery.href && new URL(specifier, importer).href === panelExample.id)
+            return panelExample;
+        },
+      },
+      onChange(next) {
+        source = next;
+        status.textContent = "";
+        updateFileStatus();
+      },
+      onError(error) { status.textContent = error.message; },
+    };
+    const main = document.querySelector("main");
+    let editor = new LloomEditor(main, source, options);
+
+    document.querySelector("#open").onclick = () => picker.click();
+    picker.onchange = async () => {
+      const [file] = picker.files;
+      if (!file) return;
+      picker.value = "";
+      const request = ++openRequest;
+      try {
+        const next = await file.text();
+        if (request !== openRequest) return;
+        if (source !== exported && !confirm("当前文档有未下载的修改。仍然打开新文档？")) return;
+        source = exported = next;
+        name = file.name;
+        filename.textContent = name;
+        filename.title = name;
+        status.textContent = "";
+        // A new file can import the previously selected Region. Start at its own entry.
+        editor.destroy();
+        editor = new LloomEditor(main, source, options);
+      } catch (error) {
+        if (request === openRequest) status.textContent = error.message;
+      } finally {
+        if (request === openRequest) updateFileStatus();
+      }
+    };
+    document.querySelector("#download").onclick = () => {
+      const url = URL.createObjectURL(new Blob([source], { type: "text/plain;charset=utf-8" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = name;
+      link.click();
+      exported = source;
+      updateFileStatus();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+  } catch (error) {
+    status.textContent = error.message;
+  }
+</script>
+</html>

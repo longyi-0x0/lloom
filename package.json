@@ -1,0 +1,27 @@
+{
+  "name": "lloom",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "packages/extension-api",
+    "packages/core",
+    "packages/renderer-svg",
+    "packages/cli",
+    "packages/tools",
+    "packages/mcp",
+    "apps/design",
+    "apps/gallery"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run build && npm run typecheck --workspaces --if-present",
+    "test": "npm run build && node --test test/*.test.cjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "typescript": "5.9.3"
+  }
+}

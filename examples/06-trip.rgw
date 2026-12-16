@@ -1,0 +1,14 @@
+import { Select } from "./05-selector.rgw"
+
+/// 两个实例共用选择器定义，只有出发城市展开菜单。
+@gallery("行程")
+region Trip "单程行程" (584, 152) {
+  layer Form "行程表单" {
+    rect card (0, 0, 584, 152) { fill: #f1f3fa radius: 16 }
+    text title (24, 36) "单程行程" { size: 20 weight: 700 color: #222943 }
+    text from (24, 72) "出发城市" { size: 13 color: #545f7b }
+    text to (304, 72) "到达城市" { size: 13 color: #545f7b }
+    Select origin (24, 84, 256, 40) { state: "Expanded" }
+    Select destination (304, 84, 256, 40) { city: "上海" }
+  }
+}

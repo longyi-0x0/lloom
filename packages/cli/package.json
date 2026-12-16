@@ -1,0 +1,29 @@
+{
+  "name": "@lonyi/lloom-cli",
+  "version": "0.3.0",
+  "description": "Lloom command-line interface",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/longyi-0x0/lloom.git",
+    "directory": "packages/cli"
+  },
+  "dependencies": {
+    "@lonyi/lloom-core": "0.3.0",
+    "@lonyi/lloom-renderer-svg": "0.3.0"
+  },
+  "bin": {
+    "lloom": "./cli.cjs"
+  },
+  "files": [
+    "cli.cjs",
+    "LICENSE"
+  ],
+  "scripts": {
+    "prepack": "node -e \"require('node:fs').copyFileSync('../../LICENSE', 'LICENSE')\""
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

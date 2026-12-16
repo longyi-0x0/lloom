@@ -1,0 +1,498 @@
+const icons = {
+  logo: '<path fill="#4933d3" d="m1 16 11-6 11 6-11 6z"/><path fill="#7864ff" d="m1 11 11-6 11 6-11 6z"/><path fill="#a99bff" d="m1 6 11-6 11 6-11 6z"/>',
+  search: '<circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 5 5"/>',
+  grid: '<path d="M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z"/>',
+  folder: '<path d="M3 6h7l3 3h8v10H3z"/>',
+  region: '<path d="m12 4 8 8-8 8-8-8z"/>',
+  state: '<path d="M6 4h12v16l-6-4-6 4z"/>',
+  chevron: '<path d="m9 6 6 6-6 6"/>',
+  warning: '<path d="m12 3 10 17H2zm0 6v5m0 2v1"/>',
+  refresh: '<path d="M20 10a8 8 0 1 0-1 7m1-13v6h-6"/>',
+  close: '<path d="m6 6 12 12M18 6 6 18"/>',
+};
+
+function el(tag, className, ...children) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  node.append(...children);
+  return node;
+}
+
+function icon(name) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  node.setAttribute("viewBox", "0 0 24 24");
+  node.setAttribute("aria-hidden", "true");
+  node.setAttribute("class", "icon icon-" + name);
+  node.innerHTML = icons[name];
+  return node;
+}
+
+const route = (component, state) => ({ file: component.path, region: component.id, ...(state && { state: state.id }) });
+const groupRoute = path => ({ group: JSON.stringify(path) });
+const href = params => "#" + new URLSearchParams(params);
+const groupKey = path => JSON.stringify(path);
+const dimensions = (w, h) => w + " × " + h;
+const rootLabel = "未分组";
+const emptyGroup = () => ({ groups: new Map(), entries: [] });
+
+function tree(components) {
+  const root = emptyGroup();
+  for (const component of components) {
+    let group = root;
+    for (const segment of component.group) {
+      if (!group.groups.has(segment)) group.groups.set(segment, emptyGroup());
+      group = group.groups.get(segment);
+    }
+    group.entries.push(component);
+  }
+  return root;
+}
+
+function button(label, action, className = "control") {
+  const node = el("button", className, label);
+  node.type = "button";
+  node.addEventListener("click", action);
+  return node;
+}
+
+function previewImage(preview, label) {
+  const img = el("img");
+  img.width = preview.width;
+  img.height = preview.height;
+  img.alt = label;
+  img.loading = "lazy";
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(preview.markup.toWellFormed());
+  return img;
+}
+
+function stage(preview, label, className = "") {
+  if (!preview) return el("div", "stage unavailable " + className, "无法预览");
+  return el("div", "stage " + className, previewImage(preview, label));
+}
+
+export function mountGallery(container, controls) {
+  const shell = el("div", "shell");
+  const status = el("div", "project-status");
+  status.setAttribute("aria-live", "polite");
+  const live = el("div", "sr-only");
+  live.setAttribute("role", "status");
+  const search = el("input");
+  search.type = "search";
+  search.placeholder = "搜索分组、组件或状态";
+  search.setAttribute("aria-label", search.placeholder);
+  const clear = button(icon("close"), () => {
+    search.value = "";
+    renderNav();
+    search.focus();
+  }, "clear");
+  clear.setAttribute("aria-label", "清除搜索");
+  clear.hidden = true;
+  const searchBox = el("div", "search", icon("search"), search, clear);
+  const brand = el("a", "brand", icon("logo"), el("strong", "", "Lloom"), el("span", "", "画廊"));
+  brand.href = "#";
+  const nav = el("nav", "catalog");
+  nav.setAttribute("aria-label", "组件目录");
+  const sidebar = el("aside", "sidebar", brand, searchBox, nav);
+  const main = el("main", "content");
+  const open = controls && button("打开目录", controls.onOpen);
+  const rescan = controls && button("重新扫描", controls.onRescan);
+  if (controls) sidebar.append(el("footer", "", status, el("div", "project-actions", open, rescan)));
+  shell.append(sidebar, main, live);
+  container.append(shell);
+
+  let catalog = { components: [], diagnostics: [] };
+  let groups = emptyGroup();
+  let loading = false;
+  let projectName;
+  const folded = new Set();
+  const expanded = new Set();
+  const tab = () => new URLSearchParams(location.hash.slice(1));
+  const selectedComponent = () => {
+    const params = tab();
+    return catalog.components.find(item => item.path === params.get("file") && item.id === params.get("region"));
+  };
+
+  function link(label, params, className, ...children) {
+    const node = el("a", className, label, ...children);
+    node.href = href(params);
+    if ((location.hash || "#") === node.getAttribute("href")) node.setAttribute("aria-current", "page");
+    return node;
+  }
+
+  function navLink(label, params, symbol, count, hint) {
+    const caption = el("span", "row-label", ...[label].flat());
+    if (hint) caption.append(el("span", "result-id", ...[hint].flat()));
+    const node = link("", params, "row-link", ...(symbol ? [icon(symbol)] : []), caption);
+    const current = tab();
+    current.delete("view");
+    if (href(current) === href(params)) node.setAttribute("aria-current", "page");
+    if (count) node.append(el("span", "count", String(count)));
+    return node;
+  }
+
+  function toggle(label, isOpen, action) {
+    const node = button(icon("chevron"), action, "toggle" + (isOpen ? " expanded" : ""));
+    node.setAttribute("aria-label", label);
+    node.setAttribute("aria-expanded", String(isOpen));
+    return node;
+  }
+
+  function groupRow(group, path) {
+    const name = path.at(-1) ?? rootLabel;
+    const key = groupKey(path);
+    const isOpen = !folded.has(key);
+    const item = el("div", "branch");
+    const disclosure = toggle(name, isOpen, () => {
+      if (isOpen) folded.add(key);
+      else folded.delete(key);
+      renderNav();
+    });
+    item.append(el("div", "row", disclosure,
+      navLink(name, groupRoute(path), path.length > 1 ? "folder" : undefined)));
+    if (isOpen) {
+      const children = el("div", "children");
+      for (const [segment, child] of group.groups) {
+        children.append(groupRow(child, [...path, segment]));
+      }
+      for (const component of group.entries) children.append(componentRow(component));
+      item.append(children);
+    }
+    return item;
+  }
+
+  function componentRow(component) {
+    const key = href(route(component));
+    const isOpen = expanded.has(key);
+    const item = el("div", "branch");
+    const disclosure = component.states.length ? toggle(component.name, isOpen, () => {
+      if (isOpen) expanded.delete(key);
+      else expanded.add(key);
+      renderNav();
+    }) : el("span", "toggle-spacer");
+    const anchor = navLink(component.name, route(component), "region", component.problem ? "!" : component.states.length);
+    item.append(el("div", "row", disclosure, anchor));
+    if (isOpen && component.states.length) item.append(el("div", "children states",
+      ...component.states.map(state => navLink(state.name, route(component, state), "state"))));
+    return item;
+  }
+
+  function searchResults(query) {
+    const results = [];
+    const pattern = new RegExp(query.replace(/[|\\{}()[\]^$+*?.]/g, "\\$&"), "iu");
+    const match = text => pattern.test(text);
+    const highlight = text => {
+      const hit = pattern.exec(text);
+      return hit ? [
+        text.slice(0, hit.index),
+        el("mark", "", hit[0]),
+        text.slice(hit.index + hit[0].length),
+      ] : text;
+    };
+    function findGroups(group, path = []) {
+      for (const [segment, child] of group.groups) {
+        const next = [...path, segment];
+        const label = next.join(" / ");
+        if (match(label)) results.push(navLink(highlight(label), groupRoute(next), "folder"));
+        findGroups(child, next);
+      }
+    }
+    findGroups(groups);
+    if (groups.entries.length && match(rootLabel)) results.push(navLink(highlight(rootLabel), groupRoute([]), "folder"));
+    const groupedHits = new Map();
+    for (const component of catalog.components) {
+      const hits = [];
+      if (match(component.name) || match(component.id)) hits.push(navLink(
+        highlight(component.name), route(component), "region", undefined,
+        component.name === component.id ? undefined : highlight(component.id),
+      ));
+      for (const state of component.states) {
+        if (match(state.name) || match(state.id)) hits.push(navLink(
+          highlight(state.name), route(component, state), "state", undefined,
+          !match(state.name) && state.name !== state.id ? highlight(state.id) : undefined,
+        ));
+      }
+      if (hits.length) {
+        const key = groupKey(component.group);
+        if (!groupedHits.has(key)) groupedHits.set(key, { path: component.group, hits: [] });
+        groupedHits.get(key).hits.push(...hits);
+      }
+    }
+    for (const { path, hits } of groupedHits.values()) {
+      const heading = el("p", "", path.join(" › ") || rootLabel, el("span", "count", String(hits.length)));
+      results.push(el("div", "search-group", heading, ...hits));
+    }
+    return results;
+  }
+
+  function renderNav() {
+    const focus = !nav.contains(document.activeElement) ? -1 :
+      [...nav.querySelectorAll("a,button")].indexOf(document.activeElement);
+    nav.replaceChildren();
+    const query = search.value.trim();
+    clear.hidden = !query;
+    const waitingForProject = controls && projectName === undefined;
+    search.disabled = loading || Boolean(waitingForProject);
+    nav.setAttribute("aria-busy", String(loading));
+    if (waitingForProject) return;
+    if (loading) {
+      nav.append(el("p", "nav-message", "正在扫描组件…"));
+      return;
+    }
+    if (query) {
+      const results = searchResults(query);
+      nav.append(...(results.length ? results : [
+        el("p", "nav-message", "没有找到“" + query + "”"),
+        el("p", "search-hint", "试试更短的关键词"),
+        button("清除搜索", () => clear.click(), "text-button"),
+      ]));
+    } else {
+      nav.append(navLink("全部组件", {}, "grid", catalog.components.length));
+      if (groups.entries.length) nav.append(groupRow({ ...groups, groups: new Map() }, []));
+      for (const [name, group] of groups.groups) nav.append(groupRow(group, [name]));
+    }
+    if (catalog.diagnostics.length)
+      nav.append(el("div", "diagnostics-link", navLink("扫描诊断", { diagnostics: "1" }, "warning", catalog.diagnostics.length)));
+    if (focus >= 0) nav.querySelectorAll("a,button")[focus]?.focus();
+  }
+
+  function galleryCard(component) {
+    const preview = component.states[0]?.preview ?? component.preview;
+    const card = link("", route(component), "card");
+    const thumb = preview && preview.width <= 32 && preview.height <= 32 ? "thumb thumb-icon" : "thumb";
+    card.append(stage(preview, component.name, thumb));
+    const meta = [component.width && dimensions(component.width, component.height),
+      component.states.length && component.states.length + " 个状态"].filter(Boolean).join(" · ");
+    card.append(el("strong", "", component.name), el("span", "muted", meta || component.id));
+    return card;
+  }
+
+  function breadcrumbs(path, component) {
+    const node = el("div", "breadcrumbs");
+    for (let i = 0; i < path.length; i++) {
+      if (i) node.append(" / ");
+      node.append(link(path[i], groupRoute(path.slice(0, i + 1)), ""));
+    }
+    if (component) {
+      if (path.length) node.append(" / ");
+      node.append(link(component.name, route(component), ""));
+    }
+    return node;
+  }
+
+  function notice(title, detail, action, symbol = "grid") {
+    main.append(el("div", "notice", icon(symbol), el("h1", "", title), el("p", "muted", detail),
+      ...(action ? [action] : [])));
+  }
+
+  function renderListing(params) {
+    let path;
+    if (params.has("group")) {
+      try { path = JSON.parse(params.get("group")); } catch { path = []; }
+      if (!Array.isArray(path) || path.some(item => typeof item !== "string")) path = [];
+    }
+    const cards = path ? catalog.components.filter(component =>
+      path.length ? path.every((part, index) => component.group[index] === part) : !component.group.length
+    ) : catalog.components;
+
+    if (path) {
+      main.append(el("header", "listing-header", el("h1", "", path.join(" / ") || rootLabel),
+        el("span", "muted", cards.length + " 个组件")));
+      if (cards.length) main.append(el("div", "cards", ...cards.map(galleryCard)));
+      else notice("此分组没有组件", "", link("全部组件", {}, "control"));
+      return;
+    }
+    for (const group of [[], ...[...groups.groups.keys()].map(name => [name])]) {
+      const items = group.length ? cards.filter(item => item.group[0] === group[0]) : groups.entries;
+      if (items.length) main.append(el("section", "collection",
+        el("h2", "", link(group[0] ?? rootLabel, groupRoute(group), "")),
+        el("div", "cards", ...items.map(galleryCard))));
+    }
+  }
+
+  async function copy(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      live.textContent = "已复制";
+      showToast("已复制");
+    } catch {
+      // Clipboard access can be unavailable when viewing an exported file.
+      const field = el("textarea", "clipboard");
+      field.value = text;
+      const dialog = el("dialog", "copy-dialog", el("p", "", "请手动复制选中的内容"), field);
+      dialog.append(button("关闭", () => dialog.close()));
+      dialog.addEventListener("close", () => dialog.remove());
+      document.body.append(dialog);
+      dialog.showModal();
+      field.select();
+    }
+  }
+
+  let toastTimer;
+  function showToast(message) {
+    const previous = shell.querySelector(".toast");
+    previous?.remove();
+    clearTimeout(toastTimer);
+    const toast = el("div", "toast", message);
+    shell.append(toast);
+    toastTimer = setTimeout(() => toast.remove(), 1800);
+  }
+
+  function sourceView(component, state) {
+    const code = el("pre", "source");
+    code.tabIndex = 0;
+    code.setAttribute("aria-label", component.path + " 源码");
+    component.source.split(/\r?\n/).forEach((text, index) => {
+      const line = component.line + index;
+      const highlighted = state && line >= state.firstLine && line <= state.lastLine;
+      const start = text.trimStart();
+      const color = start.startsWith("//") ? "comment" : start.startsWith("@") ? "annotation" :
+        start.startsWith("region ") ? "declaration" : "";
+      const number = el("span", "line-number", String(line));
+      number.setAttribute("aria-hidden", "true");
+      code.append(el("span", "source-line" + (highlighted ? " highlighted" : ""),
+        number, el("code", color, text)));
+    });
+    return code;
+  }
+
+  function renderComponent(component, params) {
+    const state = component.states.find(item => item.id === params.get("state"));
+    const source = params.get("view") === "source";
+    const title = state?.name ?? component.name;
+    const summary = !state && component.states.length && !component.problem;
+    const meta = state ? "" : component.id + (summary ? " · " + dimensions(component.width, component.height) : "");
+    const heading = el("div", "title-line", el("h1", "", title), el("span", "muted", meta));
+    const top = el("div", "detail-top",
+      el("div", "", breadcrumbs(component.group, state && component), heading),
+      button("复制链接", () => copy(location.href)));
+    main.append(top);
+
+    if (summary) {
+      if (component.description) main.append(el("p", "description", component.description));
+      const compare = component.states.some(item => item.comparison);
+      const list = el("div", compare ? "state-list compare" : "state-list");
+      for (const item of component.states) {
+        const label = el("h2", "", link(item.name, route(component, item), ""));
+        if (compare && item.preview) label.append(el("span", "muted", dimensions(item.preview.width, item.preview.height)));
+        const frame = link("", route(component, item), "state-frame");
+        frame.setAttribute("aria-label", "预览" + item.name);
+        frame.append(stage(item.comparison ?? item.preview, item.name));
+        list.append(el("section", "", label, frame));
+      }
+      main.append(list);
+      return;
+    }
+
+    const item = state ?? component;
+    const preview = item.preview;
+    const problem = item.problem ?? component.problem;
+    const routeParams = route(component, state);
+    const tabs = el("div", "tabs",
+      link("预览", routeParams, "tab" + (source ? "" : " active")),
+      link("源码", { ...routeParams, view: "source" }, "tab" + (source ? " active" : "")));
+    const info = source ? component.path + " / " + component.id : component.width ?
+      dimensions(component.width, component.height) + (preview?.hasPortals ?
+        " · 可见范围 " + dimensions(preview.width, preview.height) : "") : "";
+    const tools = el("div", "preview-tools", el("span", "muted", info));
+    main.append(el("div", "toolbar", tabs, tools));
+
+    if (source) {
+      tools.append(button("复制源码", () => copy(component.source)));
+      const code = sourceView(component, state);
+      main.append(code);
+      const first = code.querySelector(".highlighted");
+      if (first && first.getBoundingClientRect().bottom > code.getBoundingClientRect().bottom)
+        code.scrollTop = first.getBoundingClientRect().top - code.getBoundingClientRect().top - code.clientHeight / 2;
+    } else if (preview) {
+      const frame = stage(preview, title, "full-preview");
+      const scale = button("原始尺寸", () => {
+        const natural = frame.classList.toggle("natural");
+        scale.textContent = natural ? "适应画布" : "原始尺寸";
+      });
+      tools.append(scale);
+      main.append(frame);
+    } else {
+      notice("无法预览 " + title, problem ?? "", catalog.diagnostics.length ?
+        link("查看诊断", { diagnostics: "1" }, "control") : undefined, "warning");
+    }
+  }
+
+  function renderMain() {
+    main.replaceChildren();
+    const params = tab();
+    if (controls && projectName === undefined) {
+      notice("打开项目目录", "选择存放 .rgw 文件的项目根目录。", button("打开目录", controls.onOpen), "folder");
+    } else if (loading) {
+      notice("正在扫描组件…", "", undefined, "refresh");
+    } else if (params.has("diagnostics") || (!catalog.components.length && catalog.diagnostics.length)) {
+      main.append(el("h1", "", "扫描诊断"), el("p", "muted", catalog.diagnostics.length + " 条诊断"));
+      for (const diagnostic of catalog.diagnostics) main.append(el("article", "diagnostic",
+        el("h2", "", diagnostic.path + (diagnostic.line ? " / 第 " + diagnostic.line + " 行" : "")),
+        el("p", "", diagnostic.message)));
+    } else {
+      const component = selectedComponent();
+      if (component) renderComponent(component, params);
+      else if (!catalog.components.length) notice("画廊里还没有组件", "在要展示的组件声明前加上 @gallery。",
+        controls && button("重新扫描", controls.onRescan));
+      else if (params.has("region")) notice("未找到组件", "", link("全部组件", {}, "control"));
+      else renderListing(params);
+    }
+  }
+
+  function navigate() {
+    const component = selectedComponent();
+    if (component) {
+      expanded.add(href(route(component)));
+      for (let i = 0; i <= component.group.length; i++) folded.delete(groupKey(component.group.slice(0, i)));
+    }
+    renderNav();
+    renderMain();
+  }
+
+  window.addEventListener("hashchange", () => {
+    navigate();
+    if (window.matchMedia("(max-width: 760px)").matches) main.scrollIntoView();
+    else window.scrollTo(0, 0);
+  });
+  search.addEventListener("input", renderNav);
+  if (controls) {
+    status.textContent = "未打开项目";
+    rescan.hidden = true;
+    navigate();
+  }
+  return {
+    loading(name, reset) {
+      loading = true;
+      projectName = name;
+      status.textContent = name;
+      status.title = name;
+      status.classList.remove("scanned");
+      if (rescan) {
+        rescan.hidden = false;
+        rescan.disabled = true;
+      }
+      if (reset) {
+        search.value = "";
+        folded.clear();
+        expanded.clear();
+        history.replaceState(null, "", location.pathname + location.search);
+      }
+      navigate();
+    },
+    update(result) {
+      catalog = result;
+      loading = false;
+      groups = tree(catalog.components);
+      if (controls && tab().has("region") && !selectedComponent())
+        history.replaceState(null, "", location.pathname + location.search);
+      if (rescan) rescan.disabled = false;
+      if (controls) {
+        const count = " · " + catalog.components.length + " 个组件";
+        status.replaceChildren(projectName, el("span", "sr-only", count));
+        status.title = projectName + count;
+        status.classList.add("scanned");
+      }
+      navigate();
+    },
+  };
+}

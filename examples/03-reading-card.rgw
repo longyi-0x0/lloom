@@ -1,0 +1,22 @@
+/// 改动 Book 的坐标，可以同时移动封面图标和两行标题。
+@gallery("卡片")
+region ReadingCard "阅读卡片" (384, 220) {
+  layer Content {
+    rect paper (0, 0, 384, 220) { fill: #f6f4eb radius: 18 }
+    group Book (24, 24) {
+      rect tile (0, 0, 48, 48) { fill: #204d48 radius: 12 }
+      svg pages """<path d="M10 14 Q17 12 24 16 Q31 12 38 14 V34 Q31 32 24 36 Q17 32 10 34 Z M24 16 V36" fill="none" stroke="#fff5cf" stroke-width="2"/>"""
+      text title (64, 21) "山林笔记" { size: 20 weight: 700 color: #183934 }
+      text author (64, 44) "第三章  /  溪流" { size: 13 color: #54716b }
+    }
+
+    /* 文本框用左上角和宽高定位。减小宽度可观察换行。 */
+    text excerpt (24, 92, 336, 72) {
+      content: "沿着溪水往上走，石头渐渐变得圆润。林间的光落在水面上，又被细小的波纹打散。"
+      size: 15 lineHeight: 22 wrap: true color: #263f39
+    }
+    rect track (24, 184, 270, 6) { fill: #d7e0d6 radius: 3 }
+    rect progress (24, 184, 162, 6) { fill: #247769 radius: 3 }
+    text percent (360, 192) "60%" { align: end size: 14 weight: 600 color: #204d48 }
+  }
+}

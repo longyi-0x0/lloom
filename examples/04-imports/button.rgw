@@ -1,0 +1,19 @@
+import { Color, Size, Copy } from "./tokens.rgw"
+
+/// 用于确认、提交等主要操作。
+region Button "按钮" (Size.Button.Width, Size.Button.Height) {
+  prop label = Copy.Confirm
+  prop background = Color.Brand.Primary
+
+  layer Content {
+    rect surface (0, 0, Size.Button.Width, Size.Button.Height) {
+      fill: background
+      radius: Size.Radius
+    }
+    text caption (60, 23) label {
+      color: Color.Text.OnBrand
+      size: Size.Caption
+      align: center
+    }
+  }
+}

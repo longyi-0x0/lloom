@@ -1,0 +1,205 @@
+export interface ObjectSchema {
+  type: "object";
+  properties: Record<string, unknown>;
+  required?: string[];
+  additionalProperties?: boolean;
+}
+
+export interface ToolDefinition {
+  readonly name: string;
+  readonly description: string;
+  readonly inputSchema: ObjectSchema;
+  readonly outputSchema: ObjectSchema;
+  readonly annotations?: { readOnlyHint: boolean; destructiveHint?: boolean; openWorldHint: boolean };
+}
+
+export type ToolValue = string | number | boolean | null | ToolValue[] | ToolObject;
+export type ToolObject = { [key: string]: ToolValue };
+export type ToolHandler = (input: ToolObject) => ToolObject | Promise<ToolObject>;
+
+export class ToolRegistry {
+  private readonly tools = new Map<string, { definition: ToolDefinition; execute: ToolHandler }>();
+
+  register(definition: ToolDefinition, execute: ToolHandler): void {
+    if (this.tools.has(definition.name)) throw new Error("Tool already registered: " + definition.name);
+    this.tools.set(definition.name, { definition, execute });
+  }
+
+  get(name: string): ToolDefinition | undefined {
+    return this.tools.get(name)?.definition;
+  }
+
+  list(): ToolDefinition[] {
+    return Array.from(this.tools.values(), ({ definition }) => definition);
+  }
+
+  async invoke(name: string, input: ToolObject): Promise<ToolObject> {
+    const tool = this.tools.get(name);
+    if (!tool) throw new Error("Unknown tool: " + name);
+    return tool.execute(input);
+  }
+}
+
+const string = { type: "string" };
+const number = { type: "number" };
+const file = { type: "string", minLength: 1, description: "Local .rgw or .fd path. Use an absolute path when possible." };
+const target = { type: "string", minLength: 1, description: "Reuse the exact target from outline or query, e.g. Panel.Main.card. Anonymous elements use @index and can shift after edits." };
+const proposalId = { type: "string", minLength: 1, description: "Session-scoped ID returned by propose. Use instead of file when previewing." };
+const rectangle = { type: "array", items: number, minItems: 4, maxItems: 4 };
+
+function object(properties: ObjectSchema["properties"], required: string[]): ObjectSchema {
+  return { type: "object", properties, required, additionalProperties: false };
+}
+
+const operationNames = ["update", "svg", "insert", "replace", "remove", "move", "state", "extract"];
+const index = { type: "integer", minimum: 0 };
+const source = { type: "string", description: "Lloom source" };
+
+function operation(op: string, properties: ObjectSchema["properties"] = {}, required: string[] = []) {
+  return object({ op: { const: op }, target, ...properties }, ["op", "target", ...required]);
+}
+
+const operations = {
+  type: "array",
+  minItems: 1,
+  maxItems: 100,
+  description: "Operations run in order against the result of the preceding operation. Coordinates use design units.",
+  items: {
+    oneOf: [
+      operation("update", {
+        set: { type: "object", description: "Field names depend on the target type. Null removes an override.", additionalProperties: { type: ["string", "number", "null"] } },
+        dx: { ...number, description: "Horizontal displacement in design units" },
+        dy: { ...number, description: "Vertical displacement in design units" },
+      }),
+      operation("svg", { before: { ...string, description: "A unique exact match in the target SVG" }, text: string }, ["before", "text"]),
+      operation("insert", { source, index: { ...index, description: "Zero-based position. Omit to append." } }, ["source"]),
+      operation("replace", { source }, ["source"]),
+      operation("remove"),
+      operation("move", { to: target, index }, ["to"]),
+      operation("state", {
+        id: string, name: string, layers: { description: "Layer IDs in bottom-to-top order. Null deletes the state.", type: ["array", "null"], items: string },
+      }, ["id", "layers"]),
+      operation("extract", { start: index, count: { ...index, minimum: 1 }, name: string, id: string }, ["start", "count", "name", "id"]),
+    ],
+  },
+};
+
+const outlineRow = object({
+  target,
+  type: string,
+  coords: { type: "array", items: number },
+  characters: index,
+  name: string,
+  elements: index,
+  size: { type: "array", items: number, minItems: 2, maxItems: 2 },
+  layers: index,
+  states: { type: "array", items: string },
+  via: string,
+}, ["target"]);
+
+export const toolDefinitions = {
+  guide: {
+    name: "lloom.guide",
+    description: "Start here when creating a .rgw file or learning the Lloom DSL. Returns a runnable starter, validation steps, and links to the GitHub repository, syntax reference and examples.",
+    annotations: { readOnlyHint: true, openWorldHint: false },
+    inputSchema: object({}, []),
+    outputSchema: object({
+      repository: string,
+      syntax: string,
+      examples: string,
+      starterSource: { ...string, description: "Complete UTF-8 source for a minimal .rgw file" },
+      steps: { type: "array", items: string },
+    }, ["repository", "syntax", "examples", "starterSource", "steps"]),
+  },
+  check: {
+    name: "lloom.check",
+    description: "Check layout diagnostics for a file or an unsaved proposal. When given a target, check its containing Region.",
+    inputSchema: object({ file, proposalId, target }, []),
+    outputSchema: object({
+      revision: string,
+      rows: { type: "array", items: object({
+        target, warning: string, code: string, severity: { enum: ["warning"] }, box: rectangle,
+      }, ["target", "warning"]) },
+    }, ["revision", "rows"]),
+  },
+  outline: {
+    name: "lloom.outline",
+    description: "List Regions, layers and named elements. Reuse returned targets and revision for inspect and propose. A target selects its containing Region.",
+    inputSchema: object({ file, target, depth: { ...index, maximum: 5, description: "Default 1. Use 2 to include anonymous elements and expand instances." } }, ["file"]),
+    outputSchema: object({
+      revision: string,
+      rows: { type: "array", items: outlineRow },
+    }, ["revision", "rows"]),
+  },
+  inspect: {
+    name: "lloom.inspect",
+    description: "Read one object’s properties, content, bounds and references. Optionally read its DSL source in chunks.",
+    inputSchema: object({ file, target, sourceOffset: { ...index, description: "Omit for properties only. Start at 0 and repeat with nextOffset." } }, ["file", "target"]),
+    outputSchema: object({
+      revision: string,
+      object: { type: "object", required: ["target"], properties: { target } },
+      source: string,
+      nextOffset: { type: ["integer", "null"] },
+    }, ["revision", "object"]),
+  },
+  query: {
+    name: "lloom.query",
+    description: "Find elements including anonymous ones. Combine filters for scope, type, name, bounding area and state.",
+    inputSchema: object({
+      file, target, type: string, name: { ...string, description: "Case-sensitive substring of id, type, text content or layer name" },
+      area: { ...rectangle, description: "[x, y, width, height] in layer coordinates. Matches intersecting bounds." },
+      state: { ...string, description: "State ID. With a target, use a state of its containing Region." },
+    }, ["file"]),
+    outputSchema: object({ revision: string, rows: { type: "array", items: outlineRow } }, ["revision", "rows"]),
+  },
+  render: {
+    name: "lloom.render",
+    description: "Render a file or unsaved proposal. Compare selected or all states of one Region on a common frame. Choose png for a visual preview or svg for markup (default).",
+    inputSchema: object({
+      file, proposalId, target,
+      state: { ...string, description: "State ID for the selected Region. Do not combine with a layer or element target." },
+      states: {
+        description: "State IDs in comparison order, or all for declaration order. Use a Region target or omit it for the entry Region. Cannot be combined with state.",
+        oneOf: [
+          { type: "array", items: { type: "string", minLength: 1 }, minItems: 1, uniqueItems: true },
+          { const: "all" },
+        ],
+      },
+      offset: { ...index, description: "Comparison offset (default 0). To continue, pass nextOffset from the previous page with the same state selection." },
+      pageSize: { ...index, minimum: 1, maximum: 16, description: "States per comparison page (default 4)." },
+      viewport: { enum: ["visible", "design"], description: "Visible content bounds or the design viewport." }, format: { enum: ["svg", "png"] },
+    }, []),
+    outputSchema: object({
+      markup: string, width: number, height: number,
+      comparison: object({
+        target, total: index, offset: index, nextOffset: { type: ["integer", "null"] },
+        baseline: { ...string, description: "ID of the first state in the full selection" },
+        panels: { type: "array", items: object({
+          id: string, name: string,
+          layers: { type: "array", items: string, description: "Active layer IDs in bottom-to-top order" },
+          addedLayers: { type: "array", items: string },
+          removedLayers: { type: "array", items: string },
+          reordered: { type: "boolean", description: "Whether shared layers have a different relative order than the baseline" },
+        }, ["id", "name", "layers", "addedLayers", "removedLayers", "reordered"]) },
+      }, ["target", "total", "offset", "nextOffset", "baseline", "panels"]),
+    }, ["width", "height"]),
+  },
+  propose: {
+    name: "lloom.propose",
+    description: "Validate 1–100 ordered edits without writing the file. Use the revision and exact targets from outline, inspect or query. Preview the proposal with check or render.",
+    inputSchema: object({ file, baseRevision: string, operations, includeSource: { type: "boolean", description: "Return the complete proposed source when true." } }, ["file", "baseRevision", "operations"]),
+    outputSchema: object({
+      baseRevision: string,
+      proposalId,
+      after: string,
+      summary: { type: "array", items: object({ op: { enum: operationNames }, target }, ["op", "target"]) },
+    }, ["baseRevision", "summary"]),
+  },
+  apply: {
+    name: "lloom.apply",
+    annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
+    description: "Write an existing proposal to its original file after the user authorizes the edit. Rejects changed files or imports. A successful proposal can only be applied once.",
+    inputSchema: object({ proposalId }, ["proposalId"]),
+    outputSchema: object({ file, revision: string }, ["file", "revision"]),
+  },
+} satisfies Record<string, ToolDefinition>;

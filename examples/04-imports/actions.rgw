@@ -1,0 +1,13 @@
+import { Button } from "./button.rgw"
+import { Color } from "./tokens.rgw"
+
+@gallery("控件")
+region Actions "共享设计变量" (280, 68) {
+  layer Content {
+    Button confirm (12, 16, 120, 36)
+    Button submit (148, 16, 120, 36) {
+      label: "提交"
+      background: Color.Brand.Hover
+    }
+  }
+}

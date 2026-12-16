@@ -1,0 +1,123 @@
+@gallery
+region Panel "发布面板" (680, 456) {
+  layer Dashboard "发布面板" {
+    rect surface (12, 12, 656, 436) { fill: "#21182d" stroke: "#4e3d61" radius: 18 }
+    Header header (24, 24, 632, 56)
+    BuildTrend trend (24, 216, 632, 156) { state: "Full" }
+    Footer footer (24, 390, 632, 50) { state: "Full" }
+    Metric checks (24, 96, 200, 104) { label: "Checks passed" value: "24 / 24" detail: "All suites green" accent: "#d7f59d" }
+    Metric build (240, 96, 200, 104) { label: "Latest build" value: "3m 18s" detail: "42s faster than Monday" accent: "#c8b4ff" }
+    Metric reviews (456, 96, 200, 104) { label: "Approvals" value: "1 / 2" detail: "One review pending" accent: "#fac1a6" }
+  }
+  layer Background "画布背景" {
+    rect canvas (0, 0, 680, 456) { fill: "#2a2038" }
+  }
+  state Full "完整画面" { Background Dashboard }
+  state DashboardOnly "仅发布面板" { Dashboard }
+  state BackgroundOnly "仅背景" { Background }
+}
+
+@gallery
+region Header "面板标题" (632, 56) {
+  layer Content "标题与状态" {
+    rect headerSurface (0, 0, 632, 56) { fill: "#21182d" radius: 8 }
+    text title (0, 23) "Release dashboard" { size: 32 weight: 700 color: "#f7f0ff" }
+    text version (0, 49) "Lloom / v0.2.0" { size: 14 color: "#bcb0cc" }
+    Badge status (488, 9, 144, 32) { label: "Review pending" accent: "#fac1a6" tint: "#49333c" }
+  }
+}
+
+/// 展示最近七天的构建耗时。摘要隐藏日期标注。
+@gallery("数据展示/图表")
+region BuildTrend "构建趋势" (632, 156) {
+  layer ChartDetails "图表标注" {
+    text window (600, 29) "Last 7 days" { size: 12 align: "end" color: "#bcb0cc" }
+    text firstDay (32, 143) "Mon" { size: 12 color: "#bcb0cc" }
+    text lastDay (600, 143) "Sun" { size: 12 align: "end" color: "#bcb0cc" }
+  }
+  layer Chart "构建趋势" {
+    rect chartCard (0.5, 0.5, 631, 155) { fill: "#30243e" stroke: "#4e3d61" radius: 12 }
+    text chartTitle (20, 29) "Build time" { size: 17 weight: 700 color: "#f7f0ff" }
+    path @"guides" "M32 52 H600 M32 81 H600" { fill: "none" stroke: "#4c3a60" }
+    path @"area" "M32 61 C64 61 94 74 126 74 S188 68 220 68 S284 93 316 93 S380 82 412 82 S474 95 506 95 S568 106 600 106 V119 H32 Z" { fill: "#3d4839" }
+    path @"duration" "M32 61 C64 61 94 74 126 74 S188 68 220 68 S284 93 316 93 S380 82 412 82 S474 95 506 95 S568 106 600 106" { fill: "none" stroke: "#d7f59d" strokeWidth: 3 }
+    circle latest (600, 106, 5) { fill: "#d7f59d" stroke: "#30243e" strokeWidth: 2 }
+    path @"axis" "M32 119 H600" { fill: "none" stroke: "#4e3d61" }
+  }
+  state Full "完整趋势" { Chart ChartDetails }
+  state Summary "趋势摘要" { Chart }
+}
+
+@gallery
+region Footer "操作栏" (632, 50) {
+  layer Actions "操作按钮" {
+    Button cancel (440, 14, 90, 36) { label: "Cancel" state: "Secondary" }
+    Button save (542, 14, 90, 36) { label: "Save" state: "Primary" }
+  }
+  layer Destination "发布目标" {
+    rect footerSurface (0, 0, 632, 50) { fill: "#21182d" radius: 8 }
+    path @"footerRule" "M0 0.5 H632" { fill: "none" stroke: "#4e3d61" }
+    text destination (0, 37) "Destination: staging" { size: 14 color: "#bcb0cc" }
+  }
+  state Full "完整操作栏" { Destination Actions }
+  state ReadOnly "只读预览" { Destination }
+}
+
+@gallery("数据展示")
+region Metric "指标卡片" (200, 104) {
+  prop label = "Metric"
+  prop value = "0"
+  prop detail = "No data"
+  prop accent = "#d7f59d"
+  layer Content {
+    text name (16, 25) label { size: 13 color: "#bcb0cc" }
+    text result (16, 60) value { size: 28 weight: 700 color: "#f7f0ff" }
+    text note (16, 84) detail { size: 12 color: "#bcb0cc" }
+    Signal indicator (165, 11, 24, 24) { accent: accent }
+  }
+  layer Surface {
+    rect card (0, 0, 200, 104) { fill: "#30243e" stroke: "#4e3d61" radius: 12 }
+  }
+}
+
+@gallery("基础控件")
+region Badge "徽标" (144, 32) {
+  prop label = "Ready"
+  prop accent = "#d7f59d"
+  prop tint = "#3d4839"
+  layer Content {
+    Signal indicator (7, 4, 24, 24) { accent: accent }
+    text status (34, 21) label { size: 13 weight: 700 color: accent }
+  }
+  layer Surface {
+    rect pill (0, 0, 144, 32) { fill: tint radius: 16 }
+  }
+}
+
+@gallery("数据展示")
+region Signal (24, 24) {
+  prop accent = "#d7f59d"
+  layer Marker {
+    circle halo (12, 12, 10) { fill: accent opacity: 0.16 }
+    circle dot (12, 12, 4) { fill: accent }
+  }
+}
+
+@gallery("基础控件")
+region Button "按钮" (90, 36) {
+  prop label = "Button"
+  layer PrimaryLabel {
+    text caption (45, 23) label { size: 14 weight: 700 align: "center" color: "#30243e" }
+  }
+  layer PrimaryBase {
+    rect surface (0, 0, 90, 36) { fill: "#d7f59d" radius: 8 }
+  }
+  layer SecondaryLabel {
+    text caption (45, 23) label { size: 14 weight: 700 align: "center" color: "#f7f0ff" }
+  }
+  layer SecondaryBase {
+    rect surface (0.5, 0.5, 89, 35) { fill: "#30243e" stroke: "#665374" radius: 8 }
+  }
+  state Primary { PrimaryBase PrimaryLabel }
+  state Secondary { SecondaryBase SecondaryLabel }
+}

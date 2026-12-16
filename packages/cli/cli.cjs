@@ -1,0 +1,56 @@
+#!/usr/bin/env node
+const { readFileSync, realpathSync } = require("node:fs");
+const { dirname, resolve } = require("node:path");
+const { readFile } = require("node:fs/promises");
+const { parseArgs } = require("node:util");
+const { check, outline, proposePatch, readDocument, revision } = require("@lonyi/lloom-core");
+const { renderPlan } = require("@lonyi/lloom-renderer-svg");
+
+const usage = "Usage: lloom <check|outline|render|propose> <file> [--target path] [--state id] [--viewport visible|design] [--operations file]";
+
+async function run(args) {
+  const { values, positionals: [command, file, ...extra] } = parseArgs({
+    args,
+    allowPositionals: true,
+    options: {
+      help: { type: "boolean", short: "h" },
+      target: { type: "string" },
+      state: { type: "string" },
+      viewport: { type: "string" },
+      operations: { type: "string" },
+    },
+  });
+  if (values.help) return usage;
+  if (!["check", "outline", "render", "propose"].includes(command) || !file || extra.length) throw new Error(usage);
+  if (command !== "render" && (values.state !== undefined || values.viewport !== undefined))
+    throw new Error("--state 和 --viewport 仅用于 render");
+  const id = realpathSync(file);
+  const source = await readFile(id, "utf8");
+  const documentOptions = {
+    id,
+    resolveImport(specifier, importer) {
+      if (!/^\.\.?\//.test(specifier) || !specifier.endsWith(".rgw"))
+        throw new Error("导入需要 .rgw 相对路径 " + specifier);
+      const id = realpathSync(resolve(dirname(importer), specifier));
+      return { id, source: readFileSync(id, "utf8") };
+    },
+  };
+  if (command === "propose") {
+    if (!values.operations || values.target) throw new Error("propose requires --operations <file>");
+    const input = JSON.parse(await readFile(values.operations, "utf8"));
+    return JSON.stringify(await proposePatch({ ...input, source }, undefined, documentOptions), null, 2);
+  }
+  if (values.operations) throw new Error("--operations is only available for propose");
+  const document = readDocument(source, undefined, documentOptions);
+  const target = values.target;
+  if (command === "render") return renderPlan(document, { target, state: values.state, viewport: values.viewport }).markup;
+  const rows = command === "check" ? check(document, target) : outline(document, { target });
+  return JSON.stringify({ revision: await revision(source), rows }, null, 2);
+}
+
+run(process.argv.slice(2)).then(output => {
+  process.stdout.write(output + "\n");
+}).catch(error => {
+  process.stderr.write(error.message + "\n");
+  process.exitCode = 1;
+});

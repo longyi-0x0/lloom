@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lloom 组件画廊设计预览</title>
+<link rel="icon" href="data:,">
+<style>
+  body { margin: 0; background: #f3f5fc; color: #191d31; font: 14px/1.5 system-ui, sans-serif; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 12px 20px; background: white; }
+  h1 { margin: 0; font-size: 16px; }
+  select { font: inherit; max-width: 100%; }
+  main { margin: 16px auto; padding-inline: 12px; max-width: 1200px; }
+  img:not([hidden]) { display: block; width: 100%; height: auto; }
+  [role="alert"]:empty { display: none; }
+</style>
+<script type="importmap">
+  {
+    "imports": {
+      "@lonyi/lloom-core": "../../packages/core/dist/index.js",
+      "@lonyi/lloom-renderer-svg": "../../packages/renderer-svg/dist/index.js"
+    }
+  }
+</script>
+<header>
+  <h1>组件画廊设计预览</h1>
+  <label>状态 <select disabled></select></label>
+  <a href="../design/?document=gallery">在 Design 中编辑</a>
+</header>
+<main>
+  <p role="alert"></p>
+  <img hidden alt="">
+</main>
+<script type="module">
+  import { readDocument } from "@lonyi/lloom-core";
+  import { renderPlan } from "@lonyi/lloom-renderer-svg";
+
+  const stateList = document.querySelector("select");
+  const preview = document.querySelector("img");
+  const status = document.querySelector('[role="alert"]');
+  const designUrl = new URL("./docs/gallery.rgw", import.meta.url);
+  const panelUrl = new URL("./docs/panel.rgw", import.meta.url);
+
+  async function load(url) {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("无法读取 " + url.pathname);
+    return response.text();
+  }
+
+  try {
+    const [source, panelSource] = await Promise.all([load(designUrl), load(panelUrl)]);
+    const design = readDocument(source, undefined, {
+      id: designUrl.href,
+      resolveImport(specifier, importer) {
+        if (new URL(specifier, importer).href === panelUrl.href)
+          return { id: panelUrl.href, source: panelSource };
+      },
+    });
+    for (const state of design.states) stateList.add(new Option(state.name, state.id));
+    let previewUrl;
+    function render() {
+      const { markup, width, height } = renderPlan(design, { state: stateList.value });
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = URL.createObjectURL(new Blob([markup], { type: "image/svg+xml" }));
+      preview.alt = stateList.selectedOptions[0].text;
+      preview.width = width;
+      preview.height = height;
+      preview.src = previewUrl;
+      preview.hidden = false;
+    }
+    stateList.addEventListener("change", render);
+    render();
+    stateList.disabled = false;
+  } catch (error) {
+    status.textContent = error.message;
+  }
+</script>
+</html>

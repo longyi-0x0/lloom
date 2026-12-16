@@ -1,0 +1,452 @@
+region Lloom (1200, 744) {
+  layer Document "文件栏" {
+    DocumentBar file (0, 0, 1200, 64)
+  }
+  layer Overview "合成" {
+    OverviewWorkspace overview (0, 64, 1200, 680) { state: "Browsing" }
+  }
+  layer StateIndexOpen "状态目录展开" {
+    OverviewWorkspace overview (0, 64, 1200, 680) { state: "StateIndexOpen" }
+  }
+  layer PanelOnRight "图层面板靠右" {
+    OverviewWorkspace overview (0, 64, 1200, 680) { state: "RightPanel" }
+  }
+  layer Layers "分层" {
+    LayerWorkspace layers (0, 64, 1200, 680)
+  }
+  layer TiledStates "状态对照" {
+    TileWorkspace tiles (0, 64, 1200, 680) { state: "States" }
+  }
+  layer TiledViews "视图对照" {
+    TileWorkspace tiles (0, 64, 1200, 680) { state: "Views" }
+  }
+  layer Editing "编辑" {
+    EditWorkspace editing (0, 64, 1200, 680)
+  }
+  state Overview "合成 · 默认视角" { Overview Document }
+  state StatesOpen "合成 · 展开状态目录" { StateIndexOpen Document }
+  state PanelRight "合成 · 面板靠右" { PanelOnRight Document }
+  state Layers "分层 · 查看结构" { Layers Document }
+  state Tiles "对照 · 全部状态" { TiledStates Document }
+  state TilesByView "对照 · 全部视图" { TiledViews Document }
+  state Edit "编辑 · 选中对象" { Editing Document }
+}
+
+region DocumentBar (1200, 64) {
+  layer Controls "文件操作" {
+    rect brandTile (18, 15, 32, 32) { fill: #5932cf radius: 9 }
+    path mark "M23 28 L34 22 L45 28 L34 34 Z M23 34 L34 40 L45 34" {
+      fill: none stroke: #ffffff strokeWidth: 1.4
+    }
+    text product (59, 37) "Lloom" { size: 16 weight: 700 color: #241932 }
+    path separator "M174 21 V42" { fill: none stroke: #e4deee }
+    text filename (186, 36) "panel.rgw" { size: 13 color: #695d78 }
+    Button open (1002, 14, 84, 36) { label: "打开…" fillColor: #f6f2fb borderColor: #e4deee ink: #241932 }
+    Button download (1098, 14, 84, 36) { label: "下载" fillColor: #241932 borderColor: #241932 ink: #ffffff }
+  }
+  layer Surface "文件栏底色" {
+    rect bar (0, 0, 1200, 64) { fill: #fdfcff }
+  }
+}
+
+region OverviewWorkspace (1200, 680) {
+  layer StateList "状态选单" {
+    StateList menu (342, 267, 213, 170)
+  }
+  layer LeftPanel "图层面板靠左" {
+    ViewToolbar tools (0, 0, 1200, 62)
+    ViewerLayers layers (28, 78, 266, 536)
+    StateIndex states (306, 312, 30, 48)
+    text currentState (308, 108) "完整画面" { size: 16 weight: 700 color: #241932 }
+  }
+  layer RightPanel "图层面板靠右" {
+    ViewToolbar tools (0, 0, 1200, 62) { panelPosition: "面板靠右" }
+    ViewerLayers layers (834, 78, 266, 536)
+    StateIndex states (1110, 312, 30, 48)
+    text currentState (90, 108) "完整画面" { size: 16 weight: 700 color: #241932 }
+  }
+  layer Controls "查看控件" {
+    ViewRail views (1124, 78, 56, 91) { topFill: #5932cf topInk: #ffffff }
+    CanvasControls canvasControls (1124, 179, 56, 134) { state: "ZoomOnly" }
+    CanvasInfo info (1096, 618, 84, 34)
+  }
+  layer Artwork "发布面板合成" {
+    SamplePanel panel (368, 175, 680, 392) { state: "Full" }
+  }
+  layer ArtworkRight "面板靠右时的画布内容" {
+    SamplePanel panel (90, 175, 680, 392) { state: "Full" }
+  }
+  layer Surface "查看画布" {
+    Workbench canvas (0, 0, 1200, 680)
+  }
+  state Browsing "画布" { Surface Artwork Controls LeftPanel }
+  state StateIndexOpen "展开状态目录" { Surface Artwork Controls LeftPanel StateList }
+  state RightPanel "图层面板靠右" { Surface ArtworkRight Controls RightPanel }
+}
+
+region LayerWorkspace (1200, 680) {
+  layer Controls "分层控件" {
+    ViewToolbar tools (0, 0, 1200, 62)
+    StateIndex states (306, 312, 30, 48)
+    ViewerLayers layers (28, 78, 266, 536)
+    text currentState (308, 108) "完整画面" { size: 16 weight: 700 color: #241932 }
+    ViewRail views (1124, 78, 56, 91) { stackFill: #5932cf stackInk: #ffffff }
+    CanvasControls canvasControls (1124, 179, 56, 134) { state: "Orbit" }
+    CanvasInfo info (1096, 618, 84, 34)
+    path upperLeader "M558 241 H612" { fill: none stroke: #4b6a9a }
+    circle upperAnchor (612, 241, 3) { fill: #4b6a9a }
+    text upper (536, 246) "发布面板" { size: 14 align: end color: #241932 }
+    path lowerLeader "M872 475 H933" { fill: none stroke: #4b6a9a }
+    circle lowerAnchor (872, 475, 3) { fill: #4b6a9a }
+    text lower (955, 480) "画布背景" { size: 14 color: #241932 }
+  }
+  layer Content "发布面板层" {
+    SamplePanel panel (606, 156, 340, 196) { state: "ContentOnly" }
+  }
+  layer Canvas "画布背景层" {
+    SamplePanel backing (532, 327, 340, 196) { state: "BackgroundOnly" }
+  }
+  layer Surface "分层画布" {
+    Workbench canvas (0, 0, 1200, 680)
+    path depthGuides "M606 156 L532 327 M946 156 L872 327 M946 352 L872 523 M606 352 L532 523" {
+      fill: none stroke: #9db1cd
+    }
+  }
+}
+
+region TileWorkspace (1200, 680) {
+  layer StateTiles "按状态对照" {
+    ViewToolbar tools (0, 0, 1200, 62) { state: "RegionOnly" }
+    CompareAction exit (188, 13, 106, 36) { label: "退出对照" }
+    TileScope scope (146, 96, 144, 42) { statesFill: #eee9f8 statesInk: #5932cf }
+    TileCard full (34, 200, 352, 266) { label: "完整画面" }
+    TileCard content (396, 200, 352, 266) { label: "仅发布面板" }
+    TileCard background (758, 200, 352, 266) { label: "仅画布背景" }
+    SamplePanel fullPreview (40, 212, 340, 196) { state: "Full" }
+    SamplePanel contentPreview (402, 212, 340, 196) { state: "ContentOnly" }
+    SamplePanel backgroundPreview (764, 212, 340, 196) { state: "BackgroundOnly" }
+  }
+  layer ViewTiles "按视图对照" {
+    ViewToolbar tools (0, 0, 1200, 62) { state: "RegionOnly" }
+    CompareAction exit (188, 13, 106, 36) { label: "退出对照" }
+    StateIndex states (30, 94, 30, 48)
+    TileScope scope (146, 96, 144, 42) { viewsFill: #eee9f8 viewsInk: #5932cf }
+    text currentState (308, 122) "完整画面" { size: 14 weight: 650 color: #695d78 }
+    TileCard top (34, 200, 352, 266) { label: "合成" }
+    TileCard stack (396, 200, 352, 266) { label: "分层" }
+    TileCard layerView (758, 200, 352, 266) { label: "单层 · 发布面板" }
+    SamplePanel topPreview (40, 212, 340, 196) { state: "Full" }
+    StackTile stackPreview (408, 215, 328, 190)
+    SamplePanel layerPreview (764, 212, 340, 196) { state: "ContentOnly" }
+  }
+  layer Controls "对照控件" {
+    text heading (80, 122) "对照" { size: 20 weight: 700 color: #241932 }
+    CanvasControls canvasControls (1124, 78, 56, 134) { state: "ZoomOnly" }
+    CanvasInfo info (1096, 618, 84, 34)
+  }
+  layer Surface "对照画布" {
+    Workbench canvas (0, 0, 1200, 680)
+  }
+  state States "默认 · 全部状态" { Surface Controls StateTiles }
+  state Views "切换 · 全部视图" { Surface Controls ViewTiles }
+}
+
+region TileScope (144, 42) {
+  prop statesFill = #fdfcff
+  prop statesInk = #695d78
+  prop viewsFill = #fdfcff
+  prop viewsInk = #695d78
+  layer Scope "状态与视图切换" {
+    rect group (0.5, 0.5, 143, 41) { fill: #fdfcff stroke: #e4deee radius: 12 }
+    rect states (4, 4, 67, 34) { fill: statesFill radius: 9 }
+    rect views (73, 4, 67, 34) { fill: viewsFill radius: 9 }
+    text statesLabel (37, 26) "状态" { size: 13 weight: 700 align: middle color: statesInk }
+    text viewsLabel (107, 26) "视图" { size: 13 weight: 700 align: middle color: viewsInk }
+  }
+}
+
+region TileCard (352, 266) {
+  prop label = "完整画面"
+  layer Card "平铺卡片" {
+    rect card (0.5, 0.5, 351, 265) { fill: #fdfcff stroke: #e4deee radius: 18 }
+    rect well (6, 12, 340, 196) { fill: #eee9f5 radius: 12 }
+    text caption (20, 238) label { size: 16 weight: 700 color: #241932 }
+  }
+}
+
+region StackTile (328, 190) {
+  layer Content "多层缩略图" {
+    SamplePanel front (72, 8, 204, 117.6) { state: "ContentOnly" }
+  }
+  layer Canvas "下方背景缩略图" {
+    SamplePanel rear (52, 64, 204, 117.6) { state: "BackgroundOnly" }
+  }
+}
+
+region EditWorkspace (1200, 680) {
+  layer Toolbar "编辑工具" {
+    rect toolbar (0, 0, 1200, 62) { fill: #ffffff }
+    text back (34, 37) "‹ 返回查看" { size: 14 weight: 700 color: #5932cf }
+    text activeRegion (144, 37) "Panel" { size: 15 weight: 700 color: #241932 }
+    text undo (1106, 38) "↶" { size: 21 color: #241932 }
+    text redo (1152, 38) "↷" { size: 21 color: #695d78 }
+    EditRail tools (1124, 78, 56, 134)
+    CanvasControls canvasControls (1124, 222, 56, 134) { state: "ZoomOnly" }
+    CanvasInfo info (1096, 618, 84, 34) { scale: "90%" }
+  }
+  layer Sidebars "图层和属性" {
+    LayerTree tree (28, 78, 194, 368)
+    Properties properties (878, 78, 232, 340)
+  }
+  layer Selection "对象选框" {
+    rect outline (270.8, 299.2, 165.6, 79.2) { fill: none stroke: #5932cf strokeWidth: 2 }
+    rect resize (432.4, 374.4, 8, 8) { fill: #ffffff stroke: #5932cf strokeWidth: 1.5 }
+  }
+  layer Artwork "可编辑画板" {
+    SamplePanel panel (242, 184, 612, 352.8) { state: "Full" }
+  }
+  layer Surface "编辑画布" {
+    Workbench canvas (0, 0, 1200, 680)
+  }
+}
+
+region ViewToolbar (1200, 62) {
+  prop panelPosition = "面板靠左"
+
+  layer PanelPosition "图层面板位置" {
+    rect selector (307.5, 13.5, 109, 35) { fill: #ffffff stroke: #e4deee radius: 9 }
+    text position (320, 36) panelPosition { size: 13 color: #241932 }
+    path chevron "M397 28 L401 32 L405 28" { fill: none stroke: #695d78 strokeWidth: 1.5 }
+  }
+  layer Compare "进入对照" {
+    CompareAction compare (188, 13, 106, 36)
+  }
+  layer Controls "状态和视角" {
+    rect bar (0, 0, 1200, 62) { fill: #ffffff }
+    rect regionField (18, 13, 94, 36) { fill: #ffffff stroke: #e4deee radius: 7 }
+    text regionName (29, 36) "Panel" { size: 14 weight: 700 color: #241932 }
+    path regionChevron "M94 28 L98 32 L102 28" { fill: none stroke: #695d78 strokeWidth: 1.5 }
+    text dimensions (122, 35) "680 × 392" { size: 11 color: #695d78 }
+    text references (1022, 36) "引用关系" { size: 13 align: end color: #241932 }
+    rect editButton (1038, 13, 113, 36) { fill: #5932cf radius: 18 }
+    text edit (1094, 36) "编辑 Region" { size: 13 weight: 700 align: middle color: #ffffff }
+    text actions (1177, 36) "···" { size: 15 align: middle color: #241932 }
+  }
+  state RegionOnly "全部状态对照" { Controls }
+}
+
+region CompareAction (106, 36) {
+  prop label = "对照"
+  layer Controls "打开或退出对照" {
+    rect bar (0.5, 0.5, 105, 35) { fill: #f6f2fc stroke: #e4deee radius: 9 }
+    path icon "M13 12 H19 V24 H13 Z M22 12 H28 V24 H22 Z" { fill: none stroke: #5932cf strokeWidth: 1.4 }
+    text caption (37, 23) label { size: 13 weight: 650 color: #5932cf }
+  }
+}
+
+region ViewRail (56, 91) {
+  prop stackFill = #fdfcff
+  prop stackInk = #695d78
+  prop topFill = #fdfcff
+  prop topInk = #695d78
+  layer Controls "视角切换" {
+    RailButton top (5, 5, 46, 38) { label: "合成" fillColor: topFill ink: topInk }
+    RailButton stack (5, 48, 46, 38) { label: "分层" fillColor: stackFill ink: stackInk }
+  }
+  layer Surface "浮动栏底色" {
+    rect bar (0.5, 0.5, 55, 90) { fill: #fdfcff stroke: #e4deee radius: 21 }
+  }
+}
+
+region CanvasControls (56, 134) {
+  layer Zoom "放大与缩小" {
+    path zoomIn "M21 24 H35 M28 17 V31" { fill: none stroke: #241932 strokeWidth: 1.8 }
+    path zoomOut "M21 66 H35" { fill: none stroke: #241932 strokeWidth: 1.8 }
+  }
+  layer Reset "重置视角" {
+    path divider "M16 88 H40" { fill: none stroke: #e4deee }
+    path reset "M20 108 A8 8 0 1 1 21 115 M20 102 V108 H26" { fill: none stroke: #241932 strokeWidth: 1.8 }
+  }
+  layer OrbitSurface "缩放与重置底色" {
+    rect bar (0.5, 0.5, 55, 133) { fill: #fdfcff stroke: #e4deee radius: 21 }
+  }
+  layer ZoomSurface "缩放底色" {
+    rect bar (0.5, 0.5, 55, 90) { fill: #fdfcff stroke: #e4deee radius: 21 }
+  }
+  state ZoomOnly "缩放" { ZoomSurface Zoom }
+  state Orbit "缩放与重置" { OrbitSurface Zoom Reset }
+}
+
+region CanvasInfo (84, 34) {
+  prop scale = "100%"
+  layer Status "画布信息" {
+    rect surface (0.5, 0.5, 83, 33) { fill: #fdfcff stroke: #e4deee radius: 12 }
+    text zoom (70, 22) scale { size: 13 align: end color: #695d78 }
+  }
+}
+
+region EditRail (56, 134) {
+  layer Controls "画布工具" {
+    RailButton select (5, 5, 46, 38) { label: "选择" fillColor: #5932cf ink: #ffffff }
+    RailButton rectangle (5, 48, 46, 38) { label: "矩形" }
+    RailButton textTool (5, 91, 46, 38) { label: "文字" }
+  }
+  layer Surface "浮动栏底色" {
+    rect bar (0.5, 0.5, 55, 133) { fill: #fdfcff stroke: #e4deee radius: 21 }
+  }
+}
+
+region RailButton (46, 38) {
+  prop label = "多层"
+  prop fillColor = #fdfcff
+  prop ink = #695d78
+
+  layer Control "工具按钮" {
+    rect face (0, 0, 46, 38) { fill: fillColor radius: 16 }
+    text caption (23, 24) label { size: 13 weight: 650 align: middle color: ink }
+  }
+}
+
+region Workbench (1200, 680) {
+  layer Surface "工作台底色" {
+    rect page (0, 0, 1200, 680) { fill: #fdfcff }
+    rect surface (12, 57, 1176, 611) { fill: #eae3f7 stroke: #e4deee radius: 22 }
+  }
+}
+
+region StateIndex (30, 48) {
+  layer Entries "状态目录" {
+    path full "M2 10 H28" { fill: none stroke: #241932 strokeWidth: 2 }
+    path content "M2 24 H20" { fill: none stroke: #8a8095 strokeWidth: 1.5 }
+    path background "M2 38 H15" { fill: none stroke: #8a8095 strokeWidth: 1.5 }
+  }
+}
+
+region StateList (213, 170) {
+  layer Entries "状态列表" {
+    rect menu (0.5, 0.5, 212, 169) { fill: #fdfcff stroke: #d9cdee radius: 15 }
+    text heading (16, 29) "状态" { size: 13 weight: 700 color: #695d78 }
+    rect active (8, 41, 197, 34) { fill: #eee9f8 radius: 8 }
+    text full (16, 63) "完整画面" { size: 14 weight: 700 color: #5932cf }
+    path selected "M178 58 L183 63 L191 54" { fill: none stroke: #5932cf strokeWidth: 1.8 }
+    text content (16, 103) "仅发布面板" { size: 14 color: #241932 }
+    text background (16, 142) "仅画布背景" { size: 14 color: #241932 }
+  }
+}
+
+region ViewerLayers (266, 536) {
+  layer Controls "图层选择" {
+    text heading (18, 34) "图层" { size: 13 weight: 700 color: #241932 }
+    text add (242, 35) "＋" { size: 18 align: middle color: #5932cf }
+    rect active (10, 58, 245, 38) { fill: #eee9f8 stroke: #e4deee radius: 7 }
+    path activeMark "M20 73 L29 71 L33 78 L24 80 Z M24 82 L33 80" { fill: none stroke: #5932cf }
+    text content (44, 82) "发布面板" { size: 13 weight: 700 color: #5932cf }
+    path backgroundMark "M20 111 L29 109 L33 116 L24 118 Z M24 120 L33 118" { fill: none stroke: #695d78 }
+    text background (44, 120) "画布背景" { size: 13 color: #241932 }
+    path divider "M12 484 H254" { fill: none stroke: #e4deee }
+    text open (18, 515) "打开图层" { size: 13 color: #241932 }
+    text actions (242, 515) "···" { size: 15 align: middle color: #695d78 }
+  }
+  layer Surface "图层栏底色" {
+    rect surface (0.5, 0.5, 265, 535) { fill: #fdfcff stroke: #e4deee radius: 17 }
+  }
+}
+
+region LayerTree (194, 368) {
+  layer Content "图层和对象列表" {
+    text heading (26, 44) "图层" { size: 17 weight: 700 color: #241932 }
+    text contentLayer (26, 90) "⌄  发布面板" { size: 14 weight: 700 color: #241932 }
+    text trend (47, 124) "□  trend" { size: 14 color: #695d78 }
+    text reviews (47, 157) "◇  reviews" { size: 14 color: #695d78 }
+    text build (47, 190) "◇  build" { size: 14 color: #695d78 }
+    rect selected (10, 201, 174, 34) { fill: #eee9f8 radius: 10 }
+    text checks (47, 223) "◇  checks" { size: 14 weight: 700 color: #5932cf }
+    text headingObject (47, 256) "T   heading" { size: 14 color: #695d78 }
+    path divider "M26 276 H169" { fill: none stroke: #e4deee }
+    text backingLayer (26, 302) "⌄  画布背景" { size: 14 weight: 700 color: #241932 }
+    text canvas (47, 336) "□  canvas" { size: 14 color: #695d78 }
+  }
+  layer Surface "图层栏底色" {
+    rect surface (0.5, 0.5, 193, 367) { fill: #fdfcff stroke: #e4deee radius: 17 }
+  }
+}
+
+region Properties (232, 340) {
+  layer Content "实例属性" {
+    text heading (24, 44) "属性" { size: 17 weight: 700 color: #241932 }
+    text objectName (24, 90) "checks" { size: 20 weight: 700 color: #241932 }
+    text objectPath (24, 115) "Panel.Dashboard.checks" { size: 13 color: #695d78 }
+    path divider "M24 138 H216" { fill: none stroke: #e4deee }
+    text geometry (24, 168) "位置与尺寸" { size: 14 weight: 700 color: #241932 }
+    Coordinate x (24, 185, 90, 56) { label: "X" value: "32" }
+    Coordinate y (126, 185, 90, 56) { label: "Y" value: "128" }
+    Coordinate width (24, 257, 90, 56) { label: "宽度" value: "184" }
+    Coordinate height (126, 257, 90, 56) { label: "高度" value: "88" }
+  }
+  layer Surface "属性栏底色" {
+    rect surface (0.5, 0.5, 231, 339) { fill: #fdfcff stroke: #e4deee radius: 17 }
+  }
+}
+
+region Coordinate (90, 56) {
+  prop label = "X"
+  prop value = "0"
+
+  layer Field "坐标字段" {
+    text caption (0, 14) label { size: 13 color: #695d78 }
+    rect field (0.5, 21.5, 89, 34) { fill: #ffffff stroke: #e4deee radius: 6 }
+    text number (11, 43) value { size: 14 color: #241932 }
+  }
+}
+
+region Button (84, 36) {
+  prop label = "打开…"
+  prop fillColor = #ffffff
+  prop borderColor = #e4deee
+  prop ink = #241932
+
+  layer Control "按钮" {
+    rect face (0.5, 0.5, 83, 35) { fill: fillColor stroke: borderColor radius: 7 }
+    text caption (42, 23) label { size: 14 weight: 700 align: middle color: ink }
+  }
+}
+
+region SamplePanel (680, 392) {
+  layer Dashboard "发布面板" {
+    rect surface (12, 12, 656, 368) { fill: #21182d stroke: #4e3d61 radius: 16 }
+    text heading (32, 63) "发布面板" { size: 31 weight: 700 color: #f7f0ff }
+    text subtitle (33, 93) "Lloom / v0.2.0" { size: 15 color: #bcb0cc }
+    rect status (532, 43, 116, 32) { fill: #49333c radius: 16 }
+    circle pending (550, 59, 4) { fill: #fac1a6 }
+    text review (565, 64) "等待审核" { size: 14 weight: 700 color: #fac1a6 }
+    Metric checks (32, 128, 184, 88) { label: "通过检查" value: "24 / 24" tone: #d7f59d }
+    Metric build (248, 128, 184, 88) { label: "构建用时" value: "3m 18s" tone: #c8b4ff }
+    Metric reviews (464, 128, 184, 88) { label: "审核通过" value: "1 / 2" tone: #fac1a6 }
+    rect trend (32, 236, 616, 120) { fill: #30243e stroke: #4e3d61 radius: 10 }
+    text trendTitle (48, 265) "最近 7 天的构建用时" { size: 15 weight: 700 color: #f7f0ff }
+    path grid "M48 292 H632 M48 315 H632 M48 338 H632" { fill: none stroke: #4c3a60 }
+    path area "M48 295 L145 308 L243 300 L340 321 L437 309 L535 323 L632 330 V338 H48 Z" { fill: #3d4839 }
+    path data "M48 295 L145 308 L243 300 L340 321 L437 309 L535 323 L632 330" {
+      fill: none stroke: #d7f59d strokeWidth: 2.5
+    }
+    circle latest (632, 330, 4) { fill: #d7f59d }
+  }
+  layer Background "画布背景" {
+    rect canvas (0.5, 0.5, 679, 391) { fill: #2a2038 stroke: #4e3d61 radius: 20 }
+  }
+  state Full "完整画面" { Background Dashboard }
+  state ContentOnly "仅发布面板" { Dashboard }
+  state BackgroundOnly "仅画布背景" { Background }
+}
+
+region Metric (184, 88) {
+  prop label = "通过检查"
+  prop value = "24 / 24"
+  prop tone = #d7f59d
+
+  layer Content "指标卡" {
+    rect surface (0.5, 0.5, 183, 87) { fill: #30243e stroke: #4e3d61 radius: 10 }
+    text name (16, 30) label { size: 14 color: #bcb0cc }
+    text metric (16, 66) value { size: 28 weight: 700 color: tone }
+  }
+}

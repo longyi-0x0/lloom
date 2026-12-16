@@ -1,0 +1,720 @@
+import { Panel, Header, BuildTrend, Footer, Metric, Badge, Signal, Button } from "./panel.rgw"
+
+token Color = {
+  Accent: #604bef
+  Muted: #69728a
+  Heading: #191d31
+  Selected: #eae7ff
+  Stage: #f3f5fc
+}
+
+region Gallery (1200, 760) {
+  layer NavAll {
+    Catalog sidebar (0, 0, 280, 760) { state: "All" }
+  }
+  layer RootComponents {
+    Catalog sidebar (0, 0, 280, 760) { state: "Root" }
+    Browse content (280, 0, 920, 760) { state: "Root" }
+  }
+  layer NavData {
+    Catalog sidebar (0, 0, 280, 760) { state: "Data" }
+  }
+  layer NavFull {
+    Catalog sidebar (0, 0, 280, 760) { state: "Full" }
+  }
+  layer NavSummary {
+    Catalog sidebar (0, 0, 280, 760) { state: "Summary" }
+  }
+  layer NavTrend {
+    Catalog sidebar (0, 0, 280, 760) { state: "Trend" }
+  }
+  layer NavBasicGroup {
+    Catalog sidebar (0, 0, 280, 760) { state: "BasicGroup" }
+  }
+  layer NavResults {
+    Catalog sidebar (0, 0, 280, 760) { state: "Results" }
+  }
+  layer NavNoneFound {
+    Catalog sidebar (0, 0, 280, 760) { state: "NoneFound" }
+  }
+  layer NavLoading {
+    Catalog sidebar (0, 0, 280, 760) { state: "Loading" }
+  }
+  layer NavEmpty {
+    Catalog sidebar (0, 0, 280, 760) { state: "Empty" }
+  }
+  layer NavBroken {
+    Catalog sidebar (0, 0, 280, 760) { state: "Broken" }
+  }
+  layer NavIssues {
+    Catalog sidebar (0, 0, 280, 760) { state: "Issues" }
+  }
+  layer Overview {
+    Browse content (280, 0, 920, 760) { state: "All" }
+  }
+  layer Group {
+    Browse content (280, 0, 920, 760) { state: "Data" }
+  }
+  layer Preview {
+    RegionPage content (280, 0, 920, 760) { state: "Preview" }
+  }
+  layer Summary {
+    RegionPage content (280, 0, 920, 760) { state: "Summary" }
+  }
+  layer Component {
+    RegionPage content (280, 0, 920, 760) { state: "Component" }
+  }
+  layer SummarySource {
+    RegionPage content (280, 0, 920, 760) { state: "SummarySource" }
+  }
+  layer Source {
+    RegionPage content (280, 0, 920, 760) { state: "Source" }
+  }
+  layer BasicGroup {
+    Browse content (280, 0, 920, 760) { state: "BasicGroup" }
+  }
+  layer NavFolder {
+    Catalog sidebar (0, 0, 280, 760) { state: "Folder" }
+  }
+  layer NavCollapsed {
+    Catalog sidebar (0, 0, 280, 760) { state: "Collapsed" }
+  }
+  layer ChartsFolder {
+    Browse content (280, 0, 920, 760) { state: "Folder" }
+  }
+  layer Loading {
+    Notice content (280, 0, 920, 760) { state: "Loading" }
+  }
+  layer Empty {
+    Notice content (280, 0, 920, 760) { state: "Empty" }
+  }
+  layer Broken {
+    Notice content (280, 0, 920, 760) { state: "Broken" }
+  }
+  layer Diagnostics {
+    Notice content (280, 0, 920, 760) { state: "Issues" }
+  }
+  layer NavMetric {
+    Catalog sidebar (0, 0, 280, 760) { state: "Metric" }
+  }
+  layer NavSelect {
+    Catalog sidebar (0, 0, 280, 760) { state: "Select" }
+  }
+  layer NavClosed {
+    Catalog sidebar (0, 0, 280, 760) { state: "Closed" }
+  }
+  layer NavOpened {
+    Catalog sidebar (0, 0, 280, 760) { state: "Opened" }
+  }
+  layer Stateless {
+    RegionPage content (280, 0, 920, 760) { state: "Stateless" }
+  }
+  layer MetricSource {
+    RegionPage content (280, 0, 920, 760) { state: "MetricSource" }
+  }
+  layer PortalComparison {
+    RegionPage content (280, 0, 920, 760) { state: "PortalComparison" }
+  }
+  layer PortalClosed {
+    RegionPage content (280, 0, 920, 760) { state: "PortalClosed" }
+  }
+  layer PortalPreview {
+    RegionPage content (280, 0, 920, 760) { state: "PortalPreview" }
+  }
+  layer PortalSource {
+    RegionPage content (280, 0, 920, 760) { state: "PortalSource" }
+  }
+  layer LocalControls "本地项目与扫描操作" {
+    path divider "M20 690 H260" { stroke: #e2e5ef fill: none }
+    path refresh "M186 722 A6 6 0 1 0 185 727 M186 717 V722 H181" { stroke: Color.Accent strokeWidth: 1.5 fill: none }
+    text rescan (195, 729) "重新扫描" { size: 12 weight: 500 color: Color.Accent }
+    circle online (32, 724, 4) { fill: #20b48b }
+    text root (46, 729) "examples" { size: 13 color: #50576c }
+  }
+  state Overview "全部组件" { Overview NavAll LocalControls }
+  state StaticHTML "静态 HTML · 全部组件" { Overview NavAll }
+  state RootComponents "根目录组件" { RootComponents LocalControls }
+  state Group "分组 · 数据展示" { Group NavData LocalControls }
+  state Collapsed "收起子分组" { Group NavCollapsed LocalControls }
+  state Nested "子分组 · 图表" { ChartsFolder NavFolder LocalControls }
+  state Component "组件 · 构建趋势全部状态" { Component NavTrend LocalControls }
+  state Preview "完整趋势 · 预览" { Preview NavFull LocalControls }
+  state Source "完整趋势 · 源码" { Source NavFull LocalControls }
+  state Summary "趋势摘要 · 预览" { Summary NavSummary LocalControls }
+  state SummarySource "趋势摘要 · 源码" { SummarySource NavSummary LocalControls }
+  state BasicGroup "分组 · 基础控件" { BasicGroup NavBasicGroup LocalControls }
+  state Stateless "指标卡片 · 默认预览" { Stateless NavMetric LocalControls }
+  state MetricSource "指标卡片 · 源码" { MetricSource NavMetric LocalControls }
+  state PortalComparison "城市选择器 · 全部状态" { PortalComparison NavSelect LocalControls }
+  state PortalClosed "城市选择器 · 收起" { PortalClosed NavClosed LocalControls }
+  state PortalPreview "城市选择器 · 展开" { PortalPreview NavOpened LocalControls }
+  state PortalSource "城市选择器 · 浮层源码" { PortalSource NavOpened LocalControls }
+  state Search "搜索组件和状态" { Preview NavResults LocalControls }
+  state NoResults "搜索无结果" { Preview NavNoneFound LocalControls }
+  state Loading "正在扫描组件" { Loading NavLoading }
+  state Empty "画廊为空" { Empty NavEmpty }
+  state Broken "组件导入失败" { Broken NavBroken LocalControls }
+  state Diagnostics "扫描诊断" { Diagnostics NavIssues LocalControls }
+}
+
+region Catalog (280, 760) {
+  layer Base {
+    rect surface (0, 0, 280, 760) { radius: 0 fill: #f8f9fd }
+    path edge "M279.5 0 V760" { stroke: #e7e9f1 fill: none }
+    path back "M22 38 L36 30 L50 38 L36 46 Z" { fill: #4832ce }
+    path middle "M22 32 L36 24 L50 32 L36 40 Z" { fill: #7864ff }
+    path front "M22 26 L36 18 L50 26 L36 34 Z" { fill: #a99bff }
+    text name (61, 38) "Lloom" { size: 18 weight: 700 color: #181b2e }
+    text gallery (190, 37) "画廊" { size: 14 weight: 600 color: #6250e6 }
+    rect searchField (20, 63, 240, 40) { radius: 10 fill: #ffffff stroke: #dee1eb }
+    circle lens (40, 82, 6) { stroke: #80869b strokeWidth: 1.6 fill: none }
+    path handle "M44 86 L49 91" { stroke: #80869b strokeWidth: 1.6 fill: none }
+  }
+  layer Search {
+    text hint (59, 88) "搜索分组、组件或状态" { size: 13 weight: 500 color: #737c96 }
+  }
+  layer Tree {
+    path grid "M32 125 H38 V131 H32 Z M42 125 H48 V131 H42 Z M32 135 H38 V141 H32 Z M42 135 H48 V141 H42 Z" { fill: #6756e8 }
+    text all (60, 138) "全部组件" { size: 14 weight: 600 color: #1b2036 }
+    text count (243, 138) "9" { size: 13 weight: 500 color: #737c96 align: end }
+    text groupName0 (32, 185) "未分组" { size: 14 weight: 600 color: #1b2036 }
+    path group1 "M32 326 l5 5 l5 -5" { stroke: #858daa strokeWidth: 1.5 fill: none }
+    text groupName1 (54, 333) "数据展示" { size: 14 weight: 600 color: #1b2036 }
+    TreeItem itemPanel (55, 205, 156, 20) { label: "发布面板" }
+    text countPanel (241, 219) "3" { size: 12 weight: 500 color: #737c96 align: end }
+    TreeItem itemHeader (55, 239, 156, 20) { label: "面板标题" }
+    TreeItem itemFooter (55, 273, 156, 20) { label: "操作栏" }
+    text countFooter (241, 287) "2" { size: 12 weight: 500 color: #737c96 align: end }
+    path folder "M55 357 H61 L64 360 H70 V369 H55 Z" { stroke: #bb618f strokeWidth: 1.5 fill: none }
+    text charts (79, 368) "图表" { size: 14 weight: 500 color: #414962 }
+    path folded "M37 211 l4 4 l-4 4 M37 279 l4 4 l-4 4" { fill: none stroke: #858daa strokeWidth: 1.3 }
+  }
+  layer Expanded {
+    path toggles "M34 361 l4 4 l4 -4 M54 395 l4 4 l4 -4" { fill: none stroke: #858daa strokeWidth: 1.4 }
+    TreeItem trend (75, 387, 156, 20) { label: "构建趋势" }
+    text count (241, 401) "2" { size: 12 color: #737c96 align: end }
+    path guide "M82 414 V475" { stroke: #d6d9ea fill: none }
+    path markFull "M103 425 h9 v12 l-4.5 -3 l-4.5 3 Z" { fill: none stroke: #8374ec strokeWidth: 1.4 }
+    text full (123, 436) "完整趋势" { size: 13 weight: 500 color: #414962 }
+    path markSummary "M103 459 h9 v12 l-4.5 -3 l-4.5 3 Z" { fill: none stroke: #8374ec strokeWidth: 1.4 }
+    text summary (123, 470) "趋势摘要" { size: 13 weight: 500 color: #414962 }
+    CatalogTail tail (0, 489, 280, 180) { state: "Shut" }
+  }
+  layer SelectTree {
+    path toggle "M37 359 l4 4 l-4 4" { fill: none stroke: #858daa strokeWidth: 1.4 }
+    CatalogTail tail (0, 387, 280, 180) { state: "Open" }
+    path guide "M61 572 V625" { stroke: #d6d9ea fill: none }
+    path marks "M82 581 h9 v12 l-4.5 -3 l-4.5 3 Z M82 613 h9 v12 l-4.5 -3 l-4.5 3 Z" { fill: none stroke: #8374ec strokeWidth: 1.4 }
+    text closed (103, 592) "收起" { size: 13 color: #414962 }
+    text opened (103, 624) "展开" { size: 13 color: #414962 }
+  }
+  layer Metric {
+    rect active (26, 483, 234, 32) { radius: 8 fill: Color.Selected }
+  }
+  layer Select {
+    rect active (26, 539, 234, 32) { radius: 8 fill: Color.Selected }
+  }
+  layer Closed {
+    rect active (72, 571, 188, 32) { radius: 8 fill: Color.Selected }
+  }
+  layer Opened {
+    rect active (72, 603, 188, 32) { radius: 8 fill: Color.Selected }
+  }
+  layer Folded {
+    path toggle "M37 359 l4 4 l-4 4" { fill: none stroke: #858daa strokeWidth: 1.4 }
+    CatalogTail tail (0, 387, 280, 180) { state: "Shut" }
+  }
+  layer Folder {
+    rect active (26, 347, 234, 32) { radius: 8 fill: Color.Selected }
+  }
+  layer Root {
+    rect active (20, 164, 240, 32) { radius: 8 fill: Color.Selected }
+  }
+  layer All {
+    rect active (20, 117, 240, 32) { radius: 8 fill: Color.Selected }
+  }
+  layer BasicGroup {
+    rect active (20, 550, 240, 32) { radius: 8 fill: Color.Selected }
+  }
+  layer Data {
+    rect active (20, 312, 240, 32) { radius: 8 fill: Color.Selected }
+  }
+  layer Trend {
+    rect active (46, 381, 214, 32) { radius: 8 fill: Color.Selected }
+  }
+  layer Full {
+    rect active (92, 415, 168, 32) { radius: 8 fill: Color.Selected }
+  }
+  layer Summary {
+    rect active (92, 449, 168, 32) { radius: 8 fill: Color.Selected }
+  }
+  layer Issue {
+    rect warning (20, 638, 240, 30) { radius: 8 fill: #ffede6 }
+    text issue (32, 658) "扫描诊断" { size: 13 weight: 600 color: #be4b18 }
+    text number (232, 658) "3" { size: 13 weight: 500 color: #be4b18 }
+  }
+  layer BadTree {
+    text controls (31, 394) "›    基础控件" { size: 14 weight: 600 color: #1b2036 }
+    text all (32, 140) "全部组件" { size: 14 weight: 600 color: #1b2036 }
+    text group (32, 221) "⌄   实验组件" { size: 14 weight: 600 color: #1b2036 }
+    text bad (79, 257) "Toolbar" { size: 14 weight: 500 color: #bc4c20 }
+    text warn (236, 257) "!" { size: 14 weight: 700 color: #bc4c20 }
+    text other (31, 310) "未分组" { size: 14 weight: 600 color: #1b2036 }
+    text otherB (31, 352) "›    数据展示" { size: 14 weight: 600 color: #1b2036 }
+  }
+  layer SelectedIssue {
+    rect active (62, 236, 197, 32) { radius: 8 fill: #ffede6 }
+  }
+  layer Focus {
+    rect ring (20, 63, 240, 40) { radius: 10 fill: none stroke: #7865ff strokeWidth: 1.6 }
+  }
+  layer Matches {
+    text query (59, 88) "趋势" { size: 14 weight: 500 color: #1b2036 }
+    text clear (231, 89) "×" { size: 19 weight: 500 color: #737c96 }
+  }
+  layer NoMatch {
+    text query (59, 88) "Tabs" { size: 14 weight: 500 color: #1b2036 }
+    text clear (231, 89) "×" { size: 19 weight: 500 color: #737c96 }
+  }
+  layer Hits {
+    text groupPath (30, 132) "数据展示  ›  图表" { size: 12 color: #606887 }
+    group componentHit (32, 148) {
+      path diamond "M6 4 L12 10 L6 16 L0 10 Z" { stroke: #8983be strokeWidth: 1.4 fill: none }
+      text name (22, 15) "构建" { size: 14 color: #242944 }
+      text matchName (50, 15) "趋势" { size: 14 weight: 600 color: #5942db }
+      text id (122, 15) "BuildTrend" { size: 12 color: Color.Muted }
+    }
+    text count (248, 132) "3" { size: 12 align: end color: #68728d }
+    group stateHits (14, 33) {
+      rect selected (20, 143, 226, 30) { radius: 7 fill: Color.Selected }
+      path first "M33 152 h9 v12 l-4.5 -3 l-4.5 3 Z" { fill: #6753e8 }
+      text full (54, 163) "完整" { size: 14 color: #242944 }
+      text match (82, 163) "趋势" { size: 14 weight: 600 color: #5942db }
+      path second "M33 184 h9 v12 l-4.5 -3 l-4.5 3 Z" { fill: none stroke: #8374ec strokeWidth: 1.4 }
+      text matchTwo (54, 195) "趋势" { size: 14 weight: 600 color: #5942db }
+      text summary (82, 195) "摘要" { size: 14 color: #242944 }
+    }
+  }
+  layer Nothing {
+    text empty (140, 137) "没有找到“Tabs”" { size: 15 weight: 600 align: center color: #232945 }
+    text hint (140, 162) "试试更短的关键词" { size: 13 align: center color: Color.Muted }
+    text clear (140, 196) "清除搜索" { size: 14 align: center weight: 600 color: Color.Accent }
+  }
+  layer Skeleton {
+    rect row0 (24, 135, 178, 14) { radius: 8 fill: #e8ebf4 }
+    rect row1 (44, 173, 149, 14) { radius: 8 fill: #e8ebf4 }
+    rect row2 (24, 211, 120, 14) { radius: 8 fill: #e8ebf4 }
+    rect row3 (44, 249, 178, 14) { radius: 8 fill: #e8ebf4 }
+    rect row4 (24, 287, 149, 14) { radius: 8 fill: #e8ebf4 }
+    rect row5 (44, 325, 120, 14) { radius: 8 fill: #e8ebf4 }
+  }
+  state Root { Base Search Root Tree Expanded }
+  state All { Base Search All Tree Expanded }
+  state BasicGroup { Base Search BasicGroup Tree Expanded }
+  state Data { Base Search Data Tree Expanded }
+  state Trend { Base Search Trend Tree Expanded }
+  state Full { Base Search Full Tree Expanded }
+  state Summary { Base Search Summary Tree Expanded }
+  state Folder { Base Search Folder Tree Expanded }
+  state Metric { Base Search Metric Tree Expanded }
+  state Select { Base Search Select Tree SelectTree }
+  state Closed { Base Search Closed Tree SelectTree }
+  state Opened { Base Search Opened Tree SelectTree }
+  state Collapsed { Base Search Data Tree Folded }
+  state Results { Base Focus Matches Hits }
+  state NoneFound { Base Focus NoMatch Nothing }
+  state Loading { Base Search Skeleton }
+  state Empty { Base Search }
+  state Broken { Base Search SelectedIssue BadTree Issue }
+  state Issues { Base Search BadTree Issue }
+}
+
+region CatalogTail (280, 180) {
+  layer Content {
+    TreeItem signal (55, 30, 156, 20) { label: "Signal" }
+    TreeItem metric (55, 0, 156, 20) { label: "指标卡片" }
+    path group "M32 75 l5 5 l5 -5" { stroke: #858daa strokeWidth: 1.5 fill: none }
+    text controls (54, 82) "基础控件" { size: 14 weight: 600 color: #1b2036 }
+    path folded "M37 104 l4 4 l-4 4" { fill: none stroke: #858daa strokeWidth: 1.3 }
+    TreeItem button (55, 98, 156, 20) { label: "按钮" }
+    text count (241, 112) "2" { size: 12 color: #737c96 align: end }
+    TreeItem badge (55, 128, 156, 20) { label: "徽标" }
+    TreeItem select (55, 158, 156, 20) { label: "城市选择器" }
+    text countSelect (241, 172) "2" { size: 12 color: #737c96 align: end }
+  }
+  layer Fold {
+    path arrow "M37 164 l4 4 l-4 4" { fill: none stroke: #858daa strokeWidth: 1.3 }
+  }
+  layer Expand {
+    path arrow "M34 166 l4 4 l4 -4" { fill: none stroke: #858daa strokeWidth: 1.3 }
+  }
+  state Shut { Content Fold }
+  state Open { Content Expand }
+}
+
+region TreeItem (156, 20) {
+  prop label = ""
+  layer Row {
+    path component "M6 4 L12 10 L6 16 L0 10 Z" { stroke: #8983be strokeWidth: 1.4 fill: none }
+    text name (23, 15) label { size: 14 color: #454d65 }
+  }
+}
+
+region Browse (920, 760) {
+  layer Base {
+    rect surface (0, 0, 920, 760) { radius: 0 fill: #ffffff }
+  }
+  layer Layout {
+    text heading (32, 39) "未分组" { size: 17 weight: 600 color: #1b2036 }
+    LayoutRow items (0, 53, 920, 184)
+  }
+  layer Charts {
+    text heading (32, 284) "数据展示" { size: 17 weight: 600 color: #1b2036 }
+    ChartsRow items (0, 298, 920, 184)
+  }
+  layer Controls {
+    text heading (32, 529) "基础控件" { size: 17 weight: 600 color: #1b2036 }
+    ControlsRow items (0, 543, 920, 184)
+  }
+  layer Root {
+    text heading (32, 48) "未分组" { size: 23 weight: 700 color: #1b2036 }
+    text count (888, 47) "3 个组件" { size: 13 align: end color: Color.Muted }
+    path rule "M32 72 H888" { stroke: #e6e9f1 fill: none }
+    LayoutRow items (0, 97, 920, 184)
+  }
+  layer OnlyCharts {
+    ChartsRow items (0, 97, 920, 184)
+  }
+  layer OnlyControls {
+    ControlsRow items (0, 97, 920, 184)
+  }
+  layer BasicGroup {
+    text title (32, 48) "基础控件" { size: 23 weight: 700 color: #1b2036 }
+    text desc (888, 47) "3 个组件" { size: 13 weight: 500 color: #737c96 align: end }
+    path rule "M32 72 H888" { stroke: #e6e9f1 fill: none }
+  }
+  layer Data {
+    text title (32, 48) "数据展示" { size: 23 weight: 700 color: #1b2036 }
+    text desc (888, 47) "3 个组件" { size: 13 weight: 500 color: #737c96 align: end }
+    path rule "M32 72 H888" { stroke: #e6e9f1 fill: none }
+  }
+  layer Nested {
+    text title (32, 48) "数据展示   /   图表" { size: 23 weight: 700 color: #1b2036 }
+    text count (888, 47) "1 个组件" { size: 13 align: end color: Color.Muted }
+    path rule "M32 72 H888" { stroke: #e6e9f1 fill: none }
+    GalleryCard first (32, 97, 272, 184) { label: "构建趋势" detail: "632 × 156   ·   2 个状态" tint: #d5f4ee }
+    BuildTrend chart (54.24, 129.92, 227.52, 56.16) { state: "Full" }
+  }
+  state Root { Base Root }
+  state All { Base Layout Charts Controls }
+  state BasicGroup { Base BasicGroup OnlyControls }
+  state Data { Base Data OnlyCharts }
+  state Folder { Base Nested }
+}
+
+region LayoutRow (920, 184) {
+  layer Content {
+    GalleryCard card0 (32, 0, 272, 184) { label: "发布面板" detail: "680 × 456   ·   3 个状态" tint: #e4dfff }
+    Panel dashboard (103.4, 17.68, 129.2, 86.64) { state: "Full" }
+    GalleryCard card1 (324, 0, 272, 184) { label: "面板标题" detail: "632 × 56" tint: #dcecff }
+    rect backing (346, 42, 228, 38) { radius: 6 fill: #21182d }
+    Header banner (354.14, 51.62, 211.72, 18.76)
+    GalleryCard card3 (616, 0, 272, 184) { label: "操作栏" detail: "632 × 50   ·   2 个状态" tint: #ffe6d6 }
+    rect footerBacking (638, 42, 228, 38) { radius: 6 fill: #21182d }
+    Footer actions (646.14, 52.625, 211.72, 16.75) { state: "Full" }
+  }
+}
+
+region ChartsRow (920, 184) {
+  layer Content {
+    GalleryCard card2 (32, 0, 272, 184) { label: "构建趋势" detail: "632 × 156   ·   2 个状态" tint: #d5f4ee }
+    BuildTrend chart (54.24, 32.92, 227.52, 56.16) { state: "Full" }
+    GalleryCard card4 (324, 0, 272, 184) { label: "指标卡片" detail: "200 × 104" tint: #f9dff0 }
+    Metric metric (380, 19.4, 160, 83.2)
+    GalleryCard card6 (616, 0, 272, 184) { label: "Signal" detail: "24 × 24" tint: #344254 }
+    Signal indicator (740, 49, 24, 24)
+  }
+}
+
+region ControlsRow (920, 184) {
+  layer Content {
+    GalleryCard card7 (32, 0, 272, 184) { label: "按钮" detail: "90 × 36   ·   2 个状态" tint: #ddeaf7 }
+    Button action (123, 43, 90, 36) { state: "Primary" }
+    GalleryCard card5 (324, 0, 272, 184) { label: "徽标" detail: "144 × 32" tint: #e6e6ff }
+    Badge badge (388, 45, 144, 32)
+    GalleryCard card8 (616, 0, 272, 184) { label: "城市选择器" detail: "240 × 40   ·   2 个状态" tint: #e4dfff }
+    CitySelect city (650, 44, 204, 34) { state: "Default" }
+  }
+}
+
+region GalleryCard (272, 184) {
+  prop label = "Region"
+  prop detail = ""
+  prop tint = #e4dfff
+  layer Frame {
+    rect shadow (1, 3, 270, 181) { radius: 16 fill: #f0f1f7 }
+    rect surface (0.5, 0.5, 271, 181) { radius: 16 fill: #ffffff stroke: #e2e5ee }
+    rect well (8, 8, 256, 106) { radius: 11 fill: tint }
+    path grid "M32 8 V114 M58 8 V114 M84 8 V114 M110 8 V114 M136 8 V114 M162 8 V114 M188 8 V114 M214 8 V114 M240 8 V114 M8 31 H264 M8 57 H264 M8 83 H264" { stroke: #ffffff opacity: 0.32 fill: none }
+    text name (18, 138) label { size: 16 weight: 700 color: Color.Heading }
+    text info (18, 163) detail { size: 13 color: Color.Muted }
+  }
+}
+
+region RegionPage (920, 760) {
+  layer Base {
+    rect surface (0, 0, 920, 760) { fill: #ffffff }
+    Control link (768, 29, 120, 36) { label: "复制链接" }
+  }
+  layer ComponentList {
+    text path (32, 30) "数据展示   /   图表" { size: 13 color: Color.Muted }
+    text heading (32, 66) "构建趋势" { size: 25 weight: 700 color: Color.Heading }
+    text dimensions (149, 64) "BuildTrend   ·   632 × 156" { size: 14 color: Color.Muted }
+    text description (32, 78, 800, 26) { content: "展示最近七天的构建耗时。摘要隐藏日期标注。" size: 14 lineHeight: 22 wrap: true color: #606887 }
+    path divider "M32 117 H888" { stroke: #e5e7ef fill: none }
+    text labelFull (32, 153) "完整趋势" { size: 16 weight: 600 color: #1b2036 }
+    rect stageFull (32, 169, 856, 233) { radius: 12 fill: Color.Stage }
+    BuildTrend trendFull (144, 207.5, 632, 156) { state: "Full" }
+    text labelSummary (32, 454) "趋势摘要" { size: 16 weight: 600 color: #1b2036 }
+    rect stageSummary (32, 470, 856, 233) { radius: 12 fill: Color.Stage }
+    BuildTrend trendSummary (144, 508.5, 632, 156) { state: "Summary" }
+  }
+  layer Detail {
+
+    path divider "M32 128 H888" { stroke: #e5e7ef fill: none }
+  }
+  layer FullTitle {
+    text title (32, 68) "完整趋势" { size: 25 weight: 700 color: Color.Heading }
+  }
+  layer SummaryTitle {
+    text title (32, 68) "趋势摘要" { size: 25 weight: 700 color: Color.Heading }
+  }
+  layer Canvas {
+    text preview (32, 114) "预览" { size: 14 weight: 600 color: Color.Accent }
+    path indicator "M32 128 h30" { stroke: Color.Accent strokeWidth: 2 fill: none }
+    text source (94, 114) "源码" { size: 14 weight: 600 color: #737c96 }
+
+    Control scale (768, 86, 120, 36) { label: "适应画布" }
+    rect stage (32, 150, 856, 578) { radius: 12 fill: Color.Stage }
+  }
+  layer Full {
+    BuildTrend trend (144, 361, 632, 156) { state: "Full" }
+  }
+  layer Summary {
+    BuildTrend trend (144, 361, 632, 156) { state: "Summary" }
+  }
+  layer Code {
+
+    text preview (32, 114) "预览" { size: 14 weight: 600 color: #737c96 }
+    text source (94, 114) "源码" { size: 14 weight: 600 color: Color.Accent }
+    path indicator "M94 128 h30" { stroke: Color.Accent strokeWidth: 2 fill: none }
+    Control copy (768, 86, 120, 36) { label: "复制源码" }
+    rect codeWell (32, 150, 856, 578) { radius: 12 fill: #1c2034 }
+  }
+  layer ChartPath {
+    text crumb (32, 30) "数据展示   /   图表   /   构建趋势" { size: 13 weight: 500 color: Color.Muted }
+  }
+  layer ChartSize {
+    text dimensions (750, 110) "632 × 156" { size: 13 align: end color: #737c96 }
+  }
+  layer ChartOrigin {
+    text origin (750, 110) "panel.rgw   /   BuildTrend" { size: 13 align: end color: #737c96 }
+  }
+  layer MetricPath {
+    text crumb (32, 30) "数据展示" { size: 13 weight: 500 color: Color.Muted }
+  }
+  layer MetricSize {
+    text dimensions (750, 110) "200 × 104" { size: 13 align: end color: #737c96 }
+  }
+  layer MetricOrigin {
+    text origin (750, 110) "panel.rgw   /   Metric" { size: 13 align: end color: #737c96 }
+  }
+  layer CityPath {
+    text crumb (32, 30) "基础控件   /   城市选择器" { size: 13 weight: 500 color: Color.Muted }
+  }
+  layer CitySize {
+    text dimensions (750, 110) "240 × 40" { size: 13 align: end color: #737c96 }
+  }
+  layer CityOrigin {
+    text origin (750, 110) "gallery.rgw   /   CitySelect" { size: 13 align: end color: #737c96 }
+  }
+  layer FullLine {
+    rect highlight (33, 340, 854, 33) { fill: #373760 }
+    path marker "M34 340 v33" { stroke: #ab9dff strokeWidth: 3 fill: none }
+  }
+  layer SummaryLine {
+    rect highlight (33, 373, 854, 33) { fill: #373760 }
+    path marker "M34 373 v33" { stroke: #ab9dff strokeWidth: 3 fill: none }
+  }
+  layer PortalLine {
+    rect highlight (33, 406, 854, 33) { fill: #373760 }
+    path marker "M34 406 v33" { stroke: #ab9dff strokeWidth: 3 fill: none }
+  }
+  layer Definition {
+    text line0 (99, 198) "/// 展示最近七天的构建耗时。摘要隐藏日期标注。" { size: 15 weight: 500 color: #91d6bb }
+    text line1 (99, 231) "@gallery(\"数据展示/图表\")" { size: 15 weight: 500 color: #f7c695 }
+    text line2 (99, 264) "region BuildTrend \"构建趋势\" (632, 156) {" { size: 15 weight: 500 color: #b8aaff }
+    text line3 (115, 297) "layer ChartDetails \"图表标注\" { … }" { size: 15 weight: 500 color: #e2e7ff }
+    text line4 (115, 330) "layer Chart \"构建趋势\" { … }" { size: 15 weight: 500 color: #e2e7ff }
+    text line5 (115, 363) "state Full \"完整趋势\" { Chart ChartDetails }" { size: 15 weight: 500 color: #e2e7ff }
+    text line6 (115, 396) "state Summary \"趋势摘要\" { Chart }" { size: 15 weight: 500 color: #e2e7ff }
+    text line7 (99, 429) "}" { size: 15 weight: 500 color: #e2e7ff }
+  }
+  layer MetricCode {
+    text line0 (99, 198) "@gallery(\"数据展示\")" { size: 15 weight: 500 color: #f7c695 }
+    text line1 (99, 231) "region Metric \"指标卡片\" (200, 104) {" { size: 15 weight: 500 color: #b8aaff }
+    text line2 (115, 264) "prop label = \"Metric\"" { size: 15 weight: 500 color: #e2e7ff }
+    text line3 (115, 297) "prop value = \"0\"" { size: 15 weight: 500 color: #e2e7ff }
+    text line4 (115, 330) "prop detail = \"No data\"" { size: 15 weight: 500 color: #e2e7ff }
+    text line5 (115, 363) "prop accent = #d7f59d" { size: 15 weight: 500 color: #e2e7ff }
+    text line6 (115, 396) "layer Content { … }" { size: 15 weight: 500 color: #e2e7ff }
+    text line7 (115, 429) "layer Surface { … }" { size: 15 weight: 500 color: #e2e7ff }
+    text line8 (99, 462) "}" { size: 15 weight: 500 color: #e2e7ff }
+  }
+  layer CityCode {
+    text line0 (99, 198) "/// 从列表中选择一个城市。" { size: 15 weight: 500 color: #91d6bb }
+    text line1 (99, 231) "@gallery(\"基础控件\")" { size: 15 weight: 500 color: #f7c695 }
+    text line2 (99, 264) "region CitySelect \"城市选择器\" (240, 40) {" { size: 15 weight: 500 color: #b8aaff }
+    text line3 (115, 297) "layer Trigger { … }" { size: 15 weight: 500 color: #e2e7ff }
+    text line4 (115, 330) "layer Focus { … }" { size: 15 weight: 500 color: #e2e7ff }
+    text line5 (115, 363) "portal Menu \"城市列表\" (0, 48, 240, 128) { … }" { size: 15 weight: 500 color: #e2e7ff }
+    text line6 (115, 396) "state Default \"收起\" { Trigger }" { size: 15 weight: 500 color: #e2e7ff }
+    text line7 (115, 429) "state Expanded \"展开\" { Trigger Focus Menu }" { size: 15 weight: 500 color: #e2e7ff }
+    text line8 (99, 462) "}" { size: 15 weight: 500 color: #e2e7ff }
+  }
+  layer MetricTitle {
+    text title (32, 68) "指标卡片" { size: 25 weight: 700 color: Color.Heading }
+    text id (150, 66) "Metric" { size: 14 color: Color.Muted }
+  }
+  layer MetricArtwork {
+    Metric metric (360, 387, 200, 104)
+  }
+  layer SelectList {
+    text parent (32, 30) "基础控件" { size: 13 color: Color.Muted }
+    text title (32, 66) "城市选择器" { size: 25 weight: 700 color: Color.Heading }
+    text id (177, 64) "CitySelect" { size: 14 color: Color.Muted }
+    text description (32, 95) "从列表中选择一个城市。" { size: 14 color: #606887 }
+    path rule "M32 117 H888" { stroke: #e5e7ef fill: none }
+    group closed (32, 154) {
+      text closedTitle (0, 0) "收起" { size: 16 weight: 600 color: Color.Heading }
+      rect backing (0, 18, 416, 330) { radius: 12 fill: Color.Stage }
+      CitySelect closedCity (88, 95, 240, 40) { state: "Default" }
+    }
+    group opened (472, 154) {
+      text openTitle (0, 0) "展开" { size: 16 weight: 600 color: Color.Heading }
+      rect stage (0, 18, 416, 330) { radius: 12 fill: Color.Stage }
+      CitySelect openCity (88, 95, 240, 40) { state: "Expanded" }
+    }
+    text extent (515, 154) "240 × 176" { size: 13 color: Color.Muted }
+    text size (75, 154) "240 × 40" { size: 13 color: Color.Muted }
+  }
+  layer OpenTitle {
+    text title (32, 68) "展开" { size: 25 weight: 700 color: Color.Heading }
+  }
+  layer ClosedTitle {
+    text title (32, 68) "收起" { size: 25 weight: 700 color: Color.Heading }
+  }
+  layer OpenCity {
+    CitySelect city (340, 351, 240, 40) { state: "Expanded" }
+    text bounds (750, 110) "240 × 40   ·   展开后 240 × 176" { size: 13 align: end color: #737c96 }
+  }
+  layer ClosedCity {
+    CitySelect city (340, 351, 240, 40) { state: "Default" }
+  }
+  state Component { Base ComponentList }
+  state Preview { Base Detail ChartPath FullTitle Canvas ChartSize Full }
+  state Summary { Base Detail ChartPath SummaryTitle Canvas ChartSize Summary }
+  state Source { Base Detail ChartPath FullTitle Code ChartOrigin FullLine Definition }
+  state SummarySource { Base Detail ChartPath SummaryTitle Code ChartOrigin SummaryLine Definition }
+  state Stateless { Base Detail MetricPath MetricTitle Canvas MetricSize MetricArtwork }
+  state MetricSource { Base Detail MetricPath MetricTitle Code MetricOrigin MetricCode }
+  state PortalComparison { Base SelectList }
+  state PortalClosed { Base Detail CityPath ClosedTitle Canvas CitySize ClosedCity }
+  state PortalPreview { Base Detail CityPath OpenTitle Canvas OpenCity }
+  state PortalSource { Base Detail CityPath OpenTitle Code CityOrigin PortalLine CityCode }
+}
+
+region Notice (920, 760) {
+  layer Base {
+    rect surface (0, 0, 920, 760) { radius: 0 fill: #ffffff }
+  }
+  layer LoadingView {
+    rect tile (430, 242, 60, 60) { radius: 18 fill: #efedff }
+    path icon "M473 272 A13 13 0 1 1 460 259" { stroke: Color.Accent strokeWidth: 3 fill: none }
+    text title (460, 348) "正在扫描组件…" { size: 22 weight: 600 color: #1b2036 align: center }
+  }
+  layer EmptyView {
+    rect tile (430, 242, 60, 60) { radius: 18 fill: #efedff }
+    path books "M448 260 V284 M456 260 V284 M464 260 L472 284" { stroke: Color.Accent strokeWidth: 4 fill: none }
+    text title (460, 348) "画廊里还没有组件" { size: 22 weight: 600 color: #1b2036 align: center }
+    text detail (460, 381) "在要展示的组件声明前加上 @gallery，保存后重新扫描。" { size: 14 weight: 500 color: #737c96 align: center }
+    Control action (400, 412, 120, 36) { label: "重新扫描" fillColor: Color.Accent ink: #ffffff }
+  }
+  layer BrokenView {
+    rect tile (430, 242, 60, 60) { radius: 18 fill: #efedff }
+    path alert "M460 259 L474 284 H446 Z M460 267 V275 M460 278 V280" { stroke: #e97136 strokeWidth: 2 fill: none }
+    text where (32, 46) "实验组件   /   Toolbar" { size: 14 weight: 500 color: #737c96 }
+    text title (460, 348) "无法预览 Toolbar" { size: 22 weight: 600 color: #1b2036 align: center }
+    text detail (460, 381) "找不到 Toolbar 依赖的文件 icons.rgw。" { size: 14 weight: 500 color: #737c96 align: center }
+    Control action (400, 412, 120, 36) { label: "查看诊断" fillColor: Color.Accent ink: #ffffff }
+  }
+  layer Report {
+    text heading (32, 54) "扫描诊断" { size: 24 weight: 700 color: #1b2036 }
+    text summary (32, 86) "3 个文件需要修复，其余组件仍可预览。" { size: 14 weight: 500 color: #737c96 }
+    rect card (32, 120, 856, 176) { radius: 12 fill: #fff6f2 }
+    text file (56, 159) "toolbar.rgw   /   第 1 行" { size: 16 weight: 600 color: #813624 }
+    text story (56, 196) "实验组件   /   Toolbar" { size: 14 weight: 500 color: #1b2036 }
+    text error (56, 230) "导入失败 · 未找到 ./icons.rgw" { size: 15 weight: 600 color: #b3451a }
+    text hint (56, 263) "请确认 icons.rgw 与 toolbar.rgw 在同一目录，或修改导入路径。" { size: 14 weight: 500 color: #735246 }
+    group cycle (32, 316) {
+      rect cardCycle (0, 0, 856, 132) { radius: 12 fill: #fff6f2 }
+      text fileCycle (24, 37) "theme.rgw   /   第 3 行" { size: 16 weight: 600 color: #813624 }
+      text errorCycle (24, 72) "Token 循环引用" { size: 15 weight: 600 color: #b3451a }
+      text hintCycle (24, 105) "Color.Brand → Color.Accent → Color.Brand" { size: 14 color: #735246 }
+    }
+    group parse (32, 468) {
+      rect cardParse (0, 0, 856, 132) { radius: 12 fill: #fff6f2 }
+      text fileParse (24, 37) "tabs.rgw   /   第 24 行" { size: 16 weight: 600 color: #813624 }
+      text errorParse (24, 72) "语法错误" { size: 15 weight: 600 color: #b3451a }
+      text hintParse (24, 105) "请在图层末尾补上右大括号 }。" { size: 14 color: #735246 }
+    }
+  }
+  state Loading { Base LoadingView }
+  state Empty { Base EmptyView }
+  state Broken { Base BrokenView }
+  state Issues { Base Report }
+}
+
+region Control (120, 36) {
+  prop label = ""
+  prop fillColor = #ffffff
+  prop ink = Color.Accent
+  layer Content {
+    rect surface (0.5, 0.5, 119, 35) { radius: 10 fill: fillColor stroke: #dee1eb }
+    text action (60, 23) label { size: 14 align: center weight: 600 color: ink }
+  }
+}
+
+
+/// 从列表中选择一个城市。
+@gallery("基础控件")
+region CitySelect "城市选择器" (240, 40) {
+  layer Trigger {
+    rect field (1, 1, 238, 38) { radius: 9 fill: #ffffff stroke: #c9cde1 }
+    text current (16, 25) "上海" { size: 14 color: Color.Heading }
+    path arrow "M209 17 l6 6 l6 -6" { fill: none stroke: Color.Muted strokeWidth: 1.6 }
+  }
+  layer Focus {
+    rect border (1, 1, 238, 38) { radius: 9 fill: none stroke: Color.Accent strokeWidth: 2 }
+  }
+  portal Menu "城市列表" (0, 48, 240, 128) {
+    rect surface (1, 1, 238, 126) { fill: #ffffff radius: 10 stroke: #d9ddef }
+    rect active (7, 46, 226, 36) { fill: #efedff radius: 6 }
+    text first (17, 31) "北京" { size: 14 color: #414962 }
+    text selected (17, 69) "上海" { size: 14 weight: 600 color: Color.Accent }
+    path check "M208 64 l5 5 l10 -11" { fill: none stroke: Color.Accent strokeWidth: 2 }
+    text last (17, 107) "广州" { size: 14 color: #414962 }
+  }
+  state Default "收起" { Trigger }
+  state Expanded "展开" { Trigger Focus Menu }
+}
