@@ -9,7 +9,7 @@ const {
 
 const { renderPlan, stackedFrames } = require("@lonyi/lloom-renderer-svg");
 
-const example = resolve(__dirname, "../examples/panel.lloom");
+const example = resolve(__dirname, "../packages/ui/docs/panel.lloom");
 const source = readFileSync(example, "utf8");
 
 test("round-trips nested regions and finds declaration sites", () => {

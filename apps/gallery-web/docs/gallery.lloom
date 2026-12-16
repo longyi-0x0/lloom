@@ -1,4 +1,4 @@
-import { Browse, Catalog, Color, Control, GalleryView, Notice, RegionPage } from "./components.lloom"
+import { Browse, Catalog, Color, Control, GalleryView, Notice, RegionPage } from "../../../packages/ui/docs/gallery.lloom"
 
 region Gallery (1200, 760) {
   layer NavAll {

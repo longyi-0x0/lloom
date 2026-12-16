@@ -1,14 +1,14 @@
 const repository = new URL("../../", document.baseURI);
 
 export const designDocuments = {
-  panel: new URL("examples/panel.lloom", repository),
+  panel: new URL("packages/ui/docs/panel.lloom", repository),
   design: new URL("apps/design-web/docs/lloom.lloom", repository),
   gallery: new URL("apps/gallery-web/docs/gallery.lloom", repository),
 };
 
 const dependencies = new Map([
-  [designDocuments.design.href, [new URL("apps/design-web/docs/editor.lloom", repository)]],
-  [designDocuments.gallery.href, [new URL("apps/gallery-web/docs/components.lloom", repository), designDocuments.panel]],
+  [designDocuments.design.href, [new URL("packages/ui/docs/editor.lloom", repository)]],
+  [designDocuments.gallery.href, [new URL("packages/ui/docs/gallery.lloom", repository), designDocuments.panel]],
 ]);
 
 async function readSource(url) {

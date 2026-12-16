@@ -5,7 +5,7 @@ const { dirname, resolve } = require("node:path");
 const { spawnSync } = require("node:child_process");
 const { test } = require("node:test");
 
-const fixturePaths = ["examples/panel.lloom", "apps/gallery-web/docs/components.lloom", "apps/gallery-web/docs/gallery.lloom"];
+const fixturePaths = ["packages/ui/docs/panel.lloom", "packages/ui/docs/gallery.lloom", "apps/gallery-web/docs/gallery.lloom"];
 const repo = resolve(__dirname, "..");
 
 test("bundles the web gallery and layer stack into offline HTML", t => {
@@ -32,11 +32,11 @@ test("bundles the web gallery and layer stack into offline HTML", t => {
   assert.deepEqual(catalog.diagnostics, []);
 });
 
-test("resolves relative imports in the application designs", () => {
+test("resolves npm design exports and their relative imports", () => {
   const { readDocument } = require("@lonyi/lloom-core");
-  const editor = resolve(repo, "apps/design-web/docs/editor.lloom");
-  const gallery = resolve(repo, "apps/gallery-web/docs/components.lloom");
-  const panel = resolve(repo, "examples/panel.lloom");
+  const editor = require.resolve("@lonyi/lloom-ui/editor.lloom");
+  const gallery = require.resolve("@lonyi/lloom-ui/gallery.lloom");
+  const panel = require.resolve("@lonyi/lloom-ui/panel.lloom");
   const actions = resolve(repo, "examples/04-imports/actions.lloom");
 
   const importedPaths = new Set();
@@ -54,6 +54,7 @@ test("resolves relative imports in the application designs", () => {
   assert.equal(read(editor, "Editor").id, "Editor");
   assert.equal(read(gallery, "GalleryView").id, "GalleryView");
   assert.ok(importedPaths.has(panel));
+  assert.equal(read(panel, "Panel").id, "Panel");
   assert.ok(read(actions).width > 0);
   assert.ok(importedPaths.has(resolve(repo, "examples/04-imports/tokens.lloom")));
 });

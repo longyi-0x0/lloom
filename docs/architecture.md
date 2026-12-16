@@ -6,7 +6,7 @@
 
 `packages/` 下的工作区提供可组合的能力。Core 提供 DSL 与文档模型，Renderer SVG 负责 SVG 渲染，Extension API 定义宿主契约，Tools 提供协议无关的工具定义。UI 提供 SVG 图片、3D 分层预览和旋转控制，通过 JavaScript、类型声明和 CSS 入口发布。
 
-Design Web 维护编辑器布局和[工作区设计稿](../apps/design-web/docs/editor.lloom)。Gallery Web 维护画廊布局、[组件设计稿](../apps/gallery-web/docs/components.lloom)和离线入口。VS Code 扩展使用自己的紧凑布局和主题变量。
+UI 包附带[编辑器设计稿](../packages/ui/docs/editor.lloom)、[画廊设计稿](../packages/ui/docs/gallery.lloom)和[面板示例](../packages/ui/docs/panel.lloom)。Design Web 与 Gallery Web 分别维护自己的页面布局，Gallery Web 也提供离线入口。VS Code 扩展使用自己的紧凑布局和主题变量。
 
 ## 从旧目录迁移
 
@@ -16,7 +16,7 @@ Design Web 维护编辑器布局和[工作区设计稿](../apps/design-web/docs/
 | `packages/mcp/` | `apps/mcp/`，npm 包名和 `lloom-mcp` 命令保持兼容 |
 | `apps/design/` | `apps/design-web/`，应用工作区名为 `@lonyi/lloom-design-web` |
 | `apps/gallery/` | `apps/gallery-web/`，应用工作区名为 `@lonyi/lloom-gallery-web` |
-| `apps/gallery/docs/panel.lloom` | `examples/panel.lloom`，供 Gallery Web 设计稿和 Design Web 默认页共用 |
+| `apps/gallery/docs/panel.lloom` | `packages/ui/docs/panel.lloom`，供 Gallery Web 设计稿和 Design Web 默认页共用 |
 
 MCP 在应用中公开 `createLloomServer()` 和 `createLocalToolRegistry()`，支持已有的自定义注册表调用方式。
 

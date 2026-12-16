@@ -24,4 +24,16 @@ if (preview.stack) {
 - `createSvgImage(document, markup, label?)` 返回用于展示 SVG 的图片元素。
 - `mountOrbit(stage, options)` 为已有画板提供指针旋转和键盘控制，通过 CSS 自定义属性输出角度。宿主负责视图切换、布局、按钮和配色。
 
+## lloom 设计稿
+
+在支持 npm 子路径导入的 lloom 宿主里，可以引用包内的编辑器、画廊和发布面板设计稿。应用的页面入口和运行时布局由各宿主维护。
+
+```lloom
+import { Editor } from "@lonyi/lloom-ui/editor.lloom"
+import { Browse, Catalog } from "@lonyi/lloom-ui/gallery.lloom"
+import { Panel } from "@lonyi/lloom-ui/panel.lloom"
+```
+
+JavaScript 宿主可以用 `import.meta.resolve()` 或 `require.resolve()` 定位该文件。
+
 MIT。旋转交互沿用 lloom 原 Design 画板的实现，图层视图的上游来源为 `longyi-0x0/frontend-components` 的 `e395ae93633551ca85ee8250a900e807e797892e`，原路径为 `components/fd-view/`。

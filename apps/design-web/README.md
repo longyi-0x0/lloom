@@ -8,7 +8,7 @@ lloom 的独立浏览器编辑器负责选择与读取本地文件、管理未�
 
 ## 编辑器自身设计稿
 
-[应用入口稿](docs/lloom.lloom) 将浏览器文件栏和 [编辑器工作区](docs/editor.lloom) 组合成 1200 × 744 的页面。深色的 `SamplePanel` 是工作区里用来演示界面的发布示例。
+[应用入口稿](docs/lloom.lloom) 将浏览器文件栏和 [编辑器工作区](../../packages/ui/docs/editor.lloom) 组合成 1200 × 744 的页面。深色的 `SamplePanel` 是工作区里用来演示界面的发布示例。
 
 页面目录、项目入口和设备版本的 `@page` / `@device` / `@entry` 写法见[注解与项目索引](../../docs/annotations.md)。
 

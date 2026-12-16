@@ -1,6 +1,6 @@
 {
   "name": "@lonyi/lloom-ui",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Composable lloom preview components",
   "license": "MIT",
   "type": "module",
@@ -24,10 +24,14 @@
         "default": "./dist/index.cjs"
       }
     },
-    "./ui.css": "./dist/ui.css"
+    "./ui.css": "./dist/ui.css",
+    "./panel.lloom": "./docs/panel.lloom",
+    "./editor.lloom": "./docs/editor.lloom",
+    "./gallery.lloom": "./docs/gallery.lloom"
   },
   "files": [
     "dist",
+    "docs/*.lloom",
     "LICENSE"
   ],
   "scripts": {

@@ -1,4 +1,4 @@
-import { Panel, Header, BuildTrend, Footer, Metric, Badge, Signal, Button } from "../../../examples/panel.lloom"
+import { Panel, Header, BuildTrend, Footer, Metric, Badge, Signal, Button } from "./panel.lloom"
 
 token Color = {
   Accent: #604bef
