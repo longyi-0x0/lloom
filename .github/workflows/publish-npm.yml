@@ -59,5 +59,6 @@ jobs:
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build
+      # Each npm trusted-publisher connection must allow npm publish.
       - name: Publish unpublished workspace versions in dependency order
         run: pnpm -r publish --access public --no-git-checks
