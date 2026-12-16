@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { readFileSync, realpathSync, statSync } from "node:fs";
 import { mkdtemp, rename, rm, writeFile } from "node:fs/promises";
-import { dirname, extname, join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import {
   check, inspect, locate, outline, part, proposePatch, query, read, readDocument, revision,
   type Document, type DocumentOptions, type PatchInput, type Rectangle,
@@ -12,6 +12,7 @@ import { ToolRegistry, toolDefinitions, type ToolObject } from "@lonyi/lloom-too
 const repository = "https://github.com/longyi-0x0/lloom";
 
 const maxBytes = 8 * 1024 * 1024;
+const isLloomFile = (file: string) => file.toLowerCase().endsWith(".lloom");
 const diagnosticCodes = new Map([
   ["入口未引用", "unused-region"],
   ["超出画布", "out-of-bounds"],
@@ -27,10 +28,9 @@ function readFile(file: string) {
 }
 
 function designPath(input: string) {
-  const valid = (path: string) => [".rgw", ".fd"].includes(extname(path).toLowerCase());
-  if (!valid(input)) throw new Error("Expected a .rgw or .fd path.");
+  if (!isLloomFile(input)) throw new Error("Expected a .lloom path.");
   const file = realpathSync(input);
-  if (!valid(file)) throw new Error("Expected a .rgw or .fd file.");
+  if (!isLloomFile(file)) throw new Error("Expected a .lloom file.");
   return file;
 }
 
@@ -39,8 +39,8 @@ async function load(file: string, source = readFile(file)) {
   const options: DocumentOptions = {
     id: file,
     resolveImport(specifier, importer) {
-      if (!/^\.\.?\//.test(specifier) || !specifier.endsWith(".rgw"))
-        throw new Error("Expected a relative .rgw import: " + specifier);
+      if (!/^\.\.?\//.test(specifier) || !isLloomFile(specifier))
+        throw new Error("Expected a relative .lloom import: " + specifier);
       const id = designPath(resolve(dirname(importer), specifier));
       let imported = imports.get(id);
       if (imported === undefined) {
@@ -137,7 +137,7 @@ export function createLocalToolRegistry() {
 }
 `,
     steps: [
-      "Save starterSource as a UTF-8 .rgw file in the workspace. The first Region is the entry and each Region needs at least one layer.",
+      "Save starterSource as a UTF-8 .lloom file in the workspace. The first Region is the entry and each Region needs at least one layer.",
       "Use check with the file path to parse the document and find layout warnings. Rectangle coordinates are x, y, width, height. Text y is its baseline.",
       "Use render with format png to inspect the layout. For a Region with states, use states all to compare every declared state.",
       "For an existing file, use outline or inspect to get its revision and exact targets. Use propose, then check and render the returned proposalId before applying an authorized edit.",
@@ -210,7 +210,7 @@ export function createLocalToolRegistry() {
       await assertCurrent(proposal);
       const updated = await load(file, source);
       temporary = await mkdtemp(join(dirname(file), ".lloom-"));
-      const nextFile = join(temporary, "updated.rgw");
+      const nextFile = join(temporary, "updated.lloom");
       await writeFile(nextFile, source, { flag: "wx", mode: statSync(file).mode & 0o777 });
       await assertCurrent(proposal);
       await rename(nextFile, file);

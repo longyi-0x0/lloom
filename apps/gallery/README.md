@@ -3,7 +3,7 @@
 ## 本地浏览
 
 1. 在仓库根目录执行 `pnpm run build`，然后启动静态服务器（方式见[根 README](../../README.md#在浏览器预览)）。
-2. 打开 [Gallery](http://127.0.0.1:4173/apps/gallery/)，点「打开目录」选择本地项目的根目录。画廊仅扫描所选目录，在浏览器中递归读取 `.rgw` 文件，跳过 `.git` 和 `node_modules`，按项目内的相对路径解析导入。
+2. 打开 [Gallery](http://127.0.0.1:4173/apps/gallery/)，点「打开目录」选择本地项目的根目录。画廊在所选目录中递归读取 `.lloom` 文件，跳过 `.git` 和 `node_modules`，按项目内的相对路径解析导入。
 3. 保存本地修改后点「重新扫描」。支持目录访问 API 的浏览器会直接重读先前选择的目录，其他浏览器会提示重新选择。使用复制的链接时，选择同一目录即可定位对应组件。
 
 点击组件可以比较状态，点击单个状态可以查看预览和原始源码。搜索覆盖分组、组件名称与 ID，以及状态名称与 ID。扫描遇到问题时，可打开「扫描诊断」查看受影响的文件。
@@ -20,19 +20,19 @@ node apps/gallery/export.mjs <项目目录> <输出.html>
 
 ## 设计稿
 
-[docs/gallery.rgw](docs/gallery.rgw) 包含 24 个 1200 × 760 的静态界面状态。图中九个组件使用真实的 Region 定义和 [`@gallery` 注解](../../docs/annotations.md#画廊注解)，目录、搜索结果、诊断和源码节选在设计稿中由静态状态展示。
+[docs/gallery.lloom](docs/gallery.lloom) 包含 24 个 1200 × 760 的静态界面状态。图中九个组件使用真实的 Region 定义和 [`@gallery` 注解](../../docs/annotations.md#画廊注解)，目录、搜索结果、诊断和源码节选在设计稿中由静态状态展示。
 
-可通过[状态选择器](http://127.0.0.1:4173/apps/gallery/design-preview.html)查看原设计稿，也可以[在 Design 中打开](../design/index.html?document=gallery)。浏览器和 CLI 会自动解析对 [docs/panel.rgw](docs/panel.rgw) 的具名导入。
+可通过[状态选择器](http://127.0.0.1:4173/apps/gallery/design-preview.html)查看原设计稿，也可以[在 Design 中打开](../design/index.html?document=gallery)。浏览器和 CLI 会自动解析对 [docs/panel.lloom](docs/panel.lloom) 的具名导入。
 
 ### 组件目录示例
 
 | 注解 | 画面中的组件 | 定义位置 |
 | --- | --- | --- |
-| `@gallery` | 发布面板、面板标题、操作栏 | [docs/panel.rgw](docs/panel.rgw) |
-| `@gallery("数据展示/图表")` | 构建趋势 | [docs/panel.rgw](docs/panel.rgw) |
-| `@gallery("数据展示")` | 指标卡片、Signal | [docs/panel.rgw](docs/panel.rgw) |
-| `@gallery("基础控件")` | 按钮、徽标 | [docs/panel.rgw](docs/panel.rgw) |
-| `@gallery("基础控件")` | 城市选择器 | [docs/gallery.rgw](docs/gallery.rgw) |
+| `@gallery` | 发布面板、面板标题、操作栏 | [docs/panel.lloom](docs/panel.lloom) |
+| `@gallery("数据展示/图表")` | 构建趋势 | [docs/panel.lloom](docs/panel.lloom) |
+| `@gallery("数据展示")` | 指标卡片、Signal | [docs/panel.lloom](docs/panel.lloom) |
+| `@gallery("基础控件")` | 按钮、徽标 | [docs/panel.lloom](docs/panel.lloom) |
+| `@gallery("基础控件")` | 城市选择器 | [docs/gallery.lloom](docs/gallery.lloom) |
 
 「未分组」汇总根目录组件，路径中没有这一段。粉色文件夹表示子分组，淡紫色空心菱形表示组件，书签表示状态。
 
@@ -56,6 +56,6 @@ node apps/gallery/export.mjs <项目目录> <输出.html>
 在仓库根目录检查设计稿并导出单张预览图：
 
 ```sh
-node packages/cli/cli.cjs check apps/gallery/docs/gallery.rgw
-node packages/cli/cli.cjs render apps/gallery/docs/gallery.rgw --state PortalComparison > comparison.svg
+node packages/cli/cli.cjs check apps/gallery/docs/gallery.lloom
+node packages/cli/cli.cjs render apps/gallery/docs/gallery.lloom --state PortalComparison > comparison.svg
 ```

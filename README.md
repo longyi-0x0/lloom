@@ -1,6 +1,6 @@
 # Lloom
 
-Lloom 用 UTF-8 文本定义可复用的 Region、图层和局部状态，提供设计语言与核心模型、原生 SVG 渲染器、命令行、MCP 服务、浏览器编辑器和组件画廊。
+Lloom 用 UTF-8 文本定义可复用的 Region、图层和局部状态，提供设计语言与核心模型、原生 SVG 渲染器、命令行、MCP 服务、浏览器编辑器和组件画廊。设计文档的扩展名为 `.lloom`。
 
 ## 快速开始
 
@@ -9,9 +9,9 @@ Lloom 用 UTF-8 文本定义可复用的 Region、图层和局部状态，提供
 ```sh
 pnpm install --frozen-lockfile
 pnpm test
-node packages/cli/cli.cjs check examples/02-buttons.rgw
-node packages/cli/cli.cjs outline examples/02-buttons.rgw
-node packages/cli/cli.cjs render examples/02-buttons.rgw > buttons.svg
+node packages/cli/cli.cjs check examples/02-buttons.lloom
+node packages/cli/cli.cjs outline examples/02-buttons.lloom
+node packages/cli/cli.cjs render examples/02-buttons.lloom > buttons.svg
 ```
 
 生成局部补丁提案等更多命令见 [CLI 文档](packages/cli/README.md)。

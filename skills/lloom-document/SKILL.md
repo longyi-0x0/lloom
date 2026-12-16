@@ -1,11 +1,11 @@
 ---
 name: lloom-document
-description: 创建、检查、局部编辑或渲染使用 Lloom DSL 的 .rgw 和 .fd 图层文档，处理 Region 实例、图层顺序、参数覆盖和状态。
+description: 创建、检查、局部编辑或渲染使用 Lloom DSL 的 .lloom 图层文档，处理 Region 实例、图层顺序、参数覆盖和状态。
 ---
 
 # Lloom 文档
 
-1. 阅读原稿并定位目标。用 `lloom outline 文件.rgw` 获取对象路径和原稿 `revision`。需要查找共享引用、按条件查询或读取局部源码时，使用 `@lonyi/lloom-core` 的 `referenceMap`、`inspect`、`query` 和 `read`。
+1. 阅读原稿并定位目标。用 `lloom outline 文件.lloom` 获取对象路径和原稿 `revision`。需要查找共享引用、按条件查询或读取局部源码时，使用 `@lonyi/lloom-core` 的 `referenceMap`、`inspect`、`query` 和 `read`。
 2. 新建或调整布局时，先确定设计要表达的空间关系。根据前后与遮挡关系分层，根据并列、对齐和包含关系放置对象与子 Region。
 3. 根据修改范围选择父层中的实例或独立 Region 定义。实例位置、文案和样式差异优先改实例的坐标与参数。修改共享定义前先核对引用位置。
 4. 检查修改后的 DSL，并渲染改动对象和父级。涉及布局时，合成查看对齐与遮挡，分层查看同一平面上的对象。涉及状态时，比较受影响的状态。将生成的 SVG 用于预览，保留 DSL 作为可编辑源文件。

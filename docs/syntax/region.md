@@ -14,7 +14,7 @@
 
 一个 Region 前可以连续书写多条注解，文档注释 `///` 紧贴第一条注解上方书写（中间不能有空行）：
 
-```rgw
+```lloom
 /// 按钮组件说明。
 @gallery("基础控件")
 @custom("v1")
@@ -71,7 +71,7 @@ region Button "按钮" (120, 36) {
 
 例如，假设 `Background` 和 `Content` 是普通图层，`Dropdown` 和 `Tooltip` 是浮层。
 
-```rgw
+```lloom
 state Expanded { Background Dropdown Content Tooltip }
 ```
 

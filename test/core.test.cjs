@@ -9,7 +9,7 @@ const {
 
 const { renderPlan, stackedFrames } = require("@lonyi/lloom-renderer-svg");
 
-const example = resolve(__dirname, "../apps/gallery/docs/panel.rgw");
+const example = resolve(__dirname, "../apps/gallery/docs/panel.lloom");
 const source = readFileSync(example, "utf8");
 
 test("round-trips nested regions and finds declaration sites", () => {
@@ -86,6 +86,13 @@ test("loads from ESM and runs the standalone CLI", async () => {
   const result = spawnSync(process.execPath, [cli, "render", example], { encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /^<svg /);
+  const importedExample = resolve(__dirname, "../examples/04-imports/actions.lloom");
+  const withImports = spawnSync(process.execPath, [cli, "render", importedExample], { encoding: "utf8" });
+  assert.equal(withImports.status, 0, withImports.stderr);
+  assert.match(withImports.stdout, /^<svg /);
+  const unsupported = spawnSync(process.execPath, [cli, "check", "example.txt"], { encoding: "utf8" });
+  assert.equal(unsupported.status, 1);
+  assert.match(unsupported.stderr, /\.lloom/);
   const invalid = spawnSync(process.execPath, [cli, "propose", example], { encoding: "utf8" });
   assert.equal(invalid.status, 1);
   assert.match(invalid.stderr, /--operations/);
@@ -142,16 +149,16 @@ test("renders scoped tokens, translated groups, and text boxes while preserving 
 
 test("resolves named imports in the declaring file and keeps dependencies out of saved source", () => {
   const modules = {
-    "./tokens.rgw": "token Size = { Width: 48 }",
-    "./button.rgw": [
-      'import { Size } from "./tokens.rgw"',
+    "./tokens.lloom": "token Size = { Width: 48 }",
+    "./button.lloom": [
+      'import { Size } from "./tokens.lloom"',
       "region Button (Size.Width, 16) { layer Content { Dot (0, 0, 8, 8) } }",
       "region Dot (8, 8) { layer Content { circle (4, 4, 4) { fill: #604bef } } }",
     ].join("\n"),
   };
-  const options = { id: "./app.rgw", resolveImport: id => modules[id] && ({ id, source: modules[id] }) };
+  const options = { id: "./app.lloom", resolveImport: id => modules[id] && ({ id, source: modules[id] }) };
   const design = [
-    'import { Button } from "./button.rgw"',
+    'import { Button } from "./button.lloom"',
     "region App (48, 16) { layer Content { Button (0, 0, 48, 16) } }",
     "region Dot (8, 8) { layer Empty {} }",
   ].join("\n");
@@ -159,7 +166,7 @@ test("resolves named imports in the declaring file and keeps dependencies out of
   assert.equal(doc.id, "App");
   assert.match(renderPlan(doc).markup, /circle[^>]*fill="#604bef"/);
   const saved = writeDocument(doc);
-  assert.match(saved, /import \{ Button \} from "\.\/button\.rgw"/);
+  assert.match(saved, /import \{ Button \} from "\.\/button\.lloom"/);
   assert.doesNotMatch(saved, /region Button|region Dot-2/);
   assert.equal(renderPlan(readDocument(saved, undefined, options)).markup, renderPlan(doc).markup);
   assert.throws(() => readDocument(design), /无法解析导入/);

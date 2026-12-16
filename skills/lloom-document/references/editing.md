@@ -2,7 +2,7 @@
 
 复用 `outline` 或 `query` 返回的 `target`。地址由 Region、图层和元素组成，各段以点分隔，id 中自带的点编码为 `%2E`。匿名元素用图层内从零开始的下标，例如 `Panel.Dashboard.@0`。下标在插入、移动和删除后会变化，批量删除匿名元素时按下标降序处理。
 
-从 `lloom outline panel.rgw` 的 JSON 结果取 `revision`，写入 `edit.json` 的 `baseRevision`。
+从 `lloom outline panel.lloom` 的 JSON 结果取 `revision`，写入 `edit.json` 的 `baseRevision`。
 
 ```json
 {
@@ -14,10 +14,10 @@
 ```
 
 ```sh
-lloom propose panel.rgw --operations edit.json > proposal.json
+lloom propose panel.lloom --operations edit.json > proposal.json
 ```
 
-结果的 `after` 是完整草稿。检查或渲染时可将 `after` 写到另一个 `.rgw` 文件。使用 JavaScript 时直接调用 `proposePatch({ source, baseRevision, operations })`，用 `await revision(source)` 计算版本。原稿有变化时，基于新版本重新定位并生成补丁。
+结果的 `after` 是完整草稿。检查或渲染时可将 `after` 写到另一个 `.lloom` 文件。使用 JavaScript 时直接调用 `proposePatch({ source, baseRevision, operations })`，用 `await revision(source)` 计算版本。原稿有变化时，基于新版本重新定位并生成补丁。
 
 一次提案可包含 1 至 100 项操作，每项按上一项完成后的结构定位，最终文档整体验证。只更新元素字段或替换 SVG 局部时，未触及的源文本保持原样。结构操作可能规范化整份文档的排版。
 

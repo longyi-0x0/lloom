@@ -17,7 +17,7 @@
 
 ### 从一个页面开始
 
-```rgw
+```lloom
 /// 用户进入商城时首先看到的页面。
 @entry
 @page("商城/首页")
@@ -50,7 +50,7 @@ region Home "首页" (1200, 744) {
 
 当多个 Region 共享同一条 `@page` 路径时，目录中只显示一个页面条目，由编辑器单独切换设备版本。`@entry` 标记写在任意一个版本上即可。
 
-```rgw
+```lloom
 @entry
 @page("账户/登录")
 @device("desktop")
@@ -99,7 +99,7 @@ Core 不内置 `@page`、`@device`、`@entry` 或 `@gallery` 的语义校验，�
 
 `@gallery` 将 Region 加入 [Gallery](../apps/gallery/README.md) 的组件目录。
 
-```rgw
+```lloom
 @gallery("数据展示/图表")
 region BuildTrend "构建趋势" (632, 156) {
   layer Details "标注" {

@@ -1,6 +1,6 @@
 # Lloom 核心语法
 
-一个 `.rgw` 文件可以声明多个 Region。每个 Region 定义一块画布，普通图层 `layer` 和浮层 `portal` 并列写在画布内。两者都能容纳图元、编组和实例，状态 `state` 按 ID 选择其中的成员。
+一个 `.lloom` 文件可以声明多个 Region。每个 Region 定义一块画布，普通图层 `layer` 和浮层 `portal` 并列写在画布内。两者都能容纳图元、编组和实例，状态 `state` 按 ID 选择其中的成员。
 
 ## 语法导航
 
@@ -14,9 +14,9 @@
 
 ## 入门示例
 
-将下面的内容保存为 UTF-8 编码的 `buttons.rgw`。入口 `Demo` 放置两个 `Button` 实例。它们共用一个定义，分别选择不同的状态和文字。
+将下面的内容保存为 UTF-8 编码的 `buttons.lloom`。入口 `Demo` 放置两个 `Button` 实例。它们共用一个定义，分别选择不同的状态和文字。
 
-```rgw
+```lloom
 region Demo (280, 68) {
   layer Actions "操作区" {
     Button cancel (12, 16, 120, 36) { label: "取消" state: "Secondary" }
@@ -47,8 +47,8 @@ region Button (120, 36) {
 在已构建的仓库根目录执行以下命令，确认无诊断后打开 `buttons.svg`。
 
 ```sh
-node packages/cli/cli.cjs check buttons.rgw
-node packages/cli/cli.cjs render buttons.rgw > buttons.svg
+node packages/cli/cli.cjs check buttons.lloom
+node packages/cli/cli.cjs render buttons.lloom > buttons.svg
 ```
 
-参见[完整示例目录](../../examples/README.md)和[编辑器自身设计稿](../../apps/design/docs/lloom.rgw)。
+参见[完整示例目录](../../examples/README.md)和[编辑器自身设计稿](../../apps/design/docs/lloom.lloom)。

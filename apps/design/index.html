@@ -107,8 +107,8 @@
 </script>
 <header>
   <span class="document-brand"><span class="document-mark" aria-hidden="true"></span>Lloom</span>
-  <h1 id="filename">panel.rgw</h1>
-  <input type="file" accept=".fd,.rgw,text/plain" hidden>
+  <h1 id="filename">panel.lloom</h1>
+  <input type="file" accept=".lloom" hidden>
   <span id="dirty" role="status"></span>
   <button type="button" id="open">打开…</button>
   <button type="button" id="download">下载</button>
@@ -123,9 +123,9 @@
   const filename = document.querySelector("#filename");
   const picker = document.querySelector("input");
   const bundled = {
-    panel: new URL("../gallery/docs/panel.rgw", import.meta.url),
-    design: new URL("./docs/lloom.rgw", import.meta.url),
-    gallery: new URL("../gallery/docs/gallery.rgw", import.meta.url),
+    panel: new URL("../gallery/docs/panel.lloom", import.meta.url),
+    design: new URL("./docs/lloom.lloom", import.meta.url),
+    gallery: new URL("../gallery/docs/gallery.lloom", import.meta.url),
   };
   async function readBundled(url) {
     const response = await fetch(url);
@@ -147,7 +147,7 @@
     }
     const options = {
       documentOptions: {
-        get id() { return name === "gallery.rgw" ? bundled.gallery.href : name; },
+        get id() { return name === "gallery.lloom" ? bundled.gallery.href : name; },
         resolveImport(specifier, importer) {
           if (importer === bundled.gallery.href && new URL(specifier, importer).href === panelExample.id)
             return panelExample;
@@ -170,6 +170,7 @@
       picker.value = "";
       const request = ++openRequest;
       try {
+        if (!file.name.toLowerCase().endsWith(".lloom")) throw new Error("请选择 .lloom 文件。");
         const next = await file.text();
         if (request !== openRequest) return;
         if (source !== exported && !confirm("当前文档有未下载的修改。仍然打开新文档？")) return;

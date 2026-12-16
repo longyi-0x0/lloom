@@ -42,7 +42,7 @@ export class ToolRegistry {
 
 const string = { type: "string" };
 const number = { type: "number" };
-const file = { type: "string", minLength: 1, description: "Local .rgw or .fd path. Use an absolute path when possible." };
+const file = { type: "string", minLength: 1, description: "Local .lloom path. Use an absolute path when possible." };
 const target = { type: "string", minLength: 1, description: "Reuse the exact target from outline or query, e.g. Panel.Main.card. Anonymous elements use @index and can shift after edits." };
 const proposalId = { type: "string", minLength: 1, description: "Session-scoped ID returned by propose. Use instead of file when previewing." };
 const rectangle = { type: "array", items: number, minItems: 4, maxItems: 4 };
@@ -100,14 +100,14 @@ const outlineRow = object({
 export const toolDefinitions = {
   guide: {
     name: "lloom.guide",
-    description: "Start here when creating a .rgw file or learning the Lloom DSL. Returns a runnable starter, validation steps, and links to the GitHub repository, syntax reference and examples.",
+    description: "Start here when creating a .lloom file or learning the Lloom DSL. Returns a runnable starter, validation steps, and links to the GitHub repository, syntax reference and examples.",
     annotations: { readOnlyHint: true, openWorldHint: false },
     inputSchema: object({}, []),
     outputSchema: object({
       repository: string,
       syntax: string,
       examples: string,
-      starterSource: { ...string, description: "Complete UTF-8 source for a minimal .rgw file" },
+      starterSource: { ...string, description: "Complete UTF-8 source for a minimal .lloom file" },
       steps: { type: "array", items: string },
     }, ["repository", "syntax", "examples", "starterSource", "steps"]),
   },

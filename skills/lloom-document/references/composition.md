@@ -2,7 +2,7 @@
 
 文件是 UTF-8 文本。默认入口为第一个 Region，每个 Region 至少有一层。Region id 在文件内唯一，图层及状态的 id 分别在各自 Region 内唯一，具名元素的 id 在其图层内唯一。图层和状态可在 id 后加带引号的显示名。
 
-```rgw
+```lloom
 region Workspace (200, 120) {
   layer Panel "信息面板" {
     rect surface (12, 12, 176, 96) { fill: #ffffff stroke: #7b9a91 radius: 8 }

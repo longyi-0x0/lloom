@@ -1,9 +1,9 @@
 # 渲染验收
 
 ```sh
-lloom check panel.rgw
-lloom render panel.rgw > panel.svg
-lloom render panel.rgw --target Panel.Dashboard.trend > trend.svg
+lloom check panel.lloom
+lloom render panel.lloom > panel.svg
+lloom render panel.lloom --target Panel.Dashboard.trend > trend.svg
 ```
 
 读取 `check` 输出的 `rows`，其中会报告入口未引用的定义、越界对象和非等比缩放。渲染实例用实际参数并裁到实例矩形，渲染父 Region 则能检查实例与周边的间距和遮挡。

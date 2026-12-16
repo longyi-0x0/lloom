@@ -12,7 +12,7 @@ test("discovers and calls only registered tools over MCP", async () => {
   let calls = 0;
   assert.deepEqual(registry.list(), []);
   registry.register(render, async input => {
-    assert.equal(input.file, "sample.rgw");
+    assert.equal(input.file, "sample.lloom");
     calls++;
     return result;
   });
@@ -29,7 +29,7 @@ test("discovers and calls only registered tools over MCP", async () => {
     const invalid = await client.callTool({ name: render.name, arguments: {} });
     assert.equal(invalid.isError, true);
     assert.equal(calls, 0);
-    const response = await client.callTool({ name: render.name, arguments: { file: "sample.rgw" } });
+    const response = await client.callTool({ name: render.name, arguments: { file: "sample.lloom" } });
     assert.deepEqual(response.structuredContent, result);
     assert.equal(calls, 1);
   } finally {
@@ -45,10 +45,10 @@ test("stdio exposes the local inspect, propose, preview and apply workflow", asy
   const { StdioClientTransport } = require("@modelcontextprotocol/sdk/client/stdio.js");
   const directory = await mkdtemp(join(tmpdir(), "lloom-mcp-"));
   t.after(() => rm(directory, { recursive: true, force: true }));
-  const file = join(directory, "demo.rgw");
-  const componentFile = join(directory, "component.rgw");
+  const file = join(directory, "demo.lloom");
+  const componentFile = join(directory, "component.lloom");
   const component = "region Tile (20, 20) { layer Main { rect (0, 0, 20, 20) } }";
-  const original = 'import { Tile } from "./component.rgw"\nregion Demo (200, 100) { layer Main { Tile box (10, 10, 20, 20) } }';
+  const original = 'import { Tile } from "./component.lloom"\nregion Demo (200, 100) { layer Main { Tile box (10, 10, 20, 20) } }';
   await writeFile(componentFile, component);
   await writeFile(file, original);
   const client = new Client({ name: "test", version: "1" });
@@ -66,10 +66,20 @@ test("stdio exposes the local inspect, propose, preview and apply workflow", asy
   assert.match(client.getInstructions(), /lloom\.guide/);
   const guide = await result("guide", {});
   assert.equal(guide.repository, "https://github.com/longyi-0x0/lloom");
-  const starterFile = join(directory, "starter.rgw");
+  const starterFile = join(directory, "starter.lloom");
   await writeFile(starterFile, guide.starterSource);
   assert.deepEqual((await result("check", { file: starterFile })).rows, []);
   assert.match((await result("render", { file: starterFile })).markup, /Hello, Lloom/);
+  const unsupportedFile = join(directory, "component.txt");
+  await writeFile(unsupportedFile, component);
+  const unsupported = await call("check", { file: unsupportedFile });
+  assert.equal(unsupported.isError, true);
+  assert.match(unsupported.content[0].text, /Expected a \.lloom path/);
+  const invalidImport = join(directory, "invalid-import.lloom");
+  await writeFile(invalidImport, original.replace("./component.lloom", "./component.txt"));
+  const failedImport = await call("check", { file: invalidImport });
+  assert.equal(failedImport.isError, true);
+  assert.match(failedImport.content[0].text, /Expected a relative \.lloom import/);
   const { revision, rows } = await result("query", { file, type: "Tile" });
   const target = rows[0].target;
   assert.equal(target, "Demo.Main.box");
@@ -91,7 +101,7 @@ test("stdio exposes the local inspect, propose, preview and apply workflow", asy
   assert.ok((await call("render", { file, states: "all" })).isError);
 
   // The negative and positive Portal bounds belong to different states.
-  const selector = resolve(__dirname, "../examples/05-selector.rgw");
+  const selector = resolve(__dirname, "../examples/05-selector.lloom");
   const explicit = { file: selector, target: "Select", states: ["Hint", "Expanded", "Default"], pageSize: 2 };
   const first = await result("render", explicit);
   assert.equal(first.comparison.baseline, "Hint");

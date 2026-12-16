@@ -20,7 +20,7 @@
 
 ### 注释与说明文字
 
-```rgw
+```lloom
 // 以下组件用于操作面板。
 
 /// 确认按钮。
@@ -46,9 +46,9 @@ region ConfirmButton "确认按钮" (120, 36) {
 
 ## 跨文件引用
 
-```rgw
-import { Button } from "./button.rgw"
-import { Color, Size } from "./tokens.rgw"
+```lloom
+import { Button } from "./button.lloom"
+import { Color, Size } from "./tokens.lloom"
 ```
 
 使用具名导入。路径相对于当前文件，花括号中写 Region ID 或 Token 名称。导入的声明不改变当前文件的入口。循环导入和循环 Token 引用会报错。命名空间导入、重命名和导出可见性仍待确定。

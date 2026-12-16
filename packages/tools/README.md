@@ -6,7 +6,7 @@
 
 `toolDefinitions` 导出 8 个标准工具的契约：
 
-- `guide`：获取最小可运行 `.rgw` 模板、验证步骤与文档链接。
+- `guide`：获取最小可运行 `.lloom` 模板、验证步骤与文档链接。
 - `outline`：获取文档结构大纲、对象路径 `target` 与 `revision`。
 - `inspect`：读取目标对象的属性与分段源码。
 - `query`：按条件检索文档对象。

@@ -31,7 +31,7 @@ export function toolResponse(input: ToolObject, result: ToolObject): CallToolRes
 
 export function createLloomServer(registry: ToolRegistry = createLocalToolRegistry()): Server {
   const instructions = registry.get(toolDefinitions.guide.name)
-    ? "Call lloom.guide when writing a .rgw file for the first time. It provides a runnable example and a check and render workflow."
+    ? "Call lloom.guide when writing a .lloom file for the first time. It provides a runnable example and a check and render workflow."
     : undefined;
   const server = new Server({ name: "lloom", version: "0.3.0" }, { capabilities: { tools: {} }, instructions });
   const validator = new AjvJsonSchemaValidator();

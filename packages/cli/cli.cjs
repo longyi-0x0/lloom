@@ -7,6 +7,7 @@ const { check, outline, proposePatch, readDocument, revision } = require("@lonyi
 const { renderPlan } = require("@lonyi/lloom-renderer-svg");
 
 const usage = "Usage: lloom <check|outline|render|propose> <file> [--target path] [--state id] [--viewport visible|design] [--operations file]";
+const isLloomFile = file => file.toLowerCase().endsWith(".lloom");
 
 async function run(args) {
   const { values, positionals: [command, file, ...extra] } = parseArgs({
@@ -22,6 +23,7 @@ async function run(args) {
   });
   if (values.help) return usage;
   if (!["check", "outline", "render", "propose"].includes(command) || !file || extra.length) throw new Error(usage);
+  if (!isLloomFile(file)) throw new Error("设计文件后缀必须为 .lloom：" + file);
   if (command !== "render" && (values.state !== undefined || values.viewport !== undefined))
     throw new Error("--state 和 --viewport 仅用于 render");
   const id = realpathSync(file);
@@ -29,8 +31,8 @@ async function run(args) {
   const documentOptions = {
     id,
     resolveImport(specifier, importer) {
-      if (!/^\.\.?\//.test(specifier) || !specifier.endsWith(".rgw"))
-        throw new Error("导入需要 .rgw 相对路径 " + specifier);
+      if (!/^\.\.?\//.test(specifier) || !isLloomFile(specifier))
+        throw new Error("导入需要 .lloom 相对路径 " + specifier);
       const id = realpathSync(resolve(dirname(importer), specifier));
       return { id, source: readFileSync(id, "utf8") };
     },

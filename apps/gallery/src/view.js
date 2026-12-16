@@ -421,7 +421,7 @@ export function mountGallery(container, controls) {
     main.replaceChildren();
     const params = tab();
     if (controls && projectName === undefined) {
-      notice("打开项目目录", "选择存放 .rgw 文件的项目根目录。", button("打开目录", controls.onOpen), "folder");
+      notice("打开项目目录", "选择存放 .lloom 文件的项目根目录。", button("打开目录", controls.onOpen), "folder");
     } else if (loading) {
       notice("正在扫描组件…", "", undefined, "refresh");
     } else if (params.has("diagnostics") || (!catalog.components.length && catalog.diagnostics.length)) {

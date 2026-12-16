@@ -22,7 +22,7 @@
 
 当前的 `text` 使用两个坐标指定锚点。四个数值的形式用左上角和宽高指定文本框。
 
-```rgw
+```lloom
 text description (24, 48, 320, 80) {
   content: "一段可以在指定宽度内换行的组件说明。"
   size: 14
@@ -35,7 +35,7 @@ text description (24, 48, 320, 80) {
 
 ## 局部编组
 
-```rgw
+```lloom
 region Sidebar (280, 760) {
   layer Results {
     group SearchResult (20, 143) {

@@ -1,5 +1,5 @@
-import { Button } from "./button.rgw"
-import { Color } from "./tokens.rgw"
+import { Button } from "./button.lloom"
+import { Color } from "./tokens.lloom"
 
 @gallery("控件")
 region Actions "共享设计变量" (280, 68) {

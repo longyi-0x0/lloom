@@ -1,4 +1,4 @@
-import { Color, Size, Copy } from "./tokens.rgw"
+import { Color, Size, Copy } from "./tokens.lloom"
 
 /// 用于确认、提交等主要操作。
 region Button "按钮" (Size.Button.Width, Size.Button.Height) {

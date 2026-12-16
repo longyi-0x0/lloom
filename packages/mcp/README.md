@@ -10,11 +10,11 @@ Lloom 的 Model Context Protocol (MCP) 服务端，基于 `@lonyi/lloom-tools` �
 node packages/mcp/server.mjs
 ```
 
-本地工具接受 `.rgw` 或 `.fd` 文件路径。相对文件路径以服务进程的工作目录为准；文档内的相对导入以声明导入的文件所在目录为准。
+本地工具接受 `.lloom` 文件路径。相对文件路径以服务进程的工作目录为准；文档内的相对导入以声明导入的文件所在目录为准。
 
 ## 工具使用工作流
 
-1. 首次编写 `.rgw` 时调用 `guide`，获取可直接保存的最小模板、验证步骤及参考链接。
+1. 首次编写 `.lloom` 时调用 `guide`，获取可直接保存的最小模板、验证步骤及参考链接。
 2. 使用 `outline` 或 `query` 定位对象，再用 `inspect` 读取属性和分段源码，保留返回的 `revision` 和对象 `target`。
 3. 使用 `propose` 提交 1 至 100 个有序操作。默认返回 `proposalId` 和操作摘要，设置 `includeSource: true` 可同时返回完整草稿。
 4. 向 `check` 和 `render` 传入 `proposalId` 查看草稿（也可传入 `file` 查看当前文件）。`render` 默认返回 SVG；指定 `format: "png"` 时返回 MCP 图片（预览最长边 1600 像素）。

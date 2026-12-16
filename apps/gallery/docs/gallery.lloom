@@ -1,4 +1,4 @@
-import { Panel, Header, BuildTrend, Footer, Metric, Badge, Signal, Button } from "./panel.rgw"
+import { Panel, Header, BuildTrend, Footer, Metric, Badge, Signal, Button } from "./panel.lloom"
 
 token Color = {
   Accent: #604bef
@@ -518,7 +518,7 @@ region RegionPage (920, 760) {
     text dimensions (750, 110) "632 × 156" { size: 13 align: end color: #737c96 }
   }
   layer ChartOrigin {
-    text origin (750, 110) "panel.rgw   /   BuildTrend" { size: 13 align: end color: #737c96 }
+    text origin (750, 110) "panel.lloom   /   BuildTrend" { size: 13 align: end color: #737c96 }
   }
   layer MetricPath {
     text crumb (32, 30) "数据展示" { size: 13 weight: 500 color: Color.Muted }
@@ -527,7 +527,7 @@ region RegionPage (920, 760) {
     text dimensions (750, 110) "200 × 104" { size: 13 align: end color: #737c96 }
   }
   layer MetricOrigin {
-    text origin (750, 110) "panel.rgw   /   Metric" { size: 13 align: end color: #737c96 }
+    text origin (750, 110) "panel.lloom   /   Metric" { size: 13 align: end color: #737c96 }
   }
   layer CityPath {
     text crumb (32, 30) "基础控件   /   城市选择器" { size: 13 weight: 500 color: Color.Muted }
@@ -536,7 +536,7 @@ region RegionPage (920, 760) {
     text dimensions (750, 110) "240 × 40" { size: 13 align: end color: #737c96 }
   }
   layer CityOrigin {
-    text origin (750, 110) "gallery.rgw   /   CitySelect" { size: 13 align: end color: #737c96 }
+    text origin (750, 110) "gallery.lloom   /   CitySelect" { size: 13 align: end color: #737c96 }
   }
   layer FullLine {
     rect highlight (33, 340, 854, 33) { fill: #373760 }
@@ -655,26 +655,26 @@ region Notice (920, 760) {
     path alert "M460 259 L474 284 H446 Z M460 267 V275 M460 278 V280" { stroke: #e97136 strokeWidth: 2 fill: none }
     text where (32, 46) "实验组件   /   Toolbar" { size: 14 weight: 500 color: #737c96 }
     text title (460, 348) "无法预览 Toolbar" { size: 22 weight: 600 color: #1b2036 align: center }
-    text detail (460, 381) "找不到 Toolbar 依赖的文件 icons.rgw。" { size: 14 weight: 500 color: #737c96 align: center }
+    text detail (460, 381) "找不到 Toolbar 依赖的文件 icons.lloom。" { size: 14 weight: 500 color: #737c96 align: center }
     Control action (400, 412, 120, 36) { label: "查看诊断" fillColor: Color.Accent ink: #ffffff }
   }
   layer Report {
     text heading (32, 54) "扫描诊断" { size: 24 weight: 700 color: #1b2036 }
     text summary (32, 86) "3 个文件需要修复，其余组件仍可预览。" { size: 14 weight: 500 color: #737c96 }
     rect card (32, 120, 856, 176) { radius: 12 fill: #fff6f2 }
-    text file (56, 159) "toolbar.rgw   /   第 1 行" { size: 16 weight: 600 color: #813624 }
+    text file (56, 159) "toolbar.lloom   /   第 1 行" { size: 16 weight: 600 color: #813624 }
     text story (56, 196) "实验组件   /   Toolbar" { size: 14 weight: 500 color: #1b2036 }
-    text error (56, 230) "导入失败 · 未找到 ./icons.rgw" { size: 15 weight: 600 color: #b3451a }
-    text hint (56, 263) "请确认 icons.rgw 与 toolbar.rgw 在同一目录，或修改导入路径。" { size: 14 weight: 500 color: #735246 }
+    text error (56, 230) "导入失败 · 未找到 ./icons.lloom" { size: 15 weight: 600 color: #b3451a }
+    text hint (56, 263) "请确认 icons.lloom 与 toolbar.lloom 在同一目录，或修改导入路径。" { size: 14 weight: 500 color: #735246 }
     group cycle (32, 316) {
       rect cardCycle (0, 0, 856, 132) { radius: 12 fill: #fff6f2 }
-      text fileCycle (24, 37) "theme.rgw   /   第 3 行" { size: 16 weight: 600 color: #813624 }
+      text fileCycle (24, 37) "theme.lloom   /   第 3 行" { size: 16 weight: 600 color: #813624 }
       text errorCycle (24, 72) "Token 循环引用" { size: 15 weight: 600 color: #b3451a }
       text hintCycle (24, 105) "Color.Brand → Color.Accent → Color.Brand" { size: 14 color: #735246 }
     }
     group parse (32, 468) {
       rect cardParse (0, 0, 856, 132) { radius: 12 fill: #fff6f2 }
-      text fileParse (24, 37) "tabs.rgw   /   第 24 行" { size: 16 weight: 600 color: #813624 }
+      text fileParse (24, 37) "tabs.lloom   /   第 24 行" { size: 16 weight: 600 color: #813624 }
       text errorParse (24, 72) "语法错误" { size: 15 weight: 600 color: #b3451a }
       text hintParse (24, 105) "请在图层末尾补上右大括号 }。" { size: 14 color: #735246 }
     }

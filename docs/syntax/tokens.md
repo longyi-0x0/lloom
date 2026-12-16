@@ -10,9 +10,9 @@
 
 叶子可以是数字、颜色、字符串或指向其他叶子的引用。对象可以嵌套，成员之间使用空白或换行，无需逗号或分号。
 
-**tokens.rgw**
+**tokens.lloom**
 
-```rgw
+```lloom
 token Accent = #604bef
 
 token Color = {
@@ -62,14 +62,14 @@ token Copy = {
 
 Token 在声明文件内共享。被导入的组件在原文件中解析自己的依赖，调用方只需导入自己直接使用的名称。
 
-下面使用[跨文件导入](file.md#跨文件引用)。`tokens.rgw` 可以只声明 Token，没有画布入口。`button.rgw` 中第一个 Region 仍是入口。
+下面使用[跨文件导入](file.md#跨文件引用)。`tokens.lloom` 可以只声明 Token，没有画布入口。`button.lloom` 中第一个 Region 仍是入口。
 
 ### 设置组件默认值
 
-**button.rgw**
+**button.lloom**
 
-```rgw
-import { Color, Size, Copy } from "./tokens.rgw"
+```lloom
+import { Color, Size, Copy } from "./tokens.lloom"
 
 /// 用于确认、提交等主要操作。
 region Button "按钮" (Size.Button.Width, Size.Button.Height) {
@@ -94,11 +94,11 @@ region Button "按钮" (Size.Button.Width, Size.Button.Height) {
 
 实例可以覆盖 `prop`，不能给 Token 或其某个成员重新赋值。
 
-**actions.rgw**
+**actions.lloom**
 
-```rgw
-import { Button } from "./button.rgw"
-import { Color } from "./tokens.rgw"
+```lloom
+import { Button } from "./button.lloom"
+import { Color } from "./tokens.lloom"
 
 region Actions (280, 68) {
   layer Content {

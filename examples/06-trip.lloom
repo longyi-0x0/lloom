@@ -1,4 +1,4 @@
-import { Select } from "./05-selector.rgw"
+import { Select } from "./05-selector.lloom"
 
 /// 两个实例共用选择器定义，只有出发城市展开菜单。
 @gallery("行程")

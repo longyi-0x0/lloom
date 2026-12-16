@@ -17,12 +17,13 @@ function parseGalleryAnnotation(region) {
 }
 
 export const ignoredDirectory = name => name === ".git" || name === "node_modules";
-export const isRegionFile = name => name.toLowerCase().endsWith(".rgw");
+export const isRegionFile = name => name.toLowerCase().endsWith(".lloom");
 
 export function scanProject(files, readErrors = []) {
   const diagnostics = [...readErrors];
   const components = [];
-  const modules = new Map(files.map(file => [fileUrl(file.path), { path: file.path, source: file.source }]));
+  const designFiles = files.filter(file => isRegionFile(file.path));
+  const modules = new Map(designFiles.map(file => [fileUrl(file.path), { path: file.path, source: file.source }]));
   for (const file of modules.values()) {
     try {
       file.regions = readSourceRegions(file.source);

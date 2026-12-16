@@ -40,7 +40,7 @@ region DocumentBar (1200, 64) {
     }
     text product (59, 37) "Lloom" { size: 16 weight: 700 color: #241932 }
     path separator "M174 21 V42" { fill: none stroke: #e4deee }
-    text filename (186, 36) "panel.rgw" { size: 13 color: #695d78 }
+    text filename (186, 36) "panel.lloom" { size: 13 color: #695d78 }
     Button open (1002, 14, 84, 36) { label: "打开…" fillColor: #f6f2fb borderColor: #e4deee ink: #241932 }
     Button download (1098, 14, 84, 36) { label: "下载" fillColor: #241932 borderColor: #241932 ink: #ffffff }
   }

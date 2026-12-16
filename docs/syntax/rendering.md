@@ -6,7 +6,7 @@
 
 选择器收起时高 40，展开的菜单在组件下方再占 136 个单位。父页面仍按高 40 的选择器排版，菜单由选择器管理，可以绘制到父容器之外。
 
-```rgw
+```lloom
 region Select "选择器" (240, 40) {
   prop label = "请选择"
 
@@ -79,11 +79,11 @@ Page
 
 ### 在 CLI 和 SVG Renderer 中预览
 
-将第一个示例保存为 `select.rgw`。以下命令分别导出 240 × 176 的完整浮层和 240 × 40 的设计视口。
+将第一个示例保存为 `select.lloom`。以下命令分别导出 240 × 176 的完整浮层和 240 × 40 的设计视口。
 
 ```sh
-node packages/cli/cli.cjs render select.rgw --state Expanded > expanded.svg
-node packages/cli/cli.cjs render select.rgw --state Expanded --viewport design > device.svg
+node packages/cli/cli.cjs render select.lloom --state Expanded > expanded.svg
+node packages/cli/cli.cjs render select.lloom --state Expanded --viewport design > device.svg
 ```
 
 SVG Renderer 的 JavaScript API 对应 `renderPlan(document, { state: "Expanded", viewport: "design" })`。省略 `viewport` 时按可见边界取景。通过 `states` 对照多个状态时，各预览使用同一取景范围。

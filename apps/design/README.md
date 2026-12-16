@@ -20,7 +20,7 @@ const editor = new LloomEditor(container, source, {
 
 ## 编辑器自身设计稿
 
-[docs/lloom.rgw](docs/lloom.rgw) 用 Lloom 的 Region、图层和状态描述编辑器本身。桌面设计采用 1200 × 744 的画布：浅紫色工作台承载浮动图层、属性面板和底部工具栏，深色的 `SamplePanel` 是为演示界面而简化的发布示例。
+[docs/lloom.lloom](docs/lloom.lloom) 用 Lloom 的 Region、图层和状态描述编辑器本身。桌面设计采用 1200 × 744 的画布：浅紫色工作台承载浮动图层、属性面板和底部工具栏，深色的 `SamplePanel` 是为演示界面而简化的发布示例。
 
 页面目录、项目入口和设备版本的 `@page` / `@device` / `@entry` 写法见[注解与项目索引](../../docs/annotations.md)。
 
@@ -37,8 +37,8 @@ const editor = new LloomEditor(container, source, {
 打开 [Design 设计稿入口](index.html?document=design)，从画布侧边状态目录切换设计画面；点击「对照」可并列查看各状态，点击「编辑 Region」可修改设计稿中的对象。也可以用 CLI 验证并导出默认画面：
 
 ```sh
-node packages/cli/cli.cjs check apps/design/docs/lloom.rgw
-node packages/cli/cli.cjs render apps/design/docs/lloom.rgw > lloom.svg
+node packages/cli/cli.cjs check apps/design/docs/lloom.lloom
+node packages/cli/cli.cjs render apps/design/docs/lloom.lloom > lloom.svg
 ```
 
 ---

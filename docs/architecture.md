@@ -42,9 +42,9 @@ graph TD
   MCP --> SDK["MCP SDK"]
   MCP --> Core
   MCP --> SVG
-  Gallery -. 设计稿导入 .-> Example["apps/gallery/docs/panel.rgw"]
+  Gallery -. 设计稿导入 .-> Example["apps/gallery/docs/panel.lloom"]
   Design -. 示例与设计稿加载 .-> Example
-  Design -. 设计稿加载 .-> GallerySource["apps/gallery/docs/gallery.rgw"]
+  Design -. 设计稿加载 .-> GallerySource["apps/gallery/docs/gallery.lloom"]
 ```
 
 第三方渲染器和适配器可通过 [Core](../packages/core/README.md) 的公开模型与 [Extension API](../packages/extension-api/README.md) 接入。工具插件可通过 [Tools](../packages/tools/README.md) 注册表实现，核心仓库不依赖任何外部插件仓库。
