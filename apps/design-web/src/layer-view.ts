@@ -1,4 +1,4 @@
-import { mountOrbit, type OrbitAngles } from "@lonyi/lloom-ui";
+import { mountOrbit, type OrbitAngles } from "@lonyi/lloom-ui/orbit";
 import type { Rectangle } from "@lonyi/lloom-core";
 
 export interface FdLayer {

@@ -1,7 +1,7 @@
 import { readDocuments, readSourceRegions, resolveStateLayers } from "@lonyi/lloom-core";
 import { stackedFrames } from "@lonyi/lloom-renderer-svg";
 
-import { renderComponentPreview } from "@lonyi/lloom-ui";
+import { buildRegionPreview } from "@lonyi/lloom-ui/preview";
 
 const root = "https://gallery.invalid/project/";
 const fileUrl = (path, base = root) => new URL(path.split("/").map(encodeURIComponent).join("/"), base).href;
@@ -63,35 +63,10 @@ export function scanProject(files, readErrors = []) {
       }
       if (!group) continue;
       const doc = documents?.get(region.id);
-      const [start, end] = region.range;
-      const line = lineAt(source, start);
-      const component = {
-        id: region.id,
-        name: region.name ?? region.id,
-        path,
-        group,
-        description: region.description,
-        width: doc?.width,
-        height: doc?.height,
-        line,
-        source: source.slice(start, end),
-        problem,
-        states: region.states.map(state => ({
-          id: state.id,
-          name: state.name,
-          firstLine: lineAt(source, state.range[0]),
-          lastLine: lineAt(source, state.range[1] - 1),
-        })),
-      };
+      const result = buildRegionPreview(source, region, doc, problem);
+      const component = { ...result.component, path, group };
+      diagnostics.push(...result.diagnostics.map(issue => ({ path, ...issue })));
       if (doc) {
-        for (const item of component.states.length ? component.states : [component]) {
-          try {
-            item.preview = renderComponentPreview(doc, item === component ? undefined : item.id);
-          } catch (error) {
-            item.problem = error.message;
-            diagnostics.push({ path, line: item.firstLine ?? line, message: error.message });
-          }
-        }
         if (component.states.length === 2 && component.states.every(state => state.preview) &&
             component.states.some(state => state.preview.hasPortals)) {
           const { bounds: [, , width, height], markups } =

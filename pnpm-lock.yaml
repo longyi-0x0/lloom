@@ -47,6 +47,9 @@ importers:
       '@lonyi/lloom-core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@lonyi/lloom-editor':
+        specifier: workspace:*
+        version: link:../../packages/editor
       '@lonyi/lloom-renderer-svg':
         specifier: workspace:*
         version: link:../../packages/renderer-svg
@@ -97,6 +100,12 @@ importers:
       '@lonyi/lloom-extension-api':
         specifier: workspace:*
         version: link:../extension-api
+
+  packages/editor:
+    dependencies:
+      '@lonyi/lloom-core':
+        specifier: workspace:*
+        version: link:../core
 
   packages/extension-api: {}
 

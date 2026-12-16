@@ -27,7 +27,37 @@
     "./ui.css": "./dist/ui.css",
     "./panel.lloom": "./docs/panel.lloom",
     "./editor.lloom": "./docs/editor.lloom",
-    "./gallery.lloom": "./docs/gallery.lloom"
+    "./gallery.lloom": "./docs/gallery.lloom",
+    "./preview": {
+      "import": {
+        "types": "./dist/preview.d.ts",
+        "default": "./dist/preview.js"
+      },
+      "require": {
+        "types": "./dist/preview.d.cts",
+        "default": "./dist/preview.cjs"
+      }
+    },
+    "./stage": {
+      "import": {
+        "types": "./dist/stage.d.ts",
+        "default": "./dist/stage.js"
+      },
+      "require": {
+        "types": "./dist/stage.d.cts",
+        "default": "./dist/stage.cjs"
+      }
+    },
+    "./orbit": {
+      "import": {
+        "types": "./dist/orbit.d.ts",
+        "default": "./dist/orbit.js"
+      },
+      "require": {
+        "types": "./dist/orbit.d.cts",
+        "default": "./dist/orbit.cjs"
+      }
+    }
   },
   "files": [
     "dist",
@@ -35,7 +65,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "node ../../scripts/build-package.mjs --css",
+    "build": "node ../../scripts/build-package.mjs --css --entry=preview --entry=stage --entry=orbit",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "prepack": "pnpm run build"
   }

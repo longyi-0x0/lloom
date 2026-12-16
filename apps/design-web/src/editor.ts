@@ -1,7 +1,7 @@
-import { createSvgImage } from "@lonyi/lloom-ui";
+import { EditorSession, visibleLayers } from "@lonyi/lloom-editor";
+import { createSvgImage } from "@lonyi/lloom-ui/stage";
 import {
-  address, bounds, isInstance, mergeEditedVisible, readDocument,
-  proposePatch, referenceMap, resolveStateLayers, revision, writeDocument,
+  address, bounds, isInstance, readDocument, referenceMap, writeDocument,
 } from "@lonyi/lloom-core";
 import { NAMESPACE, renderPlan, stackedFrames, stackedMarkup } from "@lonyi/lloom-renderer-svg";
 import type { Document, DocumentOptions, Element as RegionElement, Layer, Operation, Rectangle } from "@lonyi/lloom-core";
@@ -11,7 +11,6 @@ import { mountCanvasControls } from "./canvas-controls.js";
 
 type ViewState = Partial<FdViewState> & { stateId?: string; compare?: "states" | "views" };
 type Point = { layer: string; x: number; y: number; target: string };
-type Selection = { region: string; layer: string; index: number };
 
 export interface EditorOptions {
   documentOptions?: DocumentOptions;
@@ -36,22 +35,16 @@ function mountImage(parent: HTMLElement, svg: string, className: string) {
   parent.append(image);
 }
 
-const visibleLayers = (document: Document, stateId?: string) =>
-  resolveStateLayers(document, stateId) ?? document.layers.filter(layer => !layer.portal);
 const message = (error: unknown) => error instanceof Error ? error.message : String(error);
 
 export class LloomEditor {
   private readonly content: HTMLElement;
-  private readonly parents: { id: string; state: ViewState }[] = [];
+  private readonly session: EditorSession<ViewState>;
   private board?: ReturnType<typeof mountFdLayerView>;
   private design?: ReturnType<typeof mountDesignView>;
   private dialog?: HTMLDialogElement;
   private destroyed = false;
-  private source = "";
-  private currentRegion = "";
-  private state: ViewState = {};
   private point?: Point;
-  private selection?: Selection;
   private textMeasure?: CanvasRenderingContext2D | null;
   private panelSide: "left" | "right" = "left";
   private zoom = 1;
@@ -59,32 +52,23 @@ export class LloomEditor {
   constructor(root: HTMLElement, source: string, private readonly options: EditorOptions) {
     this.content = make(root, "div");
     this.content.className = "lloom-editor";
-    this.source = source;
+    this.session = new EditorSession<ViewState>(source, options, {});
     this.render();
   }
 
-  get data() { return this.source; }
-  get regionId() { return this.currentRegion; }
+  get data() { return this.session.data; }
+  get regionId() { return this.session.regionId; }
   get viewState() { return this.state; }
   get fdPoint() { return this.point; }
-  get selectionTarget(): string | undefined {
-    if (this.design) return this.design.selectionTarget();
-    if (!this.currentRegion) return;
-    const document = readDocument(this.source, this.currentRegion, this.options.documentOptions);
-    const layer = document.layers.find(item => item.id === this.state.layerId);
-    const selected = this.selection;
-    if (this.state.mode === "detail" && selected?.region === document.id && selected.layer === layer?.id) {
-      const item = layer.elements[selected.index];
-      if (item) return address(document, layer, item, selected.index);
-    }
-    return address(document, this.state.mode === "detail" ? layer : undefined);
+  get selectionTarget() {
+    return this.design ? this.design.selectionTarget() : this.session.selectionTarget(this.state.mode === "detail");
   }
 
+  private get state() { return this.session.state; }
+  private set state(state: ViewState) { this.session.state = state; }
+
   setSource(source: string) {
-    if (this.destroyed || this.source === source) return;
-    this.source = source;
-    this.selection = undefined;
-    this.render();
+    if (!this.destroyed && this.session.setSource(source)) this.render();
   }
 
   destroy() {
@@ -96,47 +80,23 @@ export class LloomEditor {
   }
 
   openRegion(id: string, ancestor?: number, stateId?: string, layerId?: string) {
-    const region = readDocument(this.source, id, this.options.documentOptions);
-    const index = ancestor ?? this.parents.findIndex(item => item.id === id);
-    if (index >= 0) {
-      this.state = this.parents[index].state;
-      this.parents.length = index;
-    } else if (id !== this.currentRegion) {
-      this.parents.push({ id: this.currentRegion, state: this.state });
-      this.state = { stateId };
-    }
+    const region = this.session.openRegion(id, ancestor, stateId);
     if (layerId) {
       const active = region.states.find(state => state.id === this.state.stateId);
       this.state = { mode: "detail", layerId, stateId: active?.layers.includes(layerId) ? active.id : "" };
     }
-    this.currentRegion = id;
     this.render();
     return { id };
   }
 
   setActiveState(id: string) {
-    const document = readDocument(this.source, this.currentRegion, this.options.documentOptions);
-    const state = document.states.find(state => state.id === id);
-    if (id && !state) throw new Error("未知状态 id：" + id);
-    const layers = visibleLayers(document, id);
-    const layerId = layers.find(layer => layer.id === this.state.layerId)?.id ?? layers[0]?.id;
-    this.state = { ...this.state, mode: this.state.mode ?? "top", layerId, stateId: id };
+    const state = this.session.setActiveState(id);
+    this.state.mode ??= "top";
     this.render();
     return {
       activeStateId: id,
       message: state ? `已激活状态「${state.name}」。` : "已显示全部图层。",
     };
-  }
-
-  private save(source: string) {
-    const previous = this.source;
-    this.source = source;
-    try {
-      this.options.onChange(source);
-    } catch (error) {
-      if (this.source === source) this.source = previous;
-      throw error;
-    }
   }
 
   private render(viewport?: ReturnType<NonNullable<LloomEditor["board"]>["viewport"]>) {
@@ -148,30 +108,19 @@ export class LloomEditor {
     this.design = undefined;
     this.content.replaceChildren();
     this.point = undefined;
-    let document: Document;
+    let resolved: ReturnType<EditorSession<ViewState>["resolveDocument"]>;
     try {
-      const root = readDocument(this.source, undefined, this.options.documentOptions);
-      const current = root.regions.find(region => region.id === this.currentRegion);
-      if (!current || this.parents.some(parent => !root.regions.some(region => region.id === parent.id))) {
-        this.parents.length = 0;
-        this.state = {};
-        document = root;
-      } else {
-        document = { ...current, regions: root.regions };
-      }
-      this.currentRegion = document.id;
+      resolved = this.session.resolveDocument();
     } catch (error) {
       make(this.content, "p", "无法打开 lloom 文档：" + message(error)).setAttribute("role", "alert");
       make(this.content, "button", "编辑 DSL").onclick = () => this.editSource();
       return;
     }
 
-    const stateId = this.state.stateId === "" ? "" :
-      document.states.find(state => state.id === this.state.stateId)?.id ?? document.states[0]?.id;
-    const layers = visibleLayers(document, stateId);
-    const layerId = layers.find(layer => layer.id === this.state.layerId)?.id ?? layers[0]?.id ?? "";
+    const { document, layers } = resolved;
+    const { stateId, layerId = "" } = this.state;
     const view = { mode: this.state.mode ?? "top", layerId, overviewMode: this.state.overviewMode };
-    this.state = { ...this.state, ...view, stateId };
+    this.state = { ...this.state, ...view };
     const toolbar = this.mountToolbar(document);
 
     const host = make(this.content, "div");
@@ -257,7 +206,7 @@ export class LloomEditor {
     inspection.setAttribute("aria-label", "图层对象");
     let highlight: HTMLElement | undefined;
     const selectObject = (layer: Layer, index: number, restoreFocus = false) => {
-      this.selection = { region: document.id, layer: layer.id, index };
+      this.session.selection = { region: document.id, layer: layer.id, index };
       updateInspection();
       if (restoreFocus) inspection.querySelector("select")?.focus({ preventScroll: true });
     };
@@ -274,7 +223,7 @@ export class LloomEditor {
         return;
       }
       const layer = layers[layerIndex];
-      const selected = this.selection;
+      const selected = this.session.selection;
       const index = selected?.region === document.id && selected.layer === layer.id ? selected.index : -1;
       this.inspectLayer(inspection, document, layer, index, next => selectObject(layer, next, true));
       const item = layer.elements[index];
@@ -300,7 +249,7 @@ export class LloomEditor {
     toolbar.className = "local-fd-state-bar";
     const context = make(toolbar, "div");
     context.className = "local-fd-context";
-    this.parents.forEach(({ id }, index) => {
+    this.session.ancestors.forEach(({ id }, index) => {
       make(context, "button", id).onclick = () => this.openRegion(id, index);
       make(context, "span", "›").setAttribute("aria-hidden", "true");
     });
@@ -471,28 +420,11 @@ export class LloomEditor {
 
   private editLayers(edited: readonly (Pick<Layer, "id" | "name"> & Partial<Pick<Layer, "elements">>)[]) {
     try {
-      const document = readDocument(this.source, this.currentRegion, this.options.documentOptions);
-      const ids = new Set(document.layers.map(layer => layer.id));
-      let newLayer = false;
-      let selectedLayer: string | undefined;
-      const layers = edited.map(layer => {
-        if (layer.elements) return { ...layer, elements: layer.elements };
-        newLayer = true;
-        let { id } = layer;
-        if (ids.has(id)) {
-          let number = 1;
-          while (ids.has("layer-" + number)) number++;
-          id = "layer-" + number;
-        }
-        ids.add(id);
-        selectedLayer = id;
-        return { ...layer, id, elements: [] };
-      });
-      this.save(writeDocument(mergeEditedVisible(document, this.state.stateId, layers)));
-      if (newLayer) {
-        const source = this.source;
+      const selectedLayer = this.session.editLayers(edited);
+      if (selectedLayer !== undefined) {
+        const source = this.session.data;
         queueMicrotask(() => {
-          if (this.source !== source) return;
+          if (this.session.data !== source) return;
           this.state.layerId = selectedLayer;
           this.render();
           this.board?.focusLayer();
@@ -568,43 +500,26 @@ export class LloomEditor {
   }
 
   private enterDesign(selected?: string) {
-    const region = this.currentRegion;
-    const document = readDocument(this.source, region, this.options.documentOptions);
+    const region = this.session.regionId;
+    const document = this.session.read(region);
     const viewport = this.board?.viewport();
     this.board?.destroy();
     this.board = undefined;
     this.content.replaceChildren();
-    const undo: string[] = [];
-    const redo: string[] = [];
-    const history = async (change: Operation | "undo" | "redo") => {
-      const source = this.source;
-      if (typeof change === "string") {
-        const [from, to] = change === "undo" ? [undo, redo] : [redo, undo];
-        const next = from.at(-1);
-        if (next === undefined) return;
-        this.save(next);
-        from.pop();
-        to.push(source);
-      } else {
-        const proposal = await proposePatch({ source, baseRevision: await revision(source), operations: [change] }, undefined, this.options.documentOptions);
-        if (this.design !== workspace || this.source !== source) return;
-        this.save(proposal.after);
-        undo.push(source);
-        if (undo.length > 100) undo.shift();
-        redo.length = 0;
-      }
-      return readDocument(this.source, region, this.options.documentOptions);
+    const history = this.session.createHistory();
+    const commit = async (change: Operation | "undo" | "redo") => {
+      if (await history.apply(change, () => this.design === workspace)) return this.session.read(region);
     };
     const workspace = mountDesignView(this.content, document, {
       layerId: this.state.layerId ?? document.layers[0].id,
       stateId: this.state.stateId,
       selected,
       box: (model, item) => this.objectBox(model, item),
-      commit: history,
-      history: () => ({ undo: undo.length > 0, redo: redo.length > 0 }),
+      commit,
+      history: history.status,
       close: (layer, index) => {
         this.state.layerId = layer;
-        this.selection = { region, layer, index };
+        this.session.selection = { region, layer, index };
         this.render(viewport);
         const selector = this.state.mode === "detail" && index >= 0
           ? ".local-fd-inspection-edit" : ".local-fd-edit-region";
@@ -755,10 +670,10 @@ export class LloomEditor {
   }
 
   private showReferences() {
-    const { definitions, references } = referenceMap(readDocument(this.source, undefined, this.options.documentOptions));
+    const { definitions, references } = referenceMap(readDocument(this.session.data, undefined, this.options.documentOptions));
     const { dialog, body } = this.openDialog("Region 引用关系");
     dialog.classList.add("local-fd-references");
-    const graph = mountFdReferences(body, definitions, references, this.currentRegion, (id, layerId) => {
+    const graph = mountFdReferences(body, definitions, references, this.session.regionId, (id, layerId) => {
       this.openRegion(id, undefined, undefined, layerId);
     });
     dialog.addEventListener("close", () => graph.destroy(), { once: true });
@@ -770,7 +685,7 @@ export class LloomEditor {
     const input = make(body, "textarea");
     input.className = "local-fd-source";
     input.setAttribute("aria-label", "lloom 源码");
-    input.value = this.source;
+    input.value = this.session.data;
     input.spellcheck = false;
     const status = make(body, "p");
     status.setAttribute("role", "alert");
@@ -783,7 +698,7 @@ export class LloomEditor {
       try {
         if (!dialog.open) return;
         readDocument(input.value, undefined, this.options.documentOptions);
-        this.save(input.value);
+        this.session.commitSource(input.value);
         this.render();
       } catch (error) {
         status.textContent = message(error);
@@ -793,7 +708,7 @@ export class LloomEditor {
   }
 
   private placeRegion() {
-    const region = readDocument(this.source, this.currentRegion, this.options.documentOptions);
+    const region = this.session.read();
     const layer = region.layers.find(item => item.id === this.state.layerId)!;
     const instances = layer.elements.filter(isInstance);
     const { dialog, body } = this.openDialog("管理子 Region · " + layer.name);
@@ -849,7 +764,7 @@ export class LloomEditor {
         if (!dialog.open) return;
         const coords = fields.map(input => input.valueAsNumber);
         const type = definition.value || name.value.trim();
-        const next = readDocument(this.source, region.id, this.options.documentOptions);
+        const next = this.session.read(region.id);
         const createsDefinition = !definition.value;
         if (createsDefinition) {
           if (!type || !isInstance({ type })) throw new Error("请填写有效的 Region 名称");
@@ -860,7 +775,7 @@ export class LloomEditor {
         const item = instance.value ? elements.filter(isInstance)[Number(instance.value)] : undefined;
         if (item) item.coords = coords;
         else elements.push({ type, coords, attrs: {} } satisfies RegionElement);
-        this.save(writeDocument(next));
+        this.session.commitSource(writeDocument(next));
         if (createsDefinition) this.openRegion(type);
         else this.render();
       } catch (error) {

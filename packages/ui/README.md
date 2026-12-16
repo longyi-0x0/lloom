@@ -24,6 +24,12 @@ if (preview.stack) {
 - `createSvgImage(document, markup, label?)` 返回用于展示 SVG 的图片元素。
 - `mountOrbit(stage, options)` 为已有画板提供指针旋转和键盘控制，通过 CSS 自定义属性输出角度。宿主负责视图切换、布局、按钮和配色。
 
+## 按需导入
+
+- `@lonyi/lloom-ui/preview` 提供无 DOM 的 `renderComponentPreview` 和 `buildRegionPreview(source, region, document?, problem?)`。后者返回组件与状态的预览、源码行号和诊断。
+- `@lonyi/lloom-ui/stage` 提供 `createSvgImage` 和 `mountLayerStack`。
+- `@lonyi/lloom-ui/orbit` 提供 `mountOrbit`。
+
 ## lloom 设计稿
 
 在支持 npm 子路径导入的 lloom 宿主里，可以引用包内的编辑器、画廊和发布面板设计稿。应用的页面入口和运行时布局由各宿主维护。

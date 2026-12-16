@@ -12,7 +12,6 @@ execFileSync(process.execPath, [tsc, "-p", "tsconfig.json"], { stdio: "inherit" 
 const license = new URL("../LICENSE", import.meta.url);
 const banner = { js: "/*! lloom\n" + (await readFile(license, "utf8")).trimEnd() + "\n*/" };
 const settings = {
-  entryPoints: ["src/index.ts"],
   bundle: true,
   packages: "external",
   platform: "neutral",
@@ -21,9 +20,13 @@ const settings = {
 };
 
 const declarations = (await readdir("src")).filter(file => /\.d\.(ts|cts)$/.test(file));
+const entries = ["index", ...process.argv.slice(2).filter(arg => arg.startsWith("--entry="))
+  .map(arg => arg.slice("--entry=".length))];
 await Promise.all([
-  build({ ...settings, format: "cjs", outfile: "dist/index.cjs" }),
-  build({ ...settings, format: "esm", outfile: "dist/index.js" }),
+  ...entries.flatMap(entry => [
+    build({ ...settings, entryPoints: [`src/${entry}.ts`], format: "cjs", outfile: `dist/${entry}.cjs` }),
+    build({ ...settings, entryPoints: [`src/${entry}.ts`], format: "esm", outfile: `dist/${entry}.js` }),
+  ]),
   ...declarations.map(file => copyFile("src/" + file, "dist/" + file)),
   copyFile(license, "LICENSE"),
   ...(process.argv.includes("--css")

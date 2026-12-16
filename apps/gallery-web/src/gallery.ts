@@ -1,4 +1,5 @@
-import { createSvgImage, mountLayerStack, type LayerStack } from "@lonyi/lloom-ui";
+import { createSvgImage, mountLayerStack } from "@lonyi/lloom-ui/stage";
+import type { LayerStack } from "@lonyi/lloom-ui/preview";
 
 export interface GalleryPreview {
   width: number;
