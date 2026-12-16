@@ -1,5 +1,7 @@
 import { execFileSync } from "node:child_process";
-import { copyFile, readFile, readdir, rm } from "node:fs/promises";
+import { globSync } from "node:fs";
+import { copyFile, mkdir, readFile, readdir, rm } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 
@@ -28,3 +30,15 @@ await Promise.all([
     ? [build({ entryPoints: ["src/styles.css"], bundle: true, outfile: "dist/ui.css" })]
     : []),
 ]);
+
+const repository = fileURLToPath(new URL("../", import.meta.url));
+for (const argument of process.argv.slice(2).filter(arg => arg.startsWith("--lloom="))) {
+  const pattern = argument.slice("--lloom=".length);
+  const files = globSync(pattern, { cwd: repository });
+  if (!files.length) throw new Error("No lloom design files match " + pattern);
+  for (const file of files) {
+    const destination = resolve("dist/lloom", file);
+    await mkdir(dirname(destination), { recursive: true });
+    await copyFile(resolve(repository, file), destination);
+  }
+}

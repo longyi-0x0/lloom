@@ -4,6 +4,16 @@
 
 仓库中的[画廊设计稿](docs/gallery.lloom)包含目录、详情、搜索和诊断等界面。Gallery Web 的[页面设计稿](../../apps/gallery-web/docs/gallery.lloom)导入画廊并加上本地项目操作。
 
+## 在其他项目中引用设计稿
+
+npm 包公开 `@lonyi/lloom-gallery/gallery.lloom`，也提供 `@lonyi/lloom-gallery/examples/panel.lloom` 等示例。JavaScript 宿主可以用 `require.resolve()` 或 `import.meta.resolve()` 定位这些文件。
+
+如果你的 `.lloom` 页面位于项目根目录，可直接使用相对路径导入。设计稿在安装包里保留了原有目录结构，以便继续解析它对 `panel.lloom` 的引用。
+
+```lloom
+import { Catalog, Browse } from "./node_modules/@lonyi/lloom-gallery/dist/lloom/packages/gallery/docs/gallery.lloom"
+```
+
 ## 嵌入画廊
 
 ```ts

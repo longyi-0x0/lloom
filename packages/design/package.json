@@ -1,6 +1,6 @@
 {
   "name": "@lonyi/lloom-design",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Embeddable lloom design editor UI",
   "license": "MIT",
   "type": "module",
@@ -24,14 +24,15 @@
         "default": "./dist/index.cjs"
       }
     },
-    "./ui.css": "./dist/ui.css"
+    "./ui.css": "./dist/ui.css",
+    "./editor.lloom": "./dist/lloom/packages/design/docs/editor.lloom"
   },
   "files": [
     "dist",
     "LICENSE"
   ],
   "scripts": {
-    "build": "node ../../scripts/build-package.mjs --css",
+    "build": "node ../../scripts/build-package.mjs --css --lloom=packages/design/docs/editor.lloom",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "prepack": "pnpm run build"
   }

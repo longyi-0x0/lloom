@@ -1,6 +1,6 @@
 {
   "name": "@lonyi/lloom-gallery",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Embeddable lloom component gallery UI",
   "license": "MIT",
   "type": "module",
@@ -20,14 +20,16 @@
         "default": "./dist/index.cjs"
       }
     },
-    "./ui.css": "./dist/ui.css"
+    "./ui.css": "./dist/ui.css",
+    "./gallery.lloom": "./dist/lloom/packages/gallery/docs/gallery.lloom",
+    "./examples/*.lloom": "./dist/lloom/examples/*.lloom"
   },
   "files": [
     "dist",
     "LICENSE"
   ],
   "scripts": {
-    "build": "node ../../scripts/build-package.mjs --css",
+    "build": "node ../../scripts/build-package.mjs --css --lloom=packages/gallery/docs/gallery.lloom \"--lloom=examples/**/*.lloom\"",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "prepack": "pnpm run build"
   }

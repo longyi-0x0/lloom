@@ -4,6 +4,8 @@
 
 仓库中的[编辑器工作区设计稿](docs/editor.lloom)包含合成、分层、对照和编辑状态。Design Web 的[页面设计稿](../../apps/design-web/docs/lloom.lloom)导入工作区并加上文件栏。
 
+npm 包公开 `@lonyi/lloom-design/editor.lloom`。其他项目可用 `require.resolve()` 或 `import.meta.resolve()` 定位文件。项目根目录中的 `.lloom` 页面可以通过 `./node_modules/@lonyi/lloom-design/dist/lloom/packages/design/docs/editor.lloom` 导入 `Editor`。
+
 ## 嵌入编辑器
 
 为容器设置可用高度，并通过包的公开入口导入 JavaScript 和样式。

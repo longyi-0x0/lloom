@@ -38,6 +38,32 @@ test("exposes the gallery independently and bundles the same UI into offline HTM
   assert.deepEqual(catalog.diagnostics, []);
 });
 
+test("ships reusable UI designs and resolves their installed relative imports", () => {
+  const { readDocument } = require("@lonyi/lloom-core");
+  const editor = require.resolve("@lonyi/lloom-design/editor.lloom");
+  const gallery = require.resolve("@lonyi/lloom-gallery/gallery.lloom");
+  const panel = require.resolve("@lonyi/lloom-gallery/examples/panel.lloom");
+  const actions = require.resolve("@lonyi/lloom-gallery/examples/04-imports/actions.lloom");
+
+  const importedPaths = new Set();
+  function read(path, region) {
+    return readDocument(readFileSync(path, "utf8"), region, {
+      id: path,
+      resolveImport(specifier, importer) {
+        const id = resolve(dirname(importer), specifier);
+        importedPaths.add(id);
+        return { id, source: readFileSync(id, "utf8") };
+      },
+    });
+  }
+
+  assert.equal(read(editor, "Editor").id, "Editor");
+  assert.equal(read(gallery, "GalleryView").id, "GalleryView");
+  assert.ok(importedPaths.has(panel));
+  assert.ok(read(actions).width > 0);
+  assert.ok(importedPaths.has(require.resolve("@lonyi/lloom-gallery/examples/04-imports/tokens.lloom")));
+});
+
 test("scans local declarations once and retains unaffected previews when a project has errors", async () => {
   const { isRegionFile, scanProject } = await import("../apps/gallery-web/src/project.js");
   const candidates = ["view.lloom", "UPPER.LLOOM", "notes.txt"];
