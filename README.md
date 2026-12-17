@@ -106,7 +106,7 @@ python -m http.server 4173 --bind 127.0.0.1
 | 想做什么 | 从这里开始 |
 | --- | --- |
 | 学习空间布局 | [按钮状态](examples/02-buttons.lloom) · [阅读卡片与编组](examples/03-reading-card.lloom) · [城市选择器与浮层](examples/05-selector.lloom) · [跨文件组合](examples/06-trip.lloom) |
-| 组织设计项目 | [核心语法](docs/syntax/README.md) · [设计变量](docs/syntax/tokens.md) · [注解与应用约定](docs/annotations.md) |
+| 组织设计项目 | [核心语法](docs/syntax/README.md) · [设计变量](docs/syntax/tokens.md) · [注解与应用约定](docs/annotations.md) · [设计工程与设备（待实现）](docs/design-project.md) |
 | 编辑与分享设计稿 | [Design](apps/design-web/README.md) · [Gallery 与离线 HTML 导出](apps/gallery-web/README.md) · [命令行与局部补丁](apps/cli/README.md) |
 | 在应用中嵌入 lloom | [核心模型](packages/core/README.md) · [SVG 渲染器](packages/renderer-svg/README.md) · [预览与画廊组件](packages/ui/README.md) · [编辑会话](packages/editor/README.md) |
 | 扩展工具与宿主 | [MCP](apps/mcp/README.md) · [工具注册表](packages/tools/README.md) · [宿主接口](packages/extension-api/README.md) · [画廊视图插槽](docs/ui/slots.md) |

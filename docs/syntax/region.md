@@ -6,11 +6,13 @@
 
 `region Button "按钮" (120, 36)` 声明宽 120、高 36 的独立画布。引用时使用 ID `Button`。显示名称可省略，默认使用 ID。文件中的第一个 Region 是入口。
 
+当前语法要求所有 Region 显式声明宽高。[设计工程方案](../design-project.md)计划让同时标注 `@page` 与 `@device` 的页面省略尺寸，直接继承工程设备的宽高。普通 Region 和未指定设备的页面仍须显式声明尺寸。
+
 `prop label = "确认"` 声明实例可覆盖的局部参数。参数写在普通图层和浮层之前，`state` 是保留参数名。默认值可以来自 [Token](tokens.md)。
 
 ## 注解
 
-注解（Annotation）是写在 `region`、`layer`、`portal` 或 `state` 声明前的元数据。Core 负责语法检查、读取和保存。应用解释注解的含义，SVG 渲染忽略注解。
+普通注解 `@name` 写在 `region`、`token`、`layer`、`portal` 或 `state` 声明前，为宿主提供元数据。[条件注解](../annotations.md#条件注解) `@!name("选项")` 用于选择 Region 或 Token 声明。同一条件空间下的不同选项可以定义同名 Region。
 
 同一个声明前可以连续书写多条注解。Region 的文档注释 `///` 紧贴第一条注解上方书写，中间不能有空行。
 
@@ -30,7 +32,7 @@ region Button "按钮" (120, 36) {
 ```
 
 - **语法形式**：`@name`、`@name("argument")` 或 `@name({"key": "value"})`。对象允许跨行，内部使用严格 JSON，可嵌套数组、对象、字符串、有限数值、布尔值与 null。键名需要双引号，对象内部不能使用注释、尾逗号或 Token 引用。
-- **解析与保留**：每个被注解的对象按声明顺序保存 `annotations`。`layer` 和 `portal` 都可以从 `region.layers` 读取。序列化会重新格式化 JSON。State 的源码范围从第一条注解开始，包含状态声明的闭合花括号。
+- **解析与保留**：每个被注解的对象按声明顺序保存 `annotations`，条件注解带有 `conditional: true`。`layer` 和 `portal` 都可以从 `region.layers` 读取。序列化会重新格式化 JSON。State 的源码范围从第一条注解开始，包含状态声明的闭合花括号。
 - **App 自行扩展**：注解不限制名称，每个 App 可以根据需要定义自己的注解来扩展功能。仓库中 Design 与 Gallery 使用的应用注解（`@page`、`@device`、`@entry`、`@gallery`）见[注解与应用约定](../annotations.md)。
 
 ## 普通图层与浮层

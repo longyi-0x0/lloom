@@ -1,6 +1,6 @@
 # 注解与应用约定
 
-[注解（Annotation）](syntax/region.md#注解)写在 `region`、`layer`、`portal` 或 `state` 声明之前。支持无参数、单个字符串或单个 JSON 对象。Core 按原顺序保留注解，SVG 渲染忽略它们。
+[普通注解](syntax/region.md#注解)写在 `region`、`token`、`layer`、`portal` 或 `state` 声明之前。支持无参数、单个字符串或单个 JSON 对象。Core 按原顺序保留注解，SVG 渲染忽略普通注解。
 
 注解的语义由各个宿主解释。`readDocument` 将注解保存在对应对象的可选 `annotations` 字段中。普通图层和浮层都位于 `region.layers`。仓库中的应用约定包括以下用途。
 
@@ -8,13 +8,52 @@
 - **组件画廊**（`@gallery`）：用于 [Gallery](../apps/gallery-web/README.md) 扫描与目录分组。
 - **实现绑定**（`@implementation`、`@args`）：见 [Gallery 协议草案](gallery/protocol.md)。基础画廊在目录中保留这些数据，运行组件由语言宿主负责。
 
-同一个 Region 可以同时声明多类应用注解或任意自定义注解。Region、图层与状态的写法见[核心语法](syntax/README.md)。
+## 条件注解
+
+条件注解 `@!name("选项")` 决定哪些 Token 和 Region 参与名称绑定。每条声明最多有一个条件注解，选项必须是非空字符串，可以和多个普通注解并用。
+
+```lloom
+@!theme("晨光") token Color = { paper: #fff9ed ink: #1e3440 }
+@!theme("夜色") token Color = { paper: #182038 ink: #f2edff }
+
+@!corners("圆角") token Radius = 20
+@!corners("直角") token Radius = 0
+
+@page("便笺")
+@!device("桌面")
+region Note (640, 320) {
+  layer Base { rect paper (0, 0, 640, 320) { fill: Color.paper radius: Radius } }
+}
+
+@page("便笺")
+@!device("手机")
+region Note (320, 440) {
+  layer Base { rect paper (0, 0, 320, 440) { fill: Color.paper radius: Radius } }
+}
+```
+
+在同一模块内，注解名定义条件空间，参数定义互斥选项。每个选项必须提供相同的标识符集合和声明种类，顺序可以不同。例如给晨光添加 `token Shadow` 后，夜色也必须声明 `token Shadow`。如果希望阴影独立切换，给两份 Shadow 声明使用单独的 `@!shadow`。同一选项内、不同条件空间之间、与普通声明或导入之间的重名仍会报错。
+
+上例中的两个 `Note` 只有一个参与绑定。当前单文件模式下，普通 `@device` 用于下文的页面索引，要求同一模块中的 Region 使用不同标识符。两种写法可以按用途选择。
+
+Design 从当前文件和导入中按名称收集选项，每个名称生成一个下拉框。上例中的 `theme`、`corners`、`device` 可独立切换。默认使用首次出现的选项，跨模块共享同名选择，某模块没有该选项时使用模块内的首项。切换只改变预览，下载保留所有声明。编辑器预览时还会按模块检查各选项的 Token 字段、嵌套结构和叶子类型是否一致，具体值可以不同。
+
+```js
+const doc = readDocument(source, "Note", {
+  conditions: { theme: "夜色", corners: "直角", device: "手机" }
+})
+// doc.conditions 中每项包含 name、values、selected
+```
+
+迁移旧的实验性主题时，将 `@theme("晨光")` 改为 `@!theme("晨光")`，并为每个选项补齐所有同名声明。未加 `!` 的注解不参与条件选择。
 
 ---
 
 ## 应用页面注解（`@page`、`@device`、`@entry`）
 
 `@page`、`@device` 和 `@entry` 用于按分组组织应用页面、区分同一页面的多个设备版本，以及指定项目的默认入口页面。
+
+下文示例使用当前单文件语法，Region 显式写出尺寸。[设计工程方案](design-project.md)规定，工程内的 `@device` 只引用 `lloom.design.json` 的 `devices` 键，设备页面从配置继承宽高。该方案待实现。
 
 ### 从一个页面开始
 
@@ -86,13 +125,13 @@ region LoginMobile "移动登录" (390, 844) {
 | `mobile` | `LoginMobile.Default` | `LoginMobile.Error` |
 
 - 同一 `@page` 路径下的 `@device` 名称应唯一（通用版本也只能有一个），冲突时索引会报告两处定义位置。
-- 画布尺寸直接取自 Region，设备标签本身不触发自动缩放或布局。
+- 当前单文件模式下，画布尺寸直接取自 Region，设备标签本身不触发自动缩放或布局。
 - 切换设备时建议按 State ID 保留状态选择；目标版本缺少该 ID 时回退到首个状态并提示。
 - 单文件检查可能提示未被引用的设备版本「入口未引用」，而在应用视角中每个已登记页面版本都可独立打开，无需在桌面版中嵌入移动版。
 
 ### App 自行读取注解
 
-Core 不内置特定注解的语义校验。TypeScript 的 `Annotation.argument` 已扩展为 `string | JsonObject | undefined`。旧稿继续有效。只接受字符串的宿主应先用 `typeof argument === "string"` 判断，再调用字符串方法。
+应用负责解释 `@page`、`@device`、`@entry` 和 `@gallery`。普通注解的 `Annotation.argument` 为 `string | JsonObject | undefined`，需要读取字符串的宿主可用 `typeof argument === "string"` 检查。条件注解带有 `conditional: true`。
 
 ---
 

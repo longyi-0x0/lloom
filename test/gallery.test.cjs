@@ -159,3 +159,14 @@ test("validates @gallery annotations in gallery scanner", async () => {
   assert.match(diagnostics[0].message, /路径段不能为空/);
   assert.match(diagnostics[1].message, /重复注解 @gallery/);
 });
+
+test("gallery lists only active Regions with ordinary gallery annotations", async () => {
+  const { scanProject } = await import("@lonyi/lloom-ui/gallery-catalog");
+  const { components, diagnostics } = scanProject([{ path: "conditional.lloom", source: `
+    @!gallery("A") region Unlisted (10, 10) { layer Main {} }
+    @gallery("Controls") @!device("A") region Listed (10, 10) { layer Main {} }
+    @gallery("Controls") @!device("B") region Listed (20, 20) { layer Main {} }
+  ` }]);
+  assert.deepEqual(diagnostics, []);
+  assert.deepEqual(components.map(item => item.id), ["Listed"]);
+});

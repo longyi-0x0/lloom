@@ -8,13 +8,13 @@
     "source": "github",
     "subfolder": "apps/mcp"
   },
-  "version": "0.4.3",
+  "version": "0.4.4",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@lonyi/lloom-mcp",
-      "version": "0.4.3",
+      "version": "0.4.4",
       "transport": { "type": "stdio" }
     }
   ]

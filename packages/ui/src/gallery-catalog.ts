@@ -62,7 +62,7 @@ const fileUrl = (path: string, base = root) => new URL(path.split("/").map(encod
 const lineAt = (source: string, offset: number) => source.slice(0, offset).split("\n").length;
 
 function parseGalleryAnnotation(region: SourceRegion) {
-  const matches = (region.annotations ?? []).filter(item => item.name === "gallery");
+  const matches = (region.annotations ?? []).filter(item => !item.conditional && item.name === "gallery");
   if (!matches.length) return undefined;
   if (matches.length > 1) throw new Error("重复注解 @gallery");
   const { argument } = matches[0];
@@ -120,6 +120,9 @@ export function scanProject(files: readonly GalleryFile[], readErrors: readonly 
       }
       if (!group) continue;
       const doc = documents?.get(region.id);
+      const condition = region.annotations?.find(item => item.conditional);
+      if (condition && doc && !doc.annotations?.some(item => item.conditional &&
+        item.name === condition.name && item.argument === condition.argument)) continue;
       const result = buildRegionPreview(source, region, doc, problem);
       const component: GalleryComponent = { ...result.component, path, group };
       diagnostics.push(...result.diagnostics.map(issue => ({ path, ...issue })));

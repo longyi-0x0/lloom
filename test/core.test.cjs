@@ -392,3 +392,51 @@ test("portal-only definitions remain hidden by default and can be rendered expli
   assert.deepEqual(bounds, [0, 0, 150, 100]);
   assert.match(markups[0], /Hello/);
 });
+test("selects conditional tokens across imports and preserves variants on write", () => {
+  const palette = '@!theme("日") token Color = { bg: #ffffff }\n@!theme("夜") token Color = { bg: #123456 }';
+  const body = "region Box (10, 10) { layer Main { rect box (0, 0, 10, 10) { fill: Color.bg } } }";
+  const themed = palette + "\n" + body;
+  const night = readDocument(themed, undefined, { conditions: { theme: "夜" } });
+  assert.deepEqual(night.conditions, [{ name: "theme", values: ["日", "夜"], selected: "夜" }]);
+  assert.equal(night.layers[0].elements[0].attrs.fill, "#123456");
+  assert.equal(readDocument(writeDocument(night)).layers[0].elements[0].attrs.fill, "#ffffff");
+  const imported = readDocument('import { Color } from "./colors"\n' + body, undefined, {
+    conditions: { theme: "夜" }, resolveImport: () => ({ id: "colors", source: palette }),
+  });
+  assert.deepEqual(imported.conditions, night.conditions);
+  assert.equal(imported.layers[0].elements[0].attrs.fill, "#123456");
+  assert.throws(() => readDocument(palette + "\n" + themed), /重复声明/);
+});
+
+test("condition names are independent and ordinary annotations never select declarations", () => {
+  const source = `@note("keep") @!scale("S") token Size = 10
+@!scale("L") token Size = 30
+@!device("A") region Tile (Size, 10) { layer A {} }
+@!device("B") region Tile (Size, 20) { layer B {} }`;
+  const selected = readDocument(source, undefined, { conditions: { scale: "L", device: "B" } });
+  assert.deepEqual([selected.width, selected.height], [30, 20]);
+  assert.equal(selected.regions.length, 1);
+  assert.equal(selected.annotations[0].conditional, true);
+  const written = writeDocument(selected);
+  assert.match(written, /@note\("keep"\) @!scale/);
+  const first = readDocument(written);
+  assert.deepEqual([first.width, first.height], [10, 10]);
+  assert.equal(readDocument(written, undefined, { conditions: { device: "B" } }).width, 10);
+  assert.throws(() => readDocument(source.replaceAll("@!scale", "@scale")), /重复声明/);
+});
+
+test("conditional options must have equal names and kinds within a module", () => {
+  const body = "region Box (10, 10) { layer Main {} }";
+  const a = '@!x("a") token V = 1 ';
+  const b = '@!x("b") token V = 2 ';
+  assert.throws(() => readDocument(a + b + '@!x("a") token Extra = 1 ' + body), /声明不一致.*Extra/);
+  assert.throws(() => readDocument(a + '@!x("b") region V (2, 2) { layer L {} }'), /声明不一致.*Region/);
+  assert.throws(() => readDocument(a + '@!y("b") token V = 1 ' + body), /重复声明/);
+  assert.throws(() => readDocument('@!x("") ' + body), /非空字符串/);
+  assert.throws(() => readDocument('@!x("a") ' + a + body), /一个条件注解/);
+  assert.doesNotThrow(() => readDocument(a + '@!x("b") token V = { key: 2 } ' + body));
+  const imported = readDocument('import { W } from "./w" ' + a + b + body.replace("10, 10", "V, W"), undefined, {
+    conditions: { x: "b" }, resolveImport: () => ({ id: "w", source: '@!x("b") token W = 3 @!x("a") token W = 4' }),
+  });
+  assert.deepEqual([imported.width, imported.height], [2, 3]);
+});

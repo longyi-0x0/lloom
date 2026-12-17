@@ -1,6 +1,6 @@
 {
   "name": "@lonyi/lloom-tools",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "description": "Protocol-independent lloom tool contracts and registry",
   "license": "MIT",
   "type": "module",

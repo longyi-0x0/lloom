@@ -36,6 +36,7 @@ export interface JsonObject {
 export type Annotation = {
   name: string;
   argument?: string | JsonObject;
+  conditional?: boolean;
 };
 
 export interface Region {
@@ -51,6 +52,7 @@ export interface Region {
 }
 
 export interface Document extends Region {
+  conditions?: { name: string; values: string[]; selected: string }[];
   regions: Region[];
 }
 
@@ -110,7 +112,11 @@ export interface PatchProposal {
 }
 
 
+export type TokenValue = number | string | { [field: string]: TokenValue };
+
 export interface DocumentOptions {
+  inspectTokens?: (name: string, variants: ReadonlyMap<string, TokenValue>) => void;
+  conditions?: Record<string, string>;
   id?: string;
   resolveImport?: ImportResolver;
 }

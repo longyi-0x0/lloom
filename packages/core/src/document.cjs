@@ -96,14 +96,23 @@ function parseModule(source, ranges) {
       fail("无效的注解 JSON 对象", start + position);
     }
   }
-  function readAnnotations() {
+  function readAnnotations(allowConditions = false) {
     const annotations = [];
+    let condition;
     while (take("@")) {
+      const conditional = allowConditions && take("!");
       const annotation = { name: id() };
       if (take("(")) {
         if (peek() !== "{" && !peek()?.startsWith('"')) fail("注解参数需要字符串或 JSON 对象");
         annotation.argument = peek() === "{" ? annotationObject() : string();
         expect(")");
+      }
+      if (conditional) {
+        if (condition) fail("每条声明只能使用一个条件注解");
+        if (typeof annotation.argument !== "string" || !annotation.argument.trim())
+          fail("条件注解 @!" + annotation.name + " 需要非空字符串");
+        annotation.conditional = true;
+        condition = annotation;
       }
       annotations.push(annotation);
     }
@@ -185,7 +194,19 @@ function parseModule(source, ranges) {
   }
 
   const regions = [];
-  const declarations = new Map();
+  const declarations = [];
+  const groups = new Map();
+  function register(id, kind, condition, expression) {
+    if (!condition) return;
+    const { name, argument } = condition;
+    if (!groups.has(name)) groups.set(name, new Map());
+    const choices = groups.get(name);
+    if (!choices.has(argument)) choices.set(argument, { names: new Map(), fields: Object.create(null) });
+    const { names, fields } = choices.get(argument);
+    if (names.has(id)) fail(`@!${name}「${argument}」重复声明 ${id}`);
+    names.set(id, kind);
+    if (kind === "Token") fields[id] = expression;
+  }
   const imports = [];
   const regionRanges = new Map();
   const stateRanges = new Map();
@@ -201,16 +222,18 @@ function parseModule(source, ranges) {
       imports.push({ names, path: string() });
       continue;
     }
+    const start = tokens[i].index;
+    const annotations = readAnnotations(true);
+    const condition = annotations.find(item => item.conditional);
     if (take("token")) {
       headerComments.push(...leading);
       const name = id();
-      if (declarations.has(name)) fail("重复 Token " + name);
       expect("=");
-      declarations.set(name, tokenValue());
+      const expression = tokenValue();
+      register(name, "Token", condition, expression);
+      declarations.push({ name, annotations, condition, expression });
       continue;
     }
-    const start = tokens[i].index;
-    const annotations = readAnnotations();
     const docs = [];
     let following = start;
     for (let index = commentIndex - 1; index >= commentIndex - leading.length; index--) {
@@ -221,6 +244,7 @@ function parseModule(source, ranges) {
     }
     expect("region");
     const key = id();
+    register(key, "Region", condition);
     if (!isInstance({ type: key })) fail("Region 名称与内置图元冲突");
     const name = peek()?.startsWith('"') ? id() : undefined;
     const size = tuple([2]);
@@ -271,11 +295,23 @@ function parseModule(source, ranges) {
     expect("}");
     regionRanges.set(region, [following, tokens[i - 1].index + 1]);
   }
-  return { regions, declarations, imports, comments, headerComments: [...headerComments, ...beforeNextToken()], regionRanges, stateRanges };
-
+  for (const [name, choices] of groups) {
+    const [first, { names: expected }] = choices.entries().next().value;
+    for (const [choice, { names: actual }] of choices) {
+      for (const key of new Set([...expected.keys(), ...actual.keys()])) {
+        if (expected.get(key) !== actual.get(key))
+          throw new Error(`@!${name} 的声明不一致：${key} 在「${first}」为 ${expected.get(key) ?? "未声明"}，在「${choice}」为 ${actual.get(key) ?? "未声明"}`);
+      }
+    }
+  }
+  return { regions, declarations, groups, imports, comments, headerComments: [...headerComments, ...beforeNextToken()], regionRanges, stateRanges };
 }
 
+const regionCondition = region => region.annotations?.find(item => item.conditional);
+
 function link(source, ranges, options) {
+  const conditions = new Map();
+  const selected = new Map();
   const modules = new Map();
   const active = new Set();
   function load(id, text, entry) {
@@ -290,8 +326,33 @@ function link(source, ranges, options) {
       if (module.bindings.has(name)) throw new Error("重复声明 " + name);
       module.bindings.set(name, binding);
     }
+    for (const [name, choices] of module.groups) {
+      if (!conditions.has(name)) conditions.set(name, new Set());
+      const values = conditions.get(name);
+      for (const choice of choices.keys()) values.add(choice);
+      const requested = options.conditions?.[name];
+      if (!selected.has(name) || choices.has(requested))
+        selected.set(name, choices.has(requested) ? requested : values.values().next().value);
+    }
+    const enabled = condition => {
+      if (!condition) return true;
+      const choices = module.groups.get(condition.name);
+      const current = selected.get(condition.name);
+      return condition.argument === (choices.has(current) ? current : choices.keys().next().value);
+    };
+    module.inactive = [];
+    module.regions = module.regions.filter((region, index) => {
+      if (enabled(regionCondition(region))) return true;
+      module.inactive.push({ index, region, raw: text.slice(...module.regionRanges.get(region)) });
+      return false;
+    });
     for (const region of module.regions) bind(region.id, { region });
-    for (const [name, expression] of module.declarations) bind(name, { expression, module });
+    module.tokens = new Map();
+    for (const { name, condition, expression } of module.declarations) {
+      if (!enabled(condition)) continue;
+      bind(name, { expression, module });
+      module.tokens.set(name, expression);
+    }
     module.exports = new Map(module.bindings);
     for (const declaration of module.imports) {
       const imported = options.resolveImport?.(declaration.path, id);
@@ -323,7 +384,7 @@ function link(source, ranges, options) {
 
   const resolving = new Set();
   const resolved = new Map();
-  function resolve(expression, module, strict = false) {
+  function resolve(expression, module, strict = false, cache = resolved) {
     if (!expression?.path) return expression;
     const path = expression.path;
     const binding = module.bindings.get(path[0]);
@@ -335,12 +396,31 @@ function link(source, ranges, options) {
     if (target?.fields) throw new Error("Token 分组需要指定叶子 " + label);
     if (resolving.has(target)) throw new Error("循环 Token 引用 " + [...resolving].map(ref => ref.path.join(".")).concat(label).join(" → "));
     if (!target?.path) return target;
-    if (resolved.has(target)) return resolved.get(target);
+    if (cache.has(target)) return cache.get(target);
     resolving.add(target);
-    const value = resolve(target, binding.module, true);
+    const value = resolve(target, binding.module, true, cache);
     resolving.delete(target);
-    resolved.set(target, value);
+    cache.set(target, value);
     return value;
+  }
+  // Hosts may inspect resolved alternatives without changing the live bindings.
+  function inspectTokens(module) {
+    for (const [name, choices] of module.groups) {
+      if (choices.size < 2 || !Object.keys(choices.values().next().value.fields).length) continue;
+      const variants = new Map();
+      for (const [choice, { fields }] of choices) {
+        const scope = { bindings: new Map(module.bindings) };
+        for (const [id, binding] of scope.bindings)
+          if (binding.module === module)
+            scope.bindings.set(id, { module: scope, expression: fields[id] ?? binding.expression });
+        const cache = new Map();
+        const evaluate = expression => expression?.fields
+          ? Object.fromEntries(Object.entries(expression.fields).map(([key, value]) => [key, evaluate(value)]))
+          : resolve(expression, scope, true, cache);
+        variants.set(choice, evaluate({ fields }));
+      }
+      options.inspectTokens(name, variants);
+    }
   }
   function verifyTokens(fields, module) {
     for (const expression of Object.values(fields)) {
@@ -380,7 +460,8 @@ function link(source, ranges, options) {
     }
   }
   for (const module of modules.values()) {
-    verifyTokens(Object.fromEntries(module.declarations), module);
+    if (options.inspectTokens) inspectTokens(module);
+    verifyTokens(Object.fromEntries(module.tokens), module);
     for (const region of module.regions) {
       coordinates(region, ["width", "height"], module, 0);
       for (const key of Object.keys(region.props)) assign(region.props, key, module);
@@ -391,7 +472,9 @@ function link(source, ranges, options) {
       region.id = regionIds.get(region);
     }
   }
-  return { ...root, definitions: [...modules.values()].flatMap(module => module.regions) };
+  const selectors = Array.from(conditions, ([name, values]) =>
+    ({ name, values: [...values], selected: selected.get(name) }));
+  return { ...root, selectors, definitions: [...modules.values()].flatMap(module => module.regions) };
 }
 
 function parseRegions(source, ranges, options) {
@@ -401,10 +484,12 @@ function parseRegions(source, ranges, options) {
 function replaceRegion(source, definition) {
   const document = parseModule(source);
   const parsed = parseModule(definition);
-  if (parsed.regions.length !== 1 || parsed.imports.length || parsed.declarations.size)
+  if (parsed.regions.length !== 1 || parsed.imports.length || parsed.declarations.length)
     throw new Error("请提供单个 Region 定义");
   const [region] = parsed.regions;
-  const original = document.regions.find(item => item.id === region.id);
+  const condition = regionCondition(region);
+  const original = document.regions.find(item => item.id === region.id &&
+    regionCondition(item)?.name === condition?.name && regionCondition(item)?.argument === condition?.argument);
   const [start, end] = document.regionRanges.get(original) ?? [source.length, source.length];
   const replacement = definition.trim();
   const after = original
@@ -427,7 +512,8 @@ function readDocument(source, regionId, rangesOrOptions, rangeOptions) {
 function selectRegion(module, region) {
   return {
     ...region, regions: module.definitions,
-    ...(module.comments.length || module.imports.length || module.declarations.size ? { module } : {}),
+    ...(module.selectors.length ? { conditions: module.selectors } : {}),
+    ...(module.comments.length || module.imports.length || module.declarations.length || module.groups.size ? { module } : {}),
   };
 }
 
@@ -605,9 +691,12 @@ function writeElementBody(item, indent) {
   return token(originalTypes.get(item) ?? item.type) + identity + coords + text + (attrs.length ? " { " + attrs.join(" ") + " }" : "");
 }
 
+function annotationSource({ name, argument, conditional }) {
+  return (conditional ? "@!" : "@") + token(name) + (argument === undefined ? "" : "(" + quote(argument) + ")");
+}
+
 function writeAnnotations(node, indent = "") {
-  return (node.annotations ?? []).map(({ name, argument }) =>
-    indent + "@" + token(name) + (argument === undefined ? "" : "(" + quote(argument) + ")"));
+  return (node.annotations ?? []).map(annotation => indent + annotationSource(annotation));
 }
 
 function writeRegion(region) {
@@ -640,8 +729,8 @@ function moduleHeader(module, comments = false) {
   const lines = comments ? [...module.headerComments] : [];
   for (const { names, path } of module.imports)
     lines.push("import { " + names.map(token).join(", ") + " } from " + quote(path));
-  for (const [key, value] of module.declarations)
-    lines.push("token " + token(key) + " = " + expressionSource(value));
+  for (const { name, annotations, expression } of module.declarations)
+    lines.push([...annotations.map(annotationSource), "token " + token(name) + " = " + expressionSource(expression)].join(" "));
   return lines;
 }
 
@@ -653,12 +742,16 @@ function serializeDocument(document) {
     throw new Error("请在声明文件中编辑导入的 Region");
   const lines = module ? moduleHeader(module, true) : [];
   const body = regions.map(region => writeRegion(region.id === document.id ? copyMetadata(region, document) : region));
+  for (const { index, region, raw } of module?.inactive ?? [])
+    body.splice(index, 0, [...commentLines(region, "before"), raw].join("\n"));
   return [...lines, ...body].join("\n\n") + "\n";
 }
 
 function writeDocument(document) {
   const source = serializeDocument(document);
-  if (!document.module?.imports.length) readDocument(source);
+  if (!document.module?.imports.length) readDocument(source, undefined, {
+    conditions: Object.fromEntries((document.conditions ?? []).map(item => [item.name, item.selected])),
+  });
   return source;
 }
 

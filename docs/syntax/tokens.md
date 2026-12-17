@@ -126,3 +126,21 @@ region Actions (280, 68) {
 | `radius: Copy.Confirm` | 需要数字，得到字符串 |
 | `token A = B` 与 `token B = A` | 循环引用，给出路径 `A → B → A` |
 | `token Size = { SM: 8 SM: 12 }` | 同一层级重复声明 `SM` |
+
+## 条件注解
+
+用 `@!名称("选项")` 为同一组 Token 提供多套取值。Region 继续引用相同的 Token 路径。
+
+```lloom
+@!theme("晨光") token Color = { paper: #fff9ed ink: #1e3440 }
+@!theme("夜色") token Color = { paper: #182038 ink: #f2edff }
+
+region Note (200, 100) {
+  layer Main {
+    rect paper (0, 0, 200, 100) { fill: Color.paper }
+    text title (20, 58) "北岭" { color: Color.ink }
+  }
+}
+```
+
+同一模块内，`theme` 的每个选项都要声明相同的 Token 名称。普通注解只保存元数据。Core 负责校验标识符及声明种类，Design 还会检查字段结构和类型。参见[条件注解与调用示例](../annotations.md#条件注解)和[画布示例](../../examples/canvas-variants.lloom)。

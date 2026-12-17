@@ -1,6 +1,6 @@
 {
   "name": "@lonyi/lloom-cli",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "lloom command-line interface",
   "license": "MIT",
   "type": "module",

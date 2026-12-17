@@ -1,5 +1,5 @@
 import { address, mergeEditedVisible, proposePatch, readDocument, resolveStateLayers, revision, writeDocument } from "@lonyi/lloom-core";
-import type { Document, DocumentOptions, Layer, Operation } from "@lonyi/lloom-core";
+import type { Document, DocumentOptions, Layer, Operation, TokenValue } from "@lonyi/lloom-core";
 
 export interface EditorViewState {
   stateId?: string;
@@ -15,6 +15,26 @@ export interface EditorSelection {
 export interface EditorSessionOptions {
   documentOptions?: DocumentOptions;
   onChange(source: string): void;
+}
+
+function validateTokenVariants(name: string, variants: ReadonlyMap<string, TokenValue>) {
+  const [[first, baseline], ...others] = variants;
+  const type = (value: TokenValue) =>
+    typeof value === "string" && /^#(?:[a-f0-9]{3,4}|[a-f0-9]{6}|[a-f0-9]{8})$/i.test(value) ? "颜色" : typeof value;
+  for (const [choice, value] of others) {
+    function compare(expected: TokenValue, actual: TokenValue, path: string) {
+      const prefix = `@!${name}「${first}」与「${choice}」的 Token 结构不一致：`;
+      if (type(expected) !== type(actual)) throw new Error(prefix + path + " 类型不同");
+      if (typeof expected !== "object" || typeof actual !== "object") return;
+      for (const key of new Set([...Object.keys(expected), ...Object.keys(actual)])) {
+        const next = path ? path + "." + key : key;
+        if (!Object.hasOwn(expected, key) || !Object.hasOwn(actual, key))
+          throw new Error(prefix + `「${Object.hasOwn(expected, key) ? choice : first}」缺少 ${next}`);
+        compare(expected[key], actual[key], next);
+      }
+    }
+    compare(baseline, value, "");
+  }
 }
 
 export function visibleLayers(document: Document, stateId?: string) {
@@ -49,7 +69,13 @@ export class EditorSession<View extends EditorViewState = EditorViewState> {
   }
 
   resolveDocument() {
-    const root = readDocument(this.source, undefined, this.options.documentOptions);
+    const root = readDocument(this.source, undefined, {
+      ...this.options.documentOptions,
+      inspectTokens: (name, variants) => {
+        validateTokenVariants(name, variants);
+        this.options.documentOptions?.inspectTokens?.(name, variants);
+      },
+    });
     const current = root.regions.find(region => region.id === this.currentRegion);
     let document: Document;
     if (!current || this.parents.some(parent => !root.regions.some(region => region.id === parent.id))) {
@@ -57,7 +83,7 @@ export class EditorSession<View extends EditorViewState = EditorViewState> {
       this.state = { ...this.initialState };
       document = root;
     } else {
-      document = { ...current, regions: root.regions };
+      document = { ...current, regions: root.regions, conditions: root.conditions };
     }
     this.currentRegion = document.id;
     const stateId = this.state.stateId === "" ? "" :
@@ -79,6 +105,13 @@ export class EditorSession<View extends EditorViewState = EditorViewState> {
       this.state = { ...this.initialState, stateId };
     }
     this.currentRegion = id;
+    return region;
+  }
+
+  switchVariant(id: string) {
+    const region = this.read(id);
+    this.currentRegion = id;
+    this.selection = undefined;
     return region;
   }
 

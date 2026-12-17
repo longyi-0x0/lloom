@@ -86,3 +86,26 @@ test("editor history rolls back a rejected commit and invalidates undo on source
   session.setSource(source + "\n");
   assert.equal(await history.apply("undo"), false);
 });
+
+test("editor checks nested conditional Token fields and resolved leaf types before preview", () => {
+  const preview = variant => new EditorSession(`token Base = #123456
+@!look("one") token Palette = { fg: Base sub: { size: 12 } }
+@!look("two") token Palette = ${variant}
+${source}`, { onChange() {} }, {}).resolveDocument();
+  assert.throws(() => preview("{ fg: Base sub: {} }"), /two.*缺少 Palette.sub.size/);
+  assert.throws(() => preview('{ fg: "text" sub: { size: 10 } }'), /Palette.fg 类型不同/);
+  assert.doesNotThrow(() => preview("{ sub: { size: 10 } fg: #abcdef }"));
+});
+
+test("inspecting alternate Token aliases does not change the selected preview", () => {
+  const session = new EditorSession(`
+    token Alias = Size
+    @!scale("small") token Size = 10
+    @!scale("large") token Size = 20
+    @!scale("small") token Width = Alias
+    @!scale("large") token Width = Alias
+    region Box (Width, Alias) { layer Base {} }
+  `, { onChange() {} }, {});
+  const { document } = session.resolveDocument();
+  assert.deepEqual([document.width, document.height], [10, 10]);
+});
