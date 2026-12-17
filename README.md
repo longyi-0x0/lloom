@@ -1,48 +1,116 @@
-# lloom
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-dark.svg">
+    <img src="docs/brand/logo.svg" alt="lloom" width="224">
+  </picture>
+</h1>
 
-lloom 用 UTF-8 文本定义可复用的 Region、图层和局部状态，提供设计语言与核心模型、原生 SVG 渲染器、命令行、MCP 服务、浏览器编辑器和组件画廊。设计文档的扩展名为 `.lloom`。
+**lloom 是一门空间优先的 UI 设计语言，让人和 AI 在同一份设计稿上协作。**
+
+你可以在画布上调整布局，也可以让 AI 直接编辑 `.lloom` 文本。先确定对象如何对齐、重叠，切换状态时哪些内容可见，再决定怎样拆分组件、用什么技术实现。
+
+[快速开始](#快速开始) · [接入 AI](#接入-ai) · [在浏览器预览](#在浏览器预览) · [示例库](examples/README.md) · [语法手册](docs/syntax/README.md) · [开发文档](#文档导航)
+
+[![发布面板中的构建趋势图分为两种状态。完整趋势显示时间范围和日期，趋势摘要保留同一条曲线，隐藏标注。](docs/readme/overview.svg)](docs/readme/overview.lloom)
+
+这张[对照图](docs/readme/overview.lloom)用 lloom 绘制。左侧是[发布面板](packages/ui/docs/panel.lloom)，右侧是面板中同一张趋势图 `BuildTrend` 的两种状态。
+
+## 为什么选择 lloom
+
+### 01　空间优先于结构
+
+看左边的三张指标卡。它们是同一图层里的平级对象，纵坐标都是 `96`，宽度都是 `200`，彼此相隔 `16` 个单位。位置和尺寸就能表达「等宽、对齐、等距」，无需为这排卡片预先设计一棵组件树。
+
+再看右边的两张图。同一区域（`Region`）的普通图层（`Layer`）共享原点和尺寸。状态（`State`）按从底到顶的顺序列出可见图层。`Full` 在曲线层 `Chart` 上叠加标注层 `ChartDetails`，`Summary` 只显示 `Chart`。改一次曲线，两种状态都会更新。
+
+### 02　局部优先于全局
+
+`Region` 定义一块可复用的设计空间。面板把趋势图放在 `(24, 216)`。进入趋势图自己的 `632 × 156` 区域后，左上角又是 `(0, 0)`。移动整张图时，曲线和标注的内部坐标都不用改。
+
+在图层内，`Group` 还能为一组对象建立局部原点。**任务拆得越细，AI 需要考虑的空间就越小。** 例如，AI 可以先定位到面板里的趋势图，再把编辑范围缩小到标注层里的一组日期。
+
+### 03　设计优先于实现
+
+HTML 和 SVG 也支持定位、分组和坐标变换。lloom 将**空间关系、局部坐标系和分层合成**作为设计语言的基本概念。人和 AI 共享一份设计中间表示（Design Representation），可以直接讨论和修改画面，无需先把设计意图翻译成 DOM 层级。
+
+仓库提供[原生 SVG 渲染器](packages/renderer-svg/README.md)。开发者也可以读取同一份[设计模型](packages/core/README.md)，用 HTML、Canvas 或其他技术实现界面。
 
 ## 快速开始
 
-需要 Node.js 22 或更新版本，以及 `package.json` 中 `packageManager` 指定的 pnpm 版本。若已安装 Corepack，可运行 `corepack enable` 启用 pnpm。在仓库根目录安装依赖、测试并运行 CLI：
+只需 Node.js 22 或更新版本，就能渲染一张精简版趋势图。将下面的内容保存为 UTF-8 文本 `trend.lloom`。
 
-```sh
-pnpm install --frozen-lockfile
-pnpm test
-node apps/cli/cli.cjs check examples/02-buttons.lloom
-node apps/cli/cli.cjs outline examples/02-buttons.lloom
-node apps/cli/cli.cjs render examples/02-buttons.lloom > buttons.svg
+```lloom
+@gallery
+region BuildTrend (280, 96) {
+  layer ChartDetails {
+    group dates (16, 82) {
+      text start (0, 0) "周一" { size: 12 color: #ddd4ed }
+      text end (248, 0) "周日" { size: 12 color: #ddd4ed align: end }
+    }
+  }
+  layer Chart {
+    rect card (0, 0, 280, 96) { fill: #30243e radius: 12 }
+    path line "M16 24 C80 58 112 14 160 36 S228 38 264 56" {
+      fill: none stroke: #d7f59d strokeWidth: 3
+    }
+    circle latest (264, 56, 4) { fill: #d7f59d }
+  }
+  state Full { Chart ChartDetails }
+  state Summary { Chart }
+}
 ```
 
-生成局部补丁提案等更多命令见 [CLI 文档](apps/cli/README.md)。
+在文件所在目录运行以下命令。首次运行时，`npx` 会下载 [lloom CLI](apps/cli/README.md)。
+
+```sh
+npx -y @lonyi/lloom-cli check trend.lloom
+npx -y @lonyi/lloom-cli render trend.lloom --state Full > full.svg
+npx -y @lonyi/lloom-cli render trend.lloom --state Summary > summary.svg
+```
+
+`check` 返回 `"rows": []` 表示没有诊断。用浏览器打开两个 SVG，只有 `full.svg` 显示「周一」和「周日」。
+
+## 接入 AI
+
+通过 [MCP 服务](apps/mcp/README.md)，AI 可以读取本地设计稿、定位对象、提出修改并渲染草稿。使用 Codex CLI 时，运行以下命令注册服务。
+
+```sh
+codex mcp add lloom -- npx -y @lonyi/lloom-mcp
+```
+
+在 `trend.lloom` 所在目录启动 Codex，试试这个请求。
+
+> 用 lloom 把 `trend.lloom` 里的「周一」和「周日」一起上移 4 个单位，保持曲线不动。先给我看两种状态修改前后的对照图，等我确认再写回文件。
+
+这次修改只需要把 `dates` 的原点从 `(16, 82)` 改为 `(16, 78)`。完整图的两个日期一起上移，摘要图保持原样。
+
+AI 可以用 `outline` 定位 `BuildTrend.ChartDetails.dates`，用 `propose` 生成局部补丁，再用 `check` 和 `render` 验证草稿。确认后用 `apply` 写回。详见[其他客户端配置](apps/mcp/README.md#在-mcp-客户端安装)和 [AI 设计指南](skills/lloom-document/SKILL.md)。
 
 ## 在浏览器预览
 
-运行 `pnpm run build` 后，从仓库根目录启动静态服务器（例如 `python3 -m http.server 4173 --bind 127.0.0.1`）：
+准备 Node.js 22+ 和 [package.json](package.json) 指定的 pnpm 版本。若已安装 Corepack，可用 `corepack enable` 启用 pnpm。以下示例用 Python 3 启动本地静态服务器。如果已克隆仓库，在仓库根目录从第三行开始执行。
 
-- **Design 编辑器**：打开 [apps/design-web/](http://127.0.0.1:4173/apps/design-web/)，支持打开本地文档、编辑与下载，也可通过 `?document=design` 查看[编辑器自身设计稿](http://127.0.0.1:4173/apps/design-web/?document=design)。详见 [Design 文档](apps/design-web/README.md)。
-- **Gallery 组件画廊**：打开 [apps/gallery-web/](http://127.0.0.1:4173/apps/gallery-web/)，扫描本地项目目录展示组件状态、源码与诊断，或导出离线 HTML。详见 [Gallery 文档](apps/gallery-web/README.md)。
+```sh
+git clone https://github.com/longyi-0x0/lloom.git
+cd lloom
+pnpm install --frozen-lockfile
+pnpm run build
+python -m http.server 4173 --bind 127.0.0.1
+```
+
+- 在 **[Design 编辑器](http://127.0.0.1:4173/apps/design-web/)** 中打开 `trend.lloom`，切换状态、编辑对象并下载设计稿。你也可以直接查看默认的发布面板或[编辑器自身的设计稿](http://127.0.0.1:4173/apps/design-web/?document=design)。
+- 在 **[Gallery 组件画廊](http://127.0.0.1:4173/apps/gallery-web/)** 中点「打开目录」，选择 `packages/ui/docs/`，进入「数据展示 → 图表 → 构建趋势」对照首页的两种状态。也可以选择 `trend.lloom` 所在目录，画廊会收录带有 `@gallery` 注解的 Region。
 
 ## 文档导航
 
-### 语言与示例
+| 想做什么 | 从这里开始 |
+| --- | --- |
+| 学习空间布局 | [按钮状态](examples/02-buttons.lloom) · [阅读卡片与编组](examples/03-reading-card.lloom) · [城市选择器与浮层](examples/05-selector.lloom) · [跨文件组合](examples/06-trip.lloom) |
+| 组织设计项目 | [核心语法](docs/syntax/README.md) · [设计变量](docs/syntax/tokens.md) · [注解与应用约定](docs/annotations.md) |
+| 编辑与分享设计稿 | [Design](apps/design-web/README.md) · [Gallery 与离线 HTML 导出](apps/gallery-web/README.md) · [命令行与局部补丁](apps/cli/README.md) |
+| 在应用中嵌入 lloom | [核心模型](packages/core/README.md) · [SVG 渲染器](packages/renderer-svg/README.md) · [预览与画廊组件](packages/ui/README.md) · [编辑会话](packages/editor/README.md) |
+| 扩展工具与宿主 | [MCP](apps/mcp/README.md) · [工具注册表](packages/tools/README.md) · [宿主接口](packages/extension-api/README.md) · [画廊视图插槽](docs/ui/slots.md) |
 
-- [核心语法](docs/syntax/README.md)：Region、图层与状态、注解、Token、具名导入、图元、文本框和 Portal。
-- [注解与应用约定](docs/annotations.md)：内建应用注解（`@page`、`@device`、`@entry`、`@gallery`）及自定义扩展说明。
-- 可直接渲染的单文件与多文件示例见[示例目录](examples/README.md)。
-- [lloom 文档技能](skills/lloom-document/SKILL.md)：面向 AI Agent 的 DSL 编写、局部补丁与渲染验收指南。
+参与开发请参阅[架构与开发指南](docs/architecture.md)。在仓库根目录运行 `pnpm test` 构建并测试所有工作区。
 
-### 应用与开发包
-
-- 工作区职责、依赖关系、构建与发布流程见[架构与开发指南](docs/architecture.md)。
-- 在浏览器打开和编辑本地文档见 [Design App](apps/design-web/README.md)。
-- 扫描本地项目或导出离线画廊见 [Gallery App](apps/gallery-web/README.md)。
-- 在终端检查、查看大纲、渲染或生成补丁提案见 [CLI (`@lonyi/lloom-cli`)](apps/cli/README.md)。
-- 配置 STDIO 服务或调用局部编辑工具见 [MCP (`@lonyi/lloom-mcp`)](apps/mcp/README.md)。
-- 嵌入合成 SVG、3D 分层预览和旋转交互见 [lloom UI (`@lonyi/lloom-ui`)](packages/ui/README.md)。
-- [Core (`@lonyi/lloom-core`)](packages/core/README.md)：DSL 解析、文档模型、对象查询、页面索引与补丁提案。
-- [SVG Renderer (`@lonyi/lloom-renderer-svg`)](packages/renderer-svg/README.md)：原生 SVG 合成、分层视图与取景渲染。
-- [Extension API (`@lonyi/lloom-extension-api`)](packages/extension-api/README.md)：导入解析与 SVG 验证的宿主回调类型契约。
-- [Tools (`@lonyi/lloom-tools`)](packages/tools/README.md)：协议无关的工具定义、JSON Schema 与注册表。
-
-本仓库按 [MIT](LICENSE) 授权。
+[MIT 许可证](LICENSE)

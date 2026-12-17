@@ -1,0 +1,71 @@
+import { Panel, BuildTrend } from "../../packages/ui/docs/panel.lloom"
+
+// 在仓库根目录运行 node apps/cli/cli.cjs render docs/readme/overview.lloom > docs/readme/overview.svg
+region Overview "发布面板与趋势图的两种状态" (1248, 504) {
+  layer Selection "选中面板中的趋势图" {
+    rect selection (57, 263, 518, 137) { fill: none stroke: #a38aff strokeWidth: 3 }
+    rect nw (52, 258, 10, 10) { fill: #ffffff stroke: #8157f0 strokeWidth: 2 }
+    rect ne (570, 258, 10, 10) { fill: #ffffff stroke: #8157f0 strokeWidth: 2 }
+    rect sw (52, 395, 10, 10) { fill: #ffffff stroke: #8157f0 strokeWidth: 2 }
+    rect se (570, 395, 10, 10) { fill: #ffffff stroke: #8157f0 strokeWidth: 2 }
+    path branch "M575 331.5 H624 M664 163 H640 Q624 163 624 179 V378 Q624 394 640 394 H664" {
+      fill: none stroke: #8157f0 strokeWidth: 2.5
+    }
+    circle origin (575, 331.5, 6) { fill: #ffffff stroke: #8157f0 strokeWidth: 3 }
+    circle junction (624, 331.5, 5) { fill: #8157f0 }
+    circle full (664, 163, 5) { fill: #8157f0 stroke: #ffffff strokeWidth: 2 }
+    circle summary (664, 394, 5) { fill: #8157f0 stroke: #ffffff strokeWidth: 2 }
+  }
+  layer Artwork "面板与状态对照" {
+    Panel panel (40, 96, 544, 364.8) { state: "Full" }
+    BuildTrend full (664, 96, 544, 134.28) { state: "Full" }
+    BuildTrend summary (664, 326.5, 544, 134.28) { state: "Summary" }
+  }
+  layer Captions "区域、状态和图层" {
+    group PanelHeading (40, 44) {
+      path regionIcon "M1 15 L15 1 L29 15 L15 29 Z M9 15 L15 9 L21 15 L15 21 Z" {
+        fill: none stroke: #6643dc strokeWidth: 2.5
+      }
+      text title (44, 24) "发布面板" { size: 25 weight: 700 color: #251a35 }
+      text name (158, 24) "Panel" { size: 22 color: #705e86 }
+      text size (544, 23) "680 × 456" { size: 19 align: end color: #705e86 }
+    }
+    StateHeading full (664, 44, 544, 32) { title: "完整趋势" name: "Full" state: "WithLabels" }
+    StateHeading summary (664, 274.5, 544, 32) { title: "趋势摘要" name: "Summary" state: "ChartOnly" }
+  }
+  layer Paper "画布" {
+    rect paper (0, 0, 1248, 504) { fill: #f4f1fc radius: 24 }
+    svg grid """
+      <style>text { font-family: "Segoe UI", "Microsoft YaHei", sans-serif }</style>
+      <defs><pattern id="dots" x="4" y="2" width="20" height="20" patternUnits="userSpaceOnUse">
+        <circle cx="10" cy="10" r="1" fill="#dfd8f1"/>
+      </pattern></defs>
+      <rect width="1248" height="504" rx="24" fill="url(#dots)"/>
+    """
+    rect panelShadow (40, 102, 544, 364.8) { fill: #34214a opacity: 0.08 }
+    rect fullShadow (664, 102, 544, 134.28) { fill: #34214a radius: 11 opacity: 0.08 }
+    rect summaryShadow (664, 332.5, 544, 134.28) { fill: #34214a radius: 11 opacity: 0.08 }
+  }
+}
+
+region StateHeading (544, 32) {
+  prop title = ""
+  prop name = ""
+  layer Details {
+    path stack "M383 10 L393 5 L403 10 L393 15 Z M383 15 L393 20 L403 15 M383 20 L393 25 L403 20" {
+      fill: none stroke: #6643dc strokeWidth: 2
+    }
+    text labels (412, 22) "ChartDetails" { size: 19 weight: 600 color: #5736ba }
+  }
+  layer Title {
+    path bookmark "M3 3 H23 V29 L13 22 L3 29 Z" { fill: #7252d9 }
+    text title (39, 24) title { size: 25 weight: 700 color: #251a35 }
+    text name (153, 24) name { size: 22 color: #705e86 }
+    path stack "M275 10 L285 5 L295 10 L285 15 Z M275 15 L285 20 L295 15 M275 20 L285 25 L295 20" {
+      fill: none stroke: #247561 strokeWidth: 2
+    }
+    text chart (304, 22) "Chart" { size: 19 weight: 600 color: #1d6d59 }
+  }
+  state WithLabels { Title Details }
+  state ChartOnly { Title }
+}

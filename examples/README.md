@@ -1,6 +1,6 @@
 # lloom 示例
 
-按表中顺序阅读，或在 [Gallery](../apps/gallery-web/README.md) 中选择整个 `examples/` 目录查看示例。每个入口的 `@gallery` 用于[画廊分组](../docs/annotations.md#画廊注解)。
+按表中顺序阅读，或在 [Gallery](../apps/gallery-web/README.md) 中选择 `examples/` 目录查看前六个示例。要查看发布面板，请选择 `packages/ui/docs/`。每个入口的 `@gallery` 用于[画廊分组](../docs/annotations.md#画廊注解gallery)。
 
 | 入口 | 观察重点 | 动手试试 |
 | --- | --- | --- |
@@ -10,7 +10,7 @@
 | [04 共享设计变量](04-imports/actions.lloom) | [具名导入](../docs/syntax/file.md#跨文件引用)与 [Token](../docs/syntax/tokens.md) | 修改 `Accent`，观察哪个按钮覆盖了默认背景色。 |
 | [05 城市选择器](05-selector.lloom) | [普通图层与浮层](../docs/syntax/region.md#普通图层与浮层) | 比较收起、展开和负坐标提示三种状态的取景范围。 |
 | [06 单程行程](06-trip.lloom) | [跨容器定位与渲染](../docs/syntax/rendering.md) | 移除出发城市的 `state: "Expanded"`，观察页面可见高度的变化。 |
-| [发布面板](panel.lloom) | 复用图表、按钮和指标卡片 | 比较 `Full`、`DashboardOnly` 和 `BackgroundOnly` 三种状态。 |
+| [发布面板](../packages/ui/docs/panel.lloom) | 复用图表、按钮和指标卡片 | 比较 `Full`、`DashboardOnly` 和 `BackgroundOnly` 三种状态。 |
 
 ## 检查与渲染
 
