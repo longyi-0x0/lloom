@@ -17,6 +17,7 @@ export interface Layer {
   portal?: Rectangle;
   id: string;
   name: string;
+  annotations?: Annotation[];
   elements: Element[];
 }
 

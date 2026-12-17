@@ -29,17 +29,21 @@ test("editor session restores Region navigation and clears selection on source r
   assert.equal(session.selection, undefined);
 });
 
-test("layer edits and object history keep both levels of annotations", async () => {
+test("layer edits and object history keep annotations", async () => {
   const design = `@implementation("Card")
 region Card (20, 20) {
+  @part("base")
   layer Base { rect box (0, 0, 5, 5) }
+  @part("overlay")
+  portal Overlay (0, 20, 5, 5) { rect box (0, 0, 5, 5) }
   // State settings
   @args({"value":[true,null]})
   state Selected { Base }
 }`;
   const session = new EditorSession(design, { onChange() {} }, {});
   const { layers, document } = session.resolveDocument();
-  session.editLayers([{ ...layers[0], name: "Changed" }]);
+  const [{ id, elements }] = layers;
+  session.editLayers([{ id, elements, name: "Changed" }]);
   const edited = session.data;
   assert.match(edited, /\/\/ State settings\n  @args/);
   session.selection = { region: "Card", layer: "Base", index: 0 };
@@ -52,6 +56,7 @@ region Card (20, 20) {
   assert.equal(result.layers[0].name, "Changed");
   assert.equal(result.layers[0].elements[0].coords[0], 1);
   assert.deepEqual(result.annotations, document.annotations);
+  assert.deepEqual(result.layers.map(layer => layer.annotations), document.layers.map(layer => layer.annotations));
   assert.deepEqual(result.states, document.states);
 });
 

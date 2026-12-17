@@ -1,8 +1,8 @@
 # 注解与应用约定
 
-[注解（Annotation）](syntax/region.md#注解)写在 `region` 或 `state` 声明之前。支持无参数、单个字符串或单个 JSON 对象。Core 按原顺序保留注解，普通渲染忽略它们。
+[注解（Annotation）](syntax/region.md#注解)写在 `region`、`layer`、`portal` 或 `state` 声明之前。支持无参数、单个字符串或单个 JSON 对象。Core 按原顺序保留注解，SVG 渲染忽略它们。
 
-注解的语义由各个宿主解释。解析结果分别保存在 `region.annotations` 和 `state.annotations` 中。仓库中的应用约定包括以下用途。
+注解的语义由各个宿主解释。`readDocument` 将注解保存在对应对象的可选 `annotations` 字段中。普通图层和浮层都位于 `region.layers`。仓库中的应用约定包括以下用途。
 
 - **应用页面索引**（`@page`、`@device`、`@entry`）：用于 Design 视角下的多页面、多设备版本组织。
 - **组件画廊**（`@gallery`）：用于 [Gallery](../apps/gallery-web/README.md) 扫描与目录分组。

@@ -117,10 +117,14 @@ export class EditorSession<View extends EditorViewState = EditorViewState> {
 
   editLayers(edited: readonly (Pick<Layer, "id" | "name"> & Partial<Pick<Layer, "elements">>)[]) {
     const document = this.read();
-    const ids = new Set(document.layers.map(layer => layer.id));
+    const originals = new Map(document.layers.map(layer => [layer.id, layer]));
+    const ids = new Set(originals.keys());
     let selectedLayer: string | undefined;
     const layers = edited.map(layer => {
-      if (layer.elements) return { ...layer, elements: layer.elements };
+      if (layer.elements) {
+        const annotations = originals.get(layer.id)?.annotations;
+        return { ...(annotations && { annotations }), ...layer, elements: layer.elements };
+      }
       let { id } = layer;
       if (ids.has(id)) {
         let number = 1;

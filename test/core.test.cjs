@@ -236,35 +236,48 @@ test("round-trips arbitrary annotations without changing the file entry", async 
   assert.equal(updated.regions[1].description, home.description);
 });
 
-test("preserves ordered Region and State annotations and includes them in source ranges", () => {
+test("round-trips ordered annotations on Regions, Layers, Portals and States", () => {
   const object = { nested: [null, true, false, -1.25e-6, { text: '}) " // 中文' }] };
   const design = `/// Example
 @meta(${JSON.stringify(object)})
 region Card (10, 10) {
+  // Main layer
+  @flag @part("trigger")
   layer Main { rect bg (0, 0, 10, 10) }
+  @part({"role":"tooltip"})
+  portal Tooltip (0, 10, 10, 10) { rect bg (0, 0, 10, 10) }
   state A { Main }
   // Preview only
   @flag @custom("value")
   @args(
     ${JSON.stringify(object, null, 2)}
   )
-  state B { Main }
+  state B { Main Tooltip }
 }`;
   const doc = readDocument(design);
   assert.deepEqual(doc.annotations, [{ name: "meta", argument: object }]);
+  assert.deepEqual(doc.layers.map(layer => layer.annotations), [
+    [{ name: "flag" }, { name: "part", argument: "trigger" }],
+    [{ name: "part", argument: { role: "tooltip" } }],
+  ]);
   assert.deepEqual(doc.states[1].annotations, [
     { name: "flag" }, { name: "custom", argument: "value" }, { name: "args", argument: object },
   ]);
   const [region] = readSourceRegions(design);
   const state = region.states[1];
   assert.deepEqual(state.annotations, doc.states[1].annotations);
-  assert.equal(design.slice(...state.range), design.slice(design.indexOf("@flag"), design.lastIndexOf("}") - 1));
+  assert.equal(design.slice(...state.range), design.slice(design.indexOf('@flag @custom'), design.lastIndexOf("}") - 1));
   const saved = writeDocument(doc);
+  assert.match(saved, /\/\/ Main layer\n  @flag\n  @part\("trigger"\)\n  layer Main/);
   assert.match(saved, /state A .*\n  \/\/ Preview only\n  @flag/);
   assert.deepEqual(readDocument(saved).regions, doc.regions);
   assert.equal(writeDocument(readDocument(saved)), saved);
-  const plain = readDocument("region Card (10, 10) { layer Main { rect bg (0, 0, 10, 10) } state B { Main } }");
-  assert.equal(renderPlan(doc, { state: "B" }).markup, renderPlan(plain, { state: "B" }).markup);
+  const plain = readDocument(`region Card (10, 10) {
+    layer Main { rect bg (0, 0, 10, 10) }
+    portal Tooltip (0, 10, 10, 10) { rect bg (0, 0, 10, 10) }
+    state B { Main Tooltip }
+  }`);
+  assert.deepEqual(renderPlan(doc, { state: "B" }), renderPlan(plain, { state: "B" }));
 });
 
 test("requires strict JSON objects and restricts annotation positions", () => {
@@ -275,7 +288,8 @@ test("requires strict JSON objects and restricts annotation positions", () => {
   for (const value of ["[]", "null", "true", "42"]) {
     assert.throws(() => readDocument(`@meta(${value}) region A (10, 10) { layer L {} }`), /字符串/);
   }
-  assert.throws(() => readDocument("region A (10, 10) { @flag layer L {} }"), /需要 state/);
+  assert.throws(() => readDocument("region A (10, 10) { @flag prop title = \"\" layer L {} }"), /注解后需要/);
+  assert.throws(() => readDocument("region A (10, 10) { layer L { @flag rect (0, 0, 10, 10) } }"), /需要标识符/);
 });
 
 test("renders selected Portals above ordinary content outside nested and scaled instances", () => {

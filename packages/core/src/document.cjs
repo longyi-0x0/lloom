@@ -238,9 +238,15 @@ function parseModule(source, ranges) {
         expect("=");
         props[name] = value({});
         attachTrivia(props, name, leading);
-      } else if (peek() === "layer" || peek() === "portal") {
+        continue;
+      }
+      const start = tokens[i]?.index;
+      const annotations = readAnnotations();
+      if (peek() === "layer" || peek() === "portal") {
+        if (annotations.length) leading.push(...beforeNextToken());
         const kind = tokens[i++][0];
         const layer = { ...named(), elements: [] };
+        if (annotations.length) layer.annotations = annotations;
         if (kind === "portal") layer.portal = tuple([4]);
         expect("{");
         attachTrivia(layer, "before", leading);
@@ -248,10 +254,7 @@ function parseModule(source, ranges) {
         attachTrivia(layer, "end", beforeNextToken());
         expect("}");
         region.layers.push(layer);
-      } else if (peek() === "state" || peek() === "@") {
-        const start = tokens[i].index;
-        const annotations = readAnnotations();
-        expect("state");
+      } else if (take("state")) {
         const state = { ...named(), layers: [] };
         if (annotations.length) state.annotations = annotations;
         expect("{");
@@ -260,7 +263,7 @@ function parseModule(source, ranges) {
         expect("}");
         region.states.push(state);
         stateRanges.set(state, [start, tokens[i - 1].index + 1]);
-      } else fail("需要 layer、portal、state 或 prop");
+      } else fail(annotations.length ? "注解后需要 layer、portal 或 state" : "需要 layer、portal、state 或 prop");
     }
     attachTrivia(region, "end", beforeNextToken());
     expect("}");
@@ -602,7 +605,7 @@ function writeRegion(region) {
     const header = layer.portal
       ? "portal " + name(layer) + " (" + layer.portal.map((_, index) => field(layer.portal, index)).join(", ") + ")"
       : "layer " + name(layer);
-    lines.push(...commentLines(layer, "before", "  "), "  " + header + " {");
+    lines.push(...commentLines(layer, "before", "  "), ...writeAnnotations(layer, "  "), "  " + header + " {");
     for (const item of layer.elements ?? []) lines.push(writeElement(item, true, true, "    "));
     lines.push(...commentLines(layer, "end", "    "), "  }");
   }
