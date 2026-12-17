@@ -1,64 +1,189 @@
-import { Editor } from "../../../packages/ui/docs/editor.lloom"
+import { Design, Editor, Review } from "../../../packages/ui/docs/editor.lloom"
 
-region lloom (1200, 744) {
+@entry
+@page("项目画布")
+region lloom (1440, 900) {
+  layer Overview {
+    Design project (0, 0, 1440, 900) { state: "Overview" }
+  }
+  layer Mobile {
+    Design project (0, 0, 1440, 900) { state: "Mobile" }
+  }
+  layer Page {
+    Design project (0, 0, 1440, 900) { state: "Page" }
+  }
+  layer Hover {
+    Design project (0, 0, 1440, 900) { state: "Hover" }
+  }
+  layer Car {
+    Design project (0, 0, 1440, 900) { state: "Car" }
+  }
+  layer Filter {
+    Design project (0, 0, 1440, 900) { state: "Filter" }
+  }
+  layer Config {
+    Design project (0, 0, 1440, 900) { state: "Config" }
+  }
+  layer Invalid {
+    Design project (0, 0, 1440, 900) { state: "Invalid" }
+  }
+  layer Compare {
+    Design project (0, 0, 1440, 900) { state: "Compare" }
+  }
+  layer Preview {
+    Design project (0, 0, 1440, 900) { state: "Preview" }
+  }
+  layer Saved {
+    Design project (0, 0, 1440, 900) { state: "Saved" }
+  }
+  layer SafeArea {
+    Design project (0, 0, 1440, 900) { state: "SafeArea" }
+  }
+  layer Layers {
+    Design project (0, 0, 1440, 900) { state: "Layers" }
+  }
+  state Overview "项目画布" { Overview }
+  state Mobile "仅看手机" { Mobile }
+  state Page "仅看路线详情" { Page }
+  state Hover "定位手机画板" { Hover }
+  state Car "仅看车载中控" { Car }
+  state Filter "筛选页面" { Filter }
+  state Config "读取与编辑工程配置" { Config }
+  state Invalid "配置错误" { Invalid }
+  state Compare "同设备状态对照" { Compare }
+  state Preview "手机预览" { Preview }
+  state Saved "已收藏" { Saved }
+  state SafeArea "设备外观与安全区" { SafeArea }
+  state Layers "查看图层" { Layers }
+}
+
+@page("单文件/图层与编辑")
+region SingleFile (1200, 736) {
   layer Document "文件栏" {
-    DocumentBar file (0, 0, 1200, 64)
+    DocumentBar file (12, 12, 240, 44)
   }
   layer Overview "合成" {
-    Editor editor (0, 64, 1200, 680) { state: "Overview" }
+    Editor editor (0, 0, 1200, 736) { state: "Overview" }
   }
-  layer StateIndexOpen "状态目录展开" {
-    Editor editor (0, 64, 1200, 680) { state: "StatesOpen" }
+  layer Conditions "条件注解" {
+    Editor editor (0, 0, 1200, 736) { state: "Conditions" }
+  }
+  layer ObjectSelected "合成选中对象" {
+    Editor editor (0, 0, 1200, 736) { state: "ObjectSelected" }
+  }
+  layer ContentOnly "仅发布面板" {
+    Editor editor (0, 0, 1200, 736) { state: "ContentOnly" }
   }
   layer PanelOnRight "图层面板靠右" {
-    Editor editor (0, 64, 1200, 680) { state: "PanelRight" }
+    Editor editor (0, 0, 1200, 736) { state: "PanelRight" }
+    DocumentBar file (948, 12, 240, 44)
+  }
+  layer Extracted "抽出图层" {
+    Editor editor (0, 0, 1200, 736) { state: "Extracted" }
   }
   layer Layers "分层" {
-    Editor editor (0, 64, 1200, 680) { state: "Layers" }
+    Editor editor (0, 0, 1200, 736) { state: "Layers" }
   }
   layer TiledStates "状态对照" {
-    Editor editor (0, 64, 1200, 680) { state: "Tiles" }
+    Editor editor (0, 0, 1200, 736) { state: "Tiles" }
   }
   layer TiledViews "视图对照" {
-    Editor editor (0, 64, 1200, 680) { state: "TilesByView" }
+    Editor editor (0, 0, 1200, 736) { state: "TilesByView" }
   }
   layer Editing "编辑" {
-    Editor editor (0, 64, 1200, 680) { state: "Edit" }
+    Editor editor (0, 0, 1200, 736) { state: "Edit" }
   }
   state Overview "合成 · 默认视角" { Overview Document }
-  state StatesOpen "合成 · 展开状态目录" { StateIndexOpen Document }
-  state PanelRight "合成 · 面板靠右" { PanelOnRight Document }
+  state Conditions "合成 · 条件注解" { Conditions Document }
+  state ObjectSelected "合成 · 选中对象" { ObjectSelected Document }
+  state ContentOnly "合成 · 仅发布面板" { ContentOnly Document }
+  state PanelRight "合成 · 面板靠右" { PanelOnRight }
+  state Extracted "抽出图层 · 开始编辑" { Extracted Document }
   state Layers "分层 · 查看结构" { Layers Document }
   state Tiles "对照 · 全部状态" { TiledStates Document }
   state TilesByView "对照 · 全部视图" { TiledViews Document }
   state Edit "编辑 · 选中对象" { Editing Document }
 }
 
-region DocumentBar (1200, 64) {
+region DocumentBar (240, 44) {
+  prop filename = "panel.lloom"
   layer Controls "文件操作" {
-    rect brandTile (18, 15, 32, 32) { fill: #5932cf radius: 9 }
-    path mark "M23 28 L34 22 L45 28 L34 34 Z M23 34 L34 40 L45 34" {
-      fill: none stroke: #ffffff strokeWidth: 1.4
-    }
-    text product (59, 37) "lloom" { size: 16 weight: 700 color: #241932 }
-    path separator "M174 21 V42" { fill: none stroke: #e4deee }
-    text filename (186, 36) "panel.lloom" { size: 13 color: #695d78 }
-    Button open (1002, 14, 84, 36) { label: "打开…" fillColor: #f6f2fb borderColor: #e4deee ink: #241932 }
-    Button download (1098, 14, 84, 36) { label: "下载" fillColor: #241932 borderColor: #241932 ink: #ffffff }
-  }
-  layer Surface "文件栏底色" {
-    rect bar (0, 0, 1200, 64) { fill: #fdfcff }
+    path surface "M0 44 V20 Q0 0 20 0 H220 Q240 0 240 20 V44 Z" { fill: #242d3b }
+    path mark "M17 20 L27 15 L37 20 L27 25 Z M17 25 L27 30 L37 25" { fill: none stroke: #89c4ff strokeWidth: 1.6 }
+    text name (46, 28) filename { size: 14 weight: 650 color: #edf2fa }
+    path open "M161 18 h6 l2 3 h9 v10 h-17 z" { fill: none stroke: #c4cfdf strokeWidth: 1.5 }
+    path download "M210 15 V26 M205 22 l5 5 5 -5 M202 27 v4 h16 v-4" { fill: none stroke: #c4cfdf strokeWidth: 1.5 }
   }
 }
 
-region Button (84, 36) {
-  prop label = "打开…"
-  prop fillColor = #ffffff
-  prop borderColor = #e4deee
-  prop ink = #241932
-
-  layer Control "按钮" {
-    rect face (0.5, 0.5, 83, 35) { fill: fillColor stroke: borderColor radius: 7 }
-    text caption (42, 23) label { size: 14 weight: 700 align: middle color: ink }
+@page("单文件/状态对照")
+@device("desktop")
+region DesktopPage (1200, 736) {
+  layer TrailFile {
+    DocumentBar file (12, 12, 240, 44) { filename: "variants.lloom" }
   }
+  layer DesktopStart {
+    Review editor (0, 0, 1200, 736) { state: "DesktopStart" }
+  }
+  layer DesktopStates {
+    Review editor (0, 0, 1200, 736) { state: "DesktopStates" }
+  }
+  layer DesktopFiltered {
+    Review editor (0, 0, 1200, 736) { state: "DesktopFiltered" }
+  }
+  layer DesktopFull {
+    Review editor (0, 0, 1200, 736) { state: "DesktopFull" }
+  }
+  layer DesktopFullOpen {
+    Review editor (0, 0, 1200, 736) { state: "DesktopFullOpen" }
+  }
+  layer DesktopIsolated {
+    Review editor (0, 0, 1200, 736) { state: "DesktopIsolated" }
+  }
+  layer DesktopIsolatedOpen {
+    Review editor (0, 0, 1200, 736) { state: "DesktopIsolatedOpen" }
+  }
+  state DesktopStart "桌面 · 合成" { DesktopStart TrailFile }
+  state DesktopStates "桌面 · 状态对照" { DesktopStates TrailFile }
+  state DesktopFiltered "桌面 · 仅选完整画面" { DesktopFiltered TrailFile }
+  state DesktopFull "桌面 · 完整画面 · 查图层" { DesktopFull TrailFile }
+  state DesktopFullOpen "桌面 · 完整画面 · 展开图层" { DesktopFullOpen TrailFile }
+  state DesktopIsolated "桌面 · 仅路线信息 · 查图层" { DesktopIsolated TrailFile }
+  state DesktopIsolatedOpen "桌面 · 仅路线信息 · 展开图层" { DesktopIsolatedOpen TrailFile }
+}
+
+@page("单文件/状态对照")
+@device("mobile")
+region PhonePage (1200, 736) {
+  layer TrailFile {
+    DocumentBar file (12, 12, 240, 44) { filename: "variants.lloom" }
+  }
+  layer PhoneStart {
+    Review editor (0, 0, 1200, 736) { state: "PhoneStart" }
+  }
+  layer PhoneStates {
+    Review editor (0, 0, 1200, 736) { state: "PhoneStates" }
+  }
+  layer PhoneFiltered {
+    Review editor (0, 0, 1200, 736) { state: "PhoneFiltered" }
+  }
+  layer PhoneFull {
+    Review editor (0, 0, 1200, 736) { state: "PhoneFull" }
+  }
+  layer PhoneFullOpen {
+    Review editor (0, 0, 1200, 736) { state: "PhoneFullOpen" }
+  }
+  layer PhoneIsolated {
+    Review editor (0, 0, 1200, 736) { state: "PhoneIsolated" }
+  }
+  layer PhoneIsolatedOpen {
+    Review editor (0, 0, 1200, 736) { state: "PhoneIsolatedOpen" }
+  }
+  state PhoneStart "手机 · 合成" { PhoneStart TrailFile }
+  state PhoneStates "手机 · 状态对照" { PhoneStates TrailFile }
+  state PhoneFiltered "手机 · 仅选完整画面" { PhoneFiltered TrailFile }
+  state PhoneFull "手机 · 完整画面 · 查图层" { PhoneFull TrailFile }
+  state PhoneFullOpen "手机 · 完整画面 · 展开图层" { PhoneFullOpen TrailFile }
+  state PhoneIsolated "手机 · 仅路线信息 · 查图层" { PhoneIsolated TrailFile }
+  state PhoneIsolatedOpen "手机 · 仅路线信息 · 展开图层" { PhoneIsolatedOpen TrailFile }
 }
