@@ -31,7 +31,7 @@ export function toolResponse(input: ToolObject, result: ToolObject): CallToolRes
 
 export function createLloomServer(registry: ToolRegistry = createLocalToolRegistry()): Server {
   const instructions = registry.get(toolDefinitions.guide.name)
-    ? "Call lloom.guide when writing a .lloom file for the first time. It provides a runnable example and a check and render workflow."
+    ? "Use lloom to create or edit .lloom designs. Call lloom.guide for a runnable example and the verification workflow. Deliver the editable .lloom file link by default. Users can open it in the lloom extension for VS Code or in Design Web."
     : undefined;
   const server = new Server({ name: "lloom", version: "0.4.0" }, { capabilities: { tools: {} }, instructions });
   const validator = new AjvJsonSchemaValidator();

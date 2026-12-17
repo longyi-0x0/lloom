@@ -76,8 +76,10 @@ test("stdio exposes the local inspect, propose, preview and apply workflow", asy
   assert.equal(tools.find(tool => tool.name === "lloom.render").annotations.readOnlyHint, true);
   assert.equal(tools.find(tool => tool.name === "lloom.apply").annotations.destructiveHint, true);
   assert.match(client.getInstructions(), /lloom\.guide/);
+  assert.match(client.getInstructions(), /editable \.lloom file link by default/);
   const guide = await result("guide", {});
   assert.equal(guide.repository, "https://github.com/longyi-0x0/lloom");
+  assert.ok(guide.steps.some(step => step.includes("default design deliverable") && step.includes("VS Code")));
   const starterFile = join(directory, "starter.lloom");
   await writeFile(starterFile, guide.starterSource);
   assert.deepEqual((await result("check", { file: starterFile })).rows, []);

@@ -101,7 +101,7 @@ const outlineRow = object({
 export const toolDefinitions = {
   guide: {
     name: "lloom.guide",
-    description: "Start here when creating a .lloom file or learning the lloom DSL. Returns a runnable starter, validation steps, and links to the GitHub repository, syntax reference and examples.",
+    description: "Start here when creating a .lloom design. Returns a runnable starter, verification and delivery steps, and links to the syntax reference and examples. The editable .lloom file is the default deliverable.",
     annotations: localReadOnly,
     inputSchema: object({}, []),
     outputSchema: object({

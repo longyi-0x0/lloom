@@ -140,7 +140,9 @@ export function createLocalToolRegistry() {
       "Save starterSource as a UTF-8 .lloom file in the workspace. The first Region is the entry and each Region needs at least one layer.",
       "Use check with the file path to parse the document and find layout warnings. Rectangle coordinates are x, y, width, height. Text y is its baseline.",
       "Use render with format png to inspect the layout. For a Region with states, use states all to compare every declared state.",
+      "Use @gallery or @gallery(\"Group\") on Regions that should appear in Gallery.",
       "For an existing file, use outline or inspect to get its revision and exact targets. Use propose, then check and render the returned proposalId before applying an authorized edit.",
+      "Share a link to the editable .lloom file as the default design deliverable. Users can open it in the lloom extension for VS Code or in Design Web, or browse annotated Regions in Gallery. Use render for visual verification and export PNG, SVG or standalone Gallery HTML when requested.",
     ],
   }));
   registry.register(toolDefinitions.outline, async input => {

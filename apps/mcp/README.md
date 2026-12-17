@@ -43,6 +43,7 @@ node apps/mcp/server.mjs
 4. 向 `check` 和 `render` 传入 `proposalId` 查看草稿（也可传入 `file` 查看当前文件）。`render` 默认返回 SVG；指定 `format: "png"` 时返回 MCP 图片（预览最长边 1600 像素）。
 5. 对照同一 Region 的多个状态时，向 `render` 传入 Region 路径和 `states: ["Default", "Expanded"]`（或 `states: "all"` 按声明顺序查看全部状态；省略路径时选择入口 Region）。默认每页 4 个状态，可通过 `nextOffset` 翻页；同一次选择的各页共享画布范围和缩放比例，并返回相对于首个状态的图层增减与顺序变化。
 6. 用户授权写回后，调用 `apply` 提交提案。若原文件或已导入文件在生成提案后发生变化，服务会要求重新读取并生成提案。单个服务进程保留最近 8 份尚未使用的提案。
+7. 默认交付可编辑的 `.lloom` 文件链接。用户可以通过 lloom 的 VS Code 扩展或 [Design Web](../design-web/README.md) 打开预览。需要在 [Gallery](../gallery-web/README.md) 中浏览的 Region 可以用 `@gallery` 收录。渲染用于视觉检查，按用户需求导出 PNG、SVG 或离线画廊 HTML。
 
 ## 自定义工具服务端
 
