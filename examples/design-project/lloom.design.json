@@ -1,0 +1,15 @@
+{
+  "name": "山野行迹",
+  "devices": {
+    "桌面": "desktop",
+    "手机": "mobile",
+    "车载中控": {
+      "width": 1920,
+      "height": 720,
+      "safeArea": {
+        "left": 96,
+        "bottom": 80
+      }
+    }
+  }
+}

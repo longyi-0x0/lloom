@@ -1,13 +1,24 @@
 #!/usr/bin/env node
-const { readFileSync, realpathSync } = require("node:fs");
+const { existsSync, readFileSync, realpathSync } = require("node:fs");
 const { dirname, resolve } = require("node:path");
 const { readFile } = require("node:fs/promises");
 const { parseArgs } = require("node:util");
-const { check, outline, proposePatch, readDocument, revision } = require("@lonyi/lloom-core");
+const { check, outline, proposePatch, readDesignProject, readDocument, revision } = require("@lonyi/lloom-core");
 const { renderPlan } = require("@lonyi/lloom-renderer-svg");
 
 const usage = "Usage: lloom <check|outline|render|propose> <file> [--target path] [--state id] [--viewport visible|design] [--operations file]";
 const isDocumentFile = file => file.toLowerCase().endsWith(".lloom");
+
+function projectDevices(file) {
+  let folder = dirname(file);
+  for (;;) {
+    const config = resolve(folder, "lloom.design.json");
+    if (existsSync(config)) return readDesignProject(readFileSync(config, "utf8")).devices;
+    const parent = dirname(folder);
+    if (parent === folder) return;
+    folder = parent;
+  }
+}
 
 async function run(args) {
   const { values, positionals: [command, file, ...extra] } = parseArgs({
@@ -30,6 +41,7 @@ async function run(args) {
   const source = await readFile(id, "utf8");
   const documentOptions = {
     id,
+    devices: projectDevices(id),
     resolveImport(specifier, importer) {
       if (!/^\.\.?\//.test(specifier) || !isDocumentFile(specifier))
         throw new Error("导入需要 .lloom 相对路径 " + specifier);

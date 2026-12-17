@@ -8,6 +8,7 @@ import type { Document, DocumentOptions, Element as RegionElement, Layer, Operat
 import { mountFdLayerView, mountFdReferences, type FdLayerReference, type FdViewState } from "./layer-view.js";
 import { mountDesignView } from "./design-view.js";
 import { mountCanvasControls } from "./canvas-controls.js";
+import { action, isTyping, mountLayerInspection, mountStateStrip, reviewStates } from "./review.js";
 
 type ViewState = Partial<FdViewState> & { stateId?: string; compare?: "states" | "views" };
 type Point = { layer: string; x: number; y: number; target: string };
@@ -17,6 +18,7 @@ export interface EditorOptions {
   documentOptions?: DocumentOptions;
   onChange(source: string): void;
   onError?(error: Error): void;
+  onProject?(): void;
 }
 
 function make<K extends keyof HTMLElementTagNameMap>(parent: HTMLElement, tag: K, text?: string) {
@@ -52,6 +54,10 @@ export class LloomEditor {
   private treeRegion?: string;
   private zoom = 1;
   private zoomObserver?: ResizeObserver;
+  private readonly reviewExcluded = new Set<string>();
+  private readonly reviewExpanded = new Set<string>();
+  private reviewState?: string;
+  private reviewReturn?: { id: string; top: number; left: number };
 
   constructor(root: HTMLElement, source: string, private readonly options: EditorOptions) {
     this.content = make(root, "div");
@@ -95,6 +101,13 @@ export class LloomEditor {
     return { id };
   }
 
+  editLayer(region: string, state: string, layer: string) {
+    this.session.switchVariant(region);
+    this.session.setActiveState(state);
+    this.state = { mode: "stack", stateId: state, layerId: layer };
+    this.enterDesign(layer);
+  }
+
   setActiveState(id: string) {
     const state = this.session.setActiveState(id);
     this.state.mode ??= "top";
@@ -129,6 +142,7 @@ export class LloomEditor {
     if (this.treeRegion !== document.id) {
       this.treeRegion = document.id;
       this.expanded.clear();
+      this.resetReview();
     }
     const { stateId, layerId = "" } = this.state;
     const view = { mode: this.state.mode ?? "top", layerId, overviewMode: this.state.overviewMode };
@@ -143,17 +157,7 @@ export class LloomEditor {
     this.mountRegionContext(sidebar, document);
     const structure = make(sidebar, "div");
     structure.className = "local-fd-structure";
-    if (this.state.compare === "states") {
-      const scope = make(structure, "div");
-      scope.className = "local-fd-state-scope";
-      make(scope, "strong", "全部状态");
-      make(scope, "span", String(document.states.length || 1));
-      const list = make(structure, "ul");
-      list.className = "local-fd-state-list";
-      for (const state of document.states.length ? document.states : [{ name: "全部图层" }]) {
-        make(list, "li", state.name);
-      }
-    } else {
+    if (this.state.compare !== "states") {
       this.mountStateIndex(structure, document, stateId);
     }
     const layer = make(structure, "section");
@@ -164,14 +168,16 @@ export class LloomEditor {
     const toolbar = make(host, "header");
     toolbar.className = "local-fd-state-bar";
     if (this.options.fileControls) sidebar.prepend(this.options.fileControls);
+    this.mountProjectBack(sidebar);
     const views = make(sidebar, "div");
     sidebar.insertBefore(views, structure);
     views.className = "local-fd-view-bar";
-    const compare = make(views, "button", this.state.compare ? "退出对照" : "对照");
+    const compare = make(views, "button", this.state.compare ? "退出对照" : "状态对照");
     compare.className = "local-fd-compare-action";
     compare.setAttribute("aria-pressed", String(!!this.state.compare));
     compare.onclick = () => {
       this.state.compare = this.state.compare ? undefined : "states";
+      this.resetReview();
       this.render();
       this.content.querySelector<HTMLButtonElement>(".local-fd-compare-action")?.focus();
     };
@@ -207,7 +213,7 @@ export class LloomEditor {
     if (this.state.compare) {
       canvas.dataset.compare = this.state.compare;
       if (!layer.hidden) this.mountComparisonLayers(layer, document, layers);
-      this.mountComparison(canvas, document, layers, stateId);
+      this.mountComparison(canvas, document, layers, stateId, structure);
       observeScale();
       return;
     }
@@ -488,7 +494,113 @@ export class LloomEditor {
     }
   }
 
-  private mountComparison(host: HTMLElement, document: Document, layers: Layer[], stateId?: string) {
+  private resetReview() {
+    this.reviewExcluded.clear();
+    this.reviewExpanded.clear();
+    this.reviewState = undefined;
+    this.reviewReturn = undefined;
+  }
+
+  private mountStateReview(workspace: HTMLElement, sidebar: HTMLElement, document: Document) {
+    const all = reviewStates(document);
+    const states = all.filter(state => !this.reviewExcluded.has(state.id));
+    if (!states.length) {
+      this.reviewExcluded.clear();
+      states.push(...all);
+    }
+    const { bounds: [, , width, height], markups } = stackedFrames(document, all.map(state => visibleLayers(document, state.id)));
+    const artwork = (well: HTMLElement, id: string) => {
+      well.style.setProperty("--region-ratio", String(width / height));
+      mountImage(well, markups[all.findIndex(state => state.id === id)], "");
+    };
+    const current = states.find(state => state.id === this.reviewState);
+    if (current) {
+      const back = action(sidebar, "‹ 返回对照", () => {
+        const position = this.reviewReturn;
+        this.reviewState = undefined;
+        this.render();
+        const cards = this.content.querySelector<HTMLElement>(".local-fd-comparison-cards");
+        if (cards && position) {
+          cards.scrollTo(position.left, position.top);
+          cards.querySelector<HTMLElement>(`[data-review-state="${CSS.escape(position.id)}"]`)?.focus({ preventScroll: true });
+        }
+      });
+      back.className = "review-back";
+      const active = make(sidebar, "div");
+      active.className = "review-current";
+      make(active, "small", "当前状态");
+      make(active, "strong", current.name);
+      mountLayerInspection(sidebar, document, current.id, this.reviewExpanded);
+      const stage = make(workspace, "div");
+      stage.className = "review-inspection";
+      const well = make(stage, "div");
+      well.className = "local-fd-comparison-preview";
+      artwork(well, current.id);
+      const step = mountStateStrip(stage, document, states, current.id, (id, focus) => {
+        if (id === current.id) return;
+        this.reviewState = id;
+        this.render();
+        if (focus) this.content.querySelector<HTMLElement>(`[data-thumbnail="${CSS.escape(id)}"]`)?.focus();
+      });
+      sidebar.closest<HTMLElement>(".local-fd-host")!.onkeydown = event => {
+        if (this.dialog?.open || isTyping(event.target)) return;
+        if (event.key === "Escape") { event.preventDefault(); back.click(); }
+        if (states.length > 1 && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+          event.preventDefault();
+          step(event.key === "ArrowLeft" ? -1 : 1);
+        }
+      };
+      return;
+    }
+
+    const scope = make(sidebar, "section");
+    scope.className = "review-scope";
+    scope.setAttribute("aria-label", "参与对照的状态");
+    const heading = make(scope, "header");
+    make(heading, "h2", "参与对照的状态");
+    make(heading, "span", `${states.length} / ${all.length}`);
+    const title = make(workspace, "header");
+    title.className = "review-title";
+    make(title, "h2", "状态对照");
+    make(title, "span", `${states.length} 个状态`);
+    make(title, "small", "点击画面查看图层");
+    const cards = make(workspace, "div");
+    cards.className = "local-fd-comparison-cards review-cards";
+    for (const { id, name } of all) {
+      const label = make(scope, "label");
+      const input = make(label, "input");
+      input.type = "checkbox";
+      input.checked = !this.reviewExcluded.has(id);
+      input.disabled = input.checked && states.length === 1;
+      input.dataset.reviewScope = id;
+      input.onchange = () => {
+        const { scrollTop, scrollLeft } = cards;
+        if (input.checked) this.reviewExcluded.delete(id);
+        else this.reviewExcluded.add(id);
+        this.render();
+        this.content.querySelector<HTMLElement>(".review-cards")?.scrollTo(scrollLeft, scrollTop);
+        this.content.querySelector<HTMLElement>(`[data-review-scope="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+      };
+      make(label, "span", name);
+      if (this.reviewExcluded.has(id)) continue;
+      const card = action(cards, "", () => {
+        this.reviewReturn = { id, top: cards.scrollTop, left: cards.scrollLeft };
+        this.reviewState = id;
+        this.render();
+        this.content.querySelector<HTMLElement>(".review-back")?.focus();
+      });
+      card.dataset.reviewState = id;
+      const caption = make(card, "div");
+      caption.className = "review-caption";
+      make(caption, "strong", name);
+      make(caption, "small", `${visibleLayers(document, id).length} 个图层`);
+      const well = make(card, "div");
+      well.className = "local-fd-comparison-preview";
+      artwork(well, id);
+    }
+  }
+
+  private mountComparison(host: HTMLElement, document: Document, layers: Layer[], stateId: string | undefined, sidebar: HTMLElement) {
     const workspace = make(host, "section");
     workspace.className = "local-fd-comparison";
     const header = make(workspace, "div");
@@ -504,9 +616,14 @@ export class LloomEditor {
       button.onclick = () => {
         if (this.state.compare === scope) return;
         this.state.compare = scope;
+        this.resetReview();
         this.render();
         this.content.querySelector<HTMLButtonElement>('.local-fd-comparison-scopes [aria-pressed="true"]')?.focus();
       };
+    }
+    if (!byView) {
+      this.mountStateReview(workspace, sidebar, document);
+      return;
     }
 
     const cards = make(workspace, "div");
@@ -532,20 +649,6 @@ export class LloomEditor {
       button.onclick = action;
       return well;
     };
-    if (!byView) {
-      const states = document.states.length ? document.states : [{ name: "全部图层", id: "" }];
-      const selections = states.map(state => visibleLayers(document, state.id));
-      try {
-        const { markups } = stackedFrames(document, selections);
-        states.forEach((state, index) => {
-          mountImage(card(state.name, () => open("top", state.id)), markups[index], "");
-        });
-      } catch {
-        // Keep the other states accessible if one preview cannot be rendered.
-        states.forEach((state, index) => card(state.name, () => open("top", state.id), selections[index]));
-      }
-      return;
-    }
     card("合成", () => open("top"), layers);
     const stack = card("分层", () => open("stack"));
     try {
@@ -637,6 +740,16 @@ export class LloomEditor {
     this.design = workspace;
     this.content.querySelector<HTMLElement>(".rw-design")!.dataset.panelSide = this.panelSide;
     if (this.options.fileControls) this.content.querySelector(".rw-design-tree")?.prepend(this.options.fileControls);
+    const tree = this.content.querySelector<HTMLElement>(".rw-design-tree");
+    if (tree) this.mountProjectBack(tree);
+  }
+
+  private mountProjectBack(sidebar: HTMLElement) {
+    if (!this.options.onProject) return;
+    const back = action(sidebar, "‹ 项目画布", this.options.onProject);
+    back.className = "review-back";
+    const controls = this.options.fileControls;
+    if (controls?.parentElement === sidebar) controls.after(back);
   }
 
   private mountSurface(surface: HTMLElement, layer: Layer, document: Document) {
@@ -860,7 +973,7 @@ export class LloomEditor {
         const item = instance.value ? elements.filter(isInstance)[Number(instance.value)] : undefined;
         if (item) item.coords = coords;
         else elements.push({ type, coords, attrs: {} } satisfies RegionElement);
-        this.session.commitSource(writeDocument(next));
+        this.session.commitSource(writeDocument(next, this.options.documentOptions));
         if (createsDefinition) this.openRegion(type);
         else this.render();
       } catch (error) {

@@ -2,7 +2,7 @@
 
 lloom 的独立浏览器编辑器负责选择与读取本地文件、管理未下载的修改和下载文档。Region、图层、状态和对象编辑由应用内编辑器提供。
 
-从仓库根目录运行 `pnpm run build` 并启动静态服务器后（方式见[根 README](../../README.md#在浏览器预览)），打开 `/apps/design-web/`。可通过 `?document=design` 打开编辑器自身设计稿，或通过 `?document=gallery` 打开 [Gallery 设计稿](../gallery-web/README.md#设计稿)。
+从仓库根目录运行 `pnpm run build` 并启动静态服务器后（方式见[根 README](../../README.md#在浏览器预览)），打开 `/apps/design-web/` 进入示例工程。可通过 `?document=panel` 打开单文件编辑器，也可通过 `?document=design` 打开编辑器自身设计稿，或通过 `?document=gallery` 打开 [Gallery 设计稿](../gallery-web/README.md#设计稿)。
 
 画板旋转交互和 SVG 图像使用 [lloom UI](../../packages/ui/README.md)。
 
@@ -10,7 +10,7 @@ lloom 的独立浏览器编辑器负责选择与读取本地文件、管理未�
 
 打开[画布示例](index.html?document=variants)，在画布上方将 `theme` 切换为「夜色」，再将 `corners` 切换为「直角」。每个[条件注解](../../docs/annotations.md#条件注解)名称生成一个下拉框。切到手机后保留已有选择和同名状态。示例中的桌面和手机来自同一 `@page` 的两个普通 `@device` 版本。切换预览不会修改源码。
 
-## 项目画布设计稿（待实现）
+## 项目画布
 
 [应用入口稿](docs/lloom.lloom) 的 `lloom` 和 [工作区稿](../../packages/ui/docs/editor.lloom) 的 `Design` 默认展示 1440 × 900 的项目画布。示例「山野行迹」有四个页面，每页都有桌面和手机版本，只有「路线地图」另有车载中控版本，共九张画板。没有页面注解的单文件仍可使用下方的图层与编辑视图。
 
@@ -20,7 +20,7 @@ lloom 的独立浏览器编辑器负责选择与读取本地文件、管理未�
 | `Mobile`、`Car` | 顶栏选择设备，按住 Shift 点击可增减设备。「全部设备」恢复所有设备。 |
 | `Filter`、`Page` | 打开页面筛选，勾选多个页面后应用，也可直接点「只看此页」。点画布中的页面标题聚焦该页，再点一次恢复全部页面。页面和设备条件取交集。 |
 | `Hover` | 指向画板查看尺寸，点画板预览。拖动空白处或按空格拖动可平移，滚轮以指针为中心缩放。底部工具条提供选择、平移、缩放、适应画布和全屏。 |
-| `Config`、`Invalid` | 左下角「读取配置」打开工程配置弹窗。可检查、编辑当前 JSON，或读取本地文件替换草稿。右侧预览设备名、尺寸及匹配的画板数。配置无效时提示具体原因，保留编辑内容并禁用应用和下载。 |
+| `Config`、`Invalid` | 左下角「读取配置」打开工程配置弹窗。可编辑当前 JSON、读取本地配置，或打开包含配置和设计文件的工程目录。右侧预览设备名、尺寸及匹配的画板数。配置无效时提示具体原因，保留编辑内容并禁用应用和下载。 |
 | `Compare` | 点画板下方的状态数，固定设备并排查看不同状态。切换设备时显示目标设备的全部状态，用户自行比较。 |
 | `Preview`、`Saved` | 底部缩略图和左右键切换状态。从对照进入时，Esc 先回对照。回到项目时恢复视野、筛选和入口焦点。 |
 | `SafeArea` | 预览和对照可独立切换设备外观、安全区参考线。安全区不改变页面坐标。 |
@@ -61,7 +61,7 @@ node apps/cli/cli.cjs check apps/design-web/docs/lloom.lloom
 node apps/cli/cli.cjs render apps/design-web/docs/lloom.lloom > lloom.svg
 ```
 
-### 状态对照交互稿（待实现）
+### 状态对照与图层检查
 
 在 [工作区稿](../../packages/ui/docs/editor.lloom) 选择 `Review`，或在[应用稿](docs/lloom.lloom) 选择 `DesktopPage`、`PhonePage`。画面取自[山间漫步](../../examples/canvas-variants.lloom)的晨光、圆角版本。下面用桌面状态 ID 说明操作，手机对应的 ID 以 `Phone` 开头。
 

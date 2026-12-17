@@ -93,6 +93,11 @@ region SingleFile (1200, 736) {
   layer Editing "编辑" {
     Editor editor (0, 0, 1200, 736) { state: "Edit" }
   }
+  layer ProjectReturn "从工程进入编辑" {
+    DocumentBar file (12, 12, 240, 44) { filename: "trails.lloom" }
+    rect returnBar (12, 55, 240, 37) { fill: #242d3b }
+    text back (26, 79) "‹ 项目画布" { size: 13 color: #89c4ff }
+  }
   state Overview "合成 · 默认视角" { Overview Document }
   state Conditions "合成 · 条件注解" { Conditions Document }
   state ObjectSelected "合成 · 选中对象" { ObjectSelected Document }
@@ -103,6 +108,7 @@ region SingleFile (1200, 736) {
   state Tiles "对照 · 全部状态" { TiledStates Document }
   state TilesByView "对照 · 全部视图" { TiledViews Document }
   state Edit "编辑 · 选中对象" { Editing Document }
+  state ProjectEdit "编辑 · 返回项目画布" { Editing ProjectReturn }
 }
 
 region DocumentBar (240, 44) {

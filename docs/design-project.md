@@ -1,8 +1,8 @@
 # lloom 设计工程与设备
 
-**设计约定，待实现。** 工程用根目录的 `lloom.design.json` 定义可用设备。页面用 `@device("工程设备名")` 选择设备并继承它的宽高。普通 Region 和没有指定设备的页面仍须声明宽高。
+工程用根目录的 `lloom.design.json` 定义可用设备。页面用 `@device("工程设备名")` 选择设备并继承它的宽高。普通 Region 和没有指定设备的页面仍须声明宽高。
 
-当前解析器要求所有 Region 显式声明尺寸。下文的省略尺寸示例用于描述工程设计；现有工具可运行的写法见[单文件页面示例](annotations.md#同一页面的多个设备版本)。
+Design Web 可以打开带配置和设计稿的工程目录。CLI 从输入文件所在目录向上查找最近的 `lloom.design.json`。Core 调用者可以通过 `DocumentOptions.devices` 提供已解析的设备。可运行示例见[山野行迹](../examples/design-project/trails.lloom)。
 
 ## 一份工程配置
 

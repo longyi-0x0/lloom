@@ -53,7 +53,7 @@ const doc = readDocument(source, "Note", {
 
 `@page`、`@device` 和 `@entry` 用于按分组组织应用页面、区分同一页面的多个设备版本，以及指定项目的默认入口页面。
 
-下文示例使用当前单文件语法，Region 显式写出尺寸。[设计工程方案](design-project.md)规定，工程内的 `@device` 只引用 `lloom.design.json` 的 `devices` 键，设备页面从配置继承宽高。该方案待实现。
+下文的单文件示例显式声明尺寸。[设计工程](design-project.md)内的 `@device` 引用 `lloom.design.json` 的 `devices` 键，设备页面可以省略尺寸。
 
 ### 从一个页面开始
 

@@ -247,9 +247,12 @@ function parseModule(source, ranges) {
     register(key, "Region", condition);
     if (!isInstance({ type: key })) fail("Region 名称与内置图元冲突");
     const name = peek()?.startsWith('"') ? id() : undefined;
-    const size = tuple([2]);
+    const size = peek() === "(" ? tuple([2]) : undefined;
+    if (!size && (!annotationText(annotations, "page") || !annotationText(annotations, "device")))
+      fail("省略尺寸需要 @page 和 @device");
     const props = Object.create(null);
-    const region = { id: key, width: size[0], height: size[1], props, layers: [], states: [] };
+    const region = { id: key, width: size?.[0], height: size?.[1], props, layers: [], states: [] };
+    if (!size) region.inheritedSize = true;
     if (name !== undefined) region.name = name;
     if (annotations.length) region.annotations = annotations;
     if (docs.length) region.description = docs.join("\n");
@@ -308,6 +311,10 @@ function parseModule(source, ranges) {
 }
 
 const regionCondition = region => region.annotations?.find(item => item.conditional);
+function annotationText(annotations, name) {
+  const argument = annotations?.find(item => !item.conditional && item.name === name)?.argument;
+  return typeof argument === "string" ? argument.trim() : undefined;
+}
 
 function link(source, ranges, options) {
   const conditions = new Map();
@@ -342,7 +349,21 @@ function link(source, ranges, options) {
     };
     module.inactive = [];
     module.regions = module.regions.filter((region, index) => {
-      if (enabled(regionCondition(region))) return true;
+      if (enabled(regionCondition(region))) {
+        if (!region.inheritedSize) return true;
+        const device = annotationText(region.annotations, "device");
+        const size = options.devices && Object.hasOwn(options.devices, device) ? options.devices[device] : undefined;
+        if (size && [size.width, size.height].every(value => Number.isFinite(value) && value > 0)) {
+          region.width = size.width;
+          region.height = size.height;
+          return true;
+        }
+        const offset = module.regionRanges.get(region)[0];
+        const line = text.slice(0, offset).split("\n").length;
+        const error = new Error(`第${line}行：${region.id} 的设备「${device}」缺少有效尺寸，请检查 lloom.design.json 的 devices。`);
+        if (!options.onDeviceError) throw error;
+        options.onDeviceError(error, id);
+      }
       module.inactive.push({ index, region, raw: text.slice(...module.regionRanges.get(region)) });
       return false;
     });
@@ -481,7 +502,7 @@ function parseRegions(source, ranges, options) {
   return link(source, ranges, { ...options, allowUnknown: true }).regions;
 }
 
-function replaceRegion(source, definition) {
+function replaceRegion(source, definition, options) {
   const document = parseModule(source);
   const parsed = parseModule(definition);
   if (parsed.regions.length !== 1 || parsed.imports.length || parsed.declarations.length)
@@ -495,7 +516,7 @@ function replaceRegion(source, definition) {
   const after = original
     ? source.slice(0, start) + replacement + source.slice(end)
     : source.trimEnd() + "\n\n" + replacement + "\n";
-  if (!document.imports.length) readDocument(after);
+  if (!document.imports.length) readDocument(after, undefined, options);
   return { id: region.id, after };
 }
 
@@ -705,7 +726,8 @@ function writeRegion(region) {
   if (region.description !== undefined) lines.push(...region.description.split("\n").map(line => "/// " + line));
   lines.push(...writeAnnotations(region));
   const heading = token(region.id) + (region.name ? " " + quote(region.name) : "");
-  lines.push("region " + heading + " (" + field(region, "width") + ", " + field(region, "height") + ") {");
+  const size = region.inheritedSize ? "" : " (" + field(region, "width") + ", " + field(region, "height") + ")";
+  lines.push("region " + heading + size + " {");
   for (const k of Object.keys(region.props ?? {})) {
     lines.push(...commentLines(region.props, k, "  "), "  prop " + token(k) + " = " + field(region.props, k));
   }
@@ -747,9 +769,14 @@ function serializeDocument(document) {
   return [...lines, ...body].join("\n\n") + "\n";
 }
 
-function writeDocument(document) {
+function writeDocument(document, options) {
   const source = serializeDocument(document);
+  const devices = options?.devices ?? Object.fromEntries((document.regions ?? [document])
+    .filter(region => region.inheritedSize)
+    .map(region => [annotationText(region.annotations, "device"), { width: region.width, height: region.height }]));
   if (!document.module?.imports.length) readDocument(source, undefined, {
+    ...options,
+    devices,
     conditions: Object.fromEntries((document.conditions ?? []).map(item => [item.name, item.selected])),
   });
   return source;

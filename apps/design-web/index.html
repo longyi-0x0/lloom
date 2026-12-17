@@ -14,7 +14,7 @@
     font: 13px/1.4 Inter, "Segoe UI", system-ui, sans-serif;
     color: var(--rw-ink, #241932);
   }
-  body:has(> .document-files) { grid-template-rows: auto minmax(0, 1fr); }
+  body:has(> .document-files:not([hidden])) { grid-template-rows: auto minmax(0, 1fr); }
   .document-files {
     display: flex;
     align-items: center;

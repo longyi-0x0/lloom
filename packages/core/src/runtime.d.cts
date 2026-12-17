@@ -1,14 +1,15 @@
 import type { SvgValidator } from "@lonyi/lloom-extension-api";
 import type {
   Document, DocumentOptions, Element, Layer, ObjectDescription, PatchInput, PatchProposal,
-  Rectangle, Reference, Region, RegionInput, SourceRegion, Value,
+  DesignProject, Rectangle, Reference, Region, RegionInput, SourceRegion, Value,
 } from "./types.js";
 
 export function readDocument(source: string, regionId?: string, options?: DocumentOptions): Document;
 export function readDocuments(source: string, options?: DocumentOptions): Document[];
 export function readSourceRegions(source: string): SourceRegion[];
-export function writeDocument(document: RegionInput | Document | { regions: Region[] }): string;
-export function replaceRegion(source: string, definition: string): { id: string; after: string };
+export function writeDocument(document: RegionInput | Document | { regions: Region[] }, options?: DocumentOptions): string;
+export function readDesignProject(source: string): DesignProject;
+export function replaceRegion(source: string, definition: string, options?: DocumentOptions): { id: string; after: string };
 export function isInstance(element: Pick<Element, "type">): boolean;
 export function mergeEditedVisible(document: Document, stateId: string | undefined, editedTopFirst: Layer[]): Document;
 export function scrubStates(states: Region["states"], layerIds: Set<string>): Region["states"];

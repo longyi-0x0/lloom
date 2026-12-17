@@ -290,7 +290,8 @@ region ProjectConfig (840, 572) {
     path close "M790 32 l16 16 M806 32 l-16 16" { fill: none stroke: Studio.Quiet strokeWidth: 1.7 }
     path separator "M0 78 H840 M0 492 H840" { stroke: Studio.Line fill: none }
     text source (32, 119) "JSON" { size: 14 color: Studio.Text weight: 700 }
-    text open (486, 119) "读取本地文件…" { size: 14 color: Studio.Blue align: end }
+    text open (348, 119) "读取本地文件…" { size: 14 color: Studio.Blue align: end }
+    text folder (486, 119) "打开工程目录…" { size: 14 color: Studio.Blue align: end }
     rect code (32, 136, 454, 290) { fill: #f6f8fb stroke: Studio.Line radius: 10 }
     text start (50, 166) "{" { size: 15 color: Studio.Ink }
     text name (68, 190) "\"name\": \"山野行迹\"," { size: 15 color: Studio.Ink }

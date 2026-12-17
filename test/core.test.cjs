@@ -4,13 +4,43 @@ const { resolve } = require("node:path");
 const { spawnSync } = require("node:child_process");
 const { test } = require("node:test");
 const {
-  check, inspect, outline, proposePatch, readDocument, readSourceRegions, referenceMap, resolveStateLayers, revision, writeDocument,
+  check, inspect, outline, proposePatch, readDesignProject, readDocument, readDocuments, readSourceRegions, referenceMap, resolveStateLayers, revision, writeDocument,
 } = require("@lonyi/lloom-core");
 
 const { renderPlan, stackedFrames } = require("@lonyi/lloom-renderer-svg");
 
 const example = resolve(__dirname, "../packages/ui/docs/panel.lloom");
 const source = readFileSync(example, "utf8");
+
+test("inherits project sizes without materializing dimensions during edits", async () => {
+  const { devices } = readDesignProject(JSON.stringify({
+    name: "Routes",
+    devices: { Phone: { preset: "mobile", height: 900, safeArea: { bottom: 22 } } },
+  }));
+  assert.deepEqual(devices.Phone.safeArea, { top: 47, right: 0, bottom: 22, left: 0 });
+  assert.throws(() => readDesignProject('{"name":"Routes","devices":{"Phone":{"width":0,"height":20}}}'), /Phone 的 width/);
+
+  const source = `@page("Route")
+@device("Phone")
+region PhonePage { layer Main { rect shape (0, 0, 30, 40) } }
+region Manual (20, 10) { layer Main {} }`;
+  assert.throws(() => readDocument(source), /PhonePage.*Phone.*lloom.design.json/);
+  assert.throws(() => readDocument('region NotAPage { layer Main {} }', undefined, { devices }), /需要 @page 和 @device/);
+  const diagnostics = [];
+  assert.deepEqual(readDocuments(source, { onDeviceError: error => diagnostics.push(error) }).map(doc => doc.id), ["Manual"]);
+  assert.equal(diagnostics.length, 1);
+
+  const options = { devices };
+  const page = readDocument(source, "PhonePage", options);
+  assert.deepEqual([page.width, page.height], [390, 900]);
+  assert.match(writeDocument(page), /region PhonePage \{/);
+  const result = await proposePatch({
+    source, baseRevision: await revision(source),
+    operations: [{ op: "update", target: "PhonePage.Main.shape", dx: 2 }],
+  }, undefined, options);
+  assert.match(result.after, /region PhonePage \{/);
+  assert.equal(readDocument(result.after, "PhonePage", options).layers[0].elements[0].coords[0], 2);
+});
 
 test("round-trips nested regions and finds declaration sites", () => {
   // Match the serializer's LF output so source offsets can be compared across checkouts.

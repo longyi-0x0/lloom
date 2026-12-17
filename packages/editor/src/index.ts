@@ -168,7 +168,7 @@ export class EditorSession<View extends EditorViewState = EditorViewState> {
       selectedLayer = id;
       return { ...layer, id, elements: [] };
     });
-    this.commitSource(writeDocument(mergeEditedVisible(document, this.state.stateId, layers)));
+    this.commitSource(writeDocument(mergeEditedVisible(document, this.state.stateId, layers), this.options.documentOptions));
     return selectedLayer;
   }
 

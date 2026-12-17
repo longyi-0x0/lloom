@@ -1,0 +1,49 @@
+const emptyInsets = { top: 0, right: 0, bottom: 0, left: 0 };
+const presets = new Map([
+  ["desktop", { width: 1280, height: 800 }],
+  ["tablet", { width: 820, height: 1180, radius: 18, safeArea: { top: 24, bottom: 20 } }],
+  ["mobile", { width: 390, height: 844, radius: 40, safeArea: { top: 47, bottom: 34 }, chrome: "phone" }],
+  ["iPhone 16 Pro", { width: 402, height: 874, radius: 48, safeArea: { top: 62, bottom: 34 }, chrome: "phone" }],
+]);
+const object = value => value !== null && typeof value === "object" && !Array.isArray(value);
+
+function readDesignProject(source) {
+  let config;
+  try {
+    config = JSON.parse(source.replace(/^\uFEFF/, ""));
+  } catch (error) {
+    throw new Error("JSON 无效：" + error.message);
+  }
+  if (!object(config) || typeof config.name !== "string" || !config.name.trim() || !object(config.devices))
+    throw new Error("工程配置需要非空 name 和 devices 对象。");
+  const devices = Object.create(null);
+  for (const [name, input] of Object.entries(config.devices)) {
+    if (!name || name.trim() !== name) throw new Error("设备名不能为空或带有首尾空格。");
+    const settings = typeof input === "string" ? { preset: input } : input;
+    if (!object(settings)) throw new Error(name + " 需要预设名称或设备对象。");
+    const preset = settings.preset === undefined ? {} : presets.get(settings.preset);
+    if (!preset) throw new Error(name + " 的设备预设不存在：" + settings.preset);
+    function number(key, value, positive = false) {
+      if (!Number.isFinite(value) || value < 0 || (positive && value === 0))
+        throw new Error(name + " 的 " + key + (positive ? " 必须大于 0。" : " 必须为非负有限数值。"));
+      return value;
+    }
+    const width = number("width", Object.hasOwn(settings, "width") ? settings.width : preset.width, true);
+    const height = number("height", Object.hasOwn(settings, "height") ? settings.height : preset.height, true);
+    const radius = number("radius", Object.hasOwn(settings, "radius") ? settings.radius : preset.radius ?? 0);
+    if (Object.hasOwn(settings, "safeArea") && !object(settings.safeArea))
+      throw new Error(name + " 的 safeArea 需要对象。");
+    const safeArea = { ...emptyInsets, ...preset.safeArea };
+    for (const edge of Object.keys(safeArea))
+      if (Object.hasOwn(settings.safeArea ?? {}, edge)) safeArea[edge] = number("safeArea." + edge, settings.safeArea[edge]);
+    if (safeArea.left + safeArea.right >= width || safeArea.top + safeArea.bottom >= height)
+      throw new Error(name + " 的安全区超出画布。");
+    const overlay = settings.overlay;
+    if (Object.hasOwn(settings, "overlay") && (typeof overlay !== "string" || !/^(?![\/\\])[^:#?\\]+\.svg$/i.test(overlay)))
+      throw new Error(name + " 的 overlay 需要相对 SVG 路径。");
+    devices[name] = { width, height, radius, safeArea, ...(overlay && { overlay }), ...(preset.chrome && { chrome: preset.chrome }) };
+  }
+  return { name: config.name.trim(), devices };
+}
+
+module.exports = { readDesignProject };

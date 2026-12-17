@@ -6,7 +6,7 @@
 
 `region Button "按钮" (120, 36)` 声明宽 120、高 36 的独立画布。引用时使用 ID `Button`。显示名称可省略，默认使用 ID。文件中的第一个 Region 是入口。
 
-当前语法要求所有 Region 显式声明宽高。[设计工程方案](../design-project.md)计划让同时标注 `@page` 与 `@device` 的页面省略尺寸，直接继承工程设备的宽高。普通 Region 和未指定设备的页面仍须显式声明尺寸。
+[设计工程](../design-project.md)中同时标注 `@page` 与 `@device` 的页面可以省略尺寸，直接继承工程设备的宽高。普通 Region 和未指定设备的页面仍须显式声明尺寸。
 
 `prop label = "确认"` 声明实例可覆盖的局部参数。参数写在普通图层和浮层之前，`state` 是保留参数名。默认值可以来自 [Token](tokens.md)。
 

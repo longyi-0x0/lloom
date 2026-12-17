@@ -46,6 +46,7 @@ export interface Region {
   annotations?: Annotation[];
   width: number;
   height: number;
+  inheritedSize?: true;
   props: Record<string, Value>;
   layers: Layer[];
   states: State[];
@@ -115,8 +116,24 @@ export interface PatchProposal {
 export type TokenValue = number | string | { [field: string]: TokenValue };
 
 export interface DocumentOptions {
+  devices?: Readonly<Record<string, Pick<ProjectDevice, "width" | "height">>>;
+  onDeviceError?: (error: Error, importer: string) => void;
   inspectTokens?: (name: string, variants: ReadonlyMap<string, TokenValue>) => void;
   conditions?: Record<string, string>;
   id?: string;
   resolveImport?: ImportResolver;
+}
+
+export interface ProjectDevice {
+  width: number;
+  height: number;
+  safeArea: { top: number; right: number; bottom: number; left: number };
+  radius: number;
+  overlay?: string;
+  chrome?: "phone";
+}
+
+export interface DesignProject {
+  name: string;
+  devices: Record<string, ProjectDevice>;
 }

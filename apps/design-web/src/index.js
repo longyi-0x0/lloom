@@ -1,4 +1,5 @@
 import { LloomEditor } from "./editor.js";
+import { startProject } from "./project-view.js";
 import "./styles.css";
 import { designDocuments, loadDesignDocument } from "../../design-documents.mjs";
 
@@ -8,7 +9,7 @@ const filename = document.querySelector("#filename");
 const picker = document.querySelector("input");
 const documentKey = new URLSearchParams(location.search).get("document");
 const initial = Object.hasOwn(designDocuments, documentKey) ? designDocuments[documentKey] : designDocuments.panel;
-try {
+async function startEditor() {
   const initialDocument = await loadDesignDocument(initial);
   let name = initial.pathname.split("/").at(-1);
   let source = initialDocument.source;
@@ -69,6 +70,12 @@ try {
     updateFileStatus();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
+}
+
+try {
+  if (documentKey === null || documentKey === "project")
+    await startProject(document.querySelector("main"), document.querySelector(".document-files"));
+  else await startEditor();
 } catch (error) {
   status.textContent = error.message;
 }
