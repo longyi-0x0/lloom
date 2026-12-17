@@ -1,4 +1,4 @@
-import { address, isInstance, resolveStateLayers } from "@lonyi/lloom-core";
+import { address, isInstance } from "@lonyi/lloom-core";
 import { stackedFrames } from "@lonyi/lloom-renderer-svg";
 import type { Document, Element, Layer, Operation, Rectangle } from "@lonyi/lloom-core";
 import { mountCanvasControls } from "./canvas-controls.js";
@@ -10,7 +10,7 @@ type Point = [number, number];
 interface DesignOptions {
   layerId: string;
   selected?: string;
-  stateId?: string;
+  stateLabel: string;
   box(document: Document, item: Element): Rectangle | undefined;
   close(layerId: string, index: number): void;
   commit(operation: Operation | "undo" | "redo"): Promise<Document | undefined>;
@@ -38,19 +38,26 @@ export function mountDesignView(host: HTMLElement, initial: Document, options: D
   const editor = add(host, "section", "rw-design");
   editor.setAttribute("aria-label", "编辑工作区");
   const header = add(editor, "header", "rw-design-bar");
-  const navigation = add(header, "div", "rw-design-group");
-  const back = button(navigation, "‹ 返回查看", () => {
+  const tools = add(header, "div", "rw-design-tools");
+  tools.setAttribute("role", "group");
+  tools.setAttribute("aria-label", "画布工具");
+  const history = add(header, "div", "rw-design-history");
+  const back = button(header, "返回分层", () => {
     if (busy) closeAfterCommit = true;
     else options.close(activeLayer, selected?.index ?? -1);
   });
   back.className = "rw-design-back";
-  add(navigation, "strong", "rw-design-filename", initial.id);
-  const history = add(header, "div", "rw-design-group");
-  const layout = add(editor, "div", "rw-design-layout");
-  const tree = add(layout, "aside", "rw-design-tree");
+  const tree = add(editor, "aside", "rw-design-tree");
   tree.setAttribute("aria-label", "图层与对象");
+  const context = add(tree, "div", "local-fd-context");
+  const region = add(context, "div", "local-fd-region-field");
+  add(region, "strong", "", initial.id);
+  add(region, "span", "local-fd-size", `${initial.width} × ${initial.height}`);
+  const state = add(tree, "div", "rw-design-state");
+  add(state, "span", "", "状态");
+  add(state, "strong", "", options.stateLabel);
   const objectList = add(tree, "div", "rw-design-tree-list");
-  const workspace = add(layout, "div", "rw-design-workspace");
+  const workspace = add(editor, "div", "rw-design-workspace");
   const canvas = add(workspace, "div", "rw-design-viewport");
   canvas.tabIndex = 0;
   canvas.setAttribute("aria-label", "编辑画布");
@@ -62,12 +69,9 @@ export function mountDesignView(host: HTMLElement, initial: Document, options: D
   const boundary = add(artboard, "div", "rw-design-boundary");
   const outline = add(artboard, "div", "rw-design-selection");
   const handle = add(outline, "span", "rw-design-handle");
-  const panel = add(layout, "aside", "rw-design-properties");
+  const panel = add(editor, "aside", "rw-design-properties");
   panel.setAttribute("aria-label", "属性");
-  const rail = add(layout, "div", "local-fd-rail");
-  const tools = add(rail, "div", "rw-design-tools");
-  tools.setAttribute("role", "group");
-  tools.setAttribute("aria-label", "画布工具");
+  const rail = add(workspace, "div", "local-fd-rail");
   const status = add(editor, "div", "rw-design-status");
   status.setAttribute("role", "status");
 
@@ -97,16 +101,16 @@ export function mountDesignView(host: HTMLElement, initial: Document, options: D
   ] as const).map(([id, label, shortcut]) => ({
     id, element: button(tools, label, () => setTool(id), `${label} (${shortcut})`),
   }));
-  const undo = button(history, "↶", () => void commit("undo"), "撤销");
+  const undo = button(history, "撤销", () => void commit("undo"), "撤销");
   undo.setAttribute("aria-label", "撤销");
-  const redo = button(history, "↷", () => void commit("redo"), "重做");
+  const redo = button(history, "重做", () => void commit("redo"), "重做");
   redo.setAttribute("aria-label", "重做");
-  const { scale: zoomValue } = mountCanvasControls(rail, layout,
+  const { scale: zoomValue } = mountCanvasControls(rail,
     factor => changeScale(actualScale * factor), () => changeScale(undefined));
 
   function fit() {
-    actualScale = scale ?? Math.min(1, Math.max(1, canvas.clientWidth - 80) / frame[2],
-      Math.max(1, canvas.clientHeight - 80) / frame[3]);
+    actualScale = scale ?? Math.min(1, Math.max(1, canvas.clientWidth - 116) / frame[2],
+      Math.max(1, canvas.clientHeight - 108) / frame[3]);
     artboard.style.width = `${frame[2] * actualScale}px`;
     artboard.style.height = `${frame[3] * actualScale}px`;
     zoomValue.textContent = `${Math.round(actualScale * 100)}%`;
@@ -131,7 +135,7 @@ export function mountDesignView(host: HTMLElement, initial: Document, options: D
     } : layer) : layers;
     try {
       // Freeze the viewBox during a drag, even if a nested popup moves.
-      const result = stackedFrames(model, [visible], preview ? { area: frame } : {});
+      const result = stackedFrames(model, [visible], { area: preview ? frame : layers[0].portal ?? [0, 0, model.width, model.height] });
       artwork.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(result.markups[0]);
       if (!preview) {
         frame = result.bounds;
@@ -172,6 +176,7 @@ export function mountDesignView(host: HTMLElement, initial: Document, options: D
   const label = (item: Item) => item.element.id ??
     (item.element.type === "text" && typeof item.element.content === "string" ? item.element.content : item.element.type);
 
+  const expanded = new Set([activeLayer]);
   const rows = new Map<string, HTMLButtonElement>();
   const layerRows = new Map<string, HTMLButtonElement>();
   function buildTree() {
@@ -180,12 +185,21 @@ export function mountDesignView(host: HTMLElement, initial: Document, options: D
     objectList.replaceChildren();
     add(objectList, "h2", "", "图层");
     for (const layer of layers) {
-      const entry = button(objectList, (layer.portal ? "浮层 · " : "") + layer.name, () => { activeLayer = layer.id; select(); });
+      const entry = button(objectList, (layer.portal ? "浮层 · " : "") + layer.name, () => {
+        const opening = !expanded.has(layer.id);
+        if (opening) expanded.add(layer.id);
+        else expanded.delete(layer.id);
+        buildTree();
+        select(opening || selected?.layer === layer ? undefined : selected);
+        layerRows.get(layer.id)?.focus({ preventScroll: true });
+      });
+      entry.setAttribute("aria-expanded", String(expanded.has(layer.id)));
       entry.className = "rw-design-layer";
       layerRows.set(layer.id, entry);
       for (const item of items.filter(item => item.layer === layer)) {
         const row = button(objectList, "", () => select(item), label(item));
         row.className = "rw-design-row";
+        row.hidden = !expanded.has(layer.id);
         const symbol = add(row, "span", "", item.element.type === "text" ? "T" : isInstance(item.element) ? "◇" : "□");
         symbol.setAttribute("aria-hidden", "true");
         add(row, "span", "", label(item));
@@ -223,8 +237,8 @@ export function mountDesignView(host: HTMLElement, initial: Document, options: D
     panel.replaceChildren();
     add(panel, "h2", "", "属性");
     if (!selected) {
-      add(panel, "p", "", `${model.width} × ${model.height}`);
-      add(panel, "p", "", "选择画布或图层列表中的对象。");
+      add(panel, "p", "", `${frame[2]} × ${frame[3]}`);
+      add(panel, "p", "", "选择画布或列表中的对象。");
       return;
     }
     const item = selected;
@@ -255,7 +269,13 @@ export function mountDesignView(host: HTMLElement, initial: Document, options: D
 
   function select(item?: Item) {
     selected = item;
-    if (item) activeLayer = item.layer.id;
+    if (item) {
+      activeLayer = item.layer.id;
+      if (!expanded.has(activeLayer)) {
+        expanded.add(activeLayer);
+        buildTree();
+      }
+    }
     for (const [path, row] of rows) row.setAttribute("aria-pressed", String(path === item?.path));
     for (const [id, row] of layerRows) row.setAttribute("aria-pressed", String(id === activeLayer));
     drawSelected();
@@ -264,10 +284,9 @@ export function mountDesignView(host: HTMLElement, initial: Document, options: D
 
   function update(document: Document, path?: string) {
     model = document;
-    layers = resolveStateLayers(document, options.stateId) ?? document.layers.filter(layer => !layer.portal);
-    // A portal-only definition has no default composite. Expose its layers for editing.
-    if (!layers.length) layers = document.layers;
-    if (!layers.some(layer => layer.id === activeLayer)) activeLayer = layers[0].id;
+    const current = document.layers.find(layer => layer.id === options.layerId);
+    if (!current) throw new Error("当前图层已不存在");
+    layers = [current];
     items = layers.flatMap(layer => layer.elements.map((element, index) => ({
       layer, element, index, path: address(model, layer, element, index),
     })).reverse());
@@ -291,9 +310,11 @@ export function mountDesignView(host: HTMLElement, initial: Document, options: D
       const next = await options.commit(operation);
       if (next && editor.isConnected) {
         const currentSelection = selected?.path;
+        const restoreCanvas = objectList.contains(dom.activeElement);
         const fields = [...panel.querySelectorAll("input")];
         const focused = fields.findIndex(field => field === dom.activeElement);
         update(next, currentSelection === startSelection ? path : currentSelection);
+        if (restoreCanvas) canvas.focus({ preventScroll: true });
         panel.querySelectorAll("input")[focused]?.focus({ preventScroll: true });
         if (typeof operation !== "string" && operation.op === "insert") {
           setTool("select");
@@ -417,9 +438,9 @@ export function mountDesignView(host: HTMLElement, initial: Document, options: D
       event.preventDefault();
       void commit(key === "y" || event.shiftKey ? "redo" : "undo");
     } else if (key === "escape") {
-      cancelGesture();
-      setTool("select");
-      select();
+      event.preventDefault();
+      if (gesture) cancelGesture();
+      else back.click();
     } else if (!event.altKey && !event.ctrlKey && !event.metaKey) {
       if (key === "v" || key === "r" || key === "t") setTool(key === "v" ? "select" : key === "r" ? "rect" : "text");
       if (key === "delete" && selected) void commit({ op: "remove", target: selected.path });

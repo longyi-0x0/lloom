@@ -25,7 +25,10 @@ export function mountFdLayerView(
   onChange: (state: FdViewState) => void,
   onEdit: (layers: readonly FdLayer[]) => void,
   referencesByLayer: ReadonlyMap<string, readonly FdLayerReference[]>,
-  controls: { views: HTMLElement; layer: HTMLElement; childRegion: HTMLButtonElement; workspace: HTMLElement; canvas: HTMLElement },
+  controls: {
+    layer: HTMLElement; childRegion: HTMLButtonElement; workspace: HTMLElement; canvas: HTMLElement; allLayers: readonly FdLayer[];
+    mountObjects(container: HTMLElement, id: string, select: () => void): void;
+    expanded: Set<string>; clearSelection(): void; },
 ) {
   const document = root.ownerDocument;
   const stage = document.createElement("div");
@@ -45,19 +48,14 @@ export function mountFdLayerView(
   const scene = document.createElement("div");
   scene.className = "fd-layer-scene";
 
-  const modes = document.createElement("div");
-  modes.className = "fd-view-modes";
-  modes.setAttribute("role", "group");
-  modes.setAttribute("aria-label", "视角");
-  const stackMode = button("分层", () => onChange({ ...state, mode: "stack" }));
-  const topMode = button("合成", () => onChange({ ...state, mode: "top" }));
-  const resetOrbit = button("↺", () => orbit.reset());
+  const toggle = button("", () => onChange({ ...state, mode: state.mode === "stack" ? "top" : "stack" }));
+  toggle.className = "fd-view-toggle";
+  const resetOrbit = button("重置视角", () => orbit.reset());
   resetOrbit.title = "重置视角";
   resetOrbit.setAttribute("aria-label", "重置视角");
   resetOrbit.className = "fd-orbit-reset";
-  controls.canvas.append(resetOrbit);
-  modes.append(topMode, stackMode);
-  controls.views.append(modes);
+  controls.canvas.prepend(resetOrbit);
+  controls.canvas.prepend(toggle);
 
   const layerHeader = document.createElement("div");
   layerHeader.className = "fd-layer-heading";
@@ -72,9 +70,6 @@ export function mountFdLayerView(
   management.setAttribute("role", "group");
   management.setAttribute("aria-label", "图层管理");
   function focusLayer() { layerButtons.get(state.layerId)?.focus({ preventScroll: true }); }
-  const back = button("", () => returnToOverview(true));
-  back.className = "fd-layer-return";
-  const open = button("打开图层", () => openLayer(state.layerId));
   const renameForm = document.createElement("form");
   renameForm.className = "fd-layer-rename";
   renameForm.hidden = true;
@@ -173,10 +168,15 @@ export function mountFdLayerView(
   });
   remove.className = confirmDelete.className = "fd-layer-delete";
   confirmation.append(deleteLabel, cancelDelete, confirmDelete);
-  actions.append(rename, up, down, remove);
+  const editSelected = button("编辑图层", () => {
+    closeActions();
+    openLayer(state.layerId);
+  });
+  actions.append(editSelected, controls.childRegion, rename, up, down, remove);
   layerMenu.append(trigger, actions);
-  management.append(back, renameForm, open, controls.childRegion, layerMenu, confirmation);
-  controls.layer.append(layerHeader, layerList, management);
+  layerHeader.insertBefore(layerMenu, add);
+  management.append(renameForm, confirmation);
+  controls.layer.append(layerHeader, management, layerList);
 
   function createEntry(id: string) {
     const slot = document.createElement("div");
@@ -228,10 +228,10 @@ export function mountFdLayerView(
         card.style.height = `${height}%`;
         const tag = document.createElement("span");
         tag.textContent = `↳ ${label}`;
-        const referenceTarget = button("", () => onChange({ mode: "stack", layerId: id }));
+        const referenceTarget = button("", () => openLayer(id));
         referenceTarget.className = "fd-layer-target fd-layer-reference-target";
         referenceTarget.dataset.elementIndex = String(elementIndex);
-        referenceTarget.setAttribute("aria-label", `打开 Region ${label}`);
+        referenceTarget.setAttribute("aria-label", `编辑图层中的 ${label}`);
         referenceTarget.title = label;
         card.append(tag, referenceTarget);
         overlay.append(card);
@@ -281,14 +281,13 @@ export function mountFdLayerView(
     const overviewLabel = { stack: "分层", top: "合成", tiles: "平铺" }[overviewMode];
     backdrop.hidden = !detail;
     backdrop.setAttribute("aria-label", `返回${overviewLabel}视角`);
-    back.textContent = `‹ 返回${overviewLabel}`;
-    back.hidden = !detail;
-    stackMode.setAttribute("aria-pressed", String(overviewMode === "stack"));
-    topMode.setAttribute("aria-pressed", String(overviewMode === "top"));
+    trigger.title = selected ? `图层操作 · ${selected.name}` : "图层操作";
+    toggle.hidden = detail;
+    toggle.textContent = state.mode === "stack" ? "合成" : "分层";
+    toggle.title = "切换到" + toggle.textContent;
     resetOrbit.hidden = state.mode !== "stack";
     add.hidden = detail;
-    open.hidden = detail;
-    controls.childRegion.hidden = !detail;
+    editSelected.disabled = controls.childRegion.disabled = !selected;
     if (previous.mode !== state.mode || previous.layerId !== state.layerId) {
       closeRename();
       layerMenu.open = false;
@@ -321,14 +320,33 @@ export function mountFdLayerView(
       if (ids.has(id)) continue;
       entry.slot.remove();
       entries.delete(id);
-      layerButtons.get(id)?.remove();
+      layerButtons.get(id)?.parentElement?.remove();
+      controls.expanded.delete(id);
       layerButtons.delete(id);
     }
 
     layers.forEach((layer, index) => {
       let row = layerButtons.get(layer.id);
       if (!row) {
-        row = button("", () => onChange({ ...state, layerId: layer.id }));
+        const group = document.createElement("div");
+        const objects = document.createElement("div");
+        objects.className = "fd-layer-objects";
+        const select = () => onChange({ ...state, layerId: layer.id });
+        const toggle = (expanded: boolean) => {
+          objects.hidden = !expanded;
+          row!.setAttribute("aria-expanded", String(expanded));
+          if (expanded && !objects.childElementCount) controls.mountObjects(objects, layer.id, select);
+        };
+        row = button("", () => {
+          const opening = objects.hidden;
+          if (opening) controls.expanded.add(layer.id);
+          else controls.expanded.delete(layer.id);
+          toggle(opening);
+          controls.clearSelection();
+          select();
+        });
+        group.append(row, objects);
+        toggle(controls.expanded.has(layer.id));
         row.className = "fd-layer-row";
         const label = document.createElement("span");
         row.append(label);
@@ -336,7 +354,7 @@ export function mountFdLayerView(
       }
       row.firstElementChild!.textContent = layer.portal ? "浮层 · " + layer.name : layer.name;
       row.title = layer.name;
-      if (layerList.children[index] !== row) layerList.insertBefore(row, layerList.children[index] ?? null);
+      if (layerList.children[index] !== row.parentElement) layerList.insertBefore(row.parentElement!, layerList.children[index] ?? null);
       let entry = entries.get(layer.id);
       if (!entry) {
         entry = createEntry(layer.id);
@@ -349,8 +367,26 @@ export function mountFdLayerView(
       caption.textContent = layer.name;
       target.setAttribute("aria-label", `打开图层 ${layer.name}`);
       target.dataset.layerName = layer.name;
+      target.title = `编辑图层 · ${layer.name}`;
       if (scene.children[index] !== slot) scene.insertBefore(slot, scene.children[index] ?? null);
     });
+    layerList.querySelectorAll('[data-included="false"]').forEach(row => row.remove());
+    for (const layer of controls.allLayers) {
+      if (ids.has(layer.id) || initialLayers.some(item => item.id === layer.id)) continue;
+      const row = button("", () => {});
+      row.className = "fd-layer-row";
+      row.disabled = true;
+      row.dataset.included = "false";
+      row.setAttribute("aria-label", `${layer.name}（未包含在当前状态）`);
+      const label = document.createElement("span");
+      label.textContent = layer.name;
+      const visibility = document.createElement("span");
+      visibility.className = "fd-layer-visibility";
+      visibility.textContent = "隐藏";
+      row.append(label, visibility);
+      const position = controls.allLayers.indexOf(layer);
+      layerList.insertBefore(row, layerList.children[position] ?? null);
+    }
     update(state);
   }
 
@@ -367,12 +403,12 @@ export function mountFdLayerView(
 
   function returnToOverview(restoreFocus: boolean) {
     onChange({ ...state, mode: overviewMode });
-    if (restoreFocus) entries.get(state.layerId)?.target.focus({ preventScroll: true });
+    if (restoreFocus) focusLayer();
   }
 
   function openLayer(id: string) {
-    onChange({ mode: "detail", layerId: id, overviewMode });
-    back.focus({ preventScroll: true });
+    if (state.mode === "detail") return;
+    onChange({ mode: "detail", layerId: id, overviewMode: "stack" });
   }
 
   const listeners = new AbortController();

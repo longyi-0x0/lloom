@@ -1,0 +1,47 @@
+@!theme("晨光")
+token Color = { paper: #fff9ed ink: #1e3440 sky: #afdce2 ridge: #23747a sun: #ffae54 }
+@!theme("夜色")
+token Color = { paper: #182038 ink: #f2edff sky: #394677 ridge: #868ade sun: #fff1c1 }
+
+@!corners("圆角")
+token Radius = 20
+@!corners("直角")
+token Radius = 0
+
+@page("山间漫步")
+@device("桌面")
+region Trail (640, 320) {
+  layer Content "路线信息" {
+    Landscape view (24, 24, 272, 272)
+    text title (330, 138) "山间漫步" { size: 32 weight: 700 color: Color.ink }
+    text detail (332, 184) "北岭步道   /   6.8 公里" { size: 17 color: Color.ink }
+  }
+  layer Base "底色" {
+    rect paper (0, 0, 640, 320) { fill: Color.paper radius: Radius }
+  }
+  state Full "完整画面" { Base Content }
+  state Isolated "仅路线信息" { Content }
+}
+
+@page("山间漫步")
+@device("手机")
+region TrailPhone (320, 440) {
+  layer Content "路线信息" {
+    Landscape view (24, 24, 272, 272)
+    text title (28, 355) "山间漫步" { size: 30 weight: 700 color: Color.ink }
+    text detail (29, 394) "北岭步道   /   6.8 公里" { size: 16 color: Color.ink }
+  }
+  layer Base "底色" {
+    rect paper (0, 0, 320, 440) { fill: Color.paper radius: Radius }
+  }
+  state Full "完整画面" { Base Content }
+  state Isolated "仅路线信息" { Content }
+}
+
+region Landscape (272, 272) {
+  layer Illustration {
+    rect sky (0, 0, 272, 272) { fill: Color.sky radius: 10 }
+    circle sun (185, 83, 36) { fill: Color.sun }
+    path ridge "M0 192 L93 83 L185 201 L232 143 L272 190 V262 Q272 272 262 272 H10 Q0 272 0 262 Z" { fill: Color.ridge }
+  }
+}

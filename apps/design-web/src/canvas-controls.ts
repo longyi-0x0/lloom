@@ -1,7 +1,7 @@
-export function mountCanvasControls(rail: HTMLElement, host: HTMLElement,
+export function mountCanvasControls(rail: HTMLElement,
   zoom: (factor: number) => void, fit: () => void,
 ) {
-  const dom = host.ownerDocument;
+  const dom = rail.ownerDocument;
   const group = dom.createElement("div");
   group.className = "rw-canvas-controls";
   group.setAttribute("role", "group");
@@ -19,9 +19,9 @@ export function mountCanvasControls(rail: HTMLElement, host: HTMLElement,
     return control;
   }
 
-  button(group, "+", "放大", () => zoom(1.25));
   button(group, "−", "缩小", () => zoom(1 / 1.25));
-  const scale = button(host, "", "适应画布", fit);
+  const scale = button(group, "", "适应画布", fit);
   scale.className = "rw-canvas-scale";
-  return { group, scale };
+  button(group, "+", "放大", () => zoom(1.25));
+  return { scale };
 }

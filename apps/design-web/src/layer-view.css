@@ -52,10 +52,30 @@
 }
 
 .fd-layer-view[data-mode="stack"] .fd-layer-plane {
+  --fd-orbit-depth: min(1, calc(abs(sin(var(--fd-tilt))) + abs(sin(var(--fd-rotation)))));
   transform: translate(calc(var(--fd-depth) * var(--fd-layer-offset-x)),
       calc(-1 * var(--fd-depth) * var(--fd-layer-offset-y)))
     rotateX(var(--fd-tilt)) rotateZ(var(--fd-rotation))
-    translateZ(calc(var(--fd-depth) * var(--fd-depth-step)));
+    translateZ(calc(var(--fd-depth) * var(--fd-depth-step) * var(--fd-orbit-depth)));
+}
+
+.fd-layer-view[data-mode="stack"][data-two-layers="true"] .fd-layer-scene::before,
+.fd-layer-view[data-mode="stack"][data-two-layers="true"] .fd-layer-scene::after {
+  position: absolute;
+  width: var(--fd-layer-offset-x);
+  height: var(--fd-layer-offset-y);
+  background: var(--rw-muted);
+  opacity: clamp(0, calc(.62 - 20 * (abs(sin(var(--fd-rotation))) + abs(sin(var(--fd-tilt))))), .62);
+  clip-path: polygon(calc(100% - 1px) 0, 100% 0, 1px 100%, 0 100%);
+  content: "";
+}
+.fd-layer-view[data-mode="stack"][data-two-layers="true"] .fd-layer-scene::before {
+  top: calc(-.5 * var(--fd-layer-offset-y));
+  left: calc(-.5 * var(--fd-layer-offset-x));
+}
+.fd-layer-view[data-mode="stack"][data-two-layers="true"] .fd-layer-scene::after {
+  top: calc(100% - .5 * var(--fd-layer-offset-y));
+  left: calc(100% - .5 * var(--fd-layer-offset-x));
 }
 
 .fd-layer-view[data-mode="stack"][data-two-layers="true"]:not(.is-orbiting) .fd-layer-caption {

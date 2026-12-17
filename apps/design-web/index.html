@@ -10,102 +10,51 @@
     margin: 0;
     height: 100dvh;
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
     font: 13px/1.4 Inter, "Segoe UI", system-ui, sans-serif;
-    color: #241932;
+    color: var(--rw-ink, #241932);
   }
-  body > header {
+  body:has(> .document-files) { grid-template-rows: auto minmax(0, 1fr); }
+  .document-files {
     display: flex;
+    align-items: center;
     flex-wrap: wrap;
-    align-items: center;
-    min-height: 64px;
-    box-sizing: border-box;
-    gap: 8px 12px;
-    padding: 11px 22px;
-    color: #241932;
-    background: #fdfcff;
-    border-bottom: 1px solid #e4deee;
+    padding: 6px 10px 0 16px;
+    min-height: 38px;
+    color: var(--rw-ink, #edf2fa);
   }
-  .document-brand {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    font-size: 17px;
-    font-weight: 750;
-    letter-spacing: -.025em;
+  .document-files svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+  .document-files .document-mark { color: var(--rw-accent); width: 22px; height: 22px; }
+  .document-files #filename {
+    flex: 1;
+    margin: 0 6px 0 9px;
+    font: 600 14px/1.4 system-ui, sans-serif;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
   }
-  .document-mark {
-    position: relative;
+  .lloom-editor .document-files button {
     display: grid;
     place-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 9px;
-    color: #ffffff;
-    background: #5932cf;
-  }
-  .document-mark::before,
-  .document-mark::after {
-    grid-area: 1 / 1;
-    width: 12px;
-    height: 12px;
-    border: 1.5px solid currentColor;
-    border-radius: 2px;
-    transform: translateY(-2px) rotate(45deg) skew(-10deg, -10deg) scaleY(.8);
-    content: "";
-  }
-  .document-mark::after { transform: translateY(3px) rotate(45deg) skew(-10deg, -10deg) scaleY(.8); }
-  body > header button {
-    min-height: 35px;
-    border: 1px solid #e4deee;
-    border-radius: 7px;
-    background: #f6f2fb;
-    padding: 6px 14px;
-    color: #241932;
-    font: inherit;
-    font-weight: 650;
+    width: 35px;
+    padding: 0;
+    color: var(--rw-muted);
     cursor: pointer;
   }
-  body > header button:hover { background: #eee8f7; }
-  body > header button:focus-visible { outline: 2px solid #5932cf; outline-offset: 2px; }
-  #filename {
-    margin: 0;
-    border-inline-start: 1px solid #e4deee;
-    padding-inline-start: 12px;
-    color: #695d78;
-    font: 12px/1.4 "IBM Plex Mono", Consolas, monospace;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    max-width: min(28vw, 400px);
-  }
-  #open { margin-inline-start: auto; }
-  #download { border-color: #241932; background: #241932; color: #ffffff; }
-  #download:hover { background: #453654; }
-  #dirty { color: #6d418b; font-size: 12px; }
+  #dirty, #error { order: 1; flex-basis: 100%; overflow-wrap: anywhere; font-size: 12px; }
+  #dirty { color: var(--rw-accent); }
+  #error { color: #ffada1; }
   #dirty:empty, #error:empty { display: none; }
-  #error:not(:empty) { flex-basis: 100%; color: #a42d43; }
-  @media (max-width: 620px) {
-    body > header { gap: 7px; padding: 7px 10px; }
-    body > header button { min-height: 44px; padding-inline: 8px; }
-    #filename { padding-inline-start: 7px; }
-    #dirty:not(:empty) { order: 1; flex-basis: 100%; }
-  }
-  @media (max-width: 460px) {
-    .document-brand { width: 32px; overflow: hidden; }
-    .document-mark { flex: 0 0 32px; }
-    #filename { max-width: 38vw; }
-  }
 </style>
-<header>
-  <span class="document-brand"><span class="document-mark" aria-hidden="true"></span>lloom</span>
+<div class="document-files" role="group" aria-label="文件">
+  <svg class="document-mark" viewBox="0 0 22 22" role="img" aria-label="lloom"><path d="M1 8 11 3 21 8 11 13Z M1 13 11 18 21 13"/></svg>
   <h1 id="filename">panel.lloom</h1>
   <input type="file" accept=".lloom" hidden>
   <span id="dirty" role="status"></span>
-  <button type="button" id="open">打开…</button>
-  <button type="button" id="download">下载</button>
+  <button type="button" id="open" title="打开…" aria-label="打开…"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M2 5h7l2 3h9v10H2Z"/></svg></button>
+  <button type="button" id="download" title="下载" aria-label="下载"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 2v12m-5-5 5 5 5-5M2 14v5h18v-5"/></svg></button>
   <span id="error" role="alert"></span>
-</header>
+</div>
 <main></main>
 <script type="module" src="./dist/index.js"></script>
 </html>

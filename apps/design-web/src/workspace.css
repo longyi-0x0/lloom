@@ -1,0 +1,88 @@
+.local-fd-sidebar, .rw-design-tree, .rw-design-properties,
+.local-fd-picker, .local-fd-actions, .rw-design-bar,
+.lloom-editor .local-fd-rail > :is(button, .rw-canvas-controls) {
+  background: var(--rw-glass);
+  border: 1px solid var(--rw-rule);
+  box-shadow: var(--rw-shadow);
+  backdrop-filter: blur(24px) saturate(135%);
+  border-radius: 22px;
+}
+.local-fd-sidebar, .rw-design-tree, .rw-design-properties {
+  margin: 12px;
+  z-index: 5;
+  min-width: 0;
+}
+.local-fd-state-bar {
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  justify-content: center;
+  position: relative;
+  pointer-events: none;
+}
+.local-fd-state-bar > * { pointer-events: auto; }
+.local-fd-picker { padding: 1px 15px; gap: 12px; max-width: calc(100% - 136px); overflow-x: auto; flex-wrap: nowrap; }
+.local-fd-picker label { flex: none; }
+.local-fd-picker label + label { border-left: 1px solid var(--rw-rule); padding-left: 12px; }
+.local-fd-actions { position: absolute; right: 15px; }
+.lloom-editor .local-fd-actions summary { width: 40px; height: 40px; font-size: 18px; border-radius: 50%; }
+.lloom-editor .local-fd-actions .lloom-menu-panel { border-radius: 14px; }
+.local-fd-sidebar .local-fd-structure { padding-bottom: 12px; }
+.local-fd-view-bar { gap: 0; padding-inline: 6px; }
+.lloom-editor .local-fd-view-bar button { padding-inline: 4px; }
+.lloom-editor .local-fd-rail > button { min-width: 50px; padding: 0; font-size: 11px; }
+.lloom-editor .fd-view-toggle { display: grid; justify-items: center; align-content: center; gap: 3px; height: 58px; }
+.lloom-editor .fd-view-toggle::before { margin: 0; width: 21px; height: 21px; }
+.lloom-editor .rw-canvas-controls button { width: 48px; min-width: 0; border-radius: 20px; }
+.lloom-editor .rw-canvas-controls .rw-canvas-scale { min-width: 0; padding: 0; font-size: 11px; color: var(--rw-muted); }
+.lloom-editor .rw-canvas-controls button:last-child { order: -1; }
+.lloom-editor .rw-canvas-controls button:first-child { order: 1; }
+.lloom-editor .local-fd-rail .fd-orbit-reset { order: 2; }
+.rw-design-bar { align-self: center; justify-self: center; padding: 2px 6px; min-height: 42px; }
+.rw-design .rw-design-tools button[aria-pressed="true"] { background: var(--rw-selected); border-radius: 16px; }
+.rw-design .rw-design-back { border-radius: 18px; min-width: 82px; }
+.rw-design-properties { padding: 18px; }
+.rw-design .rw-design-viewport:focus-visible { outline: 1px solid var(--rw-rule); border-radius: 18px; }
+@container (min-width: 721px) {
+  .local-fd-host, .local-fd-host[data-panel-side="right"] {
+    grid-template: "sidebar canvas" minmax(0, 1fr) / var(--rw-sidebar) minmax(0, 1fr);
+  }
+  .local-fd-host[data-panel-side="right"] {
+    grid-template-columns: minmax(0, 1fr) var(--rw-sidebar);
+    grid-template-areas: "canvas sidebar";
+  }
+  .local-fd-state-bar { grid-area: canvas; align-self: start; margin-top: 12px; }
+  .local-fd-rail { inset: 68px 12px auto auto; flex-direction: column; }
+  .local-fd-host .rw-canvas-controls { flex-direction: column; }
+  .local-fd-host .fd-layer-view[data-mode="top"] .fd-layer-scene {
+    width: min(calc(100cqw - 148px), calc(79cqh * var(--region-ratio)), var(--region-width));
+  }
+  .local-fd-host .fd-layer-view[data-mode="stack"] .fd-layer-scene {
+    width: min(54cqw, calc(36cqh * var(--region-ratio)), calc(var(--region-width) * .625));
+  }
+  .local-fd-comparison { padding: 70px 74px 24px 12px; }
+  .rw-design, .rw-design[data-panel-side="right"] {
+    grid-template-areas: "sidebar toolbar inspector" "sidebar canvas inspector" "sidebar status inspector";
+    grid-template-rows: 66px minmax(0, 1fr) auto;
+  }
+  .rw-design[data-panel-side="right"] { grid-template-areas: "inspector toolbar sidebar" "inspector canvas sidebar" "inspector status sidebar"; }
+  .rw-design-workspace .local-fd-rail { inset: auto 10px 16px auto; }
+  .rw-design-workspace .rw-canvas-controls { flex-direction: column; }
+}
+@container (max-width: 900px) {
+  .rw-design-bar { gap: 2px; flex-wrap: wrap; justify-content: center; }
+  .rw-design { grid-template-rows: auto minmax(0, 1fr) auto; }
+  .rw-design-bar button { min-width: 0; padding-inline: 6px; }
+}
+@container (max-width: 720px) {
+  .local-fd-state-bar { margin-block: 8px; padding-right: 48px; }
+  .local-fd-sidebar, .rw-design-tree, .rw-design-properties { margin: 6px; overflow: auto; }
+  .local-fd-structure, .rw-design-tree-list { flex: none; overflow: visible; }
+  .lloom-editor .local-fd-rail .fd-view-toggle { height: 38px; display: flex; justify-content: center; min-width: 70px; }
+  .local-fd-rail .rw-canvas-controls { flex-direction: row-reverse; }
+  .rw-design-bar { margin-top: 4px; }
+  .rw-design-tree .document-files #filename { min-width: 34px; }
+  .rw-design-tree .document-files button { width: 30px; }
+  .rw-design-tree .document-files { padding-inline: 5px; }
+}

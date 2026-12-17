@@ -13,6 +13,7 @@ type ViewState = Partial<FdViewState> & { stateId?: string; compare?: "states" |
 type Point = { layer: string; x: number; y: number; target: string };
 
 export interface EditorOptions {
+  fileControls?: HTMLElement;
   documentOptions?: DocumentOptions;
   onChange(source: string): void;
   onError?(error: Error): void;
@@ -47,7 +48,10 @@ export class LloomEditor {
   private point?: Point;
   private textMeasure?: CanvasRenderingContext2D | null;
   private panelSide: "left" | "right" = "left";
+  private readonly expanded = new Set<string>();
+  private treeRegion?: string;
   private zoom = 1;
+  private zoomObserver?: ResizeObserver;
 
   constructor(root: HTMLElement, source: string, private readonly options: EditorOptions) {
     this.content = make(root, "div");
@@ -61,7 +65,7 @@ export class LloomEditor {
   get viewState() { return this.state; }
   get fdPoint() { return this.point; }
   get selectionTarget() {
-    return this.design ? this.design.selectionTarget() : this.session.selectionTarget(this.state.mode === "detail");
+    return this.design ? this.design.selectionTarget() : this.session.selectionTarget(this.state.mode === "detail" || !!this.session.selection);
   }
 
   private get state() { return this.session.state; }
@@ -75,7 +79,9 @@ export class LloomEditor {
     this.destroyed = true;
     this.dialog?.close();
     this.board?.destroy();
+    this.zoomObserver?.disconnect();
     this.design?.destroy();
+    if (this.options.fileControls) this.content.parentElement?.before(this.options.fileControls);
     this.content.remove();
   }
 
@@ -92,16 +98,17 @@ export class LloomEditor {
   setActiveState(id: string) {
     const state = this.session.setActiveState(id);
     this.state.mode ??= "top";
-    this.render();
+    this.render(this.board?.viewport());
     return {
       activeStateId: id,
       message: state ? `已激活状态「${state.name}」。` : "已显示全部图层。",
     };
   }
 
-  private render(viewport?: ReturnType<NonNullable<LloomEditor["board"]>["viewport"]>) {
+  private render(viewport?: ReturnType<NonNullable<LloomEditor["board"]>["viewport"]>, returning = false) {
     if (this.destroyed) return;
     this.dialog?.close();
+    this.zoomObserver?.disconnect();
     this.board?.destroy();
     this.board = undefined;
     this.design?.destroy();
@@ -112,54 +119,99 @@ export class LloomEditor {
     try {
       resolved = this.session.resolveDocument();
     } catch (error) {
+      if (this.options.fileControls) this.content.prepend(this.options.fileControls);
       make(this.content, "p", "无法打开 lloom 文档：" + message(error)).setAttribute("role", "alert");
       make(this.content, "button", "编辑 DSL").onclick = () => this.editSource();
       return;
     }
 
     const { document, layers } = resolved;
+    if (this.treeRegion !== document.id) {
+      this.treeRegion = document.id;
+      this.expanded.clear();
+    }
     const { stateId, layerId = "" } = this.state;
     const view = { mode: this.state.mode ?? "top", layerId, overviewMode: this.state.overviewMode };
     this.state = { ...this.state, ...view };
-    const toolbar = this.mountToolbar(document);
-
     const host = make(this.content, "div");
     host.className = "local-fd-host";
     host.style.setProperty("--region-ratio", String(document.width / document.height));
-    host.dataset.panelSide = this.panelSide;
-    toolbar.side.onchange = () => {
-      this.panelSide = toolbar.side.value === "right" ? "right" : "left";
-      host.dataset.panelSide = this.panelSide;
+    host.style.setProperty("--region-width", `${document.width}px`);
+    const sidebar = make(host, "aside");
+    sidebar.className = "local-fd-sidebar";
+    sidebar.setAttribute("aria-label", "Region 结构");
+    this.mountRegionContext(sidebar, document);
+    const structure = make(sidebar, "div");
+    structure.className = "local-fd-structure";
+    if (this.state.compare === "states") {
+      const scope = make(structure, "div");
+      scope.className = "local-fd-state-scope";
+      make(scope, "strong", "全部状态");
+      make(scope, "span", String(document.states.length || 1));
+      const list = make(structure, "ul");
+      list.className = "local-fd-state-list";
+      for (const state of document.states.length ? document.states : [{ name: "全部图层" }]) {
+        make(list, "li", state.name);
+      }
+    } else {
+      this.mountStateIndex(structure, document, stateId);
+    }
+    const layer = make(structure, "section");
+    layer.className = "local-fd-layer-tools";
+    layer.setAttribute("aria-label", "图层");
+    layer.hidden = this.state.compare === "states";
+
+    const toolbar = make(host, "header");
+    toolbar.className = "local-fd-state-bar";
+    if (this.options.fileControls) sidebar.prepend(this.options.fileControls);
+    const views = make(sidebar, "div");
+    sidebar.insertBefore(views, structure);
+    views.className = "local-fd-view-bar";
+    const compare = make(views, "button", this.state.compare ? "退出对照" : "对照");
+    compare.className = "local-fd-compare-action";
+    compare.setAttribute("aria-pressed", String(!!this.state.compare));
+    compare.onclick = () => {
+      this.state.compare = this.state.compare ? undefined : "states";
+      this.render();
+      this.content.querySelector<HTMLButtonElement>(".local-fd-compare-action")?.focus();
+    };
+    make(views, "button", "引用关系").onclick = () => this.showReferences();
+    this.mountCanvasPicker(toolbar, document);
+    const childRegion = this.mountToolbarActions(toolbar, host);
+
+    const canvas = make(host, "div");
+    canvas.className = "local-fd-canvas";
+    const rail = make(canvas, "div");
+    rail.className = "local-fd-rail";
+    const updateScale = () => {
+      const preview = canvas.querySelector<HTMLElement>(".local-fd-comparison-preview");
+      const scene = canvas.querySelector<HTMLElement>(".fd-layer-scene");
+      const width = preview?.offsetWidth ?? (scene ? scene.offsetWidth * this.zoom : document.width);
+      canvasControls.scale.textContent = `${Math.round(width / document.width * 1000) / 10}%`;
+    };
+    const observeScale = () => {
+      this.zoomObserver = new ResizeObserver(updateScale);
+      const preview = canvas.querySelector(".local-fd-comparison-preview, .fd-layer-scene");
+      if (preview) this.zoomObserver.observe(preview);
+      this.zoomObserver.observe(canvas);
+      updateScale();
     };
     const changeZoom = (value: number) => {
       this.zoom = Math.min(3, Math.max(.25, value));
       host.style.setProperty("--rw-zoom", String(this.zoom));
-      canvasControls.scale.textContent = `${Math.round(this.zoom * 100)}%`;
+      updateScale();
     };
-    const rail = make(host, "div");
-    rail.className = "local-fd-rail";
-    const canvasControls = mountCanvasControls(rail, host,
+    const canvasControls = mountCanvasControls(rail,
       factor => changeZoom(this.zoom * factor), () => changeZoom(1));
     changeZoom(this.zoom);
     if (this.state.compare) {
-      host.classList.add("is-comparing");
-      this.mountComparison(host, document, layers, stateId);
+      canvas.dataset.compare = this.state.compare;
+      if (!layer.hidden) this.mountComparisonLayers(layer, document, layers);
+      this.mountComparison(canvas, document, layers, stateId);
+      observeScale();
       return;
     }
 
-    const layer = make(host, "aside");
-    layer.className = "local-fd-layer-tools";
-    layer.setAttribute("aria-label", "图层");
-    const canvas = make(host, "div");
-    canvas.className = "local-fd-canvas";
-    const views = make(rail, "div");
-    views.className = "local-fd-view-bar";
-    rail.prepend(views);
-    const index = this.mountStateIndex(host, document, stateId);
-    index?.classList.add("local-fd-canvas-index");
-    const status = make(canvas, "strong", this.stateLabel(document, stateId));
-    status.className = "local-fd-state-context";
-    status.hidden = !document.states.length;
     const stage = make(canvas, "div");
     stage.className = "local-fd-stage";
     const references = new Map<string, FdLayerReference[]>();
@@ -181,9 +233,34 @@ export class LloomEditor {
     const board = mountFdLayerView(stage, layers, state => {
       this.state = { ...state, stateId: this.state.stateId };
       this.board?.update(state);
-      updateInspection();
+      updateSelection();
+      if (state.mode === "detail") this.finishExtraction(stage);
+      updateScale();
     }, edited => this.editLayers(edited), references, {
-      views, layer, childRegion: toolbar.childRegion, workspace: this.content, canvas: canvasControls.group,
+      layer, childRegion, workspace: this.content, canvas: rail, allLayers: document.layers,
+      expanded: this.expanded,
+      clearSelection: () => { this.session.selection = undefined; },
+      mountObjects: (container, id, select) => {
+        const current = layers.find(item => item.id === id);
+        if (!current?.elements.length) {
+          make(container, "span", "此图层没有对象。");
+          return;
+        }
+        for (let index = current.elements.length - 1; index >= 0; index--) {
+          const item = current.elements[index];
+          const row = make(container, "button");
+          row.dataset.layer = id;
+          row.dataset.index = String(index);
+          make(row, "span", isInstance(item) ? "◇" : item.type === "text" ? "T" : "□").ariaHidden = "true";
+          const label = item.id ?? (item.type === "text" && typeof item.content === "string" ? item.content : item.type);
+          make(row, "span", label);
+          row.title = address(document, current, item, index);
+          row.onclick = () => {
+            this.session.selection = { region: document.id, layer: id, index };
+            select();
+          };
+        }
+      },
     });
     try {
       const composite = document.regions.some(region => region.layers.some(layer => layer.portal))
@@ -201,31 +278,23 @@ export class LloomEditor {
     }
     this.board = board;
     const surfaces = canvas.querySelectorAll<HTMLElement>(".fd-layer-scene > .fd-layer-slot .fd-layer-surface");
-    const inspection = make(host, "aside");
-    inspection.className = "local-fd-inspection";
-    inspection.setAttribute("aria-label", "图层对象");
     let highlight: HTMLElement | undefined;
-    const selectObject = (layer: Layer, index: number, restoreFocus = false) => {
-      this.session.selection = { region: document.id, layer: layer.id, index };
-      updateInspection();
-      if (restoreFocus) inspection.querySelector("select")?.focus({ preventScroll: true });
-    };
-    const updateInspection = () => {
+    const updateSelection = () => {
       const detail = this.state.mode === "detail";
-      host.classList.toggle("is-inspecting", detail);
-      inspection.hidden = !detail;
       highlight?.remove();
       highlight = undefined;
-      if (!detail) return;
-      const layerIndex = layers.findIndex(item => item.id === this.state.layerId);
-      if (layerIndex < 0) {
-        inspection.replaceChildren();
-        return;
+      const selection = this.session.selection;
+      for (const row of structure.querySelectorAll<HTMLButtonElement>(".fd-layer-objects button")) {
+        row.setAttribute("aria-pressed", String(selection?.region === document.id &&
+          selection.layer === this.state.layerId && selection.layer === row.dataset.layer &&
+          selection.index === Number(row.dataset.index)));
       }
+      if (detail || !selection) return;
+      const layerIndex = layers.findIndex(item => item.id === this.state.layerId);
+      if (layerIndex < 0) return;
       const layer = layers[layerIndex];
       const selected = this.session.selection;
       const index = selected?.region === document.id && selected.layer === layer.id ? selected.index : -1;
-      this.inspectLayer(inspection, document, layer, index, next => selectObject(layer, next, true));
       const item = layer.elements[index];
       const box = item && this.objectBox(document, item);
       if (!box) return;
@@ -238,48 +307,94 @@ export class LloomEditor {
       highlight.style.width = `${width / frameWidth * 100}%`;
       highlight.style.height = `${height / frameHeight * 100}%`;
     };
-    layers.forEach((layer, index) => this.mountSurface(surfaces[index], layer, document, next => selectObject(layer, next)));
+    layers.forEach((layer, index) => this.mountSurface(surfaces[index], layer, document));
+    if (returning) {
+      board.update({ ...view, mode: "detail", overviewMode: "stack" });
+      stage.getBoundingClientRect();
+    }
     board.update(view);
     if (viewport) board.restoreViewport(viewport);
-    updateInspection();
+    updateSelection();
+    observeScale();
+    if (view.mode === "detail") this.finishExtraction(stage);
   }
 
-  private mountToolbar(document: Document) {
-    const toolbar = make(this.content, "div");
-    toolbar.className = "local-fd-state-bar";
-    const context = make(toolbar, "div");
+  private mountRegionContext(parent: HTMLElement, document: Document) {
+    const context = make(parent, "div");
     context.className = "local-fd-context";
-    this.session.ancestors.forEach(({ id }, index) => {
-      make(context, "button", id).onclick = () => this.openRegion(id, index);
-      make(context, "span", "›").setAttribute("aria-hidden", "true");
-    });
-    const regions = make(context, "select");
+    if (this.session.ancestors.length) {
+      const trail = make(context, "nav");
+      trail.setAttribute("aria-label", "上级 Region");
+      this.session.ancestors.forEach(({ id }, index) => {
+        make(trail, "button", id).onclick = () => this.openRegion(id, index);
+      });
+    }
+    const field = make(context, "div");
+    field.className = "local-fd-region-field";
+    const regions = make(field, "select");
     regions.className = "local-fd-region";
     regions.setAttribute("aria-label", "当前 Region");
     document.regions.forEach(region => option(regions, region.id, region.id));
     regions.value = document.id;
     regions.onchange = () => this.openRegion(regions.value);
-    const size = make(context, "span", `${document.width} × ${document.height}`);
+    const size = make(field, "span", `${document.width} × ${document.height}`);
     size.className = "local-fd-size";
-    const compare = make(context, "button", this.state.compare ? "退出对照" : "对照");
-    compare.className = "local-fd-compare-action";
-    compare.onclick = () => {
-      this.state.compare = this.state.compare ? undefined : "states";
-      this.render();
-      this.content.querySelector<HTMLButtonElement>(".local-fd-compare-action")?.focus();
+  }
+
+  private mountCanvasPicker(toolbar: HTMLElement, document: Document) {
+    const group = make(toolbar, "div");
+    group.className = "local-fd-picker";
+    const annotation = (region: Document["regions"][number], name: string) => {
+      const value = region.annotations?.find(item => !item.conditional && item.name === name)?.argument;
+      return typeof value === "string" ? value : undefined;
     };
-    const side = make(context, "select");
-    side.setAttribute("aria-label", "图层面板位置");
-    option(side, "面板靠左", "left");
-    option(side, "面板靠右", "right");
-    side.value = this.panelSide;
-    side.hidden = !!this.state.compare;
+    const page = annotation(document, "page");
+    const variants = page ? document.regions.filter(region => annotation(region, "page") === page) : [document];
+    const conditions = document.conditions ?? [];
+    if (variants.length > 1 || !conditions.some(item => item.name === "device")) {
+      const devices = make(make(group, "label", "设备"), "select");
+      devices.setAttribute("aria-label", "设备");
+      for (const variant of variants) option(devices, annotation(variant, "device") ?? "通用", variant.id);
+      devices.value = document.id;
+      devices.disabled = variants.length < 2;
+      devices.title = devices.disabled ? "当前画布只有一个设备版本" : "切换设备版本";
+      devices.onchange = () => {
+        const previous = this.state;
+        const target = this.session.switchVariant(devices.value);
+        const keep = previous.stateId === "" || target.states.some(item => item.id === previous.stateId);
+        this.state = { mode: previous.mode, compare: previous.compare, stateId: keep ? previous.stateId : undefined };
+        this.render(this.board?.viewport());
+        this.content.querySelector<HTMLElement>('select[aria-label="设备"]')?.focus();
+      };
+    }
+    for (const { name, values, selected } of conditions) {
+      const picker = make(make(group, "label", name), "select");
+      picker.setAttribute("aria-label", name);
+      picker.dataset.condition = name;
+      for (const value of values) option(picker, value, value);
+      picker.value = selected;
+      picker.disabled = values.length < 2;
+      picker.onchange = () => {
+        const current = this.options.documentOptions;
+        const options = { ...current, conditions: { ...current?.conditions, [name]: picker.value } };
+        try {
+          readDocument(this.session.data, document.id, options);
+        } catch (error) {
+          picker.value = selected;
+          this.options.onError?.(new Error(message(error)));
+          return;
+        }
+        this.options.documentOptions = options;
+        this.session.selection = undefined;
+        this.render(this.board?.viewport());
+        this.content.querySelector<HTMLElement>(`select[data-condition="${CSS.escape(name)}"]`)?.focus();
+      };
+    }
+  }
+
+  private mountToolbarActions(toolbar: HTMLElement, host: HTMLElement) {
     const actions = make(toolbar, "div");
     actions.className = "local-fd-actions";
-    make(actions, "button", "引用关系").onclick = () => this.showReferences();
-    const editRegion = make(actions, "button", "编辑 Region");
-    editRegion.className = "local-fd-edit-region";
-    editRegion.onclick = () => this.enterDesign();
     const menu = make(actions, "details");
     menu.className = "lloom-menu";
     const summary = make(menu, "summary", "···");
@@ -291,6 +406,19 @@ export class LloomEditor {
       summary.focus();
       this.editSource();
     };
+    const dock = make(panel, "button");
+    dock.className = "local-fd-dock";
+    const updateDock = () => {
+      host.dataset.panelSide = this.panelSide;
+      dock.textContent = this.panelSide === "left" ? "侧栏移至右侧" : "侧栏移至左侧";
+    };
+    dock.onclick = () => {
+      this.panelSide = this.panelSide === "left" ? "right" : "left";
+      updateDock();
+      menu.open = false;
+      summary.focus();
+    };
+    updateDock();
     menu.addEventListener("focusout", event => {
       if (!menu.contains(event.relatedTarget as Node | null)) menu.open = false;
     });
@@ -304,7 +432,7 @@ export class LloomEditor {
     childRegion.type = "button";
     childRegion.textContent = "管理子 Region…";
     childRegion.onclick = () => this.placeRegion();
-    return { side, childRegion };
+    return childRegion;
   }
 
   private stateLabel(document: Document, stateId?: string) {
@@ -313,33 +441,51 @@ export class LloomEditor {
 
   private mountStateIndex(parent: HTMLElement, document: Document, stateId?: string) {
     if (!document.states.length) return;
-    const index = make(parent, "details");
+    const index = make(parent, "section");
     index.className = "local-fd-state-index";
-    const trigger = make(index, "summary");
-    trigger.setAttribute("aria-label", "Region 状态");
-    trigger.title = "Region 状态";
-    for (let i = 0; i < 3; i++) make(trigger, "span").setAttribute("aria-hidden", "true");
+    index.setAttribute("aria-label", "状态");
+    const header = make(index, "div");
+    make(header, "h2", "状态");
     const menu = make(index, "div");
-    menu.className = "lloom-menu-panel";
-    make(menu, "strong", "状态");
+    menu.className = "local-fd-state-options";
     for (const { id, name } of [...document.states, { id: "", name: "全部图层" }]) {
-      const choice = make(menu, "button", name);
-      choice.setAttribute("aria-pressed", String(id === stateId));
+      const choice = make(id ? menu : header, "button", name);
+      choice.title = name;
+      choice.setAttribute("aria-pressed", String(id === (stateId ?? "")));
       choice.onclick = () => {
+        if (id === stateId) return;
+        const scroll = menu.scrollTop;
         this.setActiveState(id);
-        this.content.querySelector<HTMLElement>(".local-fd-state-index summary")?.focus();
+        const next = this.content.querySelector<HTMLElement>(".local-fd-state-options");
+        if (next) next.scrollTop = scroll;
+        this.content.querySelector<HTMLElement>('.local-fd-state-index [aria-pressed="true"]')?.focus({ preventScroll: true });
       };
     }
-    index.addEventListener("focusout", event => {
-      if (!index.contains(event.relatedTarget as Node | null)) index.open = false;
-    });
-    index.onkeydown = event => {
-      if (event.key !== "Escape" || !index.open) return;
-      index.open = false;
-      trigger.focus();
-      event.preventDefault();
-    };
-    return index;
+    menu.querySelector<HTMLElement>('[aria-pressed="true"]')?.scrollIntoView({ block: "nearest" });
+  }
+
+  private mountComparisonLayers(parent: HTMLElement, document: Document, visible: Layer[]) {
+    const heading = make(parent, "div");
+    heading.className = "fd-layer-heading";
+    make(heading, "h2", "图层");
+    const list = make(parent, "div");
+    list.className = "fd-layer-list";
+    for (const layer of document.layers) {
+      const included = visible.includes(layer);
+      const row = make(list, "button");
+      row.className = "fd-layer-row";
+      row.disabled = !included;
+      row.dataset.included = String(included);
+      make(row, "span", layer.name);
+      if (!included) make(row, "span", "隐藏").className = "fd-layer-visibility";
+      if (!included) row.setAttribute("aria-label", `${layer.name}（未包含在当前状态）`);
+      row.onclick = () => {
+        const card = Array.from(this.content.querySelectorAll<HTMLElement>(".local-fd-comparison-cards > button"))
+          .find(item => item.dataset.layer === layer.id);
+        card?.scrollIntoView({ block: "nearest" });
+        card?.focus({ preventScroll: true });
+      };
+    }
   }
 
   private mountComparison(host: HTMLElement, document: Document, layers: Layer[], stateId?: string) {
@@ -348,13 +494,11 @@ export class LloomEditor {
     const header = make(workspace, "div");
     header.className = "local-fd-comparison-bar";
     const byView = this.state.compare === "views";
-    if (byView) this.mountStateIndex(header, document, stateId);
-    make(header, "h2", "对照");
     const scopes = make(header, "div");
     scopes.className = "local-fd-comparison-scopes";
     scopes.setAttribute("role", "group");
     scopes.setAttribute("aria-label", "对照范围");
-    for (const [scope, label] of [["states", "状态"], ["views", "视图"]] as const) {
+    for (const [scope, label] of [["states", "按状态"], ["views", "按视图"]] as const) {
       const button = make(scopes, "button", label);
       button.setAttribute("aria-pressed", String(this.state.compare === scope));
       button.onclick = () => {
@@ -364,10 +508,10 @@ export class LloomEditor {
         this.content.querySelector<HTMLButtonElement>('.local-fd-comparison-scopes [aria-pressed="true"]')?.focus();
       };
     }
-    if (byView && document.states.length) make(header, "span", this.stateLabel(document, stateId));
 
     const cards = make(workspace, "div");
     cards.className = "local-fd-comparison-cards";
+    cards.dataset.scope = byView ? "views" : "states";
     const open = (mode: FdViewState["mode"], id = stateId, layerId = this.state.layerId) => {
       this.state = { ...this.state, compare: undefined, mode, layerId, stateId: id };
       this.render();
@@ -375,6 +519,7 @@ export class LloomEditor {
     };
     const card = (label: string, action: () => void, preview?: Layer[]) => {
       const button = make(cards, "button");
+      make(button, "strong", label);
       const well = make(button, "span");
       well.className = "local-fd-comparison-preview";
       if (preview) {
@@ -384,7 +529,6 @@ export class LloomEditor {
           well.textContent = message(error);
         }
       }
-      make(button, "strong", label);
       button.onclick = action;
       return well;
     };
@@ -415,7 +559,10 @@ export class LloomEditor {
     } catch (error) {
       stack.textContent = message(error);
     }
-    for (const layer of layers) card(`单层 · ${layer.name}`, () => open("detail", stateId, layer.id), [layer]);
+    for (const layer of layers) {
+      const preview = card(`单层 · ${layer.name}`, () => open("detail", stateId, layer.id), [layer]);
+      preview.parentElement!.dataset.layer = layer.id;
+    }
   }
 
   private editLayers(edited: readonly (Pick<Layer, "id" | "name"> & Partial<Pick<Layer, "elements">>)[]) {
@@ -452,57 +599,20 @@ export class LloomEditor {
     return [x - offset, y - size, width, size * 1.2];
   }
 
-  private inspectLayer(
-    panel: HTMLElement, document: Document, layer: Layer, index: number, select: (index: number) => void,
-  ) {
-    panel.replaceChildren();
-    make(panel, "h3", "图层对象");
-    const picker = make(panel, "select");
-    picker.setAttribute("aria-label", "图层对象");
-    option(picker, "选择对象", "");
-    for (let i = layer.elements.length - 1; i >= 0; i--) {
-      const item = layer.elements[i];
-      const name = item.id ?? (typeof item.content === "string" && item.type === "text" ? item.content : `#${i + 1}`);
-      option(picker, `${name} · ${item.type}`, String(i));
-    }
-    picker.onchange = () => select(picker.value ? Number(picker.value) : -1);
-    const item = layer.elements[index];
-    picker.value = item ? String(index) : "";
-    picker.disabled = layer.elements.length === 0;
-    if (!item) {
-      make(panel, "p", picker.disabled ? "此图层没有对象。" : "在图层中点选对象，或从列表中选择。");
-      return;
-    }
-    const target = address(document, layer, item, index);
-    const location = make(panel, "label", "对象路径");
-    const path = make(location, "input");
-    path.value = target;
-    path.readOnly = true;
-    path.onfocus = () => path.select();
-    if (item.coords?.length) make(panel, "p", `(${item.coords.slice(0, 2).join(", ")})${item.coords.length > 2
-      ? ` · ${item.type === "circle" ? "半径 " : ""}${item.coords.slice(2).join(" × ")}` : ""}`);
-    if (item.type === "text") {
-      const content = item.content;
-      const text = typeof content === "object" ? document.props[content.prop] : content;
-      make(panel, "p", String(text ?? ""));
-    }
-    if (isInstance(item)) {
-      const count = referenceMap(document).references.filter(site => site.to === item.type).length;
-      make(panel, "p", `引用 ${item.type} · ${count} 处实例`);
-      make(panel, "button", "打开定义").onclick = () => {
-        const state = item.attrs?.state;
-        this.openRegion(item.type, undefined, typeof state === "string" ? state : undefined);
-      };
-    }
-    const edit = make(panel, "button", "编辑对象…");
-    edit.className = "local-fd-inspection-edit";
-    edit.onclick = () => this.enterDesign(target);
+  private async finishExtraction(stage: HTMLElement) {
+    const board = this.board;
+    const state = this.state;
+    const scene = stage.querySelector<HTMLElement>(".fd-layer-scene")!;
+    await Promise.allSettled(scene.getAnimations({ subtree: true }).map(animation => animation.finished));
+    if (this.destroyed || this.board !== board || this.state !== state || !state.layerId) return;
+    this.enterDesign(state.layerId);
   }
 
-  private enterDesign(selected?: string) {
+  private enterDesign(layerId: string) {
     const region = this.session.regionId;
     const document = this.session.read(region);
     const viewport = this.board?.viewport();
+    this.zoomObserver?.disconnect();
     this.board?.destroy();
     this.board = undefined;
     this.content.replaceChildren();
@@ -511,25 +621,25 @@ export class LloomEditor {
       if (await history.apply(change, () => this.design === workspace)) return this.session.read(region);
     };
     const workspace = mountDesignView(this.content, document, {
-      layerId: this.state.layerId ?? document.layers[0].id,
-      stateId: this.state.stateId,
-      selected,
+      layerId,
+      stateLabel: this.stateLabel(document, this.state.stateId),
+      selected: this.session.selectionTarget(true),
       box: (model, item) => this.objectBox(model, item),
       commit,
       history: history.status,
       close: (layer, index) => {
-        this.state.layerId = layer;
-        this.session.selection = { region, layer, index };
-        this.render(viewport);
-        const selector = this.state.mode === "detail" && index >= 0
-          ? ".local-fd-inspection-edit" : ".local-fd-edit-region";
-        this.content.querySelector<HTMLButtonElement>(selector)?.focus({ preventScroll: true });
+        this.state = { mode: "stack", layerId: layer, stateId: this.state.stateId };
+        this.session.selection = index < 0 ? undefined : { region, layer, index };
+        this.render(viewport, true);
+        this.board?.focusLayer();
       },
     });
     this.design = workspace;
+    this.content.querySelector<HTMLElement>(".rw-design")!.dataset.panelSide = this.panelSide;
+    if (this.options.fileControls) this.content.querySelector(".rw-design-tree")?.prepend(this.options.fileControls);
   }
 
-  private mountSurface(surface: HTMLElement, layer: Layer, document: Document, selectObject: (index: number) => void) {
+  private mountSurface(surface: HTMLElement, layer: Layer, document: Document) {
     try {
       // Individual layer tools work in local coordinates, without the portal offset.
       const [, , frameWidth, frameHeight] = layer.portal ?? [0, 0, document.width, document.height];
@@ -582,9 +692,8 @@ export class LloomEditor {
           y: Math.round(top + event.offsetY * height / reference.clientHeight),
           target: referencePath,
         }));
-        reference.addEventListener("dblclick", () => openReference(item));
-        reference.addEventListener("click", event => {
-          if (!event.detail) openReference(item);
+        reference.addEventListener("click", () => {
+          this.session.selection = { region: document.id, layer: layer.id, index };
         });
       }
 
@@ -594,30 +703,6 @@ export class LloomEditor {
           (event.clientX - rect.left) * frameWidth / rect.width,
           (event.clientY - rect.top) * frameHeight / rect.height,
         ] as const;
-      };
-      const inspectTarget = make(plane, "button");
-      inspectTarget.type = "button";
-      inspectTarget.className = "local-fd-inspect-target";
-      inspectTarget.setAttribute("aria-label", `查看「${layer.name}」中的对象`);
-      inspectTarget.onclick = event => {
-        if (!event.detail) {
-          this.content.querySelector<HTMLSelectElement>(".local-fd-inspection select")?.focus();
-          return;
-        }
-        const [x, y] = coordinates(event);
-        const index = layer.elements.findLastIndex(item => {
-          const box = this.objectBox(document, item);
-          if (!box) return false;
-          const [left, top, width, height] = box;
-          return x >= left && x <= left + width && y >= top && y <= top + height;
-        });
-        this.point = {
-          layer: layer.id,
-          x: Math.round(x),
-          y: Math.round(y),
-          target: index < 0 ? path : address(document, layer, layer.elements[index], index),
-        };
-        selectObject(index);
       };
       trackPoint(target, event => {
         const [x, y] = coordinates(event).map(Math.round);

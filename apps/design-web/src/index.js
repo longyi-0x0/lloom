@@ -19,6 +19,7 @@ try {
     dirty.textContent = source === exported ? "" : "有未下载的修改";
   }
   const options = {
+    fileControls: document.querySelector(".document-files"),
     documentOptions: initialDocument.options,
     onChange(next) {
       source = next;
