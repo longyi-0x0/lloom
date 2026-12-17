@@ -2,10 +2,10 @@
   "path": "input.lloom",
   "id": "Button",
   "group": ["基础控件", "操作"],
-  "implementation": "Button",
+  "implementation": "react:./src/components/Button.tsx#Button",
   "states": [
-    { "id": "Default", "args": { "title": "确定", "disabled": false } },
-    { "id": "Disabled", "args": { "title": "确定", "disabled": true } }
+    { "id": "Default", "args": { "children": "确定", "disabled": false } },
+    { "id": "Disabled", "args": { "children": "确定", "disabled": true } }
   ],
   "diagnostics": []
 }

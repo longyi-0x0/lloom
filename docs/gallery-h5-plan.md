@@ -7,14 +7,14 @@
 开发者在自己的 H5 项目中启动 Gallery，定位 Button.Disabled，查看设计、实现和两者的并排对照。切换到 Default 后可以点击真实按钮。刷新链接仍定位同一组件、状态和视图。用基础 Gallery 打开同一份稿件，仍能浏览 SVG、分层和源码，导出离线 HTML，全程无需安装 React 或运行项目代码。
 
 - lloom 主仓库维护语言、SVG、Editor、基础 Gallery、插槽语义、参考设计稿和 Web 接口。Editor 本轮只验证读写保真。
-- lloom-for-h5 是独立程序，维护开发服务器、项目注册入口、预览隔离、React 适配、扩展视图和相应设计稿。
+- lloom-for-h5 是独立程序，维护开发服务器、预览隔离、React 适配、扩展视图和相应设计稿。
 - SwiftUI 等原生程序可按相同标识与行为自行布局。DOM、iframe、Vite 和 TypeScript 类型只属于 Web 实现。
 
 ## 首版约定
 
 ~~~lloom
 @gallery("基础控件")
-@implementation("Button")
+@implementation("react:./src/components/Button.tsx#Button")
 region Button "按钮" (120, 40) {
   layer Base {
     rect bg (0, 0, 120, 40) { fill: #604bef radius: 8 }
@@ -23,18 +23,18 @@ region Button "按钮" (120, 40) {
   layer Mask {
     rect mask (0, 0, 120, 40) { fill: #ffffff80 radius: 8 }
   }
-  @args({"title":"确定","disabled":false})
+  @args({"children":"确定","disabled":false})
   state Default "默认" { Base }
-  @args({"title":"确定","disabled":true})
+  @args({"children":"确定","disabled":true})
   state Disabled "禁用" { Base Mask }
 }
 ~~~
 
-- 组件定位使用项目相对声明路径与 Region ID，状态再加 State ID。无状态用空值，保留真实名为 Default 的 State。分组与显示名不参与定位。实现键单独解析，允许多个 Region 共用同一工厂。
-- 保持现有 @gallery 发现规则。Region 可声明一次 @implementation，值为项目内非空逻辑键。State 可声明一次 @args，值为 JSON 对象，缺省为 {}。无状态组件也可用 {} 运行。首版每次只选用当前宿主的注册表。
-- H5 项目显式注册 Button → 工厂。工厂将数据映射到组件 API，例如 title 转 children，事件和 Provider 由工厂补齐。注解不执行代码，不直接加载文件。
-- 语法错误按 Core 原有文件诊断处理。语法合法但绑定重复、类型错误、工厂缺失或运行失败时，诊断限定到对应组件或状态，保留可用设计预览。无绑定沿用基础视图。
-- 两个仓库共用同一组输入与预期结果。跨语言样例只校验定位、分组、实现键、参数和诊断，排除 SVG 字符串、DOM 结构及像素差异。
+- 组件定位使用项目相对声明路径与 Region ID，状态再加 State ID。无状态用空值，保留真实名为 Default 的 State。分组与显示名不参与定位。实现引用单独解析，允许多个 Region 共用同一导出。
+- 保持现有 @gallery 发现规则。Region 可声明一次 @implementation，值为宿主识别的实现引用。State 可声明一次 @args，值为 JSON 对象，缺省为 {}。无状态组件也可用 {} 运行。
+- H5 从项目根目录解析 React 模块及导出，把 @args 直接作为 props。需要适配时，项目可以导出预览组件。
+- 语法错误按 Core 原有文件诊断处理。语法合法但绑定重复、类型错误、模块或导出缺失或运行失败时，诊断限定到对应组件或状态，保留可用设计预览。无绑定沿用基础视图。
+- 两个仓库共用同一组输入与预期结果。跨语言样例只校验定位、分组、实现引用、参数和诊断，排除 SVG 字符串、DOM 结构及像素差异。
 
 ## PR 顺序与验收
 
@@ -80,26 +80,26 @@ src/cli.ts                 启动项目开发服务器
 src/catalog.ts             枚举文件与增量刷新
 src/gallery.ts             挂载基础 UI 和扩展视图
 src/preview/               独立预览页和消息类型
-src/react/                 工厂注册与卸载
-examples/react/            真实 Button、设计稿与注册入口
+src/react/                 模块打包与实例卸载
+examples/react/            真实 Button 与设计稿
 docs/gallery.lloom         H5 页面组合与异常状态
 ~~~
 
-计划命令为 pnpm dev --project examples/react。由服务端读取指定项目内的设计稿，统一路径分隔符，忽略依赖、版本库、构建目录。只在开发者主动启动的可信项目内加载约定的 lloom.preview.tsx。先用 L1 的包跑通纯设计浏览，L2、L3 就绪后接真实视图。新仓库保持独立锁文件，不加入主仓库 workspace。
+计划命令为 pnpm dev --project examples/react。由服务端读取指定项目内的设计稿，统一路径分隔符，忽略依赖、版本库、构建目录。只在开发者主动启动的可信项目内加载注解指定的组件模块。先用 L1 的包跑通纯设计浏览，L2、L3 就绪后接真实视图。新仓库保持独立锁文件，不加入主仓库 workspace。
 
 ### H2 · lloom-for-h5 · React 实现与对照
 
-1. H5 设计先覆盖实现、并排对照、未注册、运行错误和窄屏。使用主仓库发布的 Gallery 设计组件组合页面。对照视图左侧复用 SVG 预览，右侧复用同一个真实预览模块，窄屏上下排列。显示设计尺寸，Portal 不按触发器尺寸裁切。
-2. 预览页内加载项目注册表和 CSS，React 工厂返回 ReactNode。父页面仅发送实现键、参数、选择标识和请求序号。握手后渲染，返回就绪或错误。校验消息来源、窗口和序号。切换时卸载旧 root，失败允许重试。iframe 用于隔离样式，仍只支持可信项目。
+1. H5 设计先覆盖实现、并排对照、找不到组件导出、运行错误和窄屏。使用主仓库发布的 Gallery 设计组件组合页面。对照视图左侧复用 SVG 预览，右侧复用同一个真实预览模块，窄屏上下排列。显示设计尺寸，Portal 不按触发器尺寸裁切。
+2. 预览页内加载项目组件模块和 CSS。父页面发送模块路径、导出名、参数和请求序号。握手后渲染，返回就绪或错误。校验消息来源、窗口和序号。切换时卸载旧 root，失败允许重试。iframe 用于隔离样式，仍只支持可信项目。
 3. 设计稿变化重新扫描并保留有效选择，React 代码变化刷新预览。用 Button 验证状态重置，再用 CitySelect.Expanded 验证浮层、交互和切换后清理。不能直接构造的状态明确提示，不展示错误的默认状态。
 
-验收时实际点击 Default 和 Disabled，确认事件触发与禁用行为，验证刷新深链、快速切换、移除注册、渲染抛错、恢复及基础 Gallery 离线浏览。H5 必须能从独立检出目录通过公开包入口运行。
+验收时实际点击 Default 和 Disabled，确认事件触发与禁用行为，验证刷新深链、快速切换、移除导出、渲染抛错、恢复及基础 Gallery 离线浏览。H5 必须能从独立检出目录通过公开包入口运行。
 
 ## 合并与验证
 
 建议先合 L1，随后合 L2 和 L3。H1 可立即搭脚手架，消费 L1 后验证包边界。H2 依赖 L2、L3、H1。首次跨仓联调通过后再确定包版本与发布顺序。
 
-主仓库运行 pnpm test 和 pnpm run typecheck。每份改动的设计稿运行 node apps/cli/cli.cjs check <文件>，渲染相关状态并逐项对照真实宿主。H5 增加类型检查、构建、注册表单测和浏览器端流程测试。两边 PR 都附验证记录。
+主仓库运行 pnpm test 和 pnpm run typecheck。每份改动的设计稿运行 node apps/cli/cli.cjs check <文件>，渲染相关状态并逐项对照真实宿主。H5 增加类型检查、构建、绑定单测和浏览器端流程测试。两边 PR 都附验证记录。
 
 ## 第二阶段
 
