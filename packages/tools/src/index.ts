@@ -85,6 +85,12 @@ const operations = {
   },
 };
 
+const outputPath = { ...string, minLength: 1 };
+const galleryStates = { enum: ["default", "all"] };
+const state = { ...string, minLength: 1 };
+const viewport = { enum: ["visible", "design"] };
+const layoutChecks = ["overlap", "spacing", "alignment", "occlusion", "text-overflow"];
+
 const outlineRow = object({
   target,
   type: string,
@@ -108,7 +114,7 @@ export const toolDefinitions = {
       repository: string,
       syntax: string,
       examples: string,
-      starterSource: { ...string, description: "Complete UTF-8 source for a minimal .lloom file" },
+      starterSource: { ...string, description: "Complete UTF-8 example with a screen, reusable component, states and Gallery groups." },
       steps: { type: "array", items: string },
     }, ["repository", "syntax", "examples", "starterSource", "steps"]),
   },
@@ -189,6 +195,78 @@ export const toolDefinitions = {
         }, ["id", "name", "layers", "addedLayers", "removedLayers", "reordered"]) },
       }, ["target", "total", "offset", "nextOffset", "baseline", "panels"]),
     }, ["width", "height"]),
+  },
+  gallery: {
+    name: "lloom.gallery",
+    annotations: localReadOnly,
+    description: "List locally declared @gallery Regions and their states. Optionally render a page as a contact sheet.",
+    inputSchema: object({
+      file, proposalId, group: string, states: galleryStates, offset: index,
+      pageSize: { ...index, minimum: 1, maximum: 16 }, format: { enum: ["svg", "png"] },
+    }, []),
+    outputSchema: object({
+      rows: { type: "array", items: object({
+        target, name: string, group: { type: "array", items: string }, state,
+        states: { type: "array", items: object({ id: string, name: string }, ["id", "name"]) },
+      }, ["target", "name", "group", "states"]) },
+      total: index, nextOffset: { type: ["integer", "null"] },
+      markup: string, width: number, height: number,
+    }, ["rows", "total", "nextOffset"]),
+  },
+  export: {
+    name: "lloom.export",
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+    description: "On request, write PNG, SVG, or offline Gallery HTML to new local files. For batch image export use targets gallery and an existing outputDir.",
+    inputSchema: object({
+      file, proposalId, format: { enum: ["png", "svg", "gallery"] }, output: outputPath, outputDir: outputPath,
+      target, state, states: galleryStates, targets: { const: "gallery" }, group: string, viewport,
+      scale: { ...number, exclusiveMinimum: 0, maximum: 4 },
+    }, ["format"]),
+    outputSchema: object({
+      files: { type: "array", items: object({ path: string, target, state, width: number, height: number }, ["path"]) },
+    }, ["files"]),
+  },
+  analyze: {
+    name: "lloom.analyze",
+    annotations: localReadOnly,
+    description: "Inspect bounding boxes and layout issues in a Region and optional state. Text measurements and occlusion are approximate.",
+    inputSchema: object({
+      file, proposalId, target, state,
+      checks: { type: "array", items: { enum: layoutChecks }, uniqueItems: true },
+      minimumGap: { ...number, minimum: 0 },
+      ignore: { type: "array", items: { type: "array", items: target, minItems: 2, maxItems: 2 } },
+      offset: index, pageSize: { ...index, minimum: 1, maximum: 100 },
+    }, []),
+    outputSchema: object({
+      target, state, total: index, nextOffset: { type: ["integer", "null"] },
+      rows: { type: "array", items: object({
+        type: { enum: layoutChecks }, targets: { type: "array", items: target },
+        boxes: { type: "array", items: rectangle }, distance: number,
+      }, ["type", "targets", "boxes"]) },
+    }, ["target", "total", "nextOffset", "rows"]),
+  },
+  layout: {
+    name: "lloom.layout",
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+    description: "Prepare a proposal to align elements or distribute them by a fixed or even gap. Targets must share one layer.",
+    inputSchema: object({
+      file, baseRevision: string, operation: { enum: ["align", "distribute"] },
+      targets: { type: "array", items: target, minItems: 2, maxItems: 100, uniqueItems: true },
+      edge: { enum: ["left", "center", "right", "top", "middle", "bottom"] },
+      direction: { enum: ["horizontal", "vertical"] }, gap: { ...number, minimum: 0 },
+      includeSource: { type: "boolean" },
+    }, ["file", "baseRevision", "operation", "targets"]),
+    outputSchema: object({
+      baseRevision: string, proposalId, after: string,
+      summary: { type: "array", items: object({ op: { const: "update" }, target }, ["op", "target"]) },
+    }, ["baseRevision", "summary"]),
+  },
+  icons: {
+    name: "lloom.icons",
+    annotations: localReadOnly,
+    description: "List built-in icon names or search for a name to use in an icon element.",
+    inputSchema: object({ query: string }, []),
+    outputSchema: object({ names: { type: "array", items: string } }, ["names"]),
   },
   propose: {
     name: "lloom.propose",

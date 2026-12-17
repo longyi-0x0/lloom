@@ -15,6 +15,11 @@ export function scrubStates(states: Region["states"], layerIds: Set<string>): Re
 export function part(id: string): string;
 export function address(region: Region, layer?: Layer, element?: Element, index?: number): string;
 export function bounds(element: Element): Rectangle | undefined;
+export function geometryBounds(element: Element): Rectangle | undefined;
+export const icons: Readonly<Record<string, string>>;
+type Point = [number, number];
+export function connectorPoints(element: Element, siblings: Map<string, Element>, getBounds: typeof geometryBounds):
+  { start: Point; end: Point; controlA?: Point; controlB?: Point; elbows?: Point[] } | undefined;
 export function locate(document: Document, target: string): {
   r: Region; l?: Layer; e?: Element; node: Region | Layer | Element; list: (Region | Layer | Element)[]; index: number;
 };

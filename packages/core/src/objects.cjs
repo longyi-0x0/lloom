@@ -35,6 +35,23 @@ function intersects([x, y, w, h], [left, top, width, height]) {
   return x <= left + width && left <= x + w && y <= top + height && top <= y + h;
 }
 
+function geometryBounds(element) {
+  if (element.type !== "group") return bounds(element);
+  const [offsetX, offsetY] = element.coords;
+  let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
+  for (const child of element.elements) {
+    const box = geometryBounds(child);
+    if (!box) continue;
+    const [x, y, width, height] = box;
+    left = Math.min(left, x);
+    top = Math.min(top, y);
+    right = Math.max(right, x + width);
+    bottom = Math.max(bottom, y + height);
+  }
+  if (left === Infinity) return;
+  return [offsetX + left, offsetY + top, right - left, bottom - top];
+}
+
 // Read declaration sites once per definition, independent of active states and reuse.
 function referenceMap(doc) {
   const definitions = doc.regions.map(({ id, width, height, layers }) => ({
@@ -149,7 +166,7 @@ function check(doc, target) {
     if (!used.has(r)) problems.push({ target: part(r.id), warning: "入口未引用" });
     for (const l of r.layers)
       l.elements.forEach((e, i) => {
-        const box = bounds(e);
+        const box = geometryBounds(e);
         if (!box) return;
         const [x, y, w, h] = box;
         const path = address(r, l, e, i);
@@ -163,4 +180,4 @@ function check(doc, target) {
   return problems;
 }
 
-module.exports = { referenceMap, address, part, locate, bounds, inspect, read, outline, query, check };
+module.exports = { referenceMap, address, part, locate, bounds, geometryBounds, inspect, read, outline, query, check };

@@ -4,4 +4,6 @@ const { resolveStateLayers } = require("./state.cjs");
 const { proposePatch, revision } = require("./patch.cjs");
 const { mergeEditedVisible } = require("./layer-edit.cjs");
 
-module.exports = { ...document, ...objects, resolveStateLayers, proposePatch, revision, mergeEditedVisible };
+const { icons } = require("./icons.cjs");
+const { connectorPoints } = require("./connector.cjs");
+module.exports = { ...document, ...objects, resolveStateLayers, proposePatch, revision, mergeEditedVisible, icons, connectorPoints };

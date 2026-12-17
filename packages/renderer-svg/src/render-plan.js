@@ -61,7 +61,7 @@ function renderPlan(doc, args = {}, { regionId, stateId } = {}) {
   if ([Boolean(l), !!args.layers, !!states, !!state].filter(Boolean).length > 1)
     throw new Error("请选择图层、状态或实例中的一种");
   const layers = l
-    ? [e ? { ...l, elements: [e] } : l]
+    ? [e ? { ...l, elements: [e], connectionContext: l.elements } : l]
     : args.layers
       ? resolveIds(r.layers, args.layers, "渲染")
       : (resolveStateLayers(r, state) ?? defaultLayers(r));

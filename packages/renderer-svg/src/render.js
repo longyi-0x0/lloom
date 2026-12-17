@@ -1,4 +1,4 @@
-import { isInstance, resolveStateLayers } from "@lonyi/lloom-core";
+import { connectorPoints, geometryBounds, icons, isInstance, resolveStateLayers } from "@lonyi/lloom-core";
 
 const NAMESPACE = "http://www.w3.org/2000/svg";
 
@@ -58,6 +58,41 @@ function textBox(item, resolve) {
   return `<svg x="${x}" y="${y}" width="${width}" height="${height}" overflow="hidden">${text}</svg>`;
 }
 
+function icon(item, resolve) {
+  const [x, y, width, height] = item.coords;
+  const color = escapeXml(resolve(item.attrs.color) ?? "#243142");
+  const strokeWidth = escapeXml(resolve(item.attrs.strokeWidth) ?? 2);
+  const opacity = escapeXml(resolve(item.attrs.opacity) ?? 1);
+  return `<svg x="${x}" y="${y}" width="${width}" height="${height}" viewBox="0 0 24 24" opacity="${opacity}"><path d="${icons[item.attrs.name]}" fill="none" stroke="${color}" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+
+function connector(item, siblings, resolve) {
+  const points = connectorPoints(item, siblings, geometryBounds);
+  if (!points) return "";
+  const { start, end, controlA, controlB, elbows } = points;
+  const route = elbows ? elbows.map(point => "L" + point.join(" ")).join(" ") : "";
+  const command = controlA ? "C" + [controlA, controlB, end].map(point => point.join(" ")).join(" ") : route + "L" + end.join(" ");
+  const stroke = escapeXml(resolve(item.attrs.stroke) ?? "#435e65");
+  const strokeWidth = Number(resolve(item.attrs.strokeWidth) ?? 2);
+  const opacity = escapeXml(resolve(item.attrs.opacity) ?? 1);
+  const dash = item.attrs.dash ? ` stroke-dasharray="${escapeXml(item.attrs.dash)}"` : "";
+  const line = `<path d="M${start.join(" ")} ${command}" fill="none" stroke="${stroke}" stroke-width="${strokeWidth}"${dash}/>`;
+  const previous = [controlB, ...(elbows ?? []).slice().reverse(), controlA, start]
+    .find(point => point && (point[0] !== end[0] || point[1] !== end[1]));
+  let arrow = "";
+  if (previous && item.attrs.end === "arrow") {
+    const angle = Math.atan2(end[1] - previous[1], end[0] - previous[0]) * 180 / Math.PI;
+    const length = Math.max(6, strokeWidth * 4);
+    arrow = `<path d="M0 0 L-${length} -${length / 2} L-${length} ${length / 2}Z" transform="translate(${end.join(" ")}) rotate(${angle})" fill="${stroke}"/>`;
+  }
+  const label = resolve(item.attrs.label);
+  const middle = controlA
+    ? start.map((value, index) => (value + 3 * controlA[index] + 3 * controlB[index] + end[index]) / 8)
+    : elbows?.[1] ?? start.map((value, index) => (value + end[index]) / 2);
+  const caption = label === undefined ? "" : `<text x="${middle[0]}" y="${middle[1] - 6}" text-anchor="middle" font-size="12" fill="${stroke}">${escapeXml(label)}</text>`;
+  return `<g opacity="${opacity}">${line}${arrow}${caption}</g>`;
+}
+
 // Scope SVG paint servers, masks and local links to each layer instance.
 function scopeIds(source, prefix) {
   return source.replace(/(\s(?:id\s*=\s*["']|(?:xlink:)?href\s*=\s*["']#)|url\(\s*["']?#)([^"'\s)]+)/g,
@@ -81,15 +116,21 @@ function composeScene(region, layers, prefix = "fd", frame = [0, 0, region.width
     [x + left * sx, y + top * sy, sx * scaleX, sy * scaleY];
 
   function compose(selected, props, transform) {
-    const draw = (item, scope, current) => {
+    const drawElements = (items, scope, current, context = items) => {
+      const siblings = new Map(context.filter(item => item.id).map(item => [item.id, item]));
+      return items.map(item => draw(item, scope, current, siblings)).join("");
+    };
+    const draw = (item, scope, current, siblings) => {
       const resolve = value => value?.prop ? props[value.prop] : value;
       if (item.type === "group") {
         const [x, y] = item.coords;
         const childTransform = frameAt(current, x, y);
-        return `<g transform="translate(${x} ${y})">${item.elements.map(child => draw(child, scope, childTransform)).join("")}</g>`;
+        return `<g transform="translate(${x} ${y})">${drawElements(item.elements, scope, childTransform)}</g>`;
       }
       if (!isInstance(item)) {
         const markup = item.type === "svg" ? scopeIds(item.source, scope)
+          : item.type === "icon" ? icon(item, resolve)
+          : item.type === "connector" ? connector(item, siblings, resolve)
           : item.type === "text" && item.coords.length === 4 ? textBox(item, resolve)
           : shape(item, resolve);
         remaining -= markup.length;
@@ -111,7 +152,7 @@ function composeScene(region, layers, prefix = "fd", frame = [0, 0, region.width
         pending.push({ layer, transform: frameAt(transform, x, y), props });
       } else {
         const scope = prefix + ++serial + "-";
-        markup.push(layer.elements.map(item => draw(item, scope, transform)).join(""));
+        markup.push(drawElements(layer.elements, scope, transform, layer.connectionContext));
       }
     }
     return markup.join("");
@@ -128,7 +169,7 @@ function composeScene(region, layers, prefix = "fd", frame = [0, 0, region.width
       throw new Error("浮层变换超出数值范围");
     bounds = unionBounds(bounds, viewport);
     if (!bounds.every(Number.isFinite)) throw new Error("可见边界超出数值范围");
-    const body = compose([{ elements: layer.elements }], props, transform);
+    const body = compose([{ elements: layer.elements, connectionContext: layer.connectionContext }], props, transform);
     floating.push(`<svg x="${x}" y="${y}" width="${viewport[2]}" height="${viewport[3]}" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" overflow="hidden">${body}</svg>`);
   }
   const body = floating.length

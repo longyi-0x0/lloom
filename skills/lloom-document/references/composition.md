@@ -31,6 +31,7 @@ region Status (152, 32) {
 - 实例使用父 Region 的局部坐标，原点在左上角。子 Region 先按自己的坐标绘制，再拉伸到实例矩形并裁剪。支持前向引用及多次实例化，禁止循环引用。每个 Region 的展开深度上限为 32，图层和元素总数上限为 20,000。
 - 在图层前声明 `prop`。裸参数名可用于文本、路径、样式和向子实例传值。实例的 `state` 使用固定的子状态 id。坐标为数值，宽、高和半径为正数。
 - 图元包括 `rect (x,y,w,h)`、`circle (cx,cy,r)`、`text (x,y) "内容"`、`path "M0 0 L10 10"`，也能用 `svg """…"""` 嵌入静态片段。图元样式支持 `fill`、`color`、`stroke`、`strokeWidth`、`radius`、`size`、`weight`、`align`、`opacity`。文本的 y 坐标是基线。
+- 内置图标使用 `icon add (x,y,width,height) { name: "add" color: #243142 }`，可通过 MCP 的 `lloom.icons` 查询名称。连接器使用 `connector link { from: "card.right" to: "details.left" route: "orthogonal" end: "arrow" }`，端点引用同一层或编组内的具名元素，支持 `straight`、`orthogonal` 和 `curve` 路线。
 - 用空白分隔元素和属性。普通字符串采用 JSON 转义，三引号保留原始文本。标识符以字母或下划线开头，可包含数字和连字符。带空格的元素 id 写作 `rect @"画布 背景" (0,0,80,40)`。DSL 无注释和表达式。
 
 - 先确定设计中的前后、遮挡、并列和包含关系。画布背景在发布面板下面，盖住面板的弹窗或遮罩在更上面。这些叠放关系决定如何分层。

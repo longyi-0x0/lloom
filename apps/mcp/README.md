@@ -27,7 +27,7 @@ codex mcp add lloom -- npx -y @lonyi/lloom-mcp
 
 ## 从源码启动服务
 
-在仓库根目录运行 `pnpm run build` 后，执行以下命令启动 stdio 服务（默认注册全部 8 项本地工具，调用名称带 `lloom.` 前缀）：
+在仓库根目录运行 `pnpm run build` 后，执行以下命令启动 stdio 服务（默认注册全部 13 项本地工具，调用名称带 `lloom.` 前缀）：
 
 ```sh
 node apps/mcp/server.mjs
@@ -37,13 +37,16 @@ node apps/mcp/server.mjs
 
 ## 工具使用工作流
 
-1. 首次编写 `.lloom` 时调用 `guide`，获取可直接保存的最小模板、验证步骤及参考链接。
+1. 首次编写 `.lloom` 时调用 `guide`，获取可直接保存的任务面板示例。示例包含入口 Region、可复用组件、状态切换和 Gallery 分组，并附验证步骤与参考链接。
 2. 使用 `outline` 或 `query` 定位对象，再用 `inspect` 读取属性和分段源码，保留返回的 `revision` 和对象 `target`。
 3. 使用 `propose` 提交 1 至 100 个有序操作。默认返回 `proposalId` 和操作摘要，设置 `includeSource: true` 可同时返回完整草稿。
 4. 向 `check` 和 `render` 传入 `proposalId` 查看草稿（也可传入 `file` 查看当前文件）。`render` 默认返回 SVG；指定 `format: "png"` 时返回 MCP 图片（预览最长边 1600 像素）。
 5. 对照同一 Region 的多个状态时，向 `render` 传入 Region 路径和 `states: ["Default", "Expanded"]`（或 `states: "all"` 按声明顺序查看全部状态；省略路径时选择入口 Region）。默认每页 4 个状态，可通过 `nextOffset` 翻页；同一次选择的各页共享画布范围和缩放比例，并返回相对于首个状态的图层增减与顺序变化。
 6. 用户授权写回后，调用 `apply` 提交提案。若原文件或已导入文件在生成提案后发生变化，服务会要求重新读取并生成提案。单个服务进程保留最近 8 份尚未使用的提案。
 7. 默认交付可编辑的 `.lloom` 文件链接。用户可以通过 lloom 的 VS Code 扩展或 [Design Web](../design-web/README.md) 打开预览。需要在 [Gallery](../gallery-web/README.md) 中浏览的 Region 可以用 `@gallery` 收录。渲染用于视觉检查，按用户需求导出 PNG、SVG 或离线画廊 HTML。
+8. 使用 `gallery` 查询带 `@gallery` 的 Region，或生成分页联系表。使用 `export` 时显式指定输出路径，单文件可以导出 SVG 或 PNG，按 `targets: "gallery"` 批量导出图片，或导出独立 HTML 画廊。
+9. 使用 `analyze` 检查重叠、间距、对齐、遮挡和文本溢出。使用 `layout` 生成对齐或等距分布提案，仍需通过 `check`、`render` 和用户授权后 `apply` 写回。
+10. 使用 `icons` 查询内置图标。用 `connector` 元素通过同一图层或编组内的元素锚点连接节点，支持直线、正交线、曲线、箭头和虚线。
 
 ## 自定义工具服务端
 

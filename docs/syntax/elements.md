@@ -18,6 +18,8 @@
 
 图形属性包括 `fill`、`stroke`、`strokeWidth`、`radius`、`opacity`、`color`、`size`、`weight` 和 `align`。文字的 `color` 和图形的 `fill` 都映射到 SVG 的填充色。`align: center` 指水平居中。
 
+内置图标使用 `icon add (x, y, width, height) { name: "add" color: #243142 }`，可通过 MCP 的 `lloom.icons` 查询名称。连接器使用 `connector link { from: "card.right" to: "details.left" route: "orthogonal" end: "arrow" }`，端点引用同一层或编组内的具名元素，支持 `straight`、`orthogonal` 和 `curve` 路线。
+
 ### 文本框
 
 当前的 `text` 使用两个坐标指定锚点。四个数值的形式用左上角和宽高指定文本框。

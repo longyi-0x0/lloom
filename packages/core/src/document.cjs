@@ -1,4 +1,6 @@
-const shapes = new Map([["rect", 4], ["circle", 3], ["text", 2], ["path", 0]]);
+const { icons } = require("./icons.cjs");
+const { validateConnections } = require("./connector.cjs");
+const shapes = new Map([["rect", 4], ["circle", 3], ["text", 2], ["path", 0], ["icon", 4], ["connector", 0]]);
 const isInstance = item => item.type !== "svg" && item.type !== "group" && !shapes.has(item.type);
 const quote = JSON.stringify;
 const bareId = id => /^[\p{L}_][\p{L}\p{N}_-]*$/u.test(id);
@@ -496,6 +498,7 @@ function validate(regions) {
     let depth = 1, nodes = layers.size, size = 0;
     for (const layer of region.layers) {
       unique(layer.elements.filter(item => item.id), region.id + "." + layer.id + " 元素");
+      validateConnections(layer.elements, require("./objects.cjs").geometryBounds);
       for (const item of walkElements(layer.elements)) {
         nodes++;
         size += JSON.stringify(item).length;
@@ -511,6 +514,22 @@ function validate(regions) {
             throw new Error("lineHeight 必须为正数");
           if (item.attrs.wrap !== undefined && !["true", "false"].includes(item.attrs.wrap))
             throw new Error("wrap 需要 true 或 false");
+        }
+        if (item.type === "icon") {
+          const { name, ...style } = item.attrs;
+          if (typeof name !== "string" || !Object.hasOwn(icons, name)) throw new Error("未知图标 " + name);
+          if (Object.keys(style).some(key => !["color", "strokeWidth", "opacity"].includes(key))) throw new Error("未知图标属性");
+          validateTokenStyles(style);
+          continue;
+        }
+        if (item.type === "connector") {
+          const { from, to, route, end, dash, label, ...style } = item.attrs;
+          if (route !== undefined && !["straight", "orthogonal", "curve"].includes(route)) throw new Error("未知连接路线 " + route);
+          if (end !== undefined && !["none", "arrow"].includes(end)) throw new Error("未知连接箭头 " + end);
+          if (dash !== undefined && (typeof dash !== "string" || !/^\d+(?:\.\d+)?(?:\s+\d+(?:\.\d+)?)*$/u.test(dash))) throw new Error("无效的虚线间隔");
+          if (Object.keys(style).some(key => !["stroke", "strokeWidth", "opacity"].includes(key))) throw new Error("未知连接属性");
+          validateTokenStyles(style);
+          continue;
         }
         if (!isInstance(item)) {
           validateTokenStyles(item.attrs);

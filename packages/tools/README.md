@@ -4,7 +4,7 @@
 
 ## 提供的工具定义（`toolDefinitions`）
 
-`toolDefinitions` 导出 8 个标准工具的契约：
+`toolDefinitions` 导出 13 个标准工具的契约：
 
 - `guide`：获取最小可运行 `.lloom` 模板、验证步骤与文档链接。
 - `outline`：获取文档结构大纲、对象路径 `target` 与 `revision`。
@@ -14,6 +14,11 @@
 - `render`：渲染当前文件或提案草稿（支持单状态、状态分页对照与图层过滤）。
 - `propose`：提交 1 至 100 个有序 `Operation` 生成局部补丁提案。
 - `apply`：在用户授权后将有效提案写回文件。
+- `gallery`：查询 Gallery Region 并生成分页联系表。
+- `export`：按需导出 SVG、PNG 或独立 HTML 画廊。
+- `analyze`：检查布局重叠、间距、对齐、遮挡和文本溢出。
+- `layout`：生成对齐和分布的局部编辑提案。
+- `icons`：查询内置图标名称。
 
 JSON Schema 描述工具边界的数据；补丁操作字段的具体语言含义仍由 `@lonyi/lloom-core` 的 `Operation` 与核心校验定义。
 

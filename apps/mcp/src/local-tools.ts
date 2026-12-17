@@ -3,11 +3,13 @@ import { readFileSync, realpathSync, statSync } from "node:fs";
 import { mkdtemp, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import {
-  check, inspect, locate, outline, part, proposePatch, query, read, readDocument, revision,
+  check, icons, inspect, locate, outline, part, proposePatch, query, read, readDocument, revision,
   type Document, type DocumentOptions, type PatchInput, type Rectangle,
 } from "@lonyi/lloom-core";
 import { renderPlan, type RenderOptions } from "@lonyi/lloom-renderer-svg";
 import { ToolRegistry, toolDefinitions, type ToolObject } from "@lonyi/lloom-tools";
+import { exportDesign, galleryPage } from "./gallery.js";
+import { analyzeLayout, layoutOperations } from "./layout.js";
 
 const repository = "https://github.com/longyi-0x0/lloom";
 
@@ -129,18 +131,48 @@ export function createLocalToolRegistry() {
     repository,
     syntax: repository + "/tree/main/docs/syntax",
     examples: repository + "/tree/main/examples",
-    starterSource: `region Card (240, 120) {
-  layer Main {
-    rect surface (8, 8, 224, 104) { fill: #edf2fa radius: 8 }
-    text title (24, 48) "Hello, lloom" { size: 18 color: #243142 }
+    starterSource: `@gallery("Screens")
+region TaskBoard "Release tasks" (640, 380) {
+  layer Details {
+    rect panel (372, 108, 244, 240) { fill: #ffffff radius: 16 }
+    text heading (392, 146) "Review copy" { size: 20 weight: 700 color: #172b30 }
+    text owner (392, 177) "Owner · Design" { size: 14 color: #4b6168 }
+    text milestone (392, 201) "Milestone · Release" { size: 14 color: #4b6168 }
+  }
+  layer Header {
+    text heading (24, 56) "Release tasks" { size: 32 weight: 700 color: #172b30 }
+    text caption (24, 82) "2 tasks for the next release" { size: 15 color: #4b6168 }
+  }
+  layer Tasks {
+    TaskCard review (24, 108, 328, 80) { title: "Review copy" status: "In review" }
+    TaskCard preview (24, 200, 328, 80) { title: "Check previews" status: "To do" }
+  }
+  layer Background {
+    rect canvas (0, 0, 640, 380) { fill: #edf3f2 }
+  }
+  state Overview { Background Tasks Header }
+  state Selected "Task selected" { Background Tasks Header Details }
+}
+
+@gallery("Components")
+region TaskCard "Task card" (328, 80) {
+  prop title = "Task title"
+  prop status = "To do"
+  layer Content {
+    rect surface (0, 0, 328, 80) { fill: #ffffff radius: 14 }
+    text heading (20, 34) title { size: 18 weight: 600 color: #172b30 }
+    text caption (20, 58) status { size: 14 color: #435e65 }
   }
 }
 `,
     steps: [
-      "Save starterSource as a UTF-8 .lloom file in the workspace. The first Region is the entry and each Region needs at least one layer.",
+      "Save starterSource as a UTF-8 .lloom file. The first Region is the entry. Compose screens from reusable Regions, and use prop values to customize each instance.",
+      "Use layers for content that shares a stacking order. A state lists its visible layers from bottom to top. The TaskBoard states share the same task cards and header.",
+      "Use @gallery or @gallery(\"Group\") to show screens and components in Gallery. Import named Regions or Tokens from relative .lloom paths when multiple files share them.",
+      "Use gallery for a paged catalog and contact sheets, analyze for layout checks, and layout to generate alignment or distribution proposals.",
+      "Use icons to discover built-in icon names. Use connector with from and to anchors to join named elements in the same layer or group.",
       "Use check with the file path to parse the document and find layout warnings. Rectangle coordinates are x, y, width, height. Text y is its baseline.",
-      "Use render with format png to inspect the layout. For a Region with states, use states all to compare every declared state.",
-      "Use @gallery or @gallery(\"Group\") on Regions that should appear in Gallery.",
+      "Use render with format png to inspect the layout. Pass target TaskBoard and states all to compare Overview and Selected, then render TaskCard to inspect the component in isolation.",
       "For an existing file, use outline or inspect to get its revision and exact targets. Use propose, then check and render the returned proposalId before applying an authorized edit.",
       "Share a link to the editable .lloom file as the default design deliverable. Users can open it in the lloom extension for VS Code or in Design Web, or browse annotated Regions in Gallery. Use render for visual verification and export PNG, SVG or standalone Gallery HTML when requested.",
     ],
@@ -183,6 +215,21 @@ export function createLocalToolRegistry() {
     const { markup, width, height } = renderPlan(document, { target, state, viewport });
     return { markup, width, height };
   });
+  registry.register(toolDefinitions.gallery, async input => {
+    const { document, source } = await preview(input);
+    return galleryPage(document, source, input);
+  });
+  registry.register(toolDefinitions.export, async input => {
+    const { document, source } = await preview(input);
+    return exportDesign(document, source, input);
+  });
+  registry.register(toolDefinitions.analyze, async input => {
+    const { document } = await preview(input);
+    return analyzeLayout(document, input);
+  });
+  registry.register(toolDefinitions.icons, input => ({
+    names: Object.keys(icons).filter(name => name.includes(String(input.query ?? "").toLowerCase().trim())),
+  }));
   registry.register(toolDefinitions.propose, async input => {
     const current = await load(designPath(input.file as string));
     if (input.baseRevision !== current.revision)
@@ -200,6 +247,15 @@ export function createLocalToolRegistry() {
       if (!oldest.done) proposals.delete(oldest.value);
     }
     return { proposalId, baseRevision: current.revision, summary, ...(input.includeSource ? { after } : {}) };
+  });
+  registry.register(toolDefinitions.layout, async input => {
+    const current = await load(designPath(input.file as string));
+    if (current.revision !== input.baseRevision) throw new Error("The revision changed. Read the latest revision and generate a new proposal.");
+    const operations = layoutOperations(current.document, input);
+    if (!operations.length) throw new Error("The requested layout operation produces no changes.");
+    return registry.invoke(toolDefinitions.propose.name, {
+      file: current.file, baseRevision: current.revision, operations, includeSource: input.includeSource,
+    });
   });
   registry.register(toolDefinitions.apply, async input => {
     const id = input.proposalId as string;

@@ -72,7 +72,7 @@ test("stdio exposes the local inspect, propose, preview and apply workflow", asy
   assert.equal(client.getServerVersion().version, serverPackage.version);
   assert.deepEqual(client.getServerCapabilities().tools, {});
   const { tools } = await client.listTools();
-  assert.equal(tools.length, 8);
+  assert.equal(tools.length, 13);
   assert.equal(tools.find(tool => tool.name === "lloom.render").annotations.readOnlyHint, true);
   assert.equal(tools.find(tool => tool.name === "lloom.apply").annotations.destructiveHint, true);
   assert.match(client.getInstructions(), /lloom\.guide/);
@@ -83,7 +83,97 @@ test("stdio exposes the local inspect, propose, preview and apply workflow", asy
   const starterFile = join(directory, "starter.lloom");
   await writeFile(starterFile, guide.starterSource);
   assert.deepEqual((await result("check", { file: starterFile })).rows, []);
-  assert.match((await result("render", { file: starterFile })).markup, /Hello, lloom/);
+  const starterOverview = await result("render", { file: starterFile, state: "Overview" });
+  assert.match(starterOverview.markup, /Review copy/);
+  assert.match(starterOverview.markup, /Check previews/);
+  assert.doesNotMatch(starterOverview.markup, /Owner · Design/);
+  const starterStates = await result("render", { file: starterFile, target: "TaskBoard", states: "all" });
+  assert.deepEqual(starterStates.comparison.panels.map(panel => panel.id), ["Overview", "Selected"]);
+  assert.match(starterStates.markup, /Owner · Design/);
+  assert.match((await result("render", { file: starterFile, target: "TaskCard" })).markup, /Task title/);
+  assert.deepEqual((await result("gallery", { file: starterFile, states: "all" })).rows.map(row => row.target), ["TaskBoard", "TaskBoard", "TaskCard"]);
+  assert.deepEqual((await result("icons", { query: "check" })).names, ["check"]);
+  assert.equal((await result("analyze", { file: starterFile, checks: ["overlap"] })).total, 0);
+  const galleryImage = await call("gallery", { file: starterFile, states: "all", format: "png", pageSize: 2 });
+  assert.ok(!galleryImage.isError, JSON.stringify(galleryImage.content));
+  assert.equal(galleryImage.structuredContent.nextOffset, 2);
+  assert.equal(galleryImage.content[1].mimeType, "image/png");
+  assert.deepEqual((await result("gallery", {
+    file: starterFile, states: "all", offset: 2, pageSize: 2,
+  })).rows.map(row => row.target), ["TaskCard"]);
+
+  const galleryFile = join(directory, "gallery.html");
+  await result("export", { file: starterFile, format: "gallery", output: galleryFile });
+  assert.match(await readFile(galleryFile, "utf8"), /Release tasks · Task selected/);
+  assert.equal((await call("export", { file: starterFile, format: "gallery", output: galleryFile })).isError, true);
+  const { files: previews } = await result("export", {
+    file: starterFile, format: "png", outputDir: directory, targets: "gallery", states: "all",
+  });
+  assert.equal(previews.length, 3);
+  assert.deepEqual(previews.map(({ width, height }) => [width, height]), [[640, 380], [640, 380], [328, 80]]);
+  assert.equal((await readFile(previews[0].path)).subarray(1, 4).toString(), "PNG");
+
+  const boardFile = join(directory, "board.lloom");
+  const boardSource = `region Board (300, 160) {
+    layer Overlay {
+      rect cover (6, 6, 48, 48) { fill: #fff }
+    }
+    layer Diagram {
+      connector link { from: "source.right" to: "target.left" end: "arrow" }
+      rect source (10, 10, 30, 30) { fill: #abc }
+      rect target (130, 50, 30, 30) { fill: #abc }
+      rect third (180, 50, 30, 30) { fill: #abc }
+      icon done (18, 18, 14, 14) { name: "check" }
+      text caption (180, 90, 10, 20) { content: "Too long" size: 16 }
+    }
+    state Open { Diagram Overlay }
+    state Closed { Diagram }
+  }`;
+  await writeFile(boardFile, boardSource);
+  const boardCheck = await result("check", { file: boardFile });
+  assert.deepEqual(boardCheck.rows, []);
+  const open = await result("analyze", { file: boardFile, state: "Open", checks: ["occlusion", "text-overflow"] });
+  assert.ok(open.rows.some(row => row.type === "occlusion" && row.targets.includes("Board.Diagram.source")));
+  assert.ok(open.rows.some(row => row.type === "text-overflow" && row.targets.includes("Board.Diagram.caption")));
+  const closed = await result("analyze", { file: boardFile, state: "Closed", checks: ["occlusion"] });
+  assert.deepEqual(closed.rows, []);
+  const alignment = await result("layout", {
+    file: boardFile, baseRevision: boardCheck.revision, operation: "align", edge: "top",
+    targets: ["Board.Diagram.source", "Board.Diagram.target"],
+  });
+  assert.equal(await readFile(boardFile, "utf8"), boardSource);
+  assert.match((await result("render", {
+    proposalId: alignment.proposalId, target: "Board.Diagram.link",
+  })).markup, /M40 25 L130 25/);
+  const aligned = await result("apply", { proposalId: alignment.proposalId });
+  const distribution = await result("layout", {
+    file: boardFile, baseRevision: aligned.revision, operation: "distribute", direction: "horizontal", gap: 16,
+    targets: ["Board.Diagram.source", "Board.Diagram.target", "Board.Diagram.third"],
+  });
+  assert.match((await result("render", {
+    proposalId: distribution.proposalId, target: "Board.Diagram.link",
+  })).markup, /M40 25 L56 25/);
+
+  const groupFile = join(directory, "groups.lloom");
+  await writeFile(groupFile, `region Groups (100, 100) {
+    layer Main {
+      group inBounds (-10, -10) { rect (12, 12, 10, 10) }
+      group empty (-10, -10) {}
+      group outside (-20, 10) {
+        rect (-2, 0, 10, 12)
+        group nested (10, -5) { circle (5, 5, 5) }
+      }
+      group beyondEdge (95, 95) { rect (0, 0, 10, 10) }
+    }
+    portal Menu (-20, -20, 20, 20) {
+      group insidePortal (-5, -5) { rect (5, 5, 20, 20) }
+    }
+  }`);
+  const groupCheck = await result("check", { file: groupFile });
+  assert.deepEqual(groupCheck.rows.map(({ target, code, box }) => ({ target, code, box })), [
+    { target: "Groups.Main.outside", code: "out-of-bounds", box: [-22, 5, 22, 17] },
+    { target: "Groups.Main.beyondEdge", code: "out-of-bounds", box: [95, 95, 10, 10] },
+  ]);
   const unsupportedFile = join(directory, "component.txt");
   await writeFile(unsupportedFile, component);
   const unsupported = await call("check", { file: unsupportedFile });
