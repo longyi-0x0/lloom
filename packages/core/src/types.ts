@@ -23,13 +23,19 @@ export interface Layer {
 export interface State {
   id: string;
   name: string;
+  annotations?: Annotation[];
   layers: string[];
 }
 
-export interface Annotation {
-  name: string;
-  argument?: string;
+export type JsonValue = string | number | boolean | null | JsonValue[] | JsonObject;
+export interface JsonObject {
+  [key: string]: JsonValue;
 }
+
+export type Annotation = {
+  name: string;
+  argument?: string | JsonObject;
+};
 
 export interface Region {
   id: string;
@@ -49,7 +55,7 @@ export interface Document extends Region {
 
 export interface SourceRegion extends Pick<Region, "id" | "name" | "description" | "annotations"> {
   range: [start: number, end: number];
-  states: (Pick<State, "id" | "name"> & { range: [start: number, end: number] })[];
+  states: (Pick<State, "id" | "name" | "annotations"> & { range: [start: number, end: number] })[];
 }
 
 export type RegionInput = Omit<Region, "props" | "layers"> & {

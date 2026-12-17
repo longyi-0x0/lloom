@@ -41,8 +41,8 @@ function parseModule(source, ranges) {
     while (comments[commentIndex]?.index < offset) result.push(comments[commentIndex++][0]);
     return result;
   }
-  function fail(message) {
-    const lines = source.slice(0, tokens[i]?.index ?? source.length).split("\n");
+  function fail(message, offset = tokens[i]?.index ?? source.length) {
+    const lines = source.slice(0, offset).split("\n");
     throw new Error("第" + lines.length + "行第" + (lines.at(-1).length + 1) + "列：" + message);
   }
   function take(s) {
@@ -72,6 +72,40 @@ function parseModule(source, ranges) {
   function named() {
     const key = id();
     return { id: key, name: peek()?.startsWith('"') ? id() : key };
+  }
+  function annotationObject() {
+    const start = tokens[i].index;
+    // Strings are single tokens. Parse the original slice so JSON rejects DSL comments.
+    let depth = 0;
+    do {
+      if (!peek() || peek() === ")") fail("注解 JSON 对象缺少 }");
+      if (take("{")) depth++;
+      else if (take("}")) depth--;
+      else i++;
+    } while (depth);
+    const raw = source.slice(start, tokens[i - 1].index + 1);
+    try {
+      return JSON.parse(raw, (_, value) => {
+        if (typeof value === "number" && !Number.isFinite(value)) throw new RangeError();
+        return value;
+      });
+    } catch (error) {
+      const position = Number(/position (\d+)/.exec(error.message)?.[1] ?? 0);
+      fail("无效的注解 JSON 对象", start + position);
+    }
+  }
+  function readAnnotations() {
+    const annotations = [];
+    while (take("@")) {
+      const annotation = { name: id() };
+      if (take("(")) {
+        if (peek() !== "{" && !peek()?.startsWith('"')) fail("注解参数需要字符串或 JSON 对象");
+        annotation.argument = peek() === "{" ? annotationObject() : string();
+        expect(")");
+      }
+      annotations.push(annotation);
+    }
+    return annotations;
   }
   function tuple(n) {
     expect("(");
@@ -174,13 +208,7 @@ function parseModule(source, ranges) {
       continue;
     }
     const start = tokens[i].index;
-    const annotations = [];
-    while (take("@")) {
-      const name = id();
-      const argument = take("(") ? string() : undefined;
-      if (argument !== undefined) expect(")");
-      annotations.push(argument === undefined ? { name } : { name, argument });
-    }
+    const annotations = readAnnotations();
     const docs = [];
     let following = start;
     for (let index = commentIndex - 1; index >= commentIndex - leading.length; index--) {
@@ -220,12 +248,16 @@ function parseModule(source, ranges) {
         attachTrivia(layer, "end", beforeNextToken());
         expect("}");
         region.layers.push(layer);
-      } else if (take("state")) {
-        const start = tokens[i - 1].index;
+      } else if (peek() === "state" || peek() === "@") {
+        const start = tokens[i].index;
+        const annotations = readAnnotations();
+        expect("state");
         const state = { ...named(), layers: [] };
+        if (annotations.length) state.annotations = annotations;
         expect("{");
-        while (!take("}")) state.layers.push(id());
+        while (peek() !== "}") state.layers.push(id());
         attachTrivia(state, "before", [...leading, ...beforeNextToken()]);
+        expect("}");
         region.states.push(state);
         stateRanges.set(state, [start, tokens[i - 1].index + 1]);
       } else fail("需要 layer、portal、state 或 prop");
@@ -408,7 +440,10 @@ function readSourceRegions(source) {
     description: region.description,
     annotations: region.annotations,
     range: regionRanges.get(region),
-    states: region.states.map(state => ({ id: state.id, name: state.name, range: stateRanges.get(state) })),
+    states: region.states.map(state => ({
+      id: state.id, name: state.name, range: stateRanges.get(state),
+      ...(state.annotations && { annotations: state.annotations }),
+    })),
   }));
 }
 
@@ -515,7 +550,7 @@ function field(owner, key) {
   return ref && Object.is(ref.value, owner[key]) ? expressionSource(ref.expression) : literal(owner[key]);
 }
 
-function copyRegionReferences(from, to) {
+function copyMetadata(from, to) {
   const refs = references.get(from);
   if (refs) references.set(to, refs);
   if (trivia.has(from)) trivia.set(to, trivia.get(from));
@@ -548,12 +583,16 @@ function writeElementBody(item, indent) {
   return token(originalTypes.get(item) ?? item.type) + identity + coords + text + (attrs.length ? " { " + attrs.join(" ") + " }" : "");
 }
 
+function writeAnnotations(node, indent = "") {
+  return (node.annotations ?? []).map(({ name, argument }) =>
+    indent + "@" + token(name) + (argument === undefined ? "" : "(" + quote(argument) + ")"));
+}
+
 function writeRegion(region) {
   const name = obj => token(obj.id) + (obj.id === obj.name ? "" : " " + quote(obj.name));
   const lines = commentLines(region, "before");
   if (region.description !== undefined) lines.push(...region.description.split("\n").map(line => "/// " + line));
-  for (const { name, argument } of region.annotations ?? [])
-    lines.push("@" + token(name) + (argument === undefined ? "" : "(" + quote(argument) + ")"));
+  lines.push(...writeAnnotations(region));
   const heading = token(region.id) + (region.name ? " " + quote(region.name) : "");
   lines.push("region " + heading + " (" + field(region, "width") + ", " + field(region, "height") + ") {");
   for (const k of Object.keys(region.props ?? {})) {
@@ -567,7 +606,10 @@ function writeRegion(region) {
     for (const item of layer.elements ?? []) lines.push(writeElement(item, true, true, "    "));
     lines.push(...commentLines(layer, "end", "    "), "  }");
   }
-  for (const state of region.states) lines.push(...commentLines(state, "before", "  "), "  state " + name(state) + " { " + state.layers.map(token).join(" ") + " }");
+  for (const state of region.states) {
+    lines.push(...commentLines(state, "before", "  "), ...writeAnnotations(state, "  "),
+      "  state " + name(state) + " { " + state.layers.map(token).join(" ") + " }");
+  }
   return [...lines, ...commentLines(region, "end", "  "), "}"].join("\n");
 }
 
@@ -588,7 +630,7 @@ function serializeDocument(document) {
   if (imported.size && imported.has(document.regions.find(region => region.id === document.id)))
     throw new Error("请在声明文件中编辑导入的 Region");
   const lines = module ? moduleHeader(module, true) : [];
-  const body = regions.map(region => writeRegion(region.id === document.id ? copyRegionReferences(region, document) : region));
+  const body = regions.map(region => writeRegion(region.id === document.id ? copyMetadata(region, document) : region));
   return [...lines, ...body].join("\n\n") + "\n";
 }
 
@@ -598,8 +640,8 @@ function writeDocument(document) {
   return source;
 }
 
-function scrubStates(states, layerIds) {
-  return states.map(state => ({ ...state, layers: state.layers.filter(id => layerIds.has(id)) }))
+function scrubStates(states, layerIds, layersFor = state => state.layers) {
+  return states.map(state => copyMetadata(state, { ...state, layers: layersFor(state).filter(id => layerIds.has(id)) }))
     .filter(state => state.layers.length);
 }
 

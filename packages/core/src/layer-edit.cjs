@@ -22,12 +22,8 @@ function mergeEditedVisible(document, stateId, editedTopFirst) {
       .map(layer => edited.get(layer.id) ?? layer),
   ];
   const layerIds = new Set(layers.map(layer => layer.id));
-  const states = scrubStates(
-    document.states.map(item => item.id === stateId
-      ? { ...item, layers: [...editedIds].reverse() }
-      : item),
-    layerIds,
-  );
+  const order = [...editedIds].reverse();
+  const states = scrubStates(document.states, layerIds, item => item.id === stateId ? order : item.layers);
   return { ...document, layers, states };
 }
 

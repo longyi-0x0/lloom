@@ -8,7 +8,8 @@
 | --- | --- | --- |
 | packages/editor | 编辑会话、源码和 Region 导航、选区、图层修改与撤销重做 | DOM、文件保存、宿主布局 |
 | packages/ui | 预览数据、SVG 图片、只读分层舞台、指针与键盘旋转、舞台局部 CSS | 路由、文件系统、工具栏、宿主主题和全局布局 |
-| apps/gallery-web | 项目选择和重扫、分组树、搜索、组件卡片、状态对照、详情预览与源码页签、诊断页、离线入口 | VS Code 消息和活动文档 |
+| packages/ui 的 gallery-catalog 与 gallery | 项目导入解析、组件目录、分组树、搜索、组件卡片、状态对照、详情预览与源码页签、诊断页 | 文件系统、浏览器历史与宿主主题 |
+| apps/gallery-web | 项目选择和重扫、目录遍历、文件读取、浏览器导航、离线入口 | VS Code 消息和活动文档 |
 | vscode | 当前文件的 Region 和状态选择器、紧凑工具栏、预览区、可折叠诊断、跳到源码、主题适配 | Web 目录树、URL 和浏览器文件选择器 |
 | apps/design-web | 文件栏、工作区、状态目录、图层树、编辑画布、检查器、引用图和源码对话框 | 只读画廊的导航和目录模型 |
 
@@ -22,7 +23,7 @@ Web 和离线 HTML 继续共用 Gallery 布局。两个预览宿主自行提供�
 
 保留各宿主的差异：
 
-- Gallery 在 project.js 解析项目导入，只收录带 @gallery 的 Region，重复注解或空路径段产生诊断。两个状态涉及 Portal 时生成共用视口的 comparison。
+- Gallery 在 @lonyi/lloom-ui/gallery-catalog 解析项目导入，只收录带 @gallery 的 Region，重复注解或空路径段产生诊断。两个状态涉及 Portal 时生成共用视口的 comparison。
 - VS Code 在 imports.cjs 处理本地和 npm 导入，catalog.mjs 列出当前文件全部 Region，注解仅提供可选分组。webview.js 通过消息请求跳转源码。
 
 ## Editor 编辑会话

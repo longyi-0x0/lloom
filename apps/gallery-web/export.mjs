@@ -2,7 +2,8 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
-import { ignoredDirectory, isRegionFile, scanProject } from "./src/project.js";
+import { isRegionFile, scanProject } from "@lonyi/lloom-ui/gallery-catalog";
+import { ignoredDirectory } from "./src/project.js";
 
 async function scanDirectory(root) {
   const files = [];

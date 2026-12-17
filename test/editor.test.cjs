@@ -29,6 +29,32 @@ test("editor session restores Region navigation and clears selection on source r
   assert.equal(session.selection, undefined);
 });
 
+test("layer edits and object history keep both levels of annotations", async () => {
+  const design = `@implementation("Card")
+region Card (20, 20) {
+  layer Base { rect box (0, 0, 5, 5) }
+  // State settings
+  @args({"value":[true,null]})
+  state Selected { Base }
+}`;
+  const session = new EditorSession(design, { onChange() {} }, {});
+  const { layers, document } = session.resolveDocument();
+  session.editLayers([{ ...layers[0], name: "Changed" }]);
+  const edited = session.data;
+  assert.match(edited, /\/\/ State settings\n  @args/);
+  session.selection = { region: "Card", layer: "Base", index: 0 };
+  const history = session.createHistory();
+  await history.apply({ op: "update", target: session.selectionTarget(true), dx: 1 });
+  await history.apply("undo");
+  assert.equal(session.data, edited);
+  await history.apply("redo");
+  const result = session.resolveDocument().document;
+  assert.equal(result.layers[0].name, "Changed");
+  assert.equal(result.layers[0].elements[0].coords[0], 1);
+  assert.deepEqual(result.annotations, document.annotations);
+  assert.deepEqual(result.states, document.states);
+});
+
 test("editor history rolls back a rejected commit and invalidates undo on source replacement", async () => {
   let reject = true;
   const session = new EditorSession(source, {

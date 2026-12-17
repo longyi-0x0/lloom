@@ -4,7 +4,7 @@ const { resolve } = require("node:path");
 const { spawnSync } = require("node:child_process");
 const { test } = require("node:test");
 const {
-  check, inspect, outline, proposePatch, readDocument, referenceMap, resolveStateLayers, revision, writeDocument,
+  check, inspect, outline, proposePatch, readDocument, readSourceRegions, referenceMap, resolveStateLayers, revision, writeDocument,
 } = require("@lonyi/lloom-core");
 
 const { renderPlan, stackedFrames } = require("@lonyi/lloom-renderer-svg");
@@ -102,6 +102,8 @@ test("ships reusable UI and renders state layers in a common viewport", async ()
   assert.throws(() => require("@lonyi/lloom-ui"), { code: "ERR_PACKAGE_PATH_NOT_EXPORTED" });
   await assert.rejects(import("@lonyi/lloom-ui"), { code: "ERR_PACKAGE_PATH_NOT_EXPORTED" });
   for (const [specifier, names] of [
+    ["@lonyi/lloom-ui/gallery", ["mountGallery"]],
+    ["@lonyi/lloom-ui/gallery-catalog", ["scanProject", "isRegionFile"]],
     ["@lonyi/lloom-ui/stage", ["createSvgImage", "mountLayerStack"]],
     ["@lonyi/lloom-ui/orbit", ["mountOrbit"]],
     ["@lonyi/lloom-ui/preview", ["buildRegionPreview", "renderComponentPreview"]],
@@ -232,6 +234,48 @@ test("round-trips arbitrary annotations without changing the file entry", async 
   assert.equal(updated.regions[1].width, 400);
   assert.deepEqual(updated.regions[1].annotations, home.annotations);
   assert.equal(updated.regions[1].description, home.description);
+});
+
+test("preserves ordered Region and State annotations and includes them in source ranges", () => {
+  const object = { nested: [null, true, false, -1.25e-6, { text: '}) " // 中文' }] };
+  const design = `/// Example
+@meta(${JSON.stringify(object)})
+region Card (10, 10) {
+  layer Main { rect bg (0, 0, 10, 10) }
+  state A { Main }
+  // Preview only
+  @flag @custom("value")
+  @args(
+    ${JSON.stringify(object, null, 2)}
+  )
+  state B { Main }
+}`;
+  const doc = readDocument(design);
+  assert.deepEqual(doc.annotations, [{ name: "meta", argument: object }]);
+  assert.deepEqual(doc.states[1].annotations, [
+    { name: "flag" }, { name: "custom", argument: "value" }, { name: "args", argument: object },
+  ]);
+  const [region] = readSourceRegions(design);
+  const state = region.states[1];
+  assert.deepEqual(state.annotations, doc.states[1].annotations);
+  assert.equal(design.slice(...state.range), design.slice(design.indexOf("@flag"), design.lastIndexOf("}") - 1));
+  const saved = writeDocument(doc);
+  assert.match(saved, /state A .*\n  \/\/ Preview only\n  @flag/);
+  assert.deepEqual(readDocument(saved).regions, doc.regions);
+  assert.equal(writeDocument(readDocument(saved)), saved);
+  const plain = readDocument("region Card (10, 10) { layer Main { rect bg (0, 0, 10, 10) } state B { Main } }");
+  assert.equal(renderPlan(doc, { state: "B" }).markup, renderPlan(plain, { state: "B" }).markup);
+});
+
+test("requires strict JSON objects and restricts annotation positions", () => {
+  for (const raw of ['{key:1}', '{"x":1,}', '{"x":/*comment*/2}', '{"x":1e999}', '{"x":}', '{"x":1']) {
+    assert.throws(() => readDocument(`region A (10, 10) { layer L {}\n@args(${raw}) state B { L } }`),
+      /第2行第\d+列：.*JSON/);
+  }
+  for (const value of ["[]", "null", "true", "42"]) {
+    assert.throws(() => readDocument(`@meta(${value}) region A (10, 10) { layer L {} }`), /字符串/);
+  }
+  assert.throws(() => readDocument("region A (10, 10) { @flag layer L {} }"), /需要 state/);
 });
 
 test("renders selected Portals above ordinary content outside nested and scaled instances", () => {

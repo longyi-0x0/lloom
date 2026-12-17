@@ -44,6 +44,7 @@ export function buildRegionPreview(source: string, region: SourceRegion, documen
     return {
       id: state.id,
       name: state.name,
+      ...(state.annotations && { annotations: state.annotations }),
       firstLine,
       lastLine: lineAt(state.range[1] - 1),
       ...render(firstLine, state.id),
@@ -52,6 +53,7 @@ export function buildRegionPreview(source: string, region: SourceRegion, documen
   const component = {
     id: region.id,
     name: region.name ?? region.id,
+    ...(region.annotations && { annotations: region.annotations }),
     description: region.description,
     width: document?.width,
     height: document?.height,

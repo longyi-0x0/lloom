@@ -52,6 +52,15 @@ region GalleryView (1200, 760) {
   layer Preview {
     RegionPage content (280, 0, 920, 760) { state: "Preview" }
   }
+  layer ExtensionPreview {
+    RegionPage content (280, 0, 920, 760) { state: "ExtensionPreview" }
+  }
+  layer ExtensionView {
+    RegionPage content (280, 0, 920, 760) { state: "ExtensionView" }
+  }
+  layer ExtensionError {
+    RegionPage content (280, 0, 920, 760) { state: "ExtensionError" }
+  }
   layer Natural {
     RegionPage content (280, 0, 920, 760) { state: "Natural" }
   }
@@ -125,6 +134,9 @@ region GalleryView (1200, 760) {
   state Nested "子分组 · 图表" { ChartsFolder NavFolder }
   state Component "组件 · 构建趋势全部状态" { Component NavTrend }
   state Preview "完整趋势 · 预览" { Preview NavFull }
+  state ExtensionPreview "完整趋势 · 扩展入口" { ExtensionPreview NavFull }
+  state ExtensionView "完整趋势 · 实现" { ExtensionView NavFull }
+  state ExtensionError "完整趋势 · 实现加载失败" { ExtensionError NavFull }
   state Natural "完整趋势 · 原始尺寸" { Natural NavFull }
   state Layered "完整趋势 · 分层" { Layered NavFull }
   state Source "完整趋势 · 源码" { Source NavFull }
@@ -482,6 +494,30 @@ region RegionPage (920, 760) {
 
     rect stage (32, 150, 856, 578) { radius: 12 fill: Color.Stage }
   }
+  layer ExtensionTabs {
+    text preview (32, 114) "预览" { size: 14 weight: 600 color: Color.Muted }
+    text extension (94, 114) "实现" { size: 14 weight: 600 color: Color.Accent }
+    text source (156, 114) "源码" { size: 14 weight: 600 color: Color.Muted }
+    path indicator "M94 128 h30" { stroke: Color.Accent strokeWidth: 2 fill: none }
+  }
+  layer ExtensionCanvas {
+    text preview (32, 114) "预览" { size: 14 weight: 600 color: Color.Accent }
+    text extension (94, 114) "实现" { size: 14 weight: 600 color: Color.Muted }
+    text source (156, 114) "源码" { size: 14 weight: 600 color: Color.Muted }
+    path indicator "M32 128 h30" { stroke: Color.Accent strokeWidth: 2 fill: none }
+    rect stage (32, 150, 856, 578) { radius: 12 fill: Color.Stage }
+  }
+  layer ExtensionContent "gallery.view · 宿主示例" {
+    rect stage (32, 150, 856, 578) { radius: 12 fill: Color.Stage }
+    BuildTrend trend (144, 361, 632, 156) { state: "Full" }
+  }
+  layer ExtensionFailure {
+    rect tile (432, 276, 56, 56) { radius: 16 fill: #efedff }
+    path warning "M460 292 L473 315 H447 Z M460 300 V306 M460 310 V311" { stroke: Color.Accent strokeWidth: 2 fill: none }
+    text title (460, 376) "无法加载「实现」" { size: 25 weight: 700 align: center color: Color.Heading }
+    text detail (460, 411) "组件未注册" { size: 14 align: center color: Color.Muted }
+    Control back (400, 430, 120, 36) { label: "返回预览" }
+  }
   layer Scale {
     Control scale (768, 86, 120, 36) { label: "原始尺寸" }
   }
@@ -634,6 +670,9 @@ region RegionPage (920, 760) {
   }
   state Component { Base ComponentList }
   state Preview { Base Detail ChartPath FullTitle Canvas FullSize FullScale LayerToggle Full }
+  state ExtensionPreview { Base Detail ChartPath FullTitle ExtensionCanvas FullSize FullScale LayerToggle Full }
+  state ExtensionView { Base Detail ChartPath FullTitle ExtensionTabs ExtensionContent }
+  state ExtensionError { Base Detail ChartPath FullTitle ExtensionTabs ExtensionFailure }
   state Natural { Base Detail ChartPath FullTitle Canvas FullSize Fit LayerToggle Full }
   state Layered { Base Detail ChartPath FullTitle Canvas FullSize OrbitControls Layered }
   state Summary { Base Detail ChartPath SummaryTitle Canvas ChartSize Scale Summary }

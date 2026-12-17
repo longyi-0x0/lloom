@@ -1,49 +1,6 @@
-import { createSvgImage, mountLayerStack } from "@lonyi/lloom-ui/stage";
-import type { LayerStack } from "@lonyi/lloom-ui/preview";
-
-export interface GalleryPreview {
-  width: number;
-  height: number;
-  markup: string;
-  hasPortals?: boolean;
-  stack?: LayerStack;
-}
-
-export interface GalleryState {
-  id: string;
-  name: string;
-  firstLine?: number;
-  lastLine?: number;
-  preview?: GalleryPreview;
-  comparison?: GalleryPreview;
-  problem?: string;
-}
-
-export interface GalleryComponent {
-  id: string;
-  name: string;
-  path: string;
-  group: readonly string[];
-  description?: string;
-  width?: number;
-  height?: number;
-  line: number;
-  source: string;
-  problem?: string;
-  preview?: GalleryPreview;
-  states: readonly GalleryState[];
-}
-
-export interface GalleryDiagnostic {
-  path: string;
-  line?: number;
-  message: string;
-}
-
-export interface GalleryCatalog {
-  components: readonly GalleryComponent[];
-  diagnostics: readonly GalleryDiagnostic[];
-}
+import { createSvgImage, mountLayerStack } from "./stage.js";
+import type { GalleryCatalog, GalleryComponent, GalleryPreview, GalleryState } from "./gallery-catalog.js";
+export type { GalleryCatalog, GalleryComponent, GalleryDiagnostic, GalleryPreview, GalleryState } from "./gallery-catalog.js";
 
 export interface GalleryNavigation {
   read(): string;
@@ -61,7 +18,21 @@ export interface GalleryMessage {
   busy?: boolean;
 }
 
+export interface GallerySelection {
+  readonly component: Readonly<GalleryComponent>;
+  readonly state?: Readonly<GalleryState>;
+  readonly preview?: Readonly<GalleryPreview>;
+}
+
+export interface GalleryExtensionView {
+  readonly id: string;
+  readonly label: string;
+  available(selection: GallerySelection): boolean;
+  mount(container: HTMLElement, selection: GallerySelection, signal: AbortSignal): () => void;
+}
+
 export interface GalleryOptions {
+  views?: readonly GalleryExtensionView[];
   navigation?: GalleryNavigation;
   footer?: HTMLElement;
   emptyMessage?: GalleryMessage;
@@ -114,6 +85,14 @@ function tree(components: readonly GalleryComponent[]) {
 
 export function mountGallery(container: HTMLElement, options: GalleryOptions = {}): GalleryView {
   const { navigation, footer, emptyMessage, diagnosticsLabel = "诊断" } = options;
+  const views = new Map<string, GalleryExtensionView>();
+  for (const view of options.views ?? []) {
+    if (!view.id.trim() || view.id !== view.id.trim() || !view.label.trim())
+      throw new Error("画廊视图需要有效的 ID 和名称");
+    if (view.id === "preview" || view.id === "source" || views.has(view.id))
+      throw new Error("画廊视图 ID 重复或已保留：" + view.id);
+    views.set(view.id, view);
+  }
   const document = container.ownerDocument;
   const root = el("div", "lloom-gallery");
   function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", ...children: (string | Node)[]) {
@@ -216,9 +195,14 @@ export function mountGallery(container: HTMLElement, options: GalleryOptions = {
   function navLink(label: Label, params: RouteParams, symbol?: keyof typeof icons, count?: string | number, hint?: Label) {
     const caption = el("span", "row-label", ...[label].flat());
     if (hint) caption.append(el("span", "result-id", ...[hint].flat()));
-    const node = link("", params, "row-link", ...(symbol ? [icon(symbol)] : []), caption);
     const current = tab();
+    const view = current.get("view");
     current.delete("view");
+    const target = new URLSearchParams(params);
+    if (view && views.has(view) && target.has("state") &&
+        target.get("file") === current.get("file") && target.get("region") === current.get("region"))
+      target.set("view", view);
+    const node = link("", target, "row-link", ...(symbol ? [icon(symbol)] : []), caption);
     if (href(current) === href(params)) node.setAttribute("aria-current", "page");
     if (count) node.append(el("span", "count", String(count)));
     return node;
@@ -459,9 +443,33 @@ export function mountGallery(container: HTMLElement, options: GalleryOptions = {
     return width === undefined || height === undefined ? "" : dimensions(width, height);
   }
 
-  function renderComponent(component: GalleryComponent, params: URLSearchParams) {
+  function resolveDetail(component: GalleryComponent) {
+    const params = tab();
     const state = component.states.find(item => item.id === params.get("state"));
-    const source = params.get("view") === "source";
+    const selection: GallerySelection = { component, state, preview: (state ?? component).preview };
+    const available: GalleryExtensionView[] = [];
+    if (state || !component.states.length) {
+      for (const view of views.values()) {
+        try {
+          if (view.available(selection)) available.push(view);
+        } catch (error) {
+          console.error("无法判断画廊视图是否可用", view.id, error);
+        }
+      }
+    }
+    const requested = params.get("view");
+    const active = available.find(view => view.id === requested);
+    const source = requested === "source";
+    if (requested !== null && !source && !active) {
+      params.delete("view");
+      currentHash = href(params);
+      navigation?.go(currentHash, true);
+    }
+    return { component, state, selection, available, active, source };
+  }
+
+  function renderComponent(detail: ReturnType<typeof resolveDetail>) {
+    const { component, state, selection, available, active, source } = detail;
     const title = state?.name ?? component.name;
     const summary = !state && component.states.length && !component.problem;
     const size = componentSize(component);
@@ -494,15 +502,35 @@ export function mountGallery(container: HTMLElement, options: GalleryOptions = {
     const problem = item.problem ?? component.problem;
     const routeParams = route(component, state);
     const tabs = el("div", "tabs",
-      link("预览", routeParams, "tab" + (source ? "" : " active")),
+      link("预览", routeParams, "tab" + (source || active ? "" : " active")),
+      ...available.map(view => link(view.label, { ...routeParams, view: view.id }, "tab" + (active === view ? " active" : ""))),
       link("源码", { ...routeParams, view: "source" }, "tab" + (source ? " active" : "")));
     const info = source ? component.path + " / " + component.id : size ?
       size + (preview?.hasPortals ?
         " · 可见范围 " + dimensions(preview.width, preview.height) : "") : "";
     const tools = el("div", "preview-tools", el("span", "muted", info));
-    main.append(el("div", "toolbar", tabs, tools));
+    const toolbar = el("div", available.length ? "toolbar with-views" : "toolbar", tabs);
+    if (!active) toolbar.append(tools);
+    main.append(toolbar);
 
-    if (source) {
+    if (active) {
+      const host = el("div", "extension-view");
+      host.dataset.view = active.id;
+      main.append(host);
+      const controller = new AbortController();
+      try {
+        const cleanup = active.mount(host, selection, controller.signal);
+        disposeView = () => {
+          controller.abort();
+          cleanup();
+        };
+      } catch (error) {
+        controller.abort();
+        host.remove();
+        notice("无法加载「" + active.label + "」", error instanceof Error ? error.message : String(error),
+          link("返回预览", routeParams, "control"), "warning");
+      }
+    } else if (source) {
       tools.append(button("复制源码", () => copy(component.source)));
       const code = sourceView(component, state);
       main.append(code);
@@ -546,10 +574,21 @@ export function mountGallery(container: HTMLElement, options: GalleryOptions = {
   }
 
   let activeStack: ReturnType<typeof mountLayerStack> | undefined;
+  let disposeView: (() => void) | undefined;
 
-  function renderMain() {
+  function clearView() {
     activeStack?.destroy();
     activeStack = undefined;
+    const cleanup = disposeView;
+    disposeView = undefined;
+    try {
+      cleanup?.();
+    } catch (error) {
+      console.error("无法清理画廊视图", error);
+    }
+  }
+
+  function renderMain(detail?: ReturnType<typeof resolveDetail>) {
     main.replaceChildren();
     const params = tab();
     if (message) {
@@ -560,8 +599,7 @@ export function mountGallery(container: HTMLElement, options: GalleryOptions = {
         el("h2", "", diagnostic.path + (diagnostic.line ? " / 第 " + diagnostic.line + " 行" : "")),
         el("p", "", diagnostic.message)));
     } else {
-      const component = selectedComponent();
-      if (component) renderComponent(component, params);
+      if (detail) renderComponent(detail);
       else if (!catalog.components.length) notice(emptyMessage?.title ?? "画廊里还没有组件",
         emptyMessage?.detail, emptyMessage?.action, emptyMessage?.icon);
       else if (params.has("region")) notice("未找到组件", "", link("全部组件", {}, "control"));
@@ -570,6 +608,8 @@ export function mountGallery(container: HTMLElement, options: GalleryOptions = {
   }
 
   function navigate() {
+    if (destroyed) return;
+    clearView();
     if (currentHash === "#") brand.setAttribute("aria-current", "page");
     else brand.removeAttribute("aria-current");
     const component = selectedComponent();
@@ -577,8 +617,9 @@ export function mountGallery(container: HTMLElement, options: GalleryOptions = {
       expanded.add(href(route(component)));
       for (let i = 0; i <= component.group.length; i++) folded.delete(groupKey(component.group.slice(0, i)));
     }
+    const detail = component && !message && !tab().has("diagnostics") ? resolveDetail(component) : undefined;
     renderNav();
-    renderMain();
+    renderMain(detail);
   }
 
   bindLink(brand, "#");
@@ -616,8 +657,9 @@ export function mountGallery(container: HTMLElement, options: GalleryOptions = {
       navigate();
     },
     destroy() {
-      activeStack?.destroy();
+      if (destroyed) return;
       destroyed = true;
+      clearView();
       unsubscribe?.();
       clearTimeout(toastTimer);
       root.remove();

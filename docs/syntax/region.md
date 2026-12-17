@@ -10,7 +10,7 @@
 
 ## 注解
 
-注解（Annotation）是写在 `region` 声明前的元数据语法，本身在 DSL 中不具有固定语义。平常执行（如常规检查、大纲查询、SVG 渲染等）会直接忽略注解，具体的语义完全由各个 App 或宿主自行赋予和解释。
+注解（Annotation）是写在 `region` 或 `state` 声明前的元数据。Core 负责语法检查、读取和保存。应用解释注解的含义，SVG 渲染忽略注解。
 
 一个 Region 前可以连续书写多条注解，文档注释 `///` 紧贴第一条注解上方书写（中间不能有空行）：
 
@@ -20,11 +20,13 @@
 @custom("v1")
 region Button "按钮" (120, 36) {
   layer Main { rect bg (0, 0, 120, 36) }
+  @args({"title":"确定","disabled":false})
+  state Default { Main }
 }
 ```
 
-- **语法形式**：`@name`（无参数）或 `@name("argument")`（带单个字符串参数）。
-- **解析与保留**：Core 会把所有符合语法的注解按原顺序记录在 Region 的 `annotations` 列表中，并在序列化时完整保留，平常执行或渲染时直接忽略。
+- **语法形式**：`@name`、`@name("argument")` 或 `@name({"key": "value"})`。对象允许跨行，内部使用严格 JSON，可嵌套数组、对象、字符串、有限数值、布尔值与 null。键名需要双引号，对象内部不能使用注释、尾逗号或 Token 引用。
+- **解析与保留**：Region 和 State 各自按声明顺序保存 `annotations`。序列化会重新格式化 JSON。State 的源码范围从第一条注解开始，包含状态声明的闭合花括号。图层、浮层和参数声明前不能写注解。
 - **App 自行扩展**：注解不限制名称，每个 App 可以根据需要定义自己的注解来扩展功能。仓库中 Design 与 Gallery 使用的应用注解（`@page`、`@device`、`@entry`、`@gallery`）见[注解与应用约定](../annotations.md)。
 
 ## 普通图层与浮层

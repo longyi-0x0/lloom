@@ -1,11 +1,12 @@
 # 注解与应用约定
 
-[注解（Annotation）](syntax/region.md#注解)是 lloom 的通用元数据语法，以 `@name` 或 `@name("...")` 的形式写在 `region` 声明之前。Core 在解析与序列化时会按原顺序保留所有符合语法的注解，而在平常执行和普通渲染时会直接忽略它们。
+[注解（Annotation）](syntax/region.md#注解)写在 `region` 或 `state` 声明之前。支持无参数、单个字符串或单个 JSON 对象。Core 按原顺序保留注解，普通渲染忽略它们。
 
-注解的语义完全由各个 App 或宿主自行赋予，Core 不内置特定注解，只将解析到的注解列表保存在 `region.annotations` 中。以下仅介绍本仓库中两个 App 约定的注解用法：
+注解的语义由各个宿主解释。解析结果分别保存在 `region.annotations` 和 `state.annotations` 中。仓库中的应用约定包括以下用途。
 
 - **应用页面索引**（`@page`、`@device`、`@entry`）：用于 Design 视角下的多页面、多设备版本组织。
 - **组件画廊**（`@gallery`）：用于 [Gallery](../apps/gallery-web/README.md) 扫描与目录分组。
+- **实现绑定**（`@implementation`、`@args`）：见 [Gallery 协议草案](gallery/protocol.md)。基础画廊在目录中保留这些数据，运行组件由语言宿主负责。
 
 同一个 Region 可以同时声明多类应用注解或任意自定义注解。Region、图层与状态的写法见[核心语法](syntax/README.md)。
 
@@ -91,7 +92,7 @@ region LoginMobile "移动登录" (390, 844) {
 
 ### App 自行读取注解
 
-Core 不内置 `@page`、`@device`、`@entry` 或 `@gallery` 的语义校验，而是将所有注解统一保存在 `region.annotations`（类型为 `{ name: string; argument?: string }[]`）中，由各个 App 自行过滤、校验并建立索引。
+Core 不内置特定注解的语义校验。TypeScript 的 `Annotation.argument` 已扩展为 `string | JsonObject | undefined`。旧稿继续有效。只接受字符串的宿主应先用 `typeof argument === "string"` 判断，再调用字符串方法。
 
 ---
 

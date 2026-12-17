@@ -2,9 +2,9 @@
 
 ## 工作区职责
 
-`apps/` 下的工作区提供独立的运行入口。Design 管理浏览器页面、本地文档读取和下载。Gallery 管理目录选择、文件扫描、组件数据生成和离线导出。CLI 和 MCP 分别面向终端和 STDIO 客户端，通过 npm 分发。
+`apps/` 下的工作区提供独立的运行入口。Design 管理浏览器页面、本地文档读取和下载。Gallery 管理目录选择、文件读取、浏览器导航和离线导出。CLI 和 MCP 分别面向终端和 STDIO 客户端，通过 npm 分发。
 
-`packages/` 下的工作区提供可组合的能力。Core 提供 DSL 与文档模型，Renderer SVG 负责 SVG 渲染，Extension API 定义宿主契约，Tools 提供协议无关的工具定义。UI 提供 SVG 图片、3D 分层预览和旋转控制，通过 JavaScript、类型声明和 CSS 入口发布。
+`packages/` 下的工作区提供可组合的能力。Core 提供 DSL 与文档模型，Renderer SVG 负责 SVG 渲染，Extension API 定义宿主契约，Tools 提供协议无关的工具定义。UI 提供 SVG 图片、3D 分层预览、旋转控制、画廊目录生成和画廊视图，通过 JavaScript、类型声明和 CSS 入口发布。
 
 UI 包附带[编辑器设计稿](../packages/ui/docs/editor.lloom)、[画廊设计稿](../packages/ui/docs/gallery.lloom)和[面板示例](../packages/ui/docs/panel.lloom)。Design Web 与 Gallery Web 分别维护自己的页面布局，Gallery Web 也提供离线入口。VS Code 扩展使用自己的紧凑布局和主题变量。
 
@@ -51,7 +51,7 @@ graph TD
 ## 构建、测试与发布
 
 1. 在仓库根目录运行 `pnpm install --frozen-lockfile`。需要 Node.js 22 或更新版本。工作区依然由 `pnpm-workspace.yaml` 的 `apps/*` 和 `packages/*` 匹配，内部依赖通过 `workspace:*` 连接。
-2. `pnpm run build` 按依赖顺序构建。TypeScript 包生成 ESM、CommonJS 和对应声明，两个 UI 包另外生成 `ui.css`。两个浏览器应用将公开包入口打包到各自的 `dist/`，继续通过仓库根目录的静态服务器访问。
+2. `pnpm run build` 按依赖顺序构建。TypeScript 包生成 ESM、CommonJS 和对应声明，UI 包另外生成 `ui.css` 和 `gallery.css`。两个浏览器应用将公开包入口打包到各自的 `dist/`，继续通过仓库根目录的静态服务器访问。
 3. `pnpm run typecheck` 构建并检查全部 TypeScript 工作区。`pnpm test` 构建并运行 `test/*.test.cjs`。开发时可从根目录运行 `pnpm --filter '@lonyi/lloom-design-web...' run build` 或 `pnpm --filter '@lonyi/lloom-gallery-web...' run build`，同时构建指定应用及其工作区依赖。
 4. 构建后运行 `pnpm --dir <工作区目录> pack` 生成 npm 归档。pnpm 会在归档中将 `workspace:*` 替换为依赖版本。CLI 应用打包原生脚本，MCP 同时打包 STDIO 入口和程序化 API。
 5. 推送版本更新到 `main` 后，工作流先运行测试，再按依赖顺序发布尚未发布的公开版本。共享 UI 的公开包名为 `@lonyi/lloom-ui`。Design App 和 Gallery App 为私有工作区。[Publish to npm 工作流](https://github.com/longyi-0x0/lloom/actions/workflows/publish-npm.yml)

@@ -50,6 +50,15 @@ region Gallery (1200, 760) {
   layer Preview {
     RegionPage content (280, 0, 920, 760) { state: "Preview" }
   }
+  layer ExtensionPreview {
+    RegionPage content (280, 0, 920, 760) { state: "ExtensionPreview" }
+  }
+  layer ExtensionView {
+    RegionPage content (280, 0, 920, 760) { state: "ExtensionView" }
+  }
+  layer ExtensionError {
+    RegionPage content (280, 0, 920, 760) { state: "ExtensionError" }
+  }
   layer Natural {
     RegionPage content (280, 0, 920, 760) { state: "Natural" }
   }
@@ -137,6 +146,9 @@ region Gallery (1200, 760) {
   state Nested "子分组 · 图表" { ChartsFolder NavFolder LocalControls }
   state Component "组件 · 构建趋势全部状态" { Component NavTrend LocalControls }
   state Preview "完整趋势 · 预览" { Preview NavFull LocalControls }
+  state ExtensionPreview "完整趋势 · 扩展入口" { ExtensionPreview NavFull LocalControls }
+  state ExtensionView "完整趋势 · 实现" { ExtensionView NavFull LocalControls }
+  state ExtensionError "完整趋势 · 实现加载失败" { ExtensionError NavFull LocalControls }
   state Natural "完整趋势 · 原始尺寸" { Natural NavFull LocalControls }
   state Layered "完整趋势 · 分层" { Layered NavFull LocalControls }
   state Source "完整趋势 · 源码" { Source NavFull LocalControls }

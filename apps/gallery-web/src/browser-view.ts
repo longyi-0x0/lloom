@@ -1,9 +1,9 @@
-import { mountGallery } from "./gallery.js";
-import "./gallery.css";
+import { mountGallery, type GalleryOptions } from "@lonyi/lloom-ui/gallery";
+import "@lonyi/lloom-ui/gallery.css";
 import "@lonyi/lloom-ui/ui.css";
 import "./styles.css";
 
-export function mountBrowserGallery(container, options) {
+export function mountBrowserGallery(container: HTMLElement, options: GalleryOptions = {}) {
   return mountGallery(container, {
     ...options,
     diagnosticsLabel: "扫描诊断",

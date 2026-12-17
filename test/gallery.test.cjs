@@ -8,6 +8,18 @@ const { test } = require("node:test");
 const fixturePaths = ["packages/ui/docs/panel.lloom", "packages/ui/docs/gallery.lloom", "apps/gallery-web/docs/gallery.lloom"];
 const repo = resolve(__dirname, "..");
 
+test("the public catalog runs without a DOM and preserves host diagnostics", () => {
+  const { scanProject } = require("@lonyi/lloom-ui/gallery-catalog");
+  const errors = Object.freeze([{ path: "unreadable.lloom", message: "read failed" }]);
+  const catalog = scanProject([
+    Object.freeze({ path: "card.lloom", source: "@gallery\nregion Card (80, 40) { layer Base {} }" }),
+  ], errors);
+  const offline = JSON.parse(JSON.stringify(catalog));
+  assert.deepEqual(offline.diagnostics, errors);
+  assert.match(offline.components[0].preview.markup, /<svg/);
+  assert.match(readFileSync(require.resolve("@lonyi/lloom-ui/gallery.css"), "utf8"), /\.lloom-gallery/);
+});
+
 test("bundles the web gallery and layer stack into offline HTML", t => {
   const temporary = mkdtempSync(resolve(tmpdir(), "lloom-gallery-"));
   t.after(() => rmSync(temporary, { recursive: true, force: true }));
@@ -60,7 +72,7 @@ test("resolves npm design exports and their relative imports", () => {
 });
 
 test("scans local declarations once and retains unaffected previews when a project has errors", async () => {
-  const { isRegionFile, scanProject } = await import("../apps/gallery-web/src/project.js");
+  const { isRegionFile, scanProject } = await import("@lonyi/lloom-ui/gallery-catalog");
   const candidates = ["view.lloom", "UPPER.LLOOM", "notes.txt"];
   assert.deepEqual(candidates.filter(isRegionFile), candidates.slice(0, 2));
   const { components, diagnostics } = scanProject([
@@ -97,7 +109,7 @@ region Broken (20, 20) { layer Main { Missing (0, 0, 20, 20) } }` },
 });
 
 test("uses the same comparison viewport for both states of a Portal component", async () => {
-  const { scanProject } = await import("../apps/gallery-web/src/project.js");
+  const { scanProject } = await import("@lonyi/lloom-ui/gallery-catalog");
   const catalog = scanProject(fixturePaths.map(path => ({
     path,
     source: readFileSync(resolve(repo, path), "utf8"),
@@ -110,8 +122,34 @@ test("uses the same comparison viewport for both states of a Portal component", 
   assert.match(city.states[1].preview.markup, />北京</);
 });
 
+test("indexes the language-neutral fixture and isolates diagnostics across files with the same Region ID", () => {
+  const { scanProject } = require("@lonyi/lloom-ui/gallery-catalog");
+  const source = readFileSync(resolve(repo, "conformance/gallery/button/input.lloom.txt"), "utf8");
+  const expected = require("../conformance/gallery/button/expected.json");
+  const { components, diagnostics } = scanProject([
+    { path: "input.lloom", source },
+    { path: "other/input.lloom", source: '@gallery\nregion Button (10, 10) { layer Main {} }' },
+    { path: "invalid.lloom", source: '@gallery({})\nregion Button (10, 10) { layer Main {} }' },
+  ]);
+  assert.equal(components.length, 2);
+  const [button, other] = JSON.parse(JSON.stringify(components));
+  const argument = (node, name) => node.annotations.find(a => a.name === name).argument;
+  assert.deepEqual({
+    path: button.path, id: button.id, group: button.group, implementation: argument(button, "implementation"),
+    states: button.states.map(state => ({ id: state.id, args: argument(state, "args") })),
+    diagnostics: diagnostics.filter(item => item.path === button.path),
+  }, expected);
+  assert.equal(button.states[0].firstLine, 11);
+  assert.equal(button.states[0].lastLine, 12);
+  assert.equal(other.path, "other/input.lloom");
+  assert.deepEqual(other.states, []);
+  assert.equal(diagnostics.length, 1);
+  assert.equal(diagnostics[0].path, "invalid.lloom");
+  assert.match(diagnostics[0].message, /@gallery.*字符串/);
+});
+
 test("validates @gallery annotations in gallery scanner", async () => {
-  const { scanProject } = await import("../apps/gallery-web/src/project.js");
+  const { scanProject } = await import("@lonyi/lloom-ui/gallery-catalog");
   const { components, diagnostics } = scanProject([
     { path: "empty-segment.lloom", source: '@gallery("Controls//Buttons")\nregion A (10, 10) { layer Main {} }' },
     { path: "duplicate.lloom", source: '@gallery("A")\n@gallery("B")\nregion B (10, 10) { layer Main {} }' },

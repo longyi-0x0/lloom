@@ -31,6 +31,53 @@ if (preview.stack) {
 - `@lonyi/lloom-ui/stage` 提供 `createSvgImage` 和 `mountLayerStack`。
 - `@lonyi/lloom-ui/orbit` 提供 `mountOrbit`。
 
+## 组件画廊
+
+`@lonyi/lloom-ui/gallery-catalog` 可在 Node 和浏览器中使用。宿主读取文件并提供以项目根目录为基准、用 `/` 分隔的路径。扫描器只处理 .lloom 文件，解析相对导入，并收集带 @gallery 的 Region。文件读取错误可通过第二个参数传入，与解析诊断一起返回。
+
+~~~ts
+import { scanProject } from "@lonyi/lloom-ui/gallery-catalog";
+import { mountGallery } from "@lonyi/lloom-ui/gallery";
+import "@lonyi/lloom-ui/gallery.css";
+import "@lonyi/lloom-ui/ui.css";
+
+const catalog = scanProject([
+  { path: "demo.lloom", source: "@gallery\nregion Demo (80, 40) { layer Base { rect bg (0, 0, 80, 40) } }" },
+]);
+const view = mountGallery(document.querySelector<HTMLElement>("#gallery")!);
+view.update(catalog);
+~~~
+
+目录数据可序列化为 JSON，供离线页面直接调用 `view.update(catalog)`。宿主可通过 `navigation` 接入 URL 与历史记录，通过 `footer` 放置项目操作。重新扫描时可调用 `view.showMessage({ title: "正在扫描组件…", busy: true })`，随后调用 `view.update(catalog, { resetMissingSelection: true })`。卸载时调用 `view.destroy()` 释放导航订阅和分层舞台。
+
+### 注册扩展视图
+
+通过 `views` 注册[画廊视图插槽](../../docs/ui/slots.md)。例如下面的参数视图仅在状态声明了对象类型的 `@args` 时可见。
+
+~~~ts
+import type { GalleryExtensionView, GallerySelection } from "@lonyi/lloom-ui/gallery";
+
+function args({ state }: GallerySelection) {
+  return state?.annotations?.find(item => item.name === "args")?.argument;
+}
+
+const parameters: GalleryExtensionView = {
+  id: "parameters",
+  label: "参数",
+  available: selection => typeof args(selection) === "object",
+  mount(container, selection) {
+    const code = container.ownerDocument.createElement("pre");
+    code.textContent = JSON.stringify(args(selection), null, 2);
+    container.append(code);
+    return () => code.remove();
+  },
+};
+
+// 初始化时传入 mountGallery(container, { views: [parameters] })。
+~~~
+
+异步扩展可以使用 `mount` 的第三个参数 `AbortSignal` 取消请求。清理函数应同步返回。切换选择或更新目录时，画廊会取消信号、调用清理函数并移除容器。
+
 ## lloom 设计稿
 
 在支持 npm 子路径导入的 lloom 宿主里，可以引用包内的编辑器、画廊和发布面板设计稿。应用的页面入口和运行时布局由各宿主维护。

@@ -1,5 +1,6 @@
 import { mountBrowserGallery } from "./browser-view.js";
-import { ignoredDirectory, isRegionFile, scanProject } from "./project.js";
+import { isRegionFile, scanProject } from "@lonyi/lloom-ui/gallery-catalog";
+import { ignoredDirectory } from "./project.js";
 
 const input = document.createElement("input");
 input.type = "file";

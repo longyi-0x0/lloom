@@ -28,6 +28,10 @@ await Promise.all([
     build({ ...settings, entryPoints: [`src/${entry}.ts`], format: "cjs", outfile: `dist/${entry}.cjs` }),
     build({ ...settings, entryPoints: [`src/${entry}.ts`], format: "esm", outfile: `dist/${entry}.js` }),
   ]),
+  ...process.argv.slice(2).filter(arg => arg.startsWith("--css=")).map(arg => {
+    const name = arg.slice("--css=".length);
+    return build({ entryPoints: [`src/${name}.css`], bundle: true, outfile: `dist/${name}.css` });
+  }),
   ...declarations.map(file => copyFile("src/" + file, "dist/" + file)),
   copyFile(license, "LICENSE"),
   ...(process.argv.includes("--css")
