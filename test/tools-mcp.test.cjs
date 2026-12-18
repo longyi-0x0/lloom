@@ -83,6 +83,25 @@ test("stdio exposes the local inspect, propose, preview and apply workflow", asy
   const starterFile = join(directory, "starter.lloom");
   await writeFile(starterFile, guide.starterSource);
   assert.deepEqual((await result("check", { file: starterFile })).rows, []);
+  const config = join(directory, "lloom.design.json");
+  const projectFile = join(directory, "project.lloom");
+  const projectSource = '@page("Demo")\n@device("Preview")\nregion Project { layer Main { rect box (0, 0, 100%, 100%) } }';
+  const writeProjectConfig = width => writeFile(config, JSON.stringify({ name: "Demo", devices: { Preview: { width, height: 120 } } }));
+  await writeFile(projectFile, projectSource);
+  await writeProjectConfig(240);
+  const projectCheck = await result("check", { file: projectFile });
+  const projectRender = await result("render", { file: projectFile, viewport: "design" });
+  assert.deepEqual([projectRender.width, projectRender.height], [240, 120]);
+  const projectProposal = await result("propose", {
+    file: projectFile, baseRevision: projectCheck.revision, includeSource: true,
+    operations: [{ op: "update", target: "Project.Main.box", dx: 5 }],
+  });
+  assert.match(projectProposal.after, /region Project\s*\{/);
+  await writeProjectConfig(320);
+  const staleProject = await call("check", { proposalId: projectProposal.proposalId });
+  assert.ok(staleProject.isError);
+  assert.match(staleProject.content[0].text, /changed/i);
+  assert.equal((await result("render", { file: projectFile, viewport: "design" })).width, 320);
   const starterOverview = await result("render", { file: starterFile, state: "Overview" });
   assert.match(starterOverview.markup, /Review copy/);
   assert.match(starterOverview.markup, /Check previews/);

@@ -2,8 +2,7 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
-import { isRegionFile, scanProject } from "@lonyi/lloom-ui/gallery-catalog";
-import { ignoredDirectory } from "./src/project.js";
+import { ignoredDirectory, isProjectFile, scanDesignProject } from "./src/project.js";
 
 async function scanDirectory(root) {
   const files = [];
@@ -22,7 +21,7 @@ async function scanDirectory(root) {
       const next = [...parts, entry.name];
       if (entry.isDirectory() && !ignoredDirectory(entry.name)) {
         await visit(next);
-      } else if (entry.isFile() && isRegionFile(entry.name)) {
+      } else if (entry.isFile() && isProjectFile(entry.name)) {
         const path = next.join("/");
         try {
           files.push({ path, source: await readFile(join(directory, entry.name), "utf8") });
@@ -33,7 +32,7 @@ async function scanDirectory(root) {
     }
   }
   await visit([]);
-  return scanProject(files, diagnostics);
+  return scanDesignProject(files, diagnostics);
 }
 
 async function exportGallery(project, output) {

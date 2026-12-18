@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-const { existsSync, readFileSync, realpathSync } = require("node:fs");
+const { readFileSync, realpathSync } = require("node:fs");
 const { dirname, resolve } = require("node:path");
 const { readFile } = require("node:fs/promises");
 const { parseArgs } = require("node:util");
@@ -9,17 +9,6 @@ const { renderPlan } = require("@lonyi/lloom-renderer-svg");
 
 const usage = "Usage: lloom <check|outline|render|propose> <file> [--target path] [--state id] [--width n] [--height n] [--viewport visible|design] [--operations file]";
 const isDocumentFile = file => file.toLowerCase().endsWith(".lloom");
-
-function projectDevices(file) {
-  let folder = dirname(file);
-  for (;;) {
-    const config = resolve(folder, "lloom.design.json");
-    if (existsSync(config)) return readDesignProject(readFileSync(config, "utf8")).devices;
-    const parent = dirname(folder);
-    if (parent === folder) return;
-    folder = parent;
-  }
-}
 
 async function run(args) {
   const { values, positionals: [command, file, ...extra] } = parseArgs({
@@ -49,9 +38,12 @@ async function run(args) {
   }
   const id = realpathSync(file);
   const source = await readFile(id, "utf8");
+  const { findProjectConfig } = await import("../design-project-file.mjs");
+  const config = findProjectConfig(id);
+  const devices = config ? readDesignProject(readFileSync(config, "utf8")).devices : undefined;
   const documentOptions = {
     id,
-    resolveRegionSize: projectSizeResolver(projectDevices(id)),
+    resolveRegionSize: projectSizeResolver(devices),
     resolveImport(specifier, importer) {
       if (!/^\.\.?\//.test(specifier) || !isDocumentFile(specifier))
         throw new Error("导入需要 .lloom 相对路径 " + specifier);

@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync } = require("node:fs");
+const { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } = require("node:fs");
 const { tmpdir } = require("node:os");
 const { dirname, resolve } = require("node:path");
 const { spawnSync } = require("node:child_process");
@@ -30,6 +30,15 @@ test("bundles the web gallery and layer stack into offline HTML", t => {
     mkdirSync(dirname(destination), { recursive: true });
     copyFileSync(resolve(repo, path), destination);
   }
+  writeFileSync(resolve(project, "lloom.design.json"), JSON.stringify({ name: "Demo", devices: { Preview: "mobile" } }));
+  writeFileSync(resolve(project, "responsive.lloom"), `@gallery
+@page("Demo")
+@device("Preview")
+region Responsive {
+  col (2, 10, 0)
+  row (2, 10, 0)
+  layer Main { rect box (1c, 1r, 2c, 2r) }
+}`);
   const exporter = resolve(__dirname, "../apps/gallery-web/export.mjs");
   const result = spawnSync(process.execPath, [exporter, project, output], { encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr);
@@ -40,7 +49,10 @@ test("bundles the web gallery and layer stack into offline HTML", t => {
   const data = html.match(/<script type="application\/json" id="gallery-data">([^<]+)<\/script>/);
   assert.ok(data);
   const catalog = JSON.parse(data[1]);
-  assert.equal(catalog.components.length, 9);
+  assert.equal(catalog.components.length, 10);
+  const responsive = catalog.components.find(component => component.id === "Responsive");
+  assert.deepEqual([responsive.width, responsive.height], [390, 844]);
+  assert.match(responsive.preview.markup, /width="370" height="824"/);
   assert.deepEqual(catalog.diagnostics, []);
 });
 

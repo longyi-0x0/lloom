@@ -1,6 +1,5 @@
 import { mountBrowserGallery } from "./browser-view.js";
-import { isRegionFile, scanProject } from "@lonyi/lloom-ui/gallery-catalog";
-import { ignoredDirectory } from "./project.js";
+import { ignoredDirectory, isProjectFile, scanDesignProject } from "./project.js";
 
 const input = document.createElement("input");
 input.type = "file";
@@ -19,12 +18,12 @@ async function loadProject(entries) {
       errors.push({ path, message: error.message });
     }
   }
-  return scanProject(files, errors);
+  return scanDesignProject(files, errors);
 }
 
 async function* directoryFiles(directory, prefix = "") {
   for await (const [name, handle] of directory.entries()) {
-    if (handle.kind === "file" && isRegionFile(name)) {
+    if (handle.kind === "file" && isProjectFile(name)) {
       yield [prefix + name, async () => (await handle.getFile()).text()];
     } else if (handle.kind === "directory" && !ignoredDirectory(name)) {
       yield* directoryFiles(handle, prefix + name + "/");
@@ -140,7 +139,7 @@ input.addEventListener("change", () => {
   const entries = [];
   for (const file of selected) {
     const [, ...path] = file.webkitRelativePath.split("/");
-    if (isRegionFile(file.name) && !path.slice(0, -1).some(ignoredDirectory))
+    if (isProjectFile(file.name) && !path.slice(0, -1).some(ignoredDirectory))
       entries.push([path.join("/"), () => file.text()]);
   }
   const name = selected[0].webkitRelativePath.split("/")[0];

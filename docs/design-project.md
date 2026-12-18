@@ -2,11 +2,11 @@
 
 工程用根目录的 `lloom.design.json` 定义可用设备。同时标注 `@page` 和 `@device("工程设备名")` 的页面可省略尺寸，继承工程设备的宽高。普通 Region 和没有指定设备的页面仍须声明宽高。
 
-Design Web 可以打开带配置和设计稿的工程目录。CLI 从输入文件所在目录向上查找最近的 `lloom.design.json`。可运行示例见[山野行迹](../examples/design-project/trails.lloom)。
+Design Web 可以打开带配置和设计稿的工程目录。CLI 和 MCP 从输入文件所在目录向上查找最近的 `lloom.design.json`。Gallery Web 和离线画廊导出为每个设计文件查找所选目录范围内最近的配置。可运行示例见[山野行迹](../examples/design-project/trails.lloom)。
 
 ## 宿主解析画布尺寸
 
-[Design Web](../apps/design-web/src/project-data.ts) 和 [CLI](../apps/cli/cli.cjs) 共用[工程配置和尺寸解析逻辑](../apps/design-project.cjs)。它们读取配置、展开设备预设，并通过 `DocumentOptions.resolveRegionSize` 向 Core 提供宽高。
+Design Web、CLI、MCP 和 Gallery Web 共用[工程配置和尺寸解析逻辑](../apps/design-project.cjs)。它们读取配置、展开设备预设，并通过 `DocumentOptions.resolveRegionSize` 向 Core 提供宽高。
 
 - Region 显式声明宽高时，Core 直接使用该值。Design Web 仍会检查设备标记。要让工程页面脱离设备配置独立使用，可以补上相同的宽高。
 - Region 省略宽高时，应用检查普通注解 `@page` 和 `@device`，再按设备名查找宽高。保存时保留省略形式，下一次读取可以应用新的工程配置。

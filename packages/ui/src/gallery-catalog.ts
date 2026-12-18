@@ -1,7 +1,7 @@
 import { readDocuments, readSourceRegions, resolveStateLayers } from "@lonyi/lloom-core";
 import { stackedFrames } from "@lonyi/lloom-renderer-svg";
 
-import type { Annotation, Document, SourceRegion } from "@lonyi/lloom-core";
+import type { Annotation, Document, RegionSizeResolver, SourceRegion } from "@lonyi/lloom-core";
 import { buildRegionPreview, type LayerStack } from "./preview.js";
 
 export interface GalleryPreview {
@@ -75,7 +75,8 @@ function parseGalleryAnnotation(region: SourceRegion) {
 
 export const isRegionFile = (name: string) => name.toLowerCase().endsWith(".lloom");
 
-export function scanProject(files: readonly GalleryFile[], readErrors: readonly GalleryDiagnostic[] = []): GalleryCatalog {
+export function scanProject(files: readonly GalleryFile[], readErrors: readonly GalleryDiagnostic[] = [],
+  options: { resolveRegionSize?: RegionSizeResolver } = {}): GalleryCatalog {
   const diagnostics = [...readErrors];
   const components: GalleryComponent[] = [];
   const modules = new Map<string, GalleryFile & { regions?: SourceRegion[] }>();
@@ -105,7 +106,11 @@ export function scanProject(files: readonly GalleryFile[], readErrors: readonly 
     let documents: Map<string, Document> | undefined;
     let problem;
     try {
-      documents = new Map(readDocuments(source, { id, resolveImport }).map(doc => [doc.id, doc]));
+      const { resolveRegionSize } = options;
+      documents = new Map(readDocuments(source, {
+        id, resolveImport,
+        resolveRegionSize: resolveRegionSize && ((region, moduleId) => resolveRegionSize(region, modules.get(moduleId)!.path)),
+      }).map(doc => [doc.id, doc]));
     } catch (error) {
       problem = messageOf(error);
       diagnostics.push({ path, message: problem });

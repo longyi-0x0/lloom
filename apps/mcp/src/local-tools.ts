@@ -8,6 +8,8 @@ import {
 } from "@lonyi/lloom-core";
 import { renderPlan, type RenderOptions } from "@lonyi/lloom-renderer-svg";
 import { ToolRegistry, toolDefinitions, type ToolObject } from "@lonyi/lloom-tools";
+import { findProjectConfig } from "../../design-project-file.mjs";
+import { projectSizeResolver, readDesignProject } from "../../design-project.cjs";
 import { exportDesign, galleryPage } from "./gallery.js";
 import { analyzeLayout, layoutOperations } from "./layout.js";
 
@@ -37,25 +39,36 @@ function designPath(input: string) {
 }
 
 async function load(file: string, source = readFile(file)) {
-  const imports = new Map<string, string>();
+  const dependencies = new Map<string, string>();
+  let resolveSize: ReturnType<typeof projectSizeResolver> | undefined;
   const options: DocumentOptions = {
     id: file,
+    resolveRegionSize(region, moduleId) {
+      if (!resolveSize) {
+        const config = findProjectConfig(file);
+        const configSource = config && readFile(config);
+        const devices = configSource === undefined ? undefined : readDesignProject(configSource).devices;
+        if (config !== undefined && configSource !== undefined) dependencies.set(config, configSource);
+        resolveSize = projectSizeResolver(devices);
+      }
+      return resolveSize(region, moduleId);
+    },
     resolveImport(specifier, importer) {
       if (!/^\.\.?\//.test(specifier) || !isDocumentFile(specifier))
         throw new Error("Expected a relative .lloom import: " + specifier);
       const id = designPath(resolve(dirname(importer), specifier));
-      let imported = imports.get(id);
+      let imported = dependencies.get(id);
       if (imported === undefined) {
         imported = readFile(id);
-        imports.set(id, imported);
+        dependencies.set(id, imported);
       }
       return { id, source: imported };
     },
   };
   const document = readDocument(source, undefined, options);
   const rootRevision = await revision(source);
-  const documentRevision = imports.size
-    ? createHash("sha256").update(JSON.stringify([rootRevision, [...imports].sort()])).digest("hex").slice(0, 24)
+  const documentRevision = dependencies.size
+    ? createHash("sha256").update(JSON.stringify([rootRevision, [...dependencies].sort()])).digest("hex").slice(0, 24)
     : rootRevision;
   return { file, source, options, document, rootRevision, revision: documentRevision };
 }
