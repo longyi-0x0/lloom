@@ -5,7 +5,7 @@ region ReadingCard "阅读卡片" (384, 220) {
     rect paper (0, 0, 384, 220) { fill: #f6f4eb radius: 18 }
     group Book (24, 24) {
       rect tile (0, 0, 48, 48) { fill: #204d48 radius: 12 }
-      svg pages """<path d="M10 14 Q17 12 24 16 Q31 12 38 14 V34 Q31 32 24 36 Q17 32 10 34 Z M24 16 V36" fill="none" stroke="#fff5cf" stroke-width="2"/>"""
+      path pages "M10 14 Q17 12 24 16 Q31 12 38 14 V34 Q31 32 24 36 Q17 32 10 34 Z M24 16 V36" { fill: none stroke: #fff5cf strokeWidth: 2 }
       text title (64, 21) "山林笔记" { size: 20 weight: 700 color: #183934 }
       text author (64, 44) "第三章  /  溪流" { size: 13 color: #54716b }
     }

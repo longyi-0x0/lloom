@@ -35,13 +35,16 @@ region Overview "发布面板与趋势图的两种状态" (1248, 504) {
   }
   layer Paper "画布" {
     rect paper (0, 0, 1248, 504) { fill: #f4f1fc radius: 24 }
-    svg grid """
-      <style>text { font-family: "Segoe UI", "Microsoft YaHei", sans-serif }</style>
-      <defs><pattern id="dots" x="4" y="2" width="20" height="20" patternUnits="userSpaceOnUse">
-        <circle cx="10" cy="10" r="1" fill="#dfd8f1"/>
-      </pattern></defs>
-      <rect width="1248" height="504" rx="24" fill="url(#dots)"/>
-    """
+    group grid (4, 2) {
+      OverviewDotBand band1 (0, 0, 200, 500)
+      OverviewDotBand band2 (200, 0, 200, 500)
+      OverviewDotBand band3 (400, 0, 200, 500)
+      OverviewDotBand band4 (600, 0, 200, 500)
+      OverviewDotBand band5 (800, 0, 200, 500)
+      OverviewDotBand band6 (1000, 0, 200, 500)
+      OverviewDotColumn end1 (1200, 0, 20, 500)
+      OverviewDotColumn end2 (1220, 0, 20, 500)
+    }
     rect panelShadow (40, 102, 544, 364.8) { fill: #34214a opacity: 0.08 }
     rect fullShadow (664, 102, 544, 134.28) { fill: #34214a radius: 11 opacity: 0.08 }
     rect summaryShadow (664, 332.5, 544, 134.28) { fill: #34214a radius: 11 opacity: 0.08 }
@@ -68,4 +71,49 @@ region StateHeading (544, 32) {
   }
   state WithLabels { Title Details }
   state ChartOnly { Title }
+}
+
+region OverviewDotBand (200, 500) {
+  layer Dots {
+    OverviewDotColumn c1 (0, 0, 20, 500)
+    OverviewDotColumn c2 (20, 0, 20, 500)
+    OverviewDotColumn c3 (40, 0, 20, 500)
+    OverviewDotColumn c4 (60, 0, 20, 500)
+    OverviewDotColumn c5 (80, 0, 20, 500)
+    OverviewDotColumn c6 (100, 0, 20, 500)
+    OverviewDotColumn c7 (120, 0, 20, 500)
+    OverviewDotColumn c8 (140, 0, 20, 500)
+    OverviewDotColumn c9 (160, 0, 20, 500)
+    OverviewDotColumn c10 (180, 0, 20, 500)
+  }
+}
+
+region OverviewDotColumn (20, 500) {
+  layer Dots {
+    circle d1 (10, 10, 1) { fill: #dfd8f1 }
+    circle d2 (10, 30, 1) { fill: #dfd8f1 }
+    circle d3 (10, 50, 1) { fill: #dfd8f1 }
+    circle d4 (10, 70, 1) { fill: #dfd8f1 }
+    circle d5 (10, 90, 1) { fill: #dfd8f1 }
+    circle d6 (10, 110, 1) { fill: #dfd8f1 }
+    circle d7 (10, 130, 1) { fill: #dfd8f1 }
+    circle d8 (10, 150, 1) { fill: #dfd8f1 }
+    circle d9 (10, 170, 1) { fill: #dfd8f1 }
+    circle d10 (10, 190, 1) { fill: #dfd8f1 }
+    circle d11 (10, 210, 1) { fill: #dfd8f1 }
+    circle d12 (10, 230, 1) { fill: #dfd8f1 }
+    circle d13 (10, 250, 1) { fill: #dfd8f1 }
+    circle d14 (10, 270, 1) { fill: #dfd8f1 }
+    circle d15 (10, 290, 1) { fill: #dfd8f1 }
+    circle d16 (10, 310, 1) { fill: #dfd8f1 }
+    circle d17 (10, 330, 1) { fill: #dfd8f1 }
+    circle d18 (10, 350, 1) { fill: #dfd8f1 }
+    circle d19 (10, 370, 1) { fill: #dfd8f1 }
+    circle d20 (10, 390, 1) { fill: #dfd8f1 }
+    circle d21 (10, 410, 1) { fill: #dfd8f1 }
+    circle d22 (10, 430, 1) { fill: #dfd8f1 }
+    circle d23 (10, 450, 1) { fill: #dfd8f1 }
+    circle d24 (10, 470, 1) { fill: #dfd8f1 }
+    circle d25 (10, 490, 1) { fill: #dfd8f1 }
+  }
 }

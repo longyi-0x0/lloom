@@ -13,7 +13,46 @@ token Studio = {
 region Design (1440, 900) {
   layer Surface {
     rect bg (0, 0, 1440, 900) { fill: Studio.Canvas }
-    svg dots """<path d="M10 80 H1440 M10 102 H1440 M10 124 H1440 M10 146 H1440 M10 168 H1440 M10 190 H1440 M10 212 H1440 M10 234 H1440 M10 256 H1440 M10 278 H1440 M10 300 H1440 M10 322 H1440 M10 344 H1440 M10 366 H1440 M10 388 H1440 M10 410 H1440 M10 432 H1440 M10 454 H1440 M10 476 H1440 M10 498 H1440 M10 520 H1440 M10 542 H1440 M10 564 H1440 M10 586 H1440 M10 608 H1440 M10 630 H1440 M10 652 H1440 M10 674 H1440 M10 696 H1440 M10 718 H1440 M10 740 H1440 M10 762 H1440 M10 784 H1440 M10 806 H1440 M10 828 H1440 M10 850 H1440 M10 872 H1440 M10 894 H1440" stroke="#d4dae5" stroke-width="1.6" stroke-dasharray="1.6 20.4" fill="none"/>"""
+    group dots (10, 79) {
+      DesignDotRow row1 (0, 0, 1430, 2)
+      DesignDotRow row2 (0, 22, 1430, 2)
+      DesignDotRow row3 (0, 44, 1430, 2)
+      DesignDotRow row4 (0, 66, 1430, 2)
+      DesignDotRow row5 (0, 88, 1430, 2)
+      DesignDotRow row6 (0, 110, 1430, 2)
+      DesignDotRow row7 (0, 132, 1430, 2)
+      DesignDotRow row8 (0, 154, 1430, 2)
+      DesignDotRow row9 (0, 176, 1430, 2)
+      DesignDotRow row10 (0, 198, 1430, 2)
+      DesignDotRow row11 (0, 220, 1430, 2)
+      DesignDotRow row12 (0, 242, 1430, 2)
+      DesignDotRow row13 (0, 264, 1430, 2)
+      DesignDotRow row14 (0, 286, 1430, 2)
+      DesignDotRow row15 (0, 308, 1430, 2)
+      DesignDotRow row16 (0, 330, 1430, 2)
+      DesignDotRow row17 (0, 352, 1430, 2)
+      DesignDotRow row18 (0, 374, 1430, 2)
+      DesignDotRow row19 (0, 396, 1430, 2)
+      DesignDotRow row20 (0, 418, 1430, 2)
+      DesignDotRow row21 (0, 440, 1430, 2)
+      DesignDotRow row22 (0, 462, 1430, 2)
+      DesignDotRow row23 (0, 484, 1430, 2)
+      DesignDotRow row24 (0, 506, 1430, 2)
+      DesignDotRow row25 (0, 528, 1430, 2)
+      DesignDotRow row26 (0, 550, 1430, 2)
+      DesignDotRow row27 (0, 572, 1430, 2)
+      DesignDotRow row28 (0, 594, 1430, 2)
+      DesignDotRow row29 (0, 616, 1430, 2)
+      DesignDotRow row30 (0, 638, 1430, 2)
+      DesignDotRow row31 (0, 660, 1430, 2)
+      DesignDotRow row32 (0, 682, 1430, 2)
+      DesignDotRow row33 (0, 704, 1430, 2)
+      DesignDotRow row34 (0, 726, 1430, 2)
+      DesignDotRow row35 (0, 748, 1430, 2)
+      DesignDotRow row36 (0, 770, 1430, 2)
+      DesignDotRow row37 (0, 792, 1430, 2)
+      DesignDotRow row38 (0, 814, 1430, 2)
+    }
   }
   layer All {
     ProjectBar bar (0, 0, 1440, 68) { state: "All" page: "全部页面" }
@@ -1422,4 +1461,11 @@ region Review (1200, 736) {
   state PhoneFullOpen "手机 · 完整画面 · 展开图层" { Surface PhoneBar NavFullOpen PhoneFull }
   state PhoneIsolated "手机 · 仅路线信息 · 查图层" { Surface PhoneBar NavIsolated PhoneIsolated }
   state PhoneIsolatedOpen "手机 · 仅路线信息 · 展开图层" { Surface PhoneBar NavIsolatedOpen PhoneIsolated }
+}
+
+// 点阵每 22 个单位重复一次，两轴间距一致。
+region DesignDotRow (1430, 2) {
+  layer Dots {
+    path marks "M0 1 h1.6 M22 1 h1.6 M44 1 h1.6 M66 1 h1.6 M88 1 h1.6 M110 1 h1.6 M132 1 h1.6 M154 1 h1.6 M176 1 h1.6 M198 1 h1.6 M220 1 h1.6 M242 1 h1.6 M264 1 h1.6 M286 1 h1.6 M308 1 h1.6 M330 1 h1.6 M352 1 h1.6 M374 1 h1.6 M396 1 h1.6 M418 1 h1.6 M440 1 h1.6 M462 1 h1.6 M484 1 h1.6 M506 1 h1.6 M528 1 h1.6 M550 1 h1.6 M572 1 h1.6 M594 1 h1.6 M616 1 h1.6 M638 1 h1.6 M660 1 h1.6 M682 1 h1.6 M704 1 h1.6 M726 1 h1.6 M748 1 h1.6 M770 1 h1.6 M792 1 h1.6 M814 1 h1.6 M836 1 h1.6 M858 1 h1.6 M880 1 h1.6 M902 1 h1.6 M924 1 h1.6 M946 1 h1.6 M968 1 h1.6 M990 1 h1.6 M1012 1 h1.6 M1034 1 h1.6 M1056 1 h1.6 M1078 1 h1.6 M1100 1 h1.6 M1122 1 h1.6 M1144 1 h1.6 M1166 1 h1.6 M1188 1 h1.6 M1210 1 h1.6 M1232 1 h1.6 M1254 1 h1.6 M1276 1 h1.6 M1298 1 h1.6 M1320 1 h1.6 M1342 1 h1.6 M1364 1 h1.6 M1386 1 h1.6 M1408 1 h1.6" { fill: none stroke: #d4dae5 strokeWidth: 1.6 }
+  }
 }
