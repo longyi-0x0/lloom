@@ -1,16 +1,23 @@
-import { Design, ProjectConfig } from "../../../packages/ui/docs/editor.lloom"
+import { ProjectConfig } from "../../../packages/ui/docs/editor.lloom"
+import { Application, Gallery } from "./application.lloom"
 
 region VSCodeDesign "lloom Design" (1440, 900) {
   layer Overview {
-    Design project (0, 0, 1440, 900) { state: "Overview" }
+    Application project (0, 0, 1440, 900) { state: "Overview" }
+  }
+  layer PagesOnly {
+    Application project (0, 0, 1440, 900) { state: "PagesOnly" }
+  }
+  layer Preview {
+    Application project (0, 0, 1440, 900) { state: "Device" }
+  }
+  layer Content {
+    Application project (0, 0, 1440, 900) { state: "Content" }
   }
   layer Filter {
-    Design project (0, 0, 1440, 900) { state: "Filter" }
-  }
-  layer ConfigLink {
-    rect cover (22, 829, 136, 48) { fill: #eef1f5 }
-    rect button (24, 832, 118, 44) { fill: #ffffff stroke: #dce1ea radius: 9 }
-    text label (83, 859) "编辑工程配置" { size: 14 color: #1a2435 align: center }
+    rect hiddenRow (240, 502, 1172, 374) { fill: #f3f5f8 }
+    rect selected (12, 230, 192, 38) { fill: #e8efff radius: 8 }
+    text page (50, 255) "组件画廊" { size: 14 color: #265cdb }
   }
   layer Config {
     rect shade (0, 0, 1440, 900) { fill: #101c36 opacity: 0.36 }
@@ -31,19 +38,25 @@ region VSCodeDesign "lloom Design" (1440, 900) {
     text saveLabel (1046, 701) "保存并应用" { size: 14 color: #667388 align: center weight: 650 }
   }
   layer Compare {
-    Design project (0, 0, 1440, 900) { state: "Compare" }
-  }
-  layer Preview {
-    Design project (0, 0, 1440, 900) { state: "Preview" }
-  }
-  layer SafeArea {
-    Design project (0, 0, 1440, 900) { state: "SafeArea" }
+    rect surface (216, 64, 1224, 836) { fill: #f3f5f8 }
+    text back (248, 111) "‹ 应用总览" { size: 14 color: #265cdb }
+    text title (352, 111) "文件视图/组件画廊" { size: 16 weight: 600 color: #192431 }
+    text defaults (264, 204) "组件画廊" { size: 15 weight: 600 color: #192431 }
+    text comparison (666, 204) "状态对照" { size: 15 weight: 600 color: #192431 }
+    scale Gallery defaultPage (264, 221, 360, 338.38)
+    scale Gallery comparedPage (666, 221, 360, 338.38)
   }
   layer Layers {
-    Design project (0, 0, 1440, 900) { state: "Layers" }
-    rect cover (1145, 822, 271, 50) { fill: #ffffff }
-    rect button (1146, 824, 262, 38) { fill: #315ce8 radius: 9 }
-    text label (1277, 849) "打开源码" { size: 14 weight: 650 color: #ffffff align: center }
+    rect drawer (1120, 150, 320, 750) { fill: #ffffff stroke: #dce1ea }
+    text close (1405, 188) "×" { size: 18 color: #192431 }
+    text state (1144, 224) "GallerySide / 组件画廊" { size: 14 color: #59697b }
+    text layers (1144, 259) "图层" { size: 14 weight: 650 color: #192431 }
+    text first (1144, 304) "›  Gallery" { size: 14 color: #192431 }
+    rect button (1136, 844, 288, 40) { fill: #265cdb radius: 9 }
+    text label (1280, 869) "打开源码" { size: 14 weight: 650 color: #ffffff align: center }
+  }
+  layer SafeArea {
+    rect guide (571, 255, 600, 560) { fill: none stroke: #265cdb strokeWidth: 2 }
   }
   layer MessagePanel {
     rect panel (24, 76, 1392, 94) { fill: #ffffff stroke: #dce1ea radius: 10 }
@@ -56,14 +69,16 @@ region VSCodeDesign "lloom Design" (1440, 900) {
     rect button (40, 116, 116, 38) { fill: #315ce8 radius: 9 }
     text label (98, 141) "编辑工程配置" { size: 14 color: #ffffff align: center }
   }
-  state Overview "项目画布" { Overview ConfigLink }
-  state Filter "筛选页面" { Filter ConfigLink }
-  state Config "编辑并保存工程配置" { Overview ConfigLink Config }
-  state ConfigInvalid "配置草稿无效" { Overview ConfigLink ConfigInvalid }
-  state Compare "状态对照" { Compare }
-  state Preview "预览" { Preview }
-  state SafeArea "设备外观与安全区" { SafeArea }
-  state Layers "图层与源码跳转" { Layers }
+  state Overview "应用总览" { Overview }
+  state PagesOnly "总览 · 仅看内容" { PagesOnly }
+  state Filter "筛选页面" { Overview Filter }
+  state Config "编辑并保存工程配置" { Overview Config }
+  state ConfigInvalid "配置草稿无效" { Overview ConfigInvalid }
+  state Compare "状态对照" { Overview Compare }
+  state Preview "预览宿主" { Preview }
+  state Content "预览内容" { Content }
+  state SafeArea "设备外观与安全区" { Preview SafeArea }
+  state Layers "图层与源码跳转" { Content Layers }
   state Loading "读取工程" { MessagePanel Loading }
-  state Error "工程配置错误" { Overview ConfigLink MessagePanel Error }
+  state Error "工程配置错误" { Overview MessagePanel Error }
 }

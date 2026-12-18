@@ -16,6 +16,7 @@ interface ProjectAction {
 
 interface ProjectHost {
   applicationOverview?: boolean;
+  openProject?: () => void;
   configure: (project: { files: ProjectFiles; config: string; apply: (files: ProjectFiles, config: string) => void }) => ProjectAction;
   source: (board: Artboard, state: string, layer?: string) => ProjectAction & { disabled?: boolean };
 }
@@ -189,7 +190,10 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
       });
     }
     nav.scrollTop = navigationScroll;
-    action(rail, "打开工程…", () => configure.run(true));
+    action(rail, "打开工程…", () => {
+      if (host.openProject) host.openProject();
+      else configure.run(true);
+    });
   }
 
   function mountHostSwitch(parent: HTMLElement, active: boolean, select: (value: boolean) => void) {

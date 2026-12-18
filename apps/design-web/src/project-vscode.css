@@ -3,7 +3,7 @@ html, body { height: 100%; margin: 0; padding: 0; }
 .project-config-host .project-config { color: var(--project-ink); background: var(--project-paper); }
 .project-config-host .project-config > footer > button:first-child { margin-right: 0; color: inherit; }
 .project-message button[hidden] { display: none; }
-body:has(.project-message:not([hidden])) .project-dock > button { visibility: hidden; }
+body:has(.project-message:not([hidden])) .application-config { visibility: hidden; }
 .project-message {
   position: absolute;
   z-index: 4;
@@ -27,15 +27,11 @@ body:has(.project-message:not([hidden])) .project-dock > button { visibility: hi
   font: inherit;
   cursor: pointer;
 }
-@media (max-width: 1020px) {
-  .project-header { grid-template-columns: minmax(0, 1fr) auto; gap: 6px; padding: 8px 12px; }
-  .project-header > div { flex-wrap: wrap; }
-  .project-preview-header > div:last-child { grid-column: 1 / -1; justify-self: start; }
-  .project-dock { inset-inline: 12px; gap: 4px; }
-  .project-dock button { padding: 6px; }
-}
-
 @media (max-width: 560px) {
-  .project-title { grid-column: 1 / -1; }
-  .project-header:not(.project-preview-header) > div { justify-self: start; }
+  .design-application { grid-template-columns: 116px minmax(0, 1fr); }
+  .application-bar { grid-template-columns: 116px minmax(0, 1fr) auto; }
+  .application-bar .project-mark { display: none; }
+  .application-rail { padding-inline: 6px; }
+  .application-nav h3 ~ button { padding-left: 14px; }
+  .application-workspace { padding-inline: 10px; }
 }

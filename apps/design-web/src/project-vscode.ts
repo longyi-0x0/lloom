@@ -34,6 +34,8 @@ window.addEventListener("message", ({ data }) => {
   try {
     if (project) project.refresh(files, data.config);
     else project = mountProject(root, files, data.config, {
+      applicationOverview: true,
+      openProject: () => vscode.postMessage({ type: "openProject" }),
       configure: () => ({ label: "编辑工程配置", run: openConfig }),
       source: board => ({
         label: "打开源码",
@@ -64,7 +66,7 @@ function openConfig() {
     }),
     onClose: () => {
       configOpen = false;
-      const trigger = messagePanel.hidden ? root.querySelector<HTMLElement>(".project-dock > button") : editButton;
+      const trigger = messagePanel.hidden ? root.querySelector<HTMLElement>(".application-config") : editButton;
       trigger?.focus();
     },
   });

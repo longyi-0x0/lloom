@@ -3,13 +3,16 @@ const repository = new URL("../../", document.baseURI);
 export const designDocuments = {
   variants: new URL("examples/canvas-variants.lloom", repository),
   panel: new URL("packages/ui/docs/panel.lloom", repository),
+  vscode: new URL("apps/design-web/docs/vscode.lloom", repository),
   application: new URL("apps/design-web/docs/application.lloom", repository),
   design: new URL("apps/design-web/docs/lloom.lloom", repository),
   gallery: new URL("apps/gallery-web/docs/gallery.lloom", repository),
 };
 
+const editorDesign = new URL("packages/ui/docs/editor.lloom", repository);
 const dependencies = new Map([
-  [designDocuments.design.href, [new URL("packages/ui/docs/editor.lloom", repository)]],
+  [designDocuments.vscode.href, [editorDesign, designDocuments.application]],
+  [designDocuments.design.href, [editorDesign]],
   [designDocuments.gallery.href, [new URL("packages/ui/docs/gallery.lloom", repository), designDocuments.panel]],
 ]);
 

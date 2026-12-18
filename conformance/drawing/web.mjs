@@ -192,7 +192,7 @@ async function verifyVSCodeWebview(page) {
   const bundle = await build({ entryPoints: ["apps/design-web/src/project-vscode.ts"], outdir: "out",
     bundle: true, format: "iife", write: false });
   await page.goto("about:blank");
-  await page.setContent('<main></main><div class="project-message"><span id="project-status"></span><button id="open-config"></button></div><div class="project-config-host"></div>');
+  await page.setContent('<main></main><div class="project-message"><span id="project-status"></span><button id="open-config"></button></div><div class="design-project project-config-host"></div>');
   await page.evaluate(() => {
     window.vscodeMessages = [];
     window.acquireVsCodeApi = () => ({ postMessage: message => window.vscodeMessages.push(message) });
@@ -201,13 +201,32 @@ async function verifyVSCodeWebview(page) {
   await page.addScriptTag({ content: bundle.outputFiles.find(f => f.path.endsWith(".js")).text });
   const [config, source] = await Promise.all(["lloom.design.json", "trails.lloom"].map(file =>
     readFile("examples/design-project/" + file, "utf8")));
-  await page.evaluate(({ config, source }) => window.postMessage({
-    type: "project", config, sources: [["trails.lloom", source]], overlays: [],
-  }), { config, source });
+  await page.evaluate(({ config, source }) => {
+    window.testProjectSources = [["trails.lloom", source]];
+    window.postMessage({ type: "project", config, sources: window.testProjectSources, overlays: [] });
+  }, { config, source });
+  const matrix = page.getByRole("table", { name: "页面与设备" });
+  await matrix.waitFor();
+  assert.equal(await matrix.locator(".application-board").count(), 9);
+  await page.getByRole("button", { name: "打开工程…", exact: true }).click();
+  await page.getByRole("button", { name: "编辑工程配置", exact: true }).click();
+  const input = page.getByRole("textbox", { name: "工程配置 JSON" });
+  const revisedConfig = JSON.stringify({ ...JSON.parse(config), name: "山野行迹测试" });
+  await input.fill(revisedConfig);
+  await page.getByRole("button", { name: "保存并应用", exact: true }).click();
+  await page.waitForFunction(() => window.vscodeMessages.some(message => message.type === "saveConfig"));
+  const save = await page.evaluate(() => window.vscodeMessages.find(message => message.type === "saveConfig"));
+  assert.deepEqual(save, { type: "saveConfig", original: config, draft: revisedConfig });
+  await page.evaluate(config => {
+    window.postMessage({ type: "configSaved" });
+    window.postMessage({ type: "project", config, sources: window.testProjectSources, overlays: [] });
+  }, revisedConfig);
+  await page.getByRole("dialog").waitFor({ state: "hidden" });
   await page.getByRole("button", { name: /预览 发现路线 · 桌面/ }).click();
   await page.locator(".project-device-frame[data-renderer=canvas]").waitFor();
   await page.getByRole("button", { name: "图层", exact: true }).click();
   await page.getByRole("button", { name: "打开源码", exact: true }).click();
   const messages = await page.evaluate(() => window.vscodeMessages);
+  assert.ok(messages.some(message => message.type === "openProject"));
   assert.ok(messages.some(message => message.type === "openSource" && message.path === "trails.lloom"));
 }
