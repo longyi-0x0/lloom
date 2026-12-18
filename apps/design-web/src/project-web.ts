@@ -26,9 +26,11 @@ export async function startProject(root: HTMLElement, fileControls: HTMLElement)
   let activeConfig = config;
   fileControls.hidden = true;
   const project = mountProject(root, files, config, {
+    applicationOverview: true,
     configure: ({ files, config, apply }) => ({
-      label: "读取配置",
-      run: () => editProjectConfig(project.view, files, config, {
+      label: "编辑工程配置",
+      run: openDirectory => editProjectConfig(project.view, files, config, {
+        openDirectory,
         label: "应用到画布",
         validMessage: "配置有效，应用后仅更新当前画布。",
         download: draft => download(draft, configName, "application/json"),
@@ -37,7 +39,7 @@ export async function startProject(root: HTMLElement, fileControls: HTMLElement)
           activeConfig = draft;
           apply(files, draft);
         },
-        onClose: () => project.view.querySelector<HTMLElement>(".project-dock > button")?.focus(),
+        onClose: () => project.view.querySelector<HTMLElement>(openDirectory ? ".application-rail > button" : ".application-config")?.focus(),
       }),
     }),
     source: (board, state, layer) => ({

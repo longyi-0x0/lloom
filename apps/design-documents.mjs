@@ -3,6 +3,7 @@ const repository = new URL("../../", document.baseURI);
 export const designDocuments = {
   variants: new URL("examples/canvas-variants.lloom", repository),
   panel: new URL("packages/ui/docs/panel.lloom", repository),
+  application: new URL("apps/design-web/docs/application.lloom", repository),
   design: new URL("apps/design-web/docs/lloom.lloom", repository),
   gallery: new URL("apps/gallery-web/docs/gallery.lloom", repository),
 };

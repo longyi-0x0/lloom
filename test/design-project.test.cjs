@@ -34,3 +34,27 @@ region Manual (20, 10) { layer Main {} }`;
   assert.match(result.after, /region PhonePage \{/);
   assert.equal(readDocument(result.after, "PhonePage", options).layers[0].elements[0].coords[0], 2);
 });
+
+test("uses device content dimensions in local coordinates and validates the host bounds", () => {
+  const host = {
+    width: 1180, height: 682, background: "./devices/codex.svg",
+    viewport: { x: 300, y: 56, width: 666, height: 626 },
+  };
+  const parse = Side => readDesignProject(JSON.stringify({ name: "Codex", devices: { Side } }));
+  const { devices } = parse(host);
+  const source = `@page("Files")
+@device("Side")
+region Files { layer Main { rect background (0, 0, 100%, 100%) } }`;
+  const options = { resolveRegionSize: projectSizeResolver(devices) };
+  const page = readDocument(source, "Files", options);
+  assert.deepEqual([page.width, page.height], [666, 626]);
+  assert.deepEqual(page.layers[0].elements[0].coords, [0, 0, 666, 626]);
+  assert.match(writeDocument(page), /region Files \{/);
+  const explicit = readDocument(source.replace("region Files", "region Files (800, 600)"), "Files", options);
+  assert.deepEqual([explicit.width, explicit.height], [800, 600]);
+  assert.throws(() => parse({ ...host, viewport: { ...host.viewport, y: 57 } }), /viewport 超出设备外框/);
+  assert.throws(() => parse({ ...host, viewport: { ...host.viewport, x: -1 } }), /viewport.x/);
+  assert.throws(() => parse({ ...host, viewport: { ...host.viewport, width: 0 } }), /viewport.width/);
+  assert.throws(() => parse({ ...host, viewport: null }), /viewport 需要对象/);
+  assert.throws(() => parse({ ...host, background: "https://example.com/codex.svg" }), /background 需要相对 SVG 路径/);
+});

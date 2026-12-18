@@ -1,0 +1,213 @@
+token Ink = {
+  Main: #192431
+  Muted: #59697b
+  Line: #dce2e9
+  Paper: #ffffff
+  Desk: #f3f5f8
+  Accent: #265cdb
+  Tint: #e8efff
+}
+
+@entry
+@page("应用总览")
+region Application (1440, 900) {
+  layer Base {
+    rect desk (0, 0, 100%, 100%) { fill: Ink.Desk }
+    rect rail (0, 0, 216, 100%) { fill: Ink.Paper }
+    rect top (0, 0, 100%, 64) { fill: Ink.Paper }
+    path lines "M0 64 H1440 M216 64 V900" { stroke: Ink.Line fill: none }
+    rect brand (22, 16, 32, 32) { fill: Ink.Accent radius: 9 }
+    path mark "M28 29 l10 -6 10 6 -10 6z M28 34 l10 6 10 -6" { fill: none stroke: Ink.Paper strokeWidth: 2 }
+    text name (65, 38) "lloom Design" { size: 17 weight: 700 color: Ink.Main }
+    text project (242, 38) "Codex 插件" { size: 16 weight: 600 color: Ink.Main }
+    text config (1310, 37) "编辑工程配置" { size: 14 color: Ink.Accent }
+    text pages (24, 178) "页面" { size: 13 color: Ink.Muted }
+    text folder (24, 216) "⌄   文件视图" { size: 15 weight: 600 color: Ink.Main }
+    text gallery (50, 256) "组件画廊" { size: 14 color: Ink.Main }
+    text design (50, 294) "项目画布" { size: 14 color: Ink.Main }
+    path rule "M22 327 H194" { stroke: Ink.Line }
+    text devices (24, 366) "设备" { size: 13 color: Ink.Muted }
+    text wide (46, 448) "独立窗口" { size: 14 color: Ink.Main }
+    rect window (24, 437, 14, 11) { radius: 2 fill: none stroke: Ink.Muted }
+    text open (24, 868) "打开工程…" { size: 14 color: Ink.Accent }
+  }
+  layer Matrix {
+    rect selected (12, 88, 192, 42) { fill: Ink.Tint radius: 8 }
+    path grid "M24 102 h6 v6 h-6z M33 102 h6 v6 h-6z M24 111 h6 v6 h-6z M33 111 h6 v6 h-6z" { fill: Ink.Accent }
+    text all (50, 115) "应用总览" { size: 15 weight: 600 color: Ink.Accent }
+    text device (24, 408) "◫   对话侧窗" { size: 14 color: Ink.Main }
+    text title (248, 119) "应用总览" { size: 26 weight: 700 color: Ink.Main }
+    text stats (378, 118) "2 个页面    /    2 种设备    /    4 张画板" { size: 14 color: Ink.Muted }
+    text first (402, 172) "对话侧窗" { size: 16 weight: 600 color: Ink.Main }
+    text firstSize (490, 172) "666 × 626" { size: 14 color: Ink.Muted }
+    text second (922, 172) "独立窗口" { size: 16 weight: 600 color: Ink.Main }
+    text secondSize (1010, 172) "966 × 626" { size: 14 color: Ink.Muted }
+    text group (248, 172) "文件视图" { size: 14 color: Ink.Muted }
+    text gallery (248, 218) "组件画廊" { size: 17 weight: 600 color: Ink.Main }
+    text galleryStates (248, 248) "3 个状态   ›" { size: 14 color: Ink.Accent }
+    text project (248, 562) "项目画布" { size: 17 weight: 600 color: Ink.Main }
+    text projectStates (248, 592) "2 个状态   ›" { size: 14 color: Ink.Accent }
+    path row "M248 505 H1408" { stroke: Ink.Line }
+  }
+  layer Frames {
+    Toggle mode (1198, 89, 210, 40) { state: "Host" }
+    scale Host a (402, 194, 483.8, 279.62) { state: "Gallery" }
+    scale Host b (922, 194, 483.8, 279.62) { state: "WideGallery" }
+    scale Host c (402, 538, 483.8, 279.62) { state: "Project" }
+    scale Host d (922, 538, 483.8, 279.62) { state: "WideProject" }
+  }
+  layer Pages {
+    Toggle mode (1198, 89, 210, 40) { state: "Content" }
+    scale Gallery a (402, 194, 299.7, 281.7)
+    scale WideGallery b (922, 194, 434.7, 281.7)
+    scale Project c (402, 538, 299.7, 281.7)
+    scale WideProject d (922, 538, 434.7, 281.7)
+  }
+  layer Focus {
+    text all (24, 115) "▦   应用总览" { size: 15 color: Ink.Main }
+    rect selected (12, 381, 192, 42) { fill: Ink.Tint radius: 8 }
+    text device (24, 408) "◫   对话侧窗" { size: 14 weight: 600 color: Ink.Accent }
+    text title (248, 119) "对话侧窗" { size: 26 weight: 700 color: Ink.Main }
+    text page (393, 118) "文件视图  /  组件画廊   ⌄" { size: 15 color: Ink.Muted }
+    text controls (856, 155) "安全区      对照      图层      切到独立窗口" { size: 14 color: Ink.Main }
+    text state (683, 842) "‹      默认      ·      状态对照      ·      预览      ›" { size: 15 color: Ink.Main }
+  }
+  layer Context {
+    Toggle mode (1198, 89, 210, 40) { state: "Host" }
+    scale Host preview (297, 198, 1062, 613.8) { state: "Guide" }
+    text info (297, 178) "宿主   1180 × 682" { size: 14 color: Ink.Muted }
+    text origin (567, 178) "内容区   666 × 626     ·     X 300    Y 56" { size: 14 weight: 600 color: Ink.Accent }
+  }
+  layer Isolated {
+    Toggle mode (1198, 89, 210, 40) { state: "Content" }
+    text size (495, 178) "组件画廊    /    666 × 626    ·    原点 (0, 0)" { size: 14 color: Ink.Muted }
+    Gallery content (495, 192, 666, 626)
+  }
+  state Overview "应用总览" { Base Matrix Frames }
+  state PagesOnly "应用总览 · 仅看内容" { Base Matrix Pages }
+  state Device "对话侧窗 · 查看宿主" { Base Focus Context }
+  state Content "对话侧窗 · 仅看内容" { Base Focus Isolated }
+}
+
+region Toggle (210, 40) {
+  layer Base { rect bg (0, 0, 210, 40) { fill: #e2e7ef radius: 10 } }
+  layer Left { rect selected (3, 3, 102, 34) { fill: Ink.Paper radius: 8 } }
+  layer Right { rect selected (105, 3, 102, 34) { fill: Ink.Paper radius: 8 } }
+  layer Labels {
+    text host (54, 25) "显示宿主" { align: center size: 14 color: Ink.Main }
+    text content (156, 25) "仅看内容" { align: center size: 14 color: Ink.Main }
+  }
+  state Host { Base Left Labels }
+  state Content { Base Right Labels }
+}
+
+region Host (1180, 682) {
+  layer Shell {
+    rect bg (0, 0, 1180, 682) { fill: Ink.Paper }
+    rect list (966, 0, 214, 682) { fill: #f8f8fa }
+    text files (984, 34) "文件" { size: 15 weight: 600 }
+    text dir (984, 92) "⌄  docs" { size: 14 color: Ink.Muted }
+    text source (854, 34) "查看源码" { size: 14 color: #533bb8 }
+    text close (934, 34) "×" { size: 18 }
+  }
+  layer Chat {
+    text thread (24, 34) "发布面板设计" { size: 15 weight: 600 }
+    rect bubble (34, 84, 240, 40) { fill: #f8f8fa radius: 14 }
+    text request (51, 109) "看看不同设备上的发布页面" { size: 14 }
+    text reply (24, 156) "右侧可以对照桌面和手机尺寸。" { size: 15 }
+    rect composer (18, 616, 264, 48) { radius: 17 fill: none stroke: Ink.Line }
+    text input (34, 646) "继续对话…" { size: 14 color: Ink.Muted }
+    path divider "M300 0 V682" { stroke: Ink.Line }
+  }
+  layer GalleryFile { rect active (974, 104, 198, 34) { fill: #ede8fd radius: 7 } }
+  layer ProjectFile { rect active (974, 180, 198, 34) { fill: #ede8fd radius: 7 } }
+  layer Labels {
+    text components (1002, 126) "components.lloom" { size: 14 }
+    text release (1002, 161) "release.lloom" { size: 14 }
+    text project (984, 202) "lloom.design.json" { size: 14 }
+    path lines "M0 55 H1180 M966 0 V682" { stroke: Ink.Line fill: none }
+    rect border (0, 0, 1180, 682) { stroke: Ink.Line strokeWidth: 2 fill: none }
+  }
+  layer Gallery {
+    text title (328, 34) "components.lloom" { size: 16 weight: 600 }
+    Gallery page (300, 56, 666, 626)
+  }
+  layer WideGallery {
+    text title (28, 34) "components.lloom" { size: 16 weight: 600 }
+    Gallery page (0, 56, 966, 626)
+  }
+  layer Project {
+    text title (328, 34) "lloom.design.json" { size: 16 weight: 600 }
+    Project page (300, 56, 666, 626)
+  }
+  layer WideProject {
+    text title (28, 34) "lloom.design.json" { size: 16 weight: 600 }
+    Project page (0, 56, 966, 626)
+  }
+  layer Guide { rect edge (300, 56, 666, 626) { fill: none stroke: Ink.Accent strokeWidth: 3 } }
+  state Gallery { Shell Chat GalleryFile Gallery Labels }
+  state WideGallery { Shell GalleryFile WideGallery Labels }
+  state Project { Shell Chat ProjectFile Project Labels }
+  state WideProject { Shell ProjectFile WideProject Labels }
+  state Guide { Shell Chat GalleryFile Gallery Labels Guide }
+  layer ChatTitle { text title (328, 34) "预览" { size: 16 weight: 600 } }
+  layer WindowTitle { text title (28, 34) "预览" { size: 16 weight: 600 } }
+  state ChatBackground { Shell Chat Labels ChatTitle }
+  state WindowBackground { Shell Labels WindowTitle }
+}
+
+region Gallery (666, 626) {
+  layer Content {
+    rect surface (0, 0, 100%, 100%) { fill: Ink.Paper }
+    text heading (28, 40) "全部 Region" { size: 18 weight: 600 color: Ink.Main }
+    rect search (end(144), 17, 174, 34) { fill: Ink.Desk radius: 9 }
+    text label (end(302), 39) "筛选 Region 或状态" { size: 14 color: Ink.Muted }
+    rect zoom (end(28), 17, 104, 34) { fill: none stroke: Ink.Line radius: 9 }
+    text level (end(80), 39) "−    100%    +" { size: 14 color: Ink.Main align: center }
+    text group (28, 90) "发布流程" { size: 15 weight: 600 color: Ink.Main }
+    rect tile (28, 107, 240, 190) { fill: #f8f8fa stroke: Ink.Line radius: 12 }
+    Panel panel (46, 122, 204, 115)
+    text name (44, 262) "发布面板" { size: 15 weight: 600 color: Ink.Main }
+    text states (44, 282) "默认 · 提交中" { size: 13 color: Ink.Muted }
+    rect second (284, 107, 224, 190) { fill: #f8f8fa stroke: Ink.Line radius: 12 }
+    rect button (328, 156, 136, 40) { fill: #533bb8 radius: 9 }
+    text publish (396, 182) "发布" { size: 16 align: center color: Ink.Paper }
+    text buttonName (300, 262) "主按钮" { size: 15 weight: 600 color: Ink.Main }
+    text size (300, 282) "136 × 40" { size: 13 color: Ink.Muted }
+  }
+}
+
+region Panel (204, 115) {
+  layer Body {
+    rect bg (0, 0, 100%, 100%) { fill: #efebff radius: 7 }
+    rect card (14, 12, toEnd(14), toEnd(12)) { fill: Ink.Paper radius: 6 }
+    text title (25, 33) "发布面板" { size: 10 weight: 700 }
+    text name (25, 55) "目标环境" { size: 8 }
+    text env (end(24), 55) "生产环境" { size: 8 align: end }
+    text ready (25, 70) "●   构建已通过" { size: 8 color: #14765e }
+    rect button (end(25), end(22), 50, 16) { fill: #533bb8 radius: 4 }
+    text label (end(50), end(11)) "发布" { size: 8 color: Ink.Paper align: center }
+  }
+}
+
+region Project (666, 626) {
+  layer Body {
+    rect bg (0, 0, 100%, 100%) { fill: Ink.Desk }
+    rect header (0, 0, 100%, 62) { fill: Ink.Paper }
+    text title (26, 38) "发布工具" { size: 18 weight: 700 }
+    text devices (end(25), 38) "全部设备      桌面      手机" { size: 15 color: Ink.Accent align: end }
+    text page (32, 126) "发布确认" { size: 18 weight: 600 }
+    text desktop (32, 172) "桌面" { size: 14 color: Ink.Muted }
+    scale Panel desktopView (32, 188, 408, 230)
+    text phone (470, 172) "手机" { size: 14 color: Ink.Muted }
+    Panel phoneView (470, 188, 156, 310)
+  }
+}
+
+region WideGallery (966, 626) {
+  layer Page { Gallery content (0, 0, 100%, 100%) }
+}
+
+region WideProject (966, 626) {
+  layer Page { Project content (0, 0, 100%, 100%) }
+}

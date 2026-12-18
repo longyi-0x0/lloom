@@ -6,6 +6,8 @@ export const configName = "lloom.design.json";
 const base = "https://design.invalid/";
 const assetId = (path: string) => new URL(path.split("/").map(encodeURIComponent).join("/"), base).href;
 export const assetPath = (id: string) => decodeURIComponent(new URL(id).pathname.slice(1));
+export const projectSvg = (files: ProjectFiles, path: string) =>
+  files.overlays.get(assetPath(new URL(path.replaceAll("%", "%25"), base).href));
 
 export interface ProjectFiles {
   sources: Map<string, string>;
@@ -32,6 +34,10 @@ export function indexProject(files: ProjectFiles, source: string): ProjectIndex 
   const config = readDesignProject(source);
   const resolveRegionSize = projectSizeResolver(config.devices);
   const diagnostics = new Set<string>();
+  for (const [name, device] of Object.entries(config.devices)) {
+    if (device.background && !projectSvg(files, device.background))
+      diagnostics.add(`「${name}」的背景 SVG 无法读取：${device.background}`);
+  }
   const boards = new Map<string, Artboard>();
   const sizes = new Map<string, DocumentOptions>();
   const resolveImport: NonNullable<DocumentOptions["resolveImport"]> = (path, importer) => {
@@ -62,8 +68,9 @@ export function indexProject(files: ProjectFiles, source: string): ProjectIndex 
           diagnostics.add(`${at} · ${document.id} 引用未声明的设备「${device}」。`);
           continue;
         }
-        if (preset && !document.inheritedSize)
-          diagnostics.add(`${at} · ${document.id} 使用显式尺寸 ${document.width} × ${document.height}，设备「${device}」为 ${preset.width} × ${preset.height}。移除显式尺寸即可继承。`);
+        const content = preset?.viewport ?? preset;
+        if (content && !document.inheritedSize)
+          diagnostics.add(`${at} · ${document.id} 使用显式尺寸 ${document.width} × ${document.height}，设备「${device}」的内容区为 ${content.width} × ${content.height}。移除显式尺寸即可继承。`);
         const key = JSON.stringify([page, device]);
         const previous = boards.get(key);
         if (previous) {

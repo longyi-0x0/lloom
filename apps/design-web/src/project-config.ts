@@ -6,6 +6,7 @@ interface ConfigOptions {
   validMessage: string;
   apply: (files: ProjectFiles, draft: string) => void | Promise<void>;
   download?: (draft: string) => void;
+  openDirectory?: boolean;
   onClose?: () => void;
 }
 
@@ -61,7 +62,10 @@ export function editProjectConfig(root: HTMLElement, currentFiles: ProjectFiles,
       for (const [name, device] of Object.entries(draft.config.devices)) {
         const row = append(result, "div");
         append(row, "span", name);
-        append(row, "span", `${device.width} × ${device.height} · ${draft.boards.filter(board => board.device === name).length} 张`);
+        const size = device.viewport
+          ? `${device.width} × ${device.height} / 内容区 ${device.viewport.width} × ${device.viewport.height}`
+          : `${device.width} × ${device.height}`;
+        append(row, "span", `${size} · ${draft.boards.filter(board => board.device === name).length} 张`);
       }
       status.textContent = draft.diagnostics[0] ?? options.validMessage;
       status.dataset.invalid = "false";
@@ -79,13 +83,14 @@ export function editProjectConfig(root: HTMLElement, currentFiles: ProjectFiles,
     if (save) save.disabled = true;
   }
   source.oninput = () => { viewportRequest++; refresh(); };
+  let directory: HTMLInputElement | undefined;
   if (options.download) {
     const local = append(inputHeading, "input");
     local.type = "file";
     local.accept = ".json,application/json";
     local.hidden = true;
     action(inputHeading, "读取本地文件…", () => local.click());
-    const folder = append(inputHeading, "input");
+    const folder = directory = append(inputHeading, "input");
     folder.type = "file";
     folder.setAttribute("webkitdirectory", "");
     folder.multiple = true;
@@ -124,4 +129,5 @@ export function editProjectConfig(root: HTMLElement, currentFiles: ProjectFiles,
   dialog.onclose = () => { viewportRequest++; dialog.remove(); options.onClose?.(); };
   refresh();
   dialog.showModal();
+  if (options.openDirectory) directory?.click();
 }

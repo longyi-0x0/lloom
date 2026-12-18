@@ -6,6 +6,8 @@ export interface ProjectDevice {
   safeArea: { top: number; right: number; bottom: number; left: number };
   radius: number;
   overlay?: string;
+  background?: string;
+  viewport?: { x: number; y: number; width: number; height: number };
   chrome?: "phone";
 }
 

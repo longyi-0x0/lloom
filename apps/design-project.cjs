@@ -30,18 +30,37 @@ function readDesignProject(source) {
     }
     const width = number("width", Object.hasOwn(settings, "width") ? settings.width : preset.width, true);
     const height = number("height", Object.hasOwn(settings, "height") ? settings.height : preset.height, true);
+    let viewport;
+    if (Object.hasOwn(settings, "viewport")) {
+      const input = settings.viewport;
+      if (!object(input)) throw new Error(name + " 的 viewport 需要对象。");
+      viewport = {
+        x: number("viewport.x", input.x),
+        y: number("viewport.y", input.y),
+        width: number("viewport.width", input.width, true),
+        height: number("viewport.height", input.height, true),
+      };
+      if (viewport.x + viewport.width > width || viewport.y + viewport.height > height)
+        throw new Error(name + " 的 viewport 超出设备外框。");
+    }
     const radius = number("radius", Object.hasOwn(settings, "radius") ? settings.radius : preset.radius ?? 0);
     if (Object.hasOwn(settings, "safeArea") && !object(settings.safeArea))
       throw new Error(name + " 的 safeArea 需要对象。");
     const safeArea = { ...emptyInsets, ...preset.safeArea };
     for (const edge of Object.keys(safeArea))
       if (Object.hasOwn(settings.safeArea ?? {}, edge)) safeArea[edge] = number("safeArea." + edge, settings.safeArea[edge]);
-    if (safeArea.left + safeArea.right >= width || safeArea.top + safeArea.bottom >= height)
+    const content = viewport ?? { width, height };
+    if (safeArea.left + safeArea.right >= content.width || safeArea.top + safeArea.bottom >= content.height)
       throw new Error(name + " 的安全区超出画布。");
-    const overlay = settings.overlay;
-    if (Object.hasOwn(settings, "overlay") && (typeof overlay !== "string" || !/^(?![\/\\])[^:#?\\]+\.svg$/i.test(overlay)))
-      throw new Error(name + " 的 overlay 需要相对 SVG 路径。");
-    devices[name] = { width, height, radius, safeArea, ...(overlay && { overlay }), ...(preset.chrome && { chrome: preset.chrome }) };
+    const assets = {};
+    for (const field of ["overlay", "background"]) {
+      if (!Object.hasOwn(settings, field)) continue;
+      const path = settings[field];
+      if (typeof path !== "string" || !/^(?![\/\\])[^:#?\\]+\.svg$/i.test(path))
+        throw new Error(name + " 的 " + field + " 需要相对 SVG 路径。");
+      assets[field] = path;
+    }
+    devices[name] = { width, height, radius, safeArea, viewport, ...assets, ...(preset.chrome && { chrome: preset.chrome }) };
   }
   return { name: config.name.trim(), devices };
 }
@@ -58,7 +77,7 @@ function projectSizeResolver(devices) {
       throw new Error("省略尺寸需要 @page 和 @device");
     if (!devices || !Object.hasOwn(devices, device))
       throw new Error(`引用的设备「${device}」缺少有效尺寸，请检查 lloom.design.json 的 devices。`);
-    return devices[device];
+    return devices[device].viewport ?? devices[device];
   };
 }
 

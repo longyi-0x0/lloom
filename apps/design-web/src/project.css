@@ -250,3 +250,126 @@
   .project-config-body { grid-template-columns: 1fr; padding: 16px; }
   .project-config textarea { height: 184px; }
 }
+
+.project-device-background, .project-device-viewport, .project-viewport-guide {
+  position: absolute;
+  pointer-events: none;
+}
+.project-device-background { inset: 0; }
+.project-device-viewport { overflow: hidden; }
+.project-device-content { position: relative; background: white; }
+.project-viewport-guide { box-sizing: border-box; border: 2px solid var(--project-accent); }
+
+.design-application {
+  --project-ink: #192431;
+  --project-muted: #59697b;
+  --project-line: #dce2e9;
+  --project-accent: #265cdb;
+  --project-tint: #e8efff;
+  grid-template: 64px minmax(0, 1fr) / 216px minmax(0, 1fr);
+  background: #f3f5f8;
+}
+.application-bar {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 216px minmax(0, 1fr) auto;
+  align-items: center;
+  border-bottom: 1px solid var(--project-line);
+  padding-right: 24px;
+  background: white;
+}
+.application-bar > div { display: flex; align-items: center; gap: 10px; padding-inline: 22px; }
+.application-brand { font-size: 17px; white-space: nowrap; }
+.application-project-name { overflow: hidden; padding-inline: 26px 12px; font-size: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.design-project .application-config, .design-project .application-rail > button { color: var(--project-accent); }
+.application-rail {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding: 24px 12px 16px;
+  background: white;
+  border-right: 1px solid var(--project-line);
+}
+.application-nav { min-height: 0; overflow: auto; }
+.application-nav h2, .application-nav h3 { padding-inline: 12px; font-size: 13px; overflow-wrap: anywhere; }
+.application-nav h2 { margin: 34px 0 8px; font-weight: 500; color: var(--project-muted); }
+.application-nav h3 { margin: 12px 0 4px; }
+.application-nav button { width: 100%; min-height: 38px; text-align: start; overflow-wrap: anywhere; }
+.application-nav h3 ~ button { padding-left: 26px; }
+.application-nav button[aria-pressed="true"] { color: var(--project-accent); font-weight: 600; }
+.application-rail > button { justify-self: start; }
+.application-workspace, .application-detail { display: grid; min-width: 0; min-height: 0; position: relative; }
+.application-workspace { grid-template-rows: auto minmax(0, 1fr); padding: 24px 32px 0; }
+.application-workspace > header { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+.application-workspace h1 { margin: 0; font-size: 26px; }
+.application-workspace > header > span { color: var(--project-muted); }
+.application-workspace > header > .application-host-switch { margin-inline-start: auto; }
+.application-host-switch { display: flex; padding: 3px; border-radius: 10px; background: #e2e7ef; white-space: nowrap; }
+.application-host-switch button { padding: 6px 12px; }
+.design-project .application-host-switch button[aria-pressed="true"] { background: white; }
+.application-matrix { overflow: auto; }
+.application-matrix table { border-spacing: 0; width: 100%; table-layout: fixed; text-align: start; }
+.application-matrix :is(th, td) { vertical-align: top; text-align: start; }
+.application-matrix thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 12px 12px 10px;
+  background: #f3f5f8;
+  overflow-wrap: anywhere;
+}
+.application-matrix thead th:first-child { left: 0; z-index: 3; padding-left: 0; }
+.application-matrix thead span { display: inline-block; margin-left: 12px; color: var(--project-muted); font-weight: 400; }
+.application-matrix tbody th[scope="row"] {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 132px;
+  max-width: 180px;
+  padding: 22px 16px 12px 0;
+  background: #f3f5f8;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+.application-matrix .application-page-group th { color: var(--project-muted); font-weight: 500; padding: 6px 0; }
+.application-matrix tbody td { padding: 12px 12px 20px; }
+.application-matrix tr + tr:not(.application-page-group) :is(td, th[scope="row"]) { border-top: 1px solid var(--project-line); }
+.application-matrix small { display: block; margin-top: 6px; font-size: 12px; color: var(--project-muted); }
+.application-matrix .application-compare { display: block; margin-top: 4px; padding-left: 0; color: var(--project-accent); }
+.design-project .application-board {
+  display: block;
+  padding: 0;
+  border-radius: 0;
+  outline: 1px solid var(--project-line);
+}
+.design-project .application-board:is(:hover, :focus-visible) { outline: 2px solid var(--project-accent); }
+.project-device-frame.application-thumbnail { width: 100%; box-shadow: none; }
+.application-workspace .project-diagnostics { bottom: 12px; left: 32px; z-index: 4; }
+.application-detail { grid-template-rows: auto minmax(0, 1fr); }
+.application-detail .project-preview-header {
+  min-height: 64px;
+  grid-template-columns: minmax(180px, 1fr) auto;
+  padding: 8px 24px;
+  background: transparent;
+}
+.application-detail .project-preview-header h1 { display: none; }
+.application-detail .project-preview-header > div { flex-wrap: wrap; }
+.application-detail .project-preview { background-image: none; }
+.application-preview { display: grid; justify-items: start; gap: 10px; }
+.application-frame-label { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--project-muted); }
+.application-frame-label strong { color: var(--project-accent); font-weight: 600; }
+.application-detail .project-device-frame:not(.application-thumbnail) {
+  width: min(calc(var(--artboard-width) * 1px), calc(max(120px, 100cqh - 135px) * var(--artboard-ratio)), calc(100cqw - 40px));
+}
+.application-detail .project-preview[data-mode="compare"] .project-device-frame { max-width: 56cqw; }
+
+@media (max-width: 800px) {
+  .design-application { grid-template-columns: 152px minmax(0, 1fr); }
+  .application-bar { grid-template-columns: 152px minmax(0, 1fr) auto; padding-right: 6px; }
+  .application-bar > div { padding-inline: 10px; }
+  .application-brand { font-size: 14px; }
+  .application-project-name { padding-inline: 8px; }
+  .application-workspace { padding-inline: 16px; }
+  .application-detail .project-preview-header { grid-template-columns: minmax(0, 1fr); padding-inline: 8px; }
+  .application-detail .project-preview-header > div:last-child { justify-self: start; }
+}
