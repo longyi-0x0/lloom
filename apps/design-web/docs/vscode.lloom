@@ -1,4 +1,4 @@
-import { Design } from "../../../packages/ui/docs/editor.lloom"
+import { Design, ProjectConfig } from "../../../packages/ui/docs/editor.lloom"
 
 region VSCodeDesign "lloom Design" (1440, 900) {
   layer Overview {
@@ -10,7 +10,25 @@ region VSCodeDesign "lloom Design" (1440, 900) {
   layer ConfigLink {
     rect cover (22, 829, 136, 48) { fill: #eef1f5 }
     rect button (24, 832, 118, 44) { fill: #ffffff stroke: #dce1ea radius: 9 }
-    text label (83, 859) "打开工程配置" { size: 14 color: #1a2435 align: middle }
+    text label (83, 859) "编辑工程配置" { size: 14 color: #1a2435 align: middle }
+  }
+  layer Config {
+    rect shade (0, 0, 1440, 900) { fill: #101c36 opacity: 0.36 }
+    ProjectConfig dialog (300, 164, 840, 572) { state: "Ready" }
+    rect status (325, 602, 327, 26) { fill: #ffffff }
+    text saveStatus (332, 622) "配置有效，保存后更新当前画布。" { size: 13 color: #197556 }
+    rect sourceActions (532, 263, 260, 26) { fill: #ffffff }
+    rect download (319, 672, 133, 49) { fill: #ffffff }
+    rect save (984, 674, 124, 42) { fill: #315ce8 radius: 10 }
+    text saveLabel (1046, 701) "保存并应用" { size: 14 color: #ffffff align: middle weight: 650 }
+  }
+  layer ConfigInvalid {
+    rect shade (0, 0, 1440, 900) { fill: #101c36 opacity: 0.36 }
+    ProjectConfig dialog (300, 164, 840, 572) { state: "Invalid" }
+    rect sourceActions (532, 263, 260, 26) { fill: #ffffff }
+    rect download (319, 672, 133, 49) { fill: #ffffff }
+    rect save (984, 674, 124, 42) { fill: #e3e7ee radius: 10 }
+    text saveLabel (1046, 701) "保存并应用" { size: 14 color: #667388 align: middle weight: 650 }
   }
   layer Compare {
     Design project (0, 0, 1440, 900) { state: "Compare" }
@@ -29,17 +47,19 @@ region VSCodeDesign "lloom Design" (1440, 900) {
   }
   layer MessagePanel {
     rect panel (24, 76, 1392, 94) { fill: #ffffff stroke: #dce1ea radius: 10 }
-    rect button (40, 116, 116, 38) { fill: #315ce8 radius: 9 }
-    text label (98, 141) "打开工程配置" { size: 14 color: #ffffff align: middle }
   }
   layer Loading {
     text status (40, 105) "正在读取设计工程…" { size: 14 color: #1a2435 }
   }
   layer Error {
     text status (40, 105) "工程配置需要非空 name 和 devices 对象。" { size: 14 color: #1a2435 }
+    rect button (40, 116, 116, 38) { fill: #315ce8 radius: 9 }
+    text label (98, 141) "编辑工程配置" { size: 14 color: #ffffff align: middle }
   }
   state Overview "项目画布" { Overview ConfigLink }
   state Filter "筛选页面" { Filter ConfigLink }
+  state Config "编辑并保存工程配置" { Overview ConfigLink Config }
+  state ConfigInvalid "配置草稿无效" { Overview ConfigLink ConfigInvalid }
   state Compare "状态对照" { Compare }
   state Preview "预览" { Preview }
   state SafeArea "设备外观与安全区" { SafeArea }

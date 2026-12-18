@@ -1,4 +1,9 @@
 html, body { height: 100%; margin: 0; padding: 0; }
+.project-config-host { display: contents; }
+.project-config-host .project-config { color: var(--project-ink); background: var(--project-paper); }
+.project-config-host .project-config > footer > button:first-child { margin-right: 0; color: inherit; }
+.project-message button[hidden] { display: none; }
+body:has(.project-message:not([hidden])) .project-dock > button { visibility: hidden; }
 .project-message {
   position: absolute;
   z-index: 4;
