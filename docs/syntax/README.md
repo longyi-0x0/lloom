@@ -10,7 +10,7 @@
 | --- | --- |
 | 文件 | [书写约定](file.md#书写约定)、[跨文件引用](file.md#跨文件引用)、[Token 设计变量](tokens.md) |
 | Region | [画布与参数](region.md#画布与参数)、[注解](region.md#注解)、[普通图层](region.md#普通图层-layer)、[浮层](region.md#浮层-portal)、[状态](region.md#状态与绘制顺序) |
-| 响应式布局 | [适用尺寸范围](../responsive-coordinates.md#适用尺寸范围)、[位置与尺寸](../responsive-coordinates.md#单轴计算)、[行列栅格](../responsive-coordinates.md#行列栅格)、[整图缩放](../responsive-coordinates.md#整图缩放与实际尺寸) |
+| 响应式布局 | [几何值](../responsive-coordinates.md#几何值)、[适用尺寸范围](../responsive-coordinates.md#适用尺寸范围)、[行列栅格](../responsive-coordinates.md#行列栅格)、[整图缩放](../responsive-coordinates.md#整图缩放与实际尺寸) |
 | 图层与浮层内的元素 | [图元和属性](elements.md#图元和属性)、[文本框](elements.md#文本框)、[编组](elements.md#局部编组)、[Region 实例](elements.md#region-实例) |
 
 从[入门示例](#入门示例)开始编写和渲染按钮。要让菜单或提示框越过祖先容器，同时保留 Region 的设计尺寸，参见[选择器示例与渲染](rendering.md)。

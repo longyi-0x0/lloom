@@ -58,9 +58,9 @@ token Copy = {
 
 ## 在组件中使用
 
-允许在样式属性、文字内容、参数默认值、实例参数、坐标和尺寸中使用类型匹配的值。坐标与尺寸在解析后继续遵守现有数值约束。
+允许在样式属性、文字内容、参数默认值和实例参数中使用类型匹配的 Token。在坐标元组中，数值 Token 可用作固定数值类的[几何值](../responsive-coordinates.md#几何值)，也可用作 `center`、`end`、`toEnd` 的偏移，例如 `end(Space.edge)`。百分比和栅格单位使用数字字面量，例如 `50%`、`4c`、`2r`。
 
-数值 Token 也可以用作[锚点偏移、尺寸范围和栅格参数](../responsive-coordinates.md)，例如 `end(Space.edge)`、`minSize (Size.narrow, _)`、`col (12, Space.edge, 16)` 和 `row (8, Space.edge, 10)`。百分比和行列单位直接写成 `50%`、`4c`、`2r`。单独的 `center`、`end` 和 `toEnd` 在元素及浮层坐标中优先作为关键字解析，同名 Token 可用 `Space.end` 这样的限定路径引用。
+数值 Token 还可用于 Region 声明宽高、[尺寸范围](../responsive-coordinates.md#适用尺寸范围)和[栅格参数](../responsive-coordinates.md#行列栅格)，例如 `minSize (Size.narrow, _)` 和 `col (12, Space.edge, 16)`。单独的 `center`、`end` 和 `toEnd` 在元素及浮层坐标中优先作为关键字解析，同名 Token 可用 `Space.end` 这样的限定路径引用。
 
 Token 在声明文件内共享。被导入的组件在原文件中解析自己的依赖，调用方只需导入自己直接使用的名称。
 
@@ -115,9 +115,9 @@ region Actions (280, 68) {
 
 第一个按钮使用默认文字和主色。第二个按钮只覆盖自身的 `label` 和 `background`。两个实例仍共用同一份 Token 定义。`Color.Brand.Hover` 在此处只是颜色名，不会自动创建鼠标交互。
 
-## 首版语法限制
+## Token 声明的表达范围
 
-首版不引入数组、函数、条件、算术表达式或对象展开。若多个文字属性归为 `Typography.Heading`，先逐项写 `size: Typography.Heading.Size` 和 `weight: Typography.Heading.Weight`。
+Token 声明的右值支持叶子值和对象，语法限制针对 `token` 声明本身。数组、函数调用、条件表达式、算术表达式和对象展开均不可作为 Token 值。`end(Space.edge)` 等几何值写在坐标元组中。若多个文字属性归为 `Typography.Heading`，可逐项写 `size: Typography.Heading.Size` 和 `weight: Typography.Heading.Weight`。
 
 ## 建议的错误提示
 
