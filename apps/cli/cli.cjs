@@ -5,9 +5,12 @@ const { readFile } = require("node:fs/promises");
 const { parseArgs } = require("node:util");
 const { projectSizeResolver, readDesignProject } = require("../design-project.cjs");
 const { check, outline, proposePatch, readDocument, revision } = require("@lonyi/lloom-core");
-const { renderPlan } = require("@lonyi/lloom-renderer-svg");
+const { planScene } = require("@lonyi/lloom-scene");
+const { renderDrawingSvg, renderPlan } = require("@lonyi/lloom-renderer-svg");
 
-const usage = "Usage: lloom <check|outline|render|propose> <file> [--target path] [--state id] [--width n] [--height n] [--viewport visible|design] [--operations file]";
+const { compileDrawing, decodeDrawing, encodeDrawing } = require("@lonyi/lloom-drawing");
+
+const usage = "Usage: lloom <check|outline|render|check-drawing|propose> <file> [--target path] [--state id] [--width n] [--height n] [--viewport visible|design] [--format svg|drawing] [--font file] [--operations file]";
 const isDocumentFile = file => file.toLowerCase().endsWith(".lloom");
 
 async function run(args) {
@@ -21,11 +24,19 @@ async function run(args) {
       width: { type: "string" },
       height: { type: "string" },
       viewport: { type: "string" },
+      format: { type: "string" },
+      font: { type: "string" },
       operations: { type: "string" },
     },
   });
   if (values.help) return usage;
-  if (!["check", "outline", "render", "propose"].includes(command) || !file || extra.length) throw new Error(usage);
+  if (!["check", "outline", "render", "propose", "check-drawing"].includes(command) || !file || extra.length) throw new Error(usage);
+  if (command === "check-drawing") {
+    if (Object.keys(values).length) throw new Error(usage);
+    decodeDrawing(await readFile(file, "utf8"));
+    return "OK";
+  }
+  if ((values.format !== undefined || values.font !== undefined) && command !== "render") throw new Error(usage);
   if (!isDocumentFile(file)) throw new Error("设计文件后缀必须为 .lloom：" + file);
   if (command !== "render" && (values.state !== undefined || values.viewport !== undefined))
     throw new Error("--state 和 --viewport 仅用于 render");
@@ -59,7 +70,17 @@ async function run(args) {
   if (values.operations) throw new Error("--operations is only available for propose");
   const document = readDocument(source, undefined, documentOptions);
   const target = values.target;
-  if (command === "render") return renderPlan(document, { ...size, target, state: values.state, viewport: values.viewport }).markup;
+  if (command === "render") {
+    const options = { ...size, target, state: values.state, viewport: values.viewport };
+    if (values.format === "drawing" || values.format === "svg") {
+      const { scene, box } = planScene(document, options);
+      const drawing = compileDrawing(scene, box);
+      if (values.font) drawing.font = (await readFile(values.font)).toString("base64");
+      return values.format === "svg" ? renderDrawingSvg(drawing) : encodeDrawing(drawing);
+    }
+    if (values.font || (values.format && values.format !== "svg")) throw new Error(usage);
+    return renderPlan(document, options).markup;
+  }
   const rows = command === "check" ? check(document, target, size) : outline(document, { target });
   return JSON.stringify({ revision: await revision(source), rows }, null, 2);
 }

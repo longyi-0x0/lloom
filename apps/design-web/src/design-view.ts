@@ -1,3 +1,5 @@
+import { createSceneCompiler, createSceneIndex, transformPoint, viewportMatrix } from "@lonyi/lloom-scene";
+import { mountArtwork } from "./artwork.js";
 import { address, isInstance } from "@lonyi/lloom-core";
 import { stackedFrames } from "@lonyi/lloom-renderer-svg";
 import type { Document, Element, Layer, Operation, Rectangle } from "@lonyi/lloom-core";
@@ -63,9 +65,8 @@ export function mountDesignView(host: HTMLElement, initial: Document, options: D
   canvas.setAttribute("aria-label", "编辑画布");
   const pad = add(canvas, "div", "rw-design-pad");
   const artboard = add(pad, "div", "rw-design-artboard");
-  const artwork = add(artboard, "img");
-  artwork.alt = "";
-  artwork.draggable = false;
+  const artwork = mountArtwork(artboard, { onError: error => { status.textContent = error.message; } });
+  const compileScene = createSceneCompiler();
   const boundary = add(artboard, "div", "rw-design-boundary");
   const outline = add(artboard, "div", "rw-design-selection");
   const handle = add(outline, "span", "rw-design-handle");
@@ -78,7 +79,8 @@ export function mountDesignView(host: HTMLElement, initial: Document, options: D
   let model = initial;
   let layers: Layer[] = [];
   let items: Item[] = [];
-  let hitOrder: Item[] = [];
+  let itemsByPath = new Map<string, Item>();
+  let sceneIndex: ReturnType<typeof createSceneIndex> | undefined;
   let selected: Item | undefined;
   let activeLayer = options.layerId;
   let tool: Tool = "select";
@@ -135,10 +137,16 @@ export function mountDesignView(host: HTMLElement, initial: Document, options: D
     } : layer) : layers;
     try {
       // Freeze the viewBox during a drag, even if a nested popup moves.
-      const result = stackedFrames(model, [visible], { area: preview ? frame : layers[0].portal ?? [0, 0, model.width, model.height] });
-      artwork.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(result.markups[0]);
-      if (!preview) {
-        frame = result.bounds;
+      const current = model;
+      const area: Rectangle = preview ? frame : layers[0].portal ?? [0, 0, current.width, current.height];
+      const fallback = () => stackedFrames(current, [visible], { area }).markups[0];
+      if (preview) {
+        artwork.update(() => compileScene(current, { layers: visible }), area, fallback);
+      } else {
+        const scene = compileScene(current, { layers: visible });
+        artwork.update(scene, area, fallback);
+        sceneIndex = createSceneIndex(scene);
+        frame = area;
         fit();
         boundary.hidden = frame[0] === 0 && frame[1] === 0 && frame[2] === model.width && frame[3] === model.height;
         position(boundary, [0, 0, model.width, model.height]);
@@ -290,7 +298,7 @@ export function mountDesignView(host: HTMLElement, initial: Document, options: D
     items = layers.flatMap(layer => layer.elements.map((element, index) => ({
       layer, element, index, path: address(model, layer, element, index),
     })).reverse());
-    hitOrder = [...items].sort((a, b) => Number(!!b.layer.portal) - Number(!!a.layer.portal));
+    itemsByPath = new Map(items.map(item => [item.path, item]));
     buildTree();
     paint();
     select(items.find(item => item.path === path));
@@ -338,8 +346,8 @@ export function mountDesignView(host: HTMLElement, initial: Document, options: D
 
   function point(event: PointerEvent): Point {
     const rect = artboard.getBoundingClientRect();
-    return [frame[0] + (event.clientX - rect.left) * frame[2] / rect.width,
-      frame[1] + (event.clientY - rect.top) * frame[3] / rect.height];
+    return transformPoint(viewportMatrix(frame, [rect.left, rect.top, rect.width, rect.height]),
+      [event.clientX, event.clientY]);
   }
 
   const snap = (value: number) => Math.round(value * 10) / 10;
@@ -349,14 +357,14 @@ export function mountDesignView(host: HTMLElement, initial: Document, options: D
   }
 
   function hit([x, y]: Point) {
-    return hitOrder.find(item => {
-      const clip = item.layer.portal ?? [0, 0, model.width, model.height];
-      if (x < clip[0] || y < clip[1] || x > clip[0] + clip[2] || y > clip[1] + clip[3]) return false;
-      const box = canvasBox(item);
-      if (!box) return false;
-      const [left, top, w, h] = box;
-      return x >= left && x <= left + w && y >= top && y <= top + h;
+    const node = sceneIndex?.hitTest([x, y], {
+      include: entry => itemsByPath.has(entry.id),
+      localBounds: entry => {
+        const item = itemsByPath.get(entry.id);
+        return item && options.box(model, item.element);
+      },
     });
+    return node && itemsByPath.get(node.id);
   }
 
   artboard.onpointerdown = event => {
@@ -460,6 +468,6 @@ export function mountDesignView(host: HTMLElement, initial: Document, options: D
   canvas.focus({ preventScroll: true });
   return {
     selectionTarget: () => selected?.path ?? address(model, layers.find(layer => layer.id === activeLayer)),
-    destroy() { observer.disconnect(); },
+    destroy() { observer.disconnect(); artwork.destroy(); },
   };
 }

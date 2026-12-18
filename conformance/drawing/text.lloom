@@ -1,0 +1,5 @@
+region TextFixture (64, 42) {
+  layer Main {
+    text label (32, 35) "A中" { size: 18 align: center fill: #101010 }
+  }
+}

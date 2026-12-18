@@ -1,23 +1,9 @@
-import { address, part, locate, bounds, layoutRegion, resolveStateLayers } from "@lonyi/lloom-core";
-import { NAMESPACE, escapeXml, composeScene, stackedFrames, defaultLayers } from "./render.js";
+import { frameScene, selectScene } from "@lonyi/lloom-scene";
+import { address, bounds, resolveStateLayers } from "@lonyi/lloom-core";
+import { NAMESPACE, escapeXml, renderScene, stackedFrames } from "./render.js";
 
 const TILE_GAP = 24;
 const TILE_CAPTION = 36;
-
-function resolveIds(layers, ids, label) {
-  if (!Array.isArray(ids)) throw new Error(`${label}需要 id 数组。`);
-  if (ids.length === 0) throw new Error(`${label}至少需要一个图层 id。`);
-  const seen = new Set();
-  const byId = new Map(layers.map((layer) => [layer.id, layer]));
-  return ids.map((id) => {
-    if (typeof id !== "string" || !id.trim()) throw new Error(`${label}的 id 必须是非空字符串。`);
-    if (seen.has(id)) throw new Error(`图层 id 重复：${id}`);
-    seen.add(id);
-    const layer = byId.get(id);
-    if (!layer) throw new Error(`未知图层 id：${id}`);
-    return layer;
-  });
-}
 
 function tiledMarkup(region, panels, viewport, slots = panels.length, frameLayers) {
   const { bounds: box, markups } = stackedFrames(region, panels.map(panel => panel.layers), { viewport, frameLayers });
@@ -50,26 +36,10 @@ function tiledMarkup(region, panels, viewport, slots = panels.length, frameLayer
   };
 }
 
-function renderPlan(doc, args = {}, { regionId, stateId } = {}) {
-  const { target, area, labels, states, tiles, viewport } = args;
-  if (viewport !== undefined && viewport !== "design" && viewport !== "visible")
-    throw new Error("viewport 需要 visible 或 design");
-  const path = target ?? part(regionId || doc.id);
-  let { r, l, e } = locate(doc, path);
-  if (args.width !== undefined || args.height !== undefined) {
-    const resized = layoutRegion(r, args.width ?? r.width, args.height ?? r.height);
-    ({ r, l, e } = locate({ regions: [resized] }, path));
-  }
-  const region = { ...r, regions: doc.regions };
-  const current = !target && !args.layers && !states ? stateId : undefined;
-  const state = args.state ?? current;
-  if ([Boolean(l), !!args.layers, !!states, !!state].filter(Boolean).length > 1)
-    throw new Error("请选择图层、状态或实例中的一种");
-  const layers = l
-    ? [e ? { ...l, elements: [e], connectionContext: l.elements } : l]
-    : args.layers
-      ? resolveIds(r.layers, args.layers, "渲染")
-      : (resolveStateLayers(r, state) ?? defaultLayers(r));
+function renderPlan(doc, args = {}, selection = {}) {
+  const { area, labels, states, tiles, viewport } = args;
+  const selected = selectScene(doc, args, selection);
+  const { r, l, e, region, layers } = selected;
   if (args.statePage && !states) throw new Error("状态分页需要选择对照状态");
   if (tiles || states) {
     if (area || labels || e || (states && tiles)) throw new Error("平铺或状态对照不支持裁剪、实例或编号");
@@ -91,18 +61,8 @@ function renderPlan(doc, args = {}, { regionId, stateId } = {}) {
     if (!panels.length || panels.length > 16) throw new Error("每次对照 1 至 16 项");
     return tiledMarkup(region, panels, viewport);
   }
-  const elementBounds = e && bounds(e);
-  const translated = elementBounds && l.portal
-    ? [elementBounds[0] + l.portal[0], elementBounds[1] + l.portal[1], ...elementBounds.slice(2)]
-    : elementBounds;
-  const design = translated?.[2] ? translated : [0, 0, r.width, r.height];
-  // The preview frame grows around Portal declarations. Explicit crops stay fixed.
-  const scene = composeScene(region, layers, "fd", design);
-  const box = area ?? (viewport === "design" ? design : scene.bounds);
+  const { scene, box } = frameScene(selected, args);
   const [x, y, width, height] = box;
-  const source = scene.hasPortals
-    ? scene.body
-    : `<svg xmlns="${NAMESPACE}" width="${r.width}" height="${r.height}" viewBox="0 0 ${r.width} ${r.height}" preserveAspectRatio="none">${scene.body}</svg>`;
   const legend = [];
   let overlay = "";
   if (labels) {
@@ -125,8 +85,8 @@ function renderPlan(doc, args = {}, { regionId, stateId } = {}) {
           `<text x="${left + size}" y="${top + size}" font-size="${size}" fill="white" text-anchor="middle">${n}</text>`;
       });
   }
-  const markup = `<svg xmlns="${NAMESPACE}" width="${width}" height="${height}" viewBox="${box.join(" ")}">${source}${overlay}</svg>`;
-  return { markup, width, height, legend, ...(scene.hasPortals && { hasPortals: true }) };
+  const markup = renderScene(scene, box, overlay);
+  return { markup, width, height, legend, ...(scene.portals.length && { hasPortals: true }) };
 }
 
 export { renderPlan };

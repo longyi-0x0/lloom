@@ -1,3 +1,5 @@
+import { compileScene } from "@lonyi/lloom-scene";
+import { mountArtwork } from "./artwork.js";
 import type { Layer } from "@lonyi/lloom-core";
 import type { ProjectDevice } from "../../design-project.cjs";
 import { visibleLayers } from "@lonyi/lloom-editor";
@@ -35,6 +37,7 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
   let space = false;
   let resize: ResizeObserver | undefined;
   let renderRevision = 0;
+  let artwork: ReturnType<typeof mountArtwork> | undefined;
 
   const boardKey = (board: Artboard, type: string) => JSON.stringify([board.page, board.device, type]);
   const variants = (board: Artboard) => index.boards.filter(other => other.page === board.page);
@@ -98,6 +101,8 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
   function render() {
     renderRevision++;
     resize?.disconnect();
+    artwork?.destroy();
+    artwork = undefined;
     view.replaceChildren();
     if (opened) renderPreview(opened);
     else renderOverview();
@@ -376,7 +381,7 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
         mountFrame(button, board, item.id, device);
       }
     } else {
-      const image = mountFrame(frames, board, state, device);
+      const image = mountFrame(frames, board, state, device, true);
       outline = append(image, "div");
       outline.className = "project-highlight";
       outline.hidden = true;
@@ -430,14 +435,18 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
     };
   }
 
-  function mountFrame(parent: HTMLElement, board: Artboard, state: string, device?: ProjectDevice) {
+  function mountFrame(parent: HTMLElement, board: Artboard, state: string, device?: ProjectDevice, live = false) {
     const { document } = board;
     const frame = append(parent, "div");
     frame.className = "project-device-frame";
     frame.style.setProperty("--artboard-ratio", String(document.width / document.height));
     frame.style.setProperty("--artboard-width", String(document.width));
     frame.style.setProperty("--artboard-height", String(document.height));
-    reviewArtwork(frame, document, state);
+    if (live) {
+      const scene = compileScene(document, { layers: visibleLayers(document, state) });
+      artwork = mountArtwork(frame);
+      artwork.update(scene, scene.frame);
+    } else reviewArtwork(frame, document, state);
     if (device && chrome) {
       frame.style.borderRadius = `${device.radius / document.width * 100}% / ${device.radius / document.height * 100}%`;
       if (device.chrome === "phone") {

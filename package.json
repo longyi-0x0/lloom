@@ -13,13 +13,17 @@
   },
   "devDependencies": {
     "@lonyi/lloom-core": "workspace:*",
+    "@lonyi/lloom-drawing": "workspace:*",
     "@lonyi/lloom-mcp": "workspace:*",
+    "@lonyi/lloom-renderer-canvas": "workspace:*",
     "@lonyi/lloom-renderer-svg": "workspace:*",
+    "@lonyi/lloom-scene": "workspace:*",
     "@lonyi/lloom-tools": "workspace:*",
     "@lonyi/lloom-ui": "workspace:*",
     "@modelcontextprotocol/sdk": "1.32.2",
     "esbuild": "0.25.12",
     "linkedom": "0.18.15",
+    "playwright": "1.59.1",
     "typescript": "5.9.3"
   }
 }

@@ -6,3 +6,4 @@ export function stackedFrames(region: Document, selections: Layer[][], options?:
 };
 export function stackedMarkup(region: Document, layers?: Layer[], prefix?: string, options?: Pick<RenderOptions, "viewport">): string;
 export const NAMESPACE: string;
+export function renderScene(scene: import("@lonyi/lloom-scene").Scene, box?: Rectangle): string;

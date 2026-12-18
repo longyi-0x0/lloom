@@ -14,7 +14,10 @@
     "@lonyi/lloom-ui": "workspace:*",
     "@lonyi/lloom-core": "workspace:*",
     "@lonyi/lloom-renderer-svg": "workspace:*",
-    "@lonyi/lloom-editor": "workspace:*"
+    "@lonyi/lloom-editor": "workspace:*",
+    "@lonyi/lloom-drawing": "workspace:*",
+    "@lonyi/lloom-scene": "workspace:*",
+    "@lonyi/lloom-renderer-canvas": "workspace:*"
   },
   "scripts": {
     "build": "esbuild src/index.js --bundle --format=esm --target=es2024 --outdir=dist",

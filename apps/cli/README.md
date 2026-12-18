@@ -48,3 +48,14 @@ node apps/cli/cli.cjs render examples/08-schedule.lloom --height 620 > tall.svg
 ```sh
 node apps/cli/cli.cjs propose examples/02-buttons.lloom --operations edit.json
 ```
+
+## 输出绘制协议
+
+```sh
+lloom render example.lloom --format drawing > example.drawing.json
+lloom check-drawing example.drawing.json
+```
+
+`--format drawing` 支持 `--target`、`--state`、`--width`、`--height` 和 `--viewport`。`--font path/to/font.ttf` 可嵌入文字所需的字体。显式指定 `--format svg` 会用同一份绘制指令输出 SVG。省略格式时走既有 SVG 导出入口。
+
+参见 [Drawing Protocol v1](../../spec/drawing/v1/README.md)。

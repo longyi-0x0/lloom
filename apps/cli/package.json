@@ -1,6 +1,6 @@
 {
   "name": "@lonyi/lloom-cli",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "lloom command-line interface",
   "license": "MIT",
   "type": "module",
@@ -11,7 +11,9 @@
   },
   "dependencies": {
     "@lonyi/lloom-core": "workspace:*",
-    "@lonyi/lloom-renderer-svg": "workspace:*"
+    "@lonyi/lloom-renderer-svg": "workspace:*",
+    "@lonyi/lloom-drawing": "workspace:*",
+    "@lonyi/lloom-scene": "workspace:*"
   },
   "devDependencies": {
     "esbuild": "0.25.12"

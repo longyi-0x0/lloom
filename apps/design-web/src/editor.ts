@@ -1,3 +1,5 @@
+import { compileScene } from "@lonyi/lloom-scene";
+import { mountArtwork } from "./artwork.js";
 import { EditorSession, visibleLayers } from "@lonyi/lloom-editor";
 import { createSvgImage } from "@lonyi/lloom-ui/stage";
 import {
@@ -44,6 +46,7 @@ export class LloomEditor {
   private readonly content: HTMLElement;
   private readonly session: EditorSession<ViewState>;
   private board?: ReturnType<typeof mountFdLayerView>;
+  private compositeArtwork?: ReturnType<typeof mountArtwork>;
   private design?: ReturnType<typeof mountDesignView>;
   private dialog?: HTMLDialogElement;
   private destroyed = false;
@@ -84,6 +87,8 @@ export class LloomEditor {
   destroy() {
     this.destroyed = true;
     this.dialog?.close();
+    this.compositeArtwork?.destroy();
+    this.compositeArtwork = undefined;
     this.board?.destroy();
     this.zoomObserver?.disconnect();
     this.design?.destroy();
@@ -122,6 +127,8 @@ export class LloomEditor {
     if (this.destroyed) return;
     this.dialog?.close();
     this.zoomObserver?.disconnect();
+    this.compositeArtwork?.destroy();
+    this.compositeArtwork = undefined;
     this.board?.destroy();
     this.board = undefined;
     this.design?.destroy();
@@ -269,15 +276,35 @@ export class LloomEditor {
       },
     });
     try {
-      const composite = document.regions.some(region => region.layers.some(layer => layer.portal))
-        ? renderPlan(document, { state: stateId || undefined })
-        : undefined;
-      if (composite?.hasPortals) {
-        const layerView = stage.querySelector<HTMLElement>(".fd-layer-view")!;
+      const scene = compileScene(document, { layers });
+      const layerView = stage.querySelector<HTMLElement>(".fd-layer-view")!;
+      const surface = make(layerView, "div");
+      if (scene.portals.length) {
+        surface.className = "local-fd-portal-composite";
         layerView.classList.add("has-portal-composite");
-        const markup = composite.markup.replace(/<\/svg>$/, () =>
-          `<rect x="0.5" y="0.5" width="${Math.max(0, document.width - 1)}" height="${Math.max(0, document.height - 1)}" fill="none" stroke="#8090ab" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/></svg>`);
-        mountImage(layerView, markup, "local-fd-portal-composite");
+        this.compositeArtwork = mountArtwork(surface, {
+          contain: true,
+          decorate: (drawing, scale) => ({
+            ...drawing,
+            commands: [...drawing.commands, {
+              op: "drawRect",
+              rect: [0.5, 0.5, Math.max(1, document.width - 1), Math.max(1, document.height - 1)],
+              radius: 0,
+              paint: { fill: null, stroke: [128, 144, 171, 1], width: 1 / scale,
+                cap: "butt", join: "miter", dash: [4 / scale, 4 / scale] },
+            }],
+          }),
+        });
+        this.compositeArtwork.update(scene, scene.bounds, () =>
+          renderPlan(document, { state: stateId || undefined }).markup.replace(/<\/svg>$/, () =>
+            `<rect x="0.5" y="0.5" width="${Math.max(0, document.width - 1)}" height="${Math.max(0, document.height - 1)}" fill="none" stroke="#8090ab" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/></svg>`));
+      } else {
+        const layerScene = stage.querySelector<HTMLElement>(".fd-layer-scene")!;
+        surface.className = "local-fd-composite-artwork";
+        layerScene.prepend(surface);
+        this.compositeArtwork = mountArtwork(surface);
+        this.compositeArtwork.update(scene, scene.frame,
+          () => stackedMarkup(document, layers, "composite", { viewport: "design" }));
       }
     } catch (error) {
       this.options.onError?.(new Error(message(error)));
@@ -716,6 +743,8 @@ export class LloomEditor {
     const document = this.session.read(region);
     const viewport = this.board?.viewport();
     this.zoomObserver?.disconnect();
+    this.compositeArtwork?.destroy();
+    this.compositeArtwork = undefined;
     this.board?.destroy();
     this.board = undefined;
     this.content.replaceChildren();

@@ -442,3 +442,21 @@
   object-fit: contain;
   scale: var(--rw-zoom, 1);
 }
+
+.local-fd-composite-artwork {
+  display: none;
+  position: absolute;
+  inset: 1px;
+  overflow: hidden;
+  border-radius: 7px;
+  pointer-events: none;
+}
+
+.fd-layer-view[data-mode="top"] .local-fd-composite-artwork {
+  display: block;
+}
+
+.fd-layer-view[data-mode="top"] .fd-layer-scene:has(.local-fd-composite-artwork[data-renderer]) .fd-layer-surface,
+.fd-layer-view[data-mode="top"] .fd-layer-scene:has(.local-fd-composite-artwork[data-renderer]) .fd-layer-reference-target img {
+  opacity: 0;
+}

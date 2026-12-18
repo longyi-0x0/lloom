@@ -6,7 +6,7 @@
 
 `apps/` 下的工作区提供独立的运行入口。Design 管理浏览器页面、本地文档读取和下载。Gallery 管理目录选择、文件读取、浏览器导航和离线导出。CLI 和 MCP 分别面向终端和 STDIO 客户端，通过 npm 分发。
 
-`packages/` 下的工作区提供可组合的能力。Core 提供 DSL 与文档模型，Renderer SVG 负责 SVG 渲染，Extension API 定义宿主契约，Tools 提供协议无关的工具定义。UI 提供 SVG 图片、3D 分层预览、旋转控制、画廊目录生成和画廊视图，通过 JavaScript、类型声明和 CSS 入口发布。
+`packages/` 下的工作区提供可组合的能力。Core 提供 DSL 与文档模型，[Scene](scene.md) 将文档编译成包含实例、图层和浮层的场景图，Drawing 将场景转换成通用绘制指令，Canvas 与 SVG 可消费这些指令，Extension API 定义宿主契约，Tools 提供协议无关的工具定义。UI 提供 SVG 图片、3D 分层预览、旋转控制、画廊目录生成和画廊视图，通过 JavaScript、类型声明和 CSS 入口发布。
 
 UI 包附带[编辑器设计稿](../packages/ui/docs/editor.lloom)、[画廊设计稿](../packages/ui/docs/gallery.lloom)和[面板示例](../packages/ui/docs/panel.lloom)。Design Web 与 Gallery Web 分别维护自己的页面布局，Gallery Web 也提供离线入口。VS Code 扩展使用自己的紧凑布局和主题变量。
 
@@ -47,10 +47,16 @@ graph TD
   MCP --> SDK["MCP SDK"]
   MCP --> Resvg["@resvg/resvg-js"]
   SVG --> Core
+  Design --> Canvas["packages/renderer-canvas"]
+  Canvas --> Drawing["packages/drawing"]
+  SVG --> Drawing
+  Drawing --> Scene["packages/scene"]
+  SVG --> Scene
+  Scene --> Core
   Core -. 类型 .-> API["packages/extension-api"]
 ```
 
-第三方渲染器和适配器可通过 [Core](../packages/core/README.md) 的公开模型与 [Extension API](../packages/extension-api/README.md) 接入。工具插件可以使用 [Tools](../packages/tools/README.md) 中的注册表。
+Design Web 的主画布使用 Canvas2D。静态画廊和离线页面使用 SVG。第三方后端可实现 [Drawing Protocol v1](../spec/drawing/v1/README.md)，仓库提供 [Rust 实现](../native/renderer-rust/README.md)。适配器可通过 [Core](../packages/core/README.md) 的公开模型与 [Extension API](../packages/extension-api/README.md) 接入。工具插件可以使用 [Tools](../packages/tools/README.md) 中的注册表。
 
 ## 构建、测试与发布
 
@@ -126,7 +132,8 @@ lloom/
 │   ├── architecture.md
 │   ├── design-project.md
 │   ├── language-design.md
-│   └── responsive-coordinates.md
+│   ├── responsive-coordinates.md
+│   └── scene.md
 ├── examples/
 │   ├── 04-imports/
 │   │   ├── actions.lloom
@@ -197,6 +204,14 @@ lloom/
 │   │   ├── package.json
 │   │   ├── README.md
 │   │   └── tsconfig.json
+│   ├── scene/
+│   │   ├── src/
+│   │   │   ├── index.cts
+│   │   │   ├── index.ts
+│   │   │   └── primitives.ts
+│   │   ├── package.json
+│   │   ├── README.md
+│   │   └── tsconfig.json
 │   ├── renderer-svg/
 │   │   ├── src/
 │   │   │   ├── index.cts
@@ -230,6 +245,7 @@ lloom/
 │   ├── core.test.cjs
 │   ├── design-project.test.cjs
 │   ├── gallery.test.cjs
+│   ├── scene.test.cjs
 │   └── tools-mcp.test.cjs
 ├── .gitignore
 ├── LICENSE

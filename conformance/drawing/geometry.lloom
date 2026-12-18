@@ -1,0 +1,12 @@
+region Drawing (80, 60) {
+  layer Background {
+    rect bg (0, 0, 80, 60) { fill: #ffffff }
+    rect card (8, 8, 32, 28) { fill: #e02020 radius: 4 }
+    circle disc (56, 20, 8) { fill: #0040ff opacity: 0.5 }
+    path line "M4 48 h68" { fill: none stroke: #000000 strokeWidth: 2 }
+  }
+  portal Popup (-8, 12, 16, 16) {
+    rect overlay (0, 0, 16, 16) { fill: #208040 }
+  }
+  state Open { Background Popup }
+}

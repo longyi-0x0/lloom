@@ -10,12 +10,16 @@ on:
       - 'scripts/**'
       - 'test/**'
       - 'examples/**'
+      - 'conformance/**'
+      - 'spec/**'
+      - 'native/**'
       - 'LICENSE'
       - 'package.json'
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
       - 'server.json'
       - 'tsconfig.json'
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -38,7 +42,12 @@ jobs:
           package-manager-cache: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - run: pnpm install --frozen-lockfile
-      - run: pnpm test
+      - run: pnpm run typecheck
+      - run: node --test test/*.test.cjs
+      - run: cargo test --locked --manifest-path native/renderer-rust/Cargo.toml
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - run: node conformance/drawing/run.mjs
+      - run: node conformance/drawing/package.mjs
 
   publish:
     if: github.repository == 'longyi-0x0/lloom' && github.ref == 'refs/heads/main'

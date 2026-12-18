@@ -1,0 +1,651 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Lloom Drawing Protocol v1",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "viewport",
+    "commands"
+  ],
+  "properties": {
+    "format": {
+      "const": "lloom-drawing"
+    },
+    "version": {
+      "const": 1
+    },
+    "viewport": {
+      "$ref": "#/$defs/rect"
+    },
+    "font": {
+      "type": "string",
+      "contentEncoding": "base64",
+      "minLength": 4,
+      "maxLength": 16000000,
+      "pattern": "^[A-Za-z0-9+/]+={0,2}$"
+    },
+    "commands": {
+      "type": "array",
+      "maxItems": 500000,
+      "items": {
+        "$ref": "#/$defs/command"
+      }
+    },
+    "images": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,96}$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "contentEncoding": "base64",
+        "minLength": 4,
+        "maxLength": 16000000,
+        "pattern": "^iVBORw0KGgo[A-Za-z0-9+/]*={0,2}$"
+      }
+    }
+  },
+  "$defs": {
+    "number": {
+      "type": "number",
+      "minimum": -1000000000000,
+      "maximum": 1000000000000
+    },
+    "positive": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1000000000000
+    },
+    "nonnegative": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000000000000
+    },
+    "unit": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "rect": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/number"
+        },
+        {
+          "$ref": "#/$defs/number"
+        },
+        {
+          "$ref": "#/$defs/positive"
+        },
+        {
+          "$ref": "#/$defs/positive"
+        }
+      ],
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "point": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/number"
+        },
+        {
+          "$ref": "#/$defs/number"
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "color": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            },
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            },
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            },
+            {
+              "$ref": "#/$defs/unit"
+            }
+          ],
+          "minItems": 4,
+          "maxItems": 4
+        }
+      ]
+    },
+    "paint": {
+      "type": "object",
+      "required": [
+        "fill",
+        "stroke",
+        "width",
+        "cap",
+        "join",
+        "dash"
+      ],
+      "properties": {
+        "fill": {
+          "$ref": "#/$defs/color"
+        },
+        "stroke": {
+          "$ref": "#/$defs/color"
+        },
+        "width": {
+          "$ref": "#/$defs/nonnegative"
+        },
+        "cap": {
+          "enum": [
+            "butt",
+            "round"
+          ]
+        },
+        "join": {
+          "enum": [
+            "miter",
+            "round"
+          ]
+        },
+        "dash": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/nonnegative"
+          }
+        }
+      }
+    },
+    "command": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "save"
+            },
+            "source": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "op"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "restore"
+            },
+            "source": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "op"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "endLayer"
+            },
+            "source": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "op"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "beginLayer"
+            },
+            "source": {
+              "type": "string"
+            },
+            "opacity": {
+              "$ref": "#/$defs/unit"
+            }
+          },
+          "required": [
+            "op",
+            "opacity"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "transform"
+            },
+            "source": {
+              "type": "string"
+            },
+            "matrix": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/number"
+                },
+                {
+                  "$ref": "#/$defs/number"
+                },
+                {
+                  "$ref": "#/$defs/number"
+                },
+                {
+                  "$ref": "#/$defs/number"
+                },
+                {
+                  "$ref": "#/$defs/number"
+                },
+                {
+                  "$ref": "#/$defs/number"
+                }
+              ],
+              "minItems": 6,
+              "maxItems": 6
+            }
+          },
+          "required": [
+            "op",
+            "matrix"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "clipRect"
+            },
+            "source": {
+              "type": "string"
+            },
+            "rect": {
+              "$ref": "#/$defs/rect"
+            }
+          },
+          "required": [
+            "op",
+            "rect"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "drawRect"
+            },
+            "source": {
+              "type": "string"
+            },
+            "rect": {
+              "$ref": "#/$defs/rect"
+            },
+            "radius": {
+              "$ref": "#/$defs/nonnegative"
+            },
+            "paint": {
+              "$ref": "#/$defs/paint"
+            }
+          },
+          "required": [
+            "op",
+            "rect",
+            "radius",
+            "paint"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "drawCircle"
+            },
+            "source": {
+              "type": "string"
+            },
+            "center": {
+              "$ref": "#/$defs/point"
+            },
+            "radius": {
+              "$ref": "#/$defs/positive"
+            },
+            "paint": {
+              "$ref": "#/$defs/paint"
+            }
+          },
+          "required": [
+            "op",
+            "center",
+            "radius",
+            "paint"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "drawPath"
+            },
+            "source": {
+              "type": "string"
+            },
+            "segments": {
+              "type": "array",
+              "maxItems": 100000,
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "const": "M"
+                      },
+                      {
+                        "$ref": "#/$defs/number"
+                      },
+                      {
+                        "$ref": "#/$defs/number"
+                      }
+                    ],
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "const": "L"
+                      },
+                      {
+                        "$ref": "#/$defs/number"
+                      },
+                      {
+                        "$ref": "#/$defs/number"
+                      }
+                    ],
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "const": "Q"
+                      },
+                      {
+                        "$ref": "#/$defs/number"
+                      },
+                      {
+                        "$ref": "#/$defs/number"
+                      },
+                      {
+                        "$ref": "#/$defs/number"
+                      },
+                      {
+                        "$ref": "#/$defs/number"
+                      }
+                    ],
+                    "minItems": 5,
+                    "maxItems": 5
+                  },
+                  {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "const": "C"
+                      },
+                      {
+                        "$ref": "#/$defs/number"
+                      },
+                      {
+                        "$ref": "#/$defs/number"
+                      },
+                      {
+                        "$ref": "#/$defs/number"
+                      },
+                      {
+                        "$ref": "#/$defs/number"
+                      },
+                      {
+                        "$ref": "#/$defs/number"
+                      },
+                      {
+                        "$ref": "#/$defs/number"
+                      }
+                    ],
+                    "minItems": 7,
+                    "maxItems": 7
+                  },
+                  {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "const": "Z"
+                      }
+                    ],
+                    "minItems": 1,
+                    "maxItems": 1
+                  }
+                ]
+              }
+            },
+            "paint": {
+              "$ref": "#/$defs/paint"
+            }
+          },
+          "required": [
+            "op",
+            "segments",
+            "paint"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "drawText"
+            },
+            "source": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string",
+              "maxLength": 1000000
+            },
+            "at": {
+              "$ref": "#/$defs/point"
+            },
+            "align": {
+              "enum": [
+                "start",
+                "center",
+                "end"
+              ]
+            },
+            "size": {
+              "$ref": "#/$defs/positive"
+            },
+            "weight": {
+              "$ref": "#/$defs/number"
+            },
+            "paint": {
+              "$ref": "#/$defs/paint"
+            }
+          },
+          "required": [
+            "op",
+            "text",
+            "at",
+            "align",
+            "size",
+            "weight",
+            "paint"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "clipPath"
+            },
+            "source": {
+              "type": "string"
+            },
+            "segments": {
+              "type": "array",
+              "maxItems": 100000,
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "const": "M"
+                      },
+                      {
+                        "$ref": "#/$defs/number"
+                      },
+                      {
+                        "$ref": "#/$defs/number"
+                      }
+                    ],
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "const": "L"
+                      },
+                      {
+                        "$ref": "#/$defs/number"
+                      },
+                      {
+                        "$ref": "#/$defs/number"
+                      }
+                    ],
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "const": "Q"
+                      },
+                      {
+                        "$ref": "#/$defs/number"
+                      },
+                      {
+                        "$ref": "#/$defs/number"
+                      },
+                      {
+                        "$ref": "#/$defs/number"
+                      },
+                      {
+                        "$ref": "#/$defs/number"
+                      }
+                    ],
+                    "minItems": 5,
+                    "maxItems": 5
+                  },
+                  {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "const": "C"
+                      },
+                      {
+                        "$ref": "#/$defs/number"
+                      },
+                      {
+                        "$ref": "#/$defs/number"
+                      },
+                      {
+                        "$ref": "#/$defs/number"
+                      },
+                      {
+                        "$ref": "#/$defs/number"
+                      },
+                      {
+                        "$ref": "#/$defs/number"
+                      },
+                      {
+                        "$ref": "#/$defs/number"
+                      }
+                    ],
+                    "minItems": 7,
+                    "maxItems": 7
+                  },
+                  {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "const": "Z"
+                      }
+                    ],
+                    "minItems": 1,
+                    "maxItems": 1
+                  }
+                ]
+              }
+            }
+          },
+          "required": [
+            "op",
+            "segments"
+          ]
+        },
+        {
+          "type": "object",
+          "required": [
+            "op",
+            "image",
+            "rect"
+          ],
+          "properties": {
+            "op": {
+              "const": "drawImage"
+            },
+            "rect": {
+              "$ref": "#/$defs/rect"
+            },
+            "image": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,96}$"
+            },
+            "source": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
