@@ -1,0 +1,34 @@
+/// 每个厅占四列。第一行留给标题，其余每行代表一小时。
+@gallery("布局")
+region Schedule "周末放映" (792, 520) {
+  minSize (620, 440)
+  col (12, 24, 12)
+  row (5, 20, 10)
+  layer Main {
+    rect paper (0, 0, 100%, 100%) { fill: #192321 }
+    text title (1c, 50) "周末放映" { size: 26 weight: 700 color: #f6f6ed }
+    text date (end(24), 48) "06.13   /   周六" { align: end size: 15 color: #d0dcd4 }
+    group halls (0, 2r) {
+      text first (1c, -13) "01   海港厅" { size: 14 color: #b2c4bc }
+      text second (5c, -13) "02   星河厅" { size: 14 color: #b2c4bc }
+      text third (9c, -13) "03   森林厅" { size: 14 color: #b2c4bc }
+    }
+    Film tide (1c, 2r, 4c, 2r) { title: "潮汐来信" time: "14:00 — 16:00" paper: #abe0d2 }
+    Film summer (1c, 4r, 4c, 2r) { title: "漫长的夏日" time: "16:00 — 18:00" paper: #f7d493 }
+    Film moon (5c, 2r, 4c, 1r) { title: "月球背面" time: "14:00 — 15:00" paper: #c7c7f6 }
+    Film train (5c, 3r, 4c, 3r) { title: "开往南方的列车" time: "15:00 — 18:00" paper: #f7b99d }
+    Film desert (9c, 2r, 4c, 3r) { title: "沙丘上的灯塔" time: "14:00 — 17:00" paper: #f7d493 }
+    Film wind (9c, 5r, 4c, 1r) { title: "风的切片" time: "17:00 — 18:00" paper: #abe0d2 }
+  }
+}
+
+region Film (240, 88) {
+  prop title = "潮汐来信"
+  prop time = "14:00 — 16:00"
+  prop paper = #abe0d2
+  layer Main {
+    rect card (0, 0, 100%, 100%) { fill: paper radius: 10 }
+    text name (16, 30) title { size: 18 weight: 700 color: #192321 }
+    text slot (16, end(15)) time { size: 14 color: #34433e }
+  }
+}

@@ -6,6 +6,7 @@ const { part, elementPart } = require("./paths.cjs");
 function ruleSource(rule) {
   const { kind, value, token } = rule;
   if (kind === "column") return value + "c";
+  if (kind === "row") return value + "r";
   if (kind === "percent") return value + "%";
   if (token) return kind + "(" + token + ")";
   return value === 0 ? kind : kind + "(" + value + ")";
@@ -14,8 +15,8 @@ function ruleSource(rule) {
 function editedRule(rule, n) {
   const delta = n - rule.initial;
   if (!delta) return rule;
-  // An arbitrary drag away from a grid line has no exact column equivalent.
-  if (rule.kind === "column") return;
+  // An arbitrary drag away from a grid line has no exact row or column equivalent.
+  if (rule.kind === "column" || rule.kind === "row") return;
   const value = rule.kind === "percent" ? n / rule.basis * 100
     : rule.value + (rule.kind === "center" ? delta : -delta);
   return { kind: rule.kind, value };
@@ -37,7 +38,7 @@ function refreshLayout(region, item) {
   initializeLayout(region);
 }
 
-// Independent column calculations can disagree by a few units of floating-point precision.
+// Independent grid calculations can disagree by a few units of floating-point precision.
 // Use a tolerance only for diagnostics, never to round the actual geometry.
 function exceeds(value, limit, basis = limit) {
   return value - limit > 8 * Number.EPSILON * Math.abs(basis);
@@ -55,16 +56,28 @@ function sizeWarnings(region, exact = false) {
   return warnings;
 }
 
-function frame(width, height, grid, path) {
+function axisGrid(tuple, length, key, path) {
+  if (!tuple) return;
+  const [count, margin, gap] = tuple;
+  const column = key === "col";
+  if (!Number.isSafeInteger(count) || count < 1 || margin < 0 || gap < 0)
+    throw new Error(path + " " + key + " 的" + (column ? "列数" : "行数") + "须为正整数，边距和间距须为非负数");
+  const unit = (length - 2 * margin - (count - 1) * gap) / count;
+  if (!(unit > 0)) {
+    const dimension = column ? "宽" : "高";
+    throw new Error(path + " 画布" + dimension + " " + length + "，" + (column ? "col 列宽" : "row 行高") + "须为正数");
+  }
+  return { count, margin, gap, unit };
+}
+
+function frame(width, height, path, region) {
   if (![width, height].every(n => Number.isFinite(n) && n > 0))
     throw new Error(path + " 画布尺寸须为正的有限数值");
-  if (!grid) return { width, height };
-  const [count, margin, gap] = grid;
-  if (!Number.isSafeInteger(count) || count < 1 || margin < 0 || gap < 0)
-    throw new Error(path + " grid 需要正整数列数和非负边距、间距");
-  const column = (width - 2 * margin - (count - 1) * gap) / count;
-  if (!(column > 0)) throw new Error(path + " 画布宽 " + width + "，grid 列宽须为正数");
-  return { width, height, count, margin, gap, column };
+  return {
+    width, height,
+    col: axisGrid(region?.col, width, "col", path),
+    row: axisGrid(region?.row, height, "row", path),
+  };
 }
 
 function evaluate(owner, key, box, path, initial) {
@@ -78,7 +91,6 @@ function evaluate(owner, key, box, path, initial) {
   }
   const rules = owner.coordRules;
   const result = owner[key];
-  const { count, margin, gap, column } = box;
   for (let axis = 0; axis < 2; axis++) {
     const L = axis ? box.height : box.width;
     const start = rules[axis], size = rules[axis + 2];
@@ -97,12 +109,15 @@ function evaluate(owner, key, box, path, initial) {
       let n;
       if (index === 2 && result.length === 3) fail("圆半径仅支持数值", rule);
       if (kind === "percent") n = L * (value / 100);
-      else if (kind === "column") {
-        if (axis || !count) fail("列坐标仅用于声明 grid 的横轴", rule);
-        const first = !position && start?.kind === "column" ? start.value : 1;
+      else if (kind === "column" || kind === "row") {
+        const column = kind === "column";
+        if (column && (axis !== 0 || !box.col)) fail("列坐标仅用于声明 col 的横轴", rule);
+        if (!column && (axis !== 1 || !box.row)) fail("行坐标仅用于声明 row 的纵轴", rule);
+        const { count, margin, gap, unit } = column ? box.col : box.row;
+        const first = !position && start?.kind === kind ? start.value : 1;
         if (!Number.isSafeInteger(value) || value < 1 || value > count - first + 1)
-          fail("列号或跨度越界", rule);
-        n = position ? margin + (value - 1) * (column + gap) : value * column + (value - 1) * gap;
+          fail(column ? "列号或跨度越界" : "行号或跨度越界", rule);
+        n = position ? margin + (value - 1) * (unit + gap) : value * unit + (value - 1) * gap;
       } else if (kind === "center" && position) n = (L - length) / 2 + value;
       else if (kind === "end" && position) n = L - length - value;
       else if (kind === "toEnd" && !position) n = L - result[axis] - value;
@@ -120,7 +135,7 @@ function evaluate(owner, key, box, path, initial) {
 }
 
 function layout(region, width, height, path, initial) {
-  const box = frame(width, height, region.grid, path);
+  const box = frame(width, height, path, region);
   function elements(items, parent, parentPath) {
     return items.map((item, index) => {
       const itemPath = parentPath + "." + elementPart(item, index);
@@ -134,7 +149,7 @@ function layout(region, width, height, path, initial) {
     const layerPath = path + "." + part(layer.id);
     const node = evaluate(layer, "portal", box, layerPath, initial);
     const portal = node.portal;
-    const parent = portal ? frame(portal[2], portal[3], undefined, layerPath) : box;
+    const parent = portal ? frame(portal[2], portal[3], layerPath) : box;
     const items = elements(layer.elements, parent, layerPath);
     return initial ? layer : copyMetadata(node, { ...node, elements: items });
   });

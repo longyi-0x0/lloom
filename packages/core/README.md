@@ -20,6 +20,7 @@ const proposal = await proposePatch({
 
 - `readDocument` 验证并解析 DSL，`writeDocument` 输出规范文本。
 - `layoutRegion(region, width, height)` 计算指定尺寸下的局部几何信息。`layoutInstance(definition, instance)` 根据实例宽高和 `scale` 选择局部画布。元素的 `coords` 保持数值数组，`coordRules` 记录[响应式坐标](../../docs/responsive-coordinates.md)以便重新布局和写回。
+- 从 0.10.0 起，`Region.grid` 更名为 `Region.col`，新增 `Region.row`。两者都是可选的 `[数量, 单侧边距, 间距]`。源码中的 `grid` 声明改写为 `col`，`c` 和 `r` 分别对应 `CoordinateRule.kind` 的 `"column"` 和 `"row"`。
 - `minSize` 和 `maxSize` 是可选的宽高二元组，未限制的轴在源码中写 `_`，在模型中为 `null`。`check(document, target, { width, height })` 可检查临时尺寸下的越界及嵌套实例，省略目标时使用入口 Region。
 - `readDocuments` 解析导入并返回当前文件声明的全部 Region，每个结果都包含渲染所需的文档定义。`readSourceRegions` 只解析语法，返回本地 Region（含通用 `annotations` 列表）和状态的原文偏移范围，供各 App 声明索引和源码展示使用。
 - `outline`、`query`、`inspect`、`read`、`referenceMap`、`check` 提供结构、局部源码、引用和诊断。可用 `DocumentOptions.resolveImport` 由宿主解析具名导入（详见 [Extension API](../extension-api/README.md)）。

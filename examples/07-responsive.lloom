@@ -3,7 +3,7 @@
 region Weekly "本周活动" (680, 336) {
   minSize (480, 320)
   maxSize (1200, _)
-  grid (12, 24, 16)
+  col (12, 24, 16)
   layer Main {
     rect paper (0, 0, 100%, 100%) { fill: #f2f5f1 }
     text title (1c, 48) "本周活动" { size: 24 weight: 700 color: #183932 }

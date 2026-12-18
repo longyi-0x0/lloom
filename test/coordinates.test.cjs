@@ -106,14 +106,14 @@ test("preserves token offsets and grid source across saves and adjusts anchored 
   const source = `token Space = { edge: 16 columns: 4 }
 region Bar (400, 80) {
   // columns
-  grid (Space.columns, Space.edge, 8)
+  col (Space.columns, Space.edge, 8)
   layer L {
     rect a (end(Space.edge), center, 25%, 20)
     rect b (1c, 0, 2c, toEnd(Space.edge))
   }
 }`;
   const saved = writeDocument(readDocument(source));
-  assert.match(saved, /\/\/ columns\n  grid \(Space.columns, Space.edge, 8\)/);
+  assert.match(saved, /\/\/ columns\n  col \(Space.columns, Space.edge, 8\)/);
   assert.match(saved, /end\(Space.edge\), center, 25%, 20/);
   assert.match(saved, /1c, 0, 2c, toEnd\(Space.edge\)/);
   const { after } = await proposePatch({ source, baseRevision: await revision(source), operations: [
@@ -129,7 +129,7 @@ region Bar (400, 80) {
 
 test("inserts into the local portal viewport and freezes coordinates on extraction", async () => {
   const source = `region Control (100, 40) {
-    grid (2, 8, 4)
+    col (2, 8, 4)
     layer Main { rect card (2c, 8, 1c, toEnd(8)) }
     portal Menu (0, 48, 100%, 160) {}
   }`;
@@ -147,17 +147,17 @@ test("rejects conflicting, out-of-scope and unresolved coordinates at the affect
   const parse = (tuple, grid = "") => readDocument("region A (200,80) { "+grid+" layer L { rect r ("+tuple+") } }");
   assert.throws(() => parse("end,0,toEnd,10"), /同轴/);
   assert.throws(() => parse("0,center,10,toEnd(4)"), /纵轴.*同轴/);
-  assert.throws(() => parse("1c,0,10,10"), /grid/);
-  assert.throws(() => parse("0,1c,10,10", "grid (4,8,4)"), /横轴/);
-  assert.throws(() => parse("3c,0,3c,10", "grid (4,8,4)"), /越界/);
-  assert.throws(() => parse("0,0,10,10", "grid (4,8,4) grid (1,0,0)"), /grid/);
-  assert.throws(() => parse("0,0,10,10", "grid (4,100,4)"), /列宽/);
+  assert.throws(() => parse("1c,0,10,10"), /col/);
+  assert.throws(() => parse("0,1c,10,10", "col (4,8,4)"), /横轴/);
+  assert.throws(() => parse("3c,0,3c,10", "col (4,8,4)"), /越界/);
+  assert.throws(() => parse("0,0,10,10", "col (4,8,4) col (1,0,0)"), /col/);
+  assert.throws(() => parse("0,0,10,10", "col (4,100,4)"), /列宽/);
   assert.throws(() => parse("toEnd,0,10,10"), /位置/);
   assert.throws(() => parse("0,0,center,10"), /尺寸/);
   assert.throws(() => parse("0,0,0%,10"), /正数/);
   assert.throws(() => readDocument("region A (50,50) { layer L { scale rect r (0,0,10,10) } }"), /实例/);
   assert.throws(() => readDocument("region A (50,50) { layer L { circle dot (0,0,10%) } }"), /半径/);
-  assert.throws(() => readDocument("region A (50,50) { grid (2,0,0) portal P (1c,0,2c,20) { rect r (1c,0,10,10) } }"), /grid/);
+  assert.throws(() => readDocument("region A (50,50) { col (2,0,0) portal P (1c,0,2c,20) { rect r (1c,0,10,10) } }"), /col/);
   assert.throws(() => readDocument("region A (50,50) { layer L { B small (0,0,32,40) } } region B (80,40) { layer Inner { rect r (16,0,toEnd(16),10) } }"), /A.L.small.Inner.r.*横轴.*32.*toEnd\(16\)/);
 });
 
@@ -177,7 +177,7 @@ region Card (200, 120) {
   // minimum width
   minSize (Limits.width, _)
   maxSize (_, Limits.height)
-  grid (4, 8, 4)
+  col (4, 8, 4)
   layer Main { rect surface (0,0,100%,100%) }
 }`;
   const doc = readDocument(source);
@@ -307,15 +307,18 @@ test("CLI checks the requested layout size without affecting the declared size",
 });
 
 test("checks fractional grid edges without rounding the coordinates or hiding real overflow", () => {
-  const doc = readDocument(`region Foo (481,200) {
-    grid (12,0,16)
+  const doc = readDocument(`region Foo (481,481) {
+    col (12,0,16)
+    row (12,0,16)
     layer L {
-      rect aligned (9c,0,4c,100)
-      rect outside (9c,0,149.667,100)
+      rect aligned (9c,9r,4c,4r)
+      rect wide (9c,0,149.667,100)
+      rect tall (0,9r,100,149.667)
     }
   }`);
-  assert.deepEqual(check(doc).map(r => r.target), ["Foo.L.outside"]);
-  assert.equal(inspect(doc, "Foo.L.aligned").coords[2], 4 * ((481 - 176) / 12) + 48);
+  assert.deepEqual(check(doc).map(r => r.target), ["Foo.L.wide", "Foo.L.tall"]);
+  const span = 4 * ((481 - 176) / 12) + 48;
+  assert.deepEqual(inspect(doc, "Foo.L.aligned").coords.slice(2), [span, span]);
 });
 
 test("keeps resized imports read-only and extracted Regions local in modules with imports", async () => {
@@ -333,4 +336,94 @@ test("keeps resized imports read-only and extracted Regions local in modules wit
   assert.doesNotMatch(after, /region Card/);
   assert.match(after, /region Part/);
   assert.match(check(readDocument(after, undefined, options), "P")[0].warning, /90.*minSize.*100/);
+});
+
+test("resizes schedule columns and rows independently and includes only internal gaps", () => {
+  const doc = readDocument(readFileSync(resolve(__dirname, "../examples/08-schedule.lloom"), "utf8"));
+  const train = view => view.layers[0].elements.find(e => e.id === "train").coords;
+  assert.deepEqual(train(doc), [276,216,240,284]);
+  assert.deepEqual(train(layoutRegion(doc, 912, 520)), [316,216,280,284]);
+  assert.deepEqual(train(layoutRegion(doc, 792, 620)), [276,256,240,344]);
+  const view = layoutRegion(doc, 912, 620);
+  assert.deepEqual(train(view), [316,256,280,344]);
+  assert.match(renderPlan(view).markup, /x="316" y="256" width="280" height="344"/);
+  assert.equal(renderPlan(readDocument(writeDocument(doc)), { width: 912, height: 620 }).markup, renderPlan(view).markup);
+  assert.deepEqual(check(doc, undefined, { width: 620, height: 440 }), []);
+});
+
+test("preserves row tokens, comments and unedited coordinates across edits", async () => {
+  const source = `token Tracks = { rows: 4 inset: 10 gap: 8 }
+    region Panel (400,220) {
+      // times
+      row (Tracks.rows, Tracks.inset, Tracks.gap)
+      col (4,16,8)
+      layer L {
+        rect row (2c,2r,2c,2r)
+        rect col (1c,end(Tracks.inset),1c,1r)
+      }
+    }`;
+  const doc = readDocument(source);
+  assert.deepEqual(doc.row, [4,10,8]);
+  assert.deepEqual(doc.col, [4,16,8]);
+  assert.deepEqual(doc.layers[0].elements.map(e => e.coords), [[110,62,180,96], [16,166,86,44]]);
+  assert.match(writeDocument(layoutRegion(doc, 600, 300)), /rect row \(2c, 2r, 2c, 2r\)/);
+  const { after } = await proposePatch({ source, baseRevision: await revision(source), operations: [
+    { op: "update", target: "Panel.L.row", dy: 5 },
+    { op: "update", target: "Panel.L.col", dx: 3 },
+    { op: "update", target: "Panel", set: { width: 600, height: 300 } },
+  ] });
+  assert.match(after, /\/\/ times\n  row \(Tracks.rows, Tracks.inset, Tracks.gap\)/);
+  assert.match(after, /rect row \(2c, 67, 2c, 2r\)/);
+  assert.match(after, /rect col \(19, end\(Tracks.inset\), 1c, 1r\)/);
+  assert.deepEqual(readDocument(after).layers[0].elements.map(e => e.coords), [[160,67,280,136], [19,226,136,64]]);
+});
+
+test("uses local rows for groups, portal frames and instances at their layout size", () => {
+  const doc = readDocument(`region Page {
+    row (2,0,0)
+    layer L {
+      Child live (0,1r,200,1r)
+      scale Child thumb (0,2r,200,1r)
+    }
+    portal Menu (10,2r,100,1r) { rect bg (0,0,100%,100%) }
+  }
+  region Child (200,220) {
+    row (4,10,8)
+    layer L {
+      group g (0,5) { circle dot (20,2r,4) }
+      rect bar (0,3r,50%,toEnd(10))
+      rect centerBar (0,center,10,2r)
+    }
+  }`, undefined, { resolveRegionSize: () => ({ width: 200, height: 600 }) });
+  const [live, thumb] = doc.layers[0].elements.map(item => layoutInstance(doc.regions[1], item));
+  assert.deepEqual(live.layers[0].elements[0].elements[0].coords, [20,82,4]);
+  assert.deepEqual(live.layers[0].elements[1].coords, [0,154,100,136]);
+  assert.deepEqual(live.layers[0].elements[2].coords, [0,82,10,136]);
+  assert.deepEqual(thumb.layers[0].elements[1].coords, [0,114,100,96]);
+  const portal = layoutRegion(doc, 200, 700).layers[1];
+  assert.deepEqual(portal.portal, [10,350,100,350]);
+  assert.deepEqual(portal.elements[0].coords, [0,0,100,350]);
+  assert.throws(() => renderPlan(doc, { height: 88 }), /Page.L.live.*44.*row.*行高/);
+});
+
+test("rejects legacy grid declarations, invalid rows and row references outside their scope", () => {
+  const parse = (decl, tuple = "0,0,10,10") =>
+    readDocument("region A (200,80) { " + decl + " layer L { rect r (" + tuple + ") } }");
+  const rows = "row (4,8,4)";
+  assert.throws(() => parse("grid (4,8,4)"), /grid.*col/);
+  assert.throws(() => parse(rows + " " + rows), /row.*一次/);
+  assert.throws(() => parse("layer B {} " + rows), /row.*图层/);
+  assert.throws(() => parse(rows + " prop name = 1"), /参数/);
+  for (const tuple of ["0,0,0", "1.5,0,0", "2,-1,0", "2,0,-1"])
+    assert.throws(() => parse("row (" + tuple + ")"), /row.*行数/);
+  assert.throws(() => parse("row (3,20,20)"), /行高/);
+  assert.throws(() => parse("col (4,8,4)", "0,1r,10,10"), /row/);
+  for (const tuple of ["1r,0,10,10", "0,0,1r,10"])
+    assert.throws(() => parse(rows, tuple), /行坐标.*纵轴/);
+  for (const tuple of ["0,5r,10,10", "0,0,10,5r", "0,3r,10,3r"])
+    assert.throws(() => parse(rows, tuple), /行号或跨度越界/);
+  for (const unit of ["0r", "-1r", "1.5r", "1e0r"])
+    assert.throws(() => parse(rows, "0," + unit + ",10,10"), /正整数字面量/);
+  assert.throws(() => readDocument("region A (50,50) { row (2,0,0) portal P (0,1r,50,2r) { rect a (0,1r,10,10) } }"), /row/);
+  assert.throws(() => readDocument("region A (50,50) { row (2,0,0) layer L { B b (0,1r,50,1r) } } region B (50,25) { layer L { rect a (0,1r,10,10) } }"), /row/);
 });

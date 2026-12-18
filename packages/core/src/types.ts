@@ -3,7 +3,7 @@ import type { ImportResolver } from "@lonyi/lloom-extension-api";
 export type Value = string | number | { prop: string };
 export type Rectangle = [x: number, y: number, width: number, height: number];
 export interface CoordinateRule {
-  kind: "center" | "end" | "toEnd" | "percent" | "column";
+  kind: "center" | "end" | "toEnd" | "percent" | "column" | "row";
   value: number;
   token?: string;
   initial: number;
@@ -59,7 +59,8 @@ export interface Region {
   inheritedSize?: true;
   minSize?: [width: number | null, height: number | null];
   maxSize?: [width: number | null, height: number | null];
-  grid?: [columns: number, margin: number, gap: number];
+  col?: [columns: number, margin: number, gap: number];
+  row?: [rows: number, margin: number, gap: number];
   props: Record<string, Value>;
   layers: Layer[];
   states: State[];

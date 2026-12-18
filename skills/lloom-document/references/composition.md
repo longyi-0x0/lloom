@@ -32,7 +32,7 @@ region Status (152, 32) {
 - 在图层前声明 `prop`。裸参数名可用于文本、路径、样式和向子实例传值。实例的 `state` 使用固定的子状态 id。宽、高和半径为正数。
 - 百分比按本轴的画布尺寸计算。`center` 居中，`end(16)` 保持右边距或下边距 16，尺寸 `toEnd(16)` 从起点延伸至末端向内 16。同轴使用 `toEnd` 时，起点不能是 `center` 或 `end`。
 - 在参数之后、图层之前可声明 `minSize (480, 320)` 或 `maxSize (1200, _)`，`_` 表示该轴不限。默认尺寸必须符合范围，普通实例越界时仅提示，`scale` 按缩放前尺寸检查。
-- 在参数之后、图层之前可声明 `grid (12, 24, 16)`，表示 12 列、左右边距各 24、列间距 16。用 `(5c, 24, 4c, 100)` 从第 5 列开始跨 4 列。
+- 在参数之后、图层之前可独立声明 `col (12, 24, 16)` 和 `row (8, 20, 10)`，依次指定该轴的数量、单侧边距和间距。`(5c, 2r, 4c, 3r)` 从第 5 列、第 2 行开始，跨 4 列、3 行。行列均从 1 开始，子 Region 需要自行声明栅格。
 - 图元包括 `rect (x,y,w,h)`、`circle (cx,cy,r)`、`text (x,y) "内容"`、`path "M0 0 L10 10"`，也能用 `svg """…"""` 嵌入静态片段。图元样式支持 `fill`、`color`、`stroke`、`strokeWidth`、`radius`、`size`、`weight`、`align`、`opacity`。文本的 y 坐标是基线。
 - 内置图标使用 `icon add (x,y,width,height) { name: "add" color: #243142 }`，可通过 MCP 的 `lloom.icons` 查询名称。连接器使用 `connector link { from: "card.right" to: "details.left" route: "orthogonal" end: "arrow" }`，端点引用同一层或编组内的具名元素，支持 `straight`、`orthogonal` 和 `curve` 路线。
 - 用空白分隔元素和属性。普通字符串采用 JSON 转义，三引号保留原始文本。标识符以字母或下划线开头，可包含数字和连字符。带空格的元素 id 写作 `rect @"画布 背景" (0,0,80,40)`。坐标不支持通用算式。

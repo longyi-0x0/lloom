@@ -10,7 +10,7 @@
 
 `prop label = "确认"` 声明实例可覆盖的局部参数。参数写在尺寸范围、栅格、图层和浮层之前，`state` 是保留参数名。默认值可以来自 [Token](tokens.md)。
 
-声明尺寸用于独立预览。[普通实例](elements.md#region-实例)根据调用位置给定的实际尺寸计算内部坐标。在所有参数之后、图层和状态之前，可用 `minSize (480, 320)` 和 `maxSize (1200, _)` 声明[适用尺寸范围](../responsive-coordinates.md#适用尺寸范围)。`_` 表示不限制这一轴。还可声明一套[列栅格](../responsive-coordinates.md#列栅格)，例如 `grid (12, 24, 16)`。
+声明尺寸用于独立预览。[普通实例](elements.md#region-实例)根据调用位置给定的实际尺寸计算内部坐标。在所有参数之后、图层和状态之前，可用 `minSize (480, 320)` 和 `maxSize (1200, _)` 声明[适用尺寸范围](../responsive-coordinates.md#适用尺寸范围)。`_` 表示不限制这一轴。还可独立声明[行列栅格](../responsive-coordinates.md#行列栅格)。例如 `col (12, 24, 16)` 定义 12 列，`row (8, 20, 10)` 定义 8 行。两者顺序不限，各可声明一次。
 
 ## 注解
 

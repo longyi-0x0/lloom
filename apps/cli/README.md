@@ -40,6 +40,7 @@ node apps/cli/cli.cjs render examples/05-selector.lloom --state Expanded > open.
 node apps/cli/cli.cjs render examples/06-trip.lloom --viewport design > cropped.svg
 node apps/cli/cli.cjs check examples/07-responsive.lloom --width 400
 node apps/cli/cli.cjs render examples/07-responsive.lloom --width 920 > wide.svg
+node apps/cli/cli.cjs render examples/08-schedule.lloom --height 620 > tall.svg
 ```
 
 生成补丁提案时，把 `outline` 返回的 `revision` 用作操作文件的 `baseRevision`。例如操作 `{"op":"update","target":"Demo.Actions.submit","dx":4}` 会把提交按钮向右移动 4 个坐标单位：

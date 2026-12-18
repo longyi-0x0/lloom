@@ -138,6 +138,7 @@ lloom/
 │   ├── 05-selector.lloom
 │   ├── 06-trip.lloom
 │   ├── 07-responsive.lloom
+│   ├── 08-schedule.lloom
 │   └── README.md
 ├── packages/
 │   ├── core/

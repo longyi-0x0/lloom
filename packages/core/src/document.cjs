@@ -130,9 +130,10 @@ function parseModule(source, ranges) {
     const number = value({});
     if (typeof number === "number") {
       if (take("%")) return { kind: "percent", value: number };
-      if (take("c")) {
-        if (!/^\d+$/.test(kind)) fail("列号和跨度需要正整数字面量");
-        return { kind: "column", value: number };
+      if (peek() === "c" || peek() === "r") {
+        if (!/^\d+$/.test(kind) || !Number.isSafeInteger(number) || number < 1)
+          fail("行列编号和跨度需要正整数字面量");
+        return { kind: id() === "c" ? "column" : "row", value: number };
       }
     }
     return number;
@@ -294,7 +295,7 @@ function parseModule(source, ranges) {
       const leading = beforeNextToken();
       if (take("prop")) {
         const name = id();
-        if (region.minSize || region.maxSize || region.grid || region.layers.length || region.states.length ||
+        if (region.minSize || region.maxSize || region.col || region.row || region.layers.length || region.states.length ||
             name === "state" || Object.hasOwn(props, name))
           fail("参数须在尺寸范围、栅格和图层前声明，名称唯一且不能为 state");
         expect("=");
@@ -302,18 +303,13 @@ function parseModule(source, ranges) {
         attachTrivia(props, name, leading);
         continue;
       }
-      if (peek() === "minSize" || peek() === "maxSize") {
+      if (peek() === "grid") fail("grid 已更名为 col，请使用 col (列数, 边距, 间距)");
+      if (["minSize", "maxSize", "col", "row"].includes(peek())) {
         const key = id();
         if (region[key] || region.layers.length || region.states.length)
           fail(key + " 只能在参数之后、图层和状态之前声明一次");
-        region[key] = tuple([2], sizeLimit);
+        region[key] = key === "col" || key === "row" ? tuple([3], numberOrToken) : tuple([2], sizeLimit);
         attachTrivia(region, key, leading);
-        continue;
-      }
-      if (take("grid")) {
-        if (region.grid || region.layers.length || region.states.length) fail("grid 只能在参数之后、图层和状态之前声明一次");
-        region.grid = tuple([3], numberOrToken);
-        attachTrivia(region, "grid", leading);
         continue;
       }
       const start = tokens[i]?.index;
@@ -563,7 +559,9 @@ function link(source, ranges, options) {
       }
       const warnings = sizeWarnings(region, true);
       if (warnings.length) throw new Error(region.id + " 默认" + warnings.join("，"));
-      if (region.grid) coordinates(region.grid, [0, 1, 2], module, 3);
+      for (const key of ["col", "row"]) {
+        if (region[key]) coordinates(region[key], [0, 1, 2], module, 3);
+      }
       for (const key of Object.keys(region.props)) assign(region.props, key, module);
       for (const layer of region.layers) {
         if (layer.portal) coordinates(layer.portal, Object.keys(layer.portal), module, 2, layer);
@@ -828,7 +826,7 @@ function writeRegion(region) {
   for (const k of Object.keys(region.props ?? {})) {
     lines.push(...commentLines(region.props, k, "  "), "  prop " + token(k) + " = " + field(region.props, k));
   }
-  for (const key of ["minSize", "maxSize", "grid"]) {
+  for (const key of ["minSize", "maxSize", "col", "row"]) {
     const tuple = region[key];
     if (!tuple) continue;
     const values = tuple.map((value, index) => value === null ? "_" : field(tuple, index));
