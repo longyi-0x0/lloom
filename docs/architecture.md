@@ -64,7 +64,7 @@ Design Web 的主画布使用 Canvas2D。静态画廊和离线页面使用 SVG�
 2. `pnpm run build` 按依赖顺序构建。TypeScript 包生成 ESM、CommonJS 和对应声明，UI 包另外生成 `ui.css` 和 `gallery.css`。两个浏览器应用将公开包入口打包到各自的 `dist/`，继续通过仓库根目录的静态服务器访问。
 3. `pnpm run typecheck` 构建并检查全部 TypeScript 工作区。`pnpm test` 构建并运行 `test/*.test.cjs`。开发时可从根目录运行 `pnpm --filter '@lonyi/lloom-design-web...' run build` 或 `pnpm --filter '@lonyi/lloom-gallery-web...' run build`，同时构建指定应用及其工作区依赖。
 4. 构建后运行 `pnpm --dir <工作区目录> pack` 生成 npm 归档。pnpm 会在归档中将 `workspace:*` 替换为依赖版本。CLI 将命令入口和共享的工程配置解析代码打包为 `dist/cli.cjs`，MCP 同时打包 STDIO 入口和程序化 API。
-5. 推送版本更新到 `main` 后，工作流先运行测试，再按依赖顺序发布尚未发布的公开版本。共享 UI 的公开包名为 `@lonyi/lloom-ui`。Design App 和 Gallery App 为私有工作区。[Publish to npm 工作流](https://github.com/longyi-0x0/lloom/actions/workflows/publish-npm.yml)
+5. 本地检验后推送版本更新到 `main`，工作流构建工作区，再按依赖顺序发布尚未发布的公开版本。共享 UI 的公开包名为 `@lonyi/lloom-ui`。Design App 和 Gallery App 为私有工作区。[Publish to npm 工作流](https://github.com/longyi-0x0/lloom/actions/workflows/publish-npm.yml)
 6. 有 `@lonyi` 发布权限的维护者可在构建工作区后首次发布两个 UI 包。包创建后，分别配置 npm Trusted Publishing（GitHub 所有者 `longyi-0x0`、仓库 `lloom`、工作流 `publish-npm.yml`），启用 `Allow npm publish`。
 
 ```sh
