@@ -301,9 +301,10 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
         }
       }
       const naturalWidth = [...columnWidths.values()].reduce((sum, width) => sum + width, 0);
+      const minScale = Math.min(scale, 180 / Math.max(...columnWidths.values()));
       function fitThumbnails() {
         const available = scroll.clientWidth - 148 - devices.length * 24;
-        const fittedScale = Math.max(scale * .7, Math.min(scale, available / naturalWidth));
+        const fittedScale = Math.max(minScale, Math.min(scale, available / naturalWidth));
         for (const [position, width] of [...columnWidths.values()].entries())
           deviceColumns[position].style.width = Math.max(104, width * fittedScale + 24) + "px";
         for (const [card, width] of thumbnails) card.style.width = width * fittedScale + "px";

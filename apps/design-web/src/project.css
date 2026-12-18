@@ -354,8 +354,9 @@
 }
 .application-detail .project-preview-header h1 { display: none; }
 .application-detail .project-preview-header > div { flex-wrap: wrap; }
-.application-detail .project-preview { background-image: none; }
-.application-preview { display: grid; justify-items: start; gap: 10px; }
+.application-detail .project-preview { grid-template-columns: minmax(0, 1fr); background-image: none; }
+.application-detail .review-strip { box-sizing: border-box; justify-content: safe center; }
+.application-preview { display: grid; justify-items: start; min-width: 0; gap: 10px; }
 .application-frame-label { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--project-muted); }
 .application-frame-label strong { color: var(--project-accent); font-weight: 600; }
 .application-detail .project-device-frame:not(.application-thumbnail) {

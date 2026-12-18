@@ -100,7 +100,7 @@ export async function verifyEditor(browser) {
     try {
       const localPlugin = process.env.LLOOM_CODEX_PROJECT;
       if (!localPlugin) await createProjectFixture(temp);
-      await verifyApplicationOverview(page, url, localPlugin || temp, localPlugin ? 5 : 2);
+      await verifyApplicationOverview(page, url, localPlugin || temp, Boolean(localPlugin));
     } finally {
       await rm(temp, { recursive: true });
     }
@@ -132,7 +132,7 @@ region Page${i}${j} {
   ]);
 }
 
-async function verifyApplicationOverview(page, url, directory, stateCount) {
+async function verifyApplicationOverview(page, url, directory, localPlugin) {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(url);
   const chooser = page.waitForEvent("filechooser");
@@ -142,8 +142,8 @@ async function verifyApplicationOverview(page, url, directory, stateCount) {
   await page.getByRole("button", { name: "应用到画布", exact: true }).click();
   const boards = page.locator(".application-board");
   await boards.last().waitFor();
-  assert.equal(await boards.count(), 4);
-  assert.equal(await page.locator(".application-matrix thead th").count(), 3);
+  assert.equal(await boards.count(), localPlugin ? 5 : 4);
+  assert.equal(await page.locator(".application-matrix thead th").count(), localPlugin ? 4 : 3);
   const save = async name => {
     if (process.env.LLOOM_PREVIEW_ARTIFACTS)
       await page.screenshot({ path: resolve(process.env.LLOOM_PREVIEW_ARTIFACTS, name + ".png") });
@@ -175,7 +175,7 @@ async function verifyApplicationOverview(page, url, directory, stateCount) {
   await page.getByRole("button", { name: "切到独立窗口", exact: true }).click();
   assert.equal(await page.locator('[data-thumbnail="Compare"]').getAttribute("aria-pressed"), "true");
   await page.getByRole("button", { name: "对照", exact: true }).click();
-  assert.equal(await page.locator(".project-preview[data-mode=compare] .project-device-frame").count(), stateCount);
+  assert.equal(await page.locator(".project-preview[data-mode=compare] .project-device-frame").count(), localPlugin ? 5 : 2);
   await page.getByRole("button", { name: "‹ 应用总览", exact: true }).click();
   assert.equal(await boards.count(), 1);
   assert.equal(await boards.first().evaluate(button => button === document.activeElement), true);
@@ -186,6 +186,14 @@ async function verifyApplicationOverview(page, url, directory, stateCount) {
   config.devices["对话侧窗"].viewport.width = 900;
   await input.fill(JSON.stringify(config));
   assert.equal(await page.getByRole("button", { name: "应用到画布", exact: true }).isDisabled(), true);
+  if (localPlugin) {
+    await page.getByRole("button", { name: "取消", exact: true }).click();
+    await nav.getByRole("button", { name: "应用总览", exact: true }).click();
+    await page.getByRole("button", { name: /预览 对话\/消息内预览 · Codex 对话页/ }).click();
+    await page.getByText("内容区 764 × 316 · X 48 · Y 98", { exact: true }).waitFor();
+    await viewport.locator("[data-renderer=canvas]").waitFor();
+    await save("application-conversation");
+  }
 }
 
 async function verifyVSCodeWebview(page) {
