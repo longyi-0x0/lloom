@@ -74,7 +74,7 @@ region Design (1440, 900) {
     text nHome (56, 123) "01" { size: 13 color: Studio.Quiet weight: 650 }
     text tHome (85, 123) "发现路线" { size: 18 color: Studio.Text weight: 700 }
     rect tag (168, 106, 40, 22) { fill: #dfe7ff radius: 6 }
-    text entry (188, 122) "入口" { size: 12 color: Studio.Blue weight: 600 align: middle }
+    text entry (188, 122) "入口" { size: 12 color: Studio.Blue weight: 600 align: center }
     rect shadowHikeHome (55, 144, 309.2, 195) { fill: #d3dae4 radius: 3 }
     scale HikeHome viewHikeHome (56, 144, 307.2, 192)
     text dHikeHome (56, 359) "桌面" { size: 13 color: Studio.Ink weight: 550 }
@@ -120,7 +120,7 @@ region Design (1440, 900) {
     text nHome (86, 152) "01" { size: 13 color: Studio.Quiet weight: 650 }
     text tHome (115, 152) "发现路线" { size: 18 color: Studio.Text weight: 700 }
     rect tag (198, 135, 40, 22) { fill: #dfe7ff radius: 6 }
-    text entry (218, 151) "入口" { size: 12 color: Studio.Blue weight: 600 align: middle }
+    text entry (218, 151) "入口" { size: 12 color: Studio.Blue weight: 600 align: center }
     rect shadowPocketHome (85, 173, 290.6, 627.56) { fill: #d3dae4 radius: 3 }
     scale PocketHome viewPocketHome (86, 173, 288.6, 624.56)
     text dPocketHome (86, 820.56) "手机" { size: 13 color: Studio.Ink weight: 550 }
@@ -182,7 +182,7 @@ region Design (1440, 900) {
   layer Hover {
     rect active (832.8, 140, 101.6, 210.56) { fill: none stroke: Studio.Blue strokeWidth: 2 radius: 5 }
     rect hint (802, 175, 164, 35) { fill: Studio.Text radius: 8 }
-    text size (884, 197) "预览    390 × 844" { size: 13 color: Studio.Paper align: middle }
+    text size (884, 197) "预览    390 × 844" { size: 13 color: Studio.Paper align: center }
   }
   layer Preview {
     DeviceHeader tools (0, 0, 1440, 68) { state: "Preview" }
@@ -222,7 +222,7 @@ region Design (1440, 900) {
     text save (1152, 308) "收藏按钮" { size: 14 color: Studio.Quiet }
     text absent (1408, 308) "未包含" { size: 12 color: Studio.Quiet align: end }
     rect edit (1146, 824, 268, 46) { fill: #edf1f7 radius: 8 }
-    text editLabel (1280, 853) "编辑所选图层" { size: 14 color: Studio.Text align: middle }
+    text editLabel (1280, 853) "编辑所选图层" { size: 14 color: Studio.Text align: center }
     rect highlight (769, 706, 95, 56) { fill: none stroke: Studio.Blue strokeWidth: 2 radius: 8 }
   }
   state Overview "项目画布" { Surface Boards All }
@@ -294,7 +294,7 @@ region ProjectDock (1440, 80) {
     path hand "M609 37 l-3 -6 q0 -3 3 -1 l3 4 v-9 q1 -3 3 0 v6 v-8 q2 -3 3 0 v8 v-6 q2 -3 3 0 v7 v-5 q3 -2 3 1 v9 q-1 8 -9 6 q-4 0 -6 -6Z" { fill: none stroke: Studio.Ink strokeWidth: 1.5 }
     path rules "M647 22 V46 M829 22 V46" { fill: none stroke: Studio.Line }
     path zoom "M669 34 h14 M793 34 h14 M800 27 v14" { fill: none stroke: Studio.Text strokeWidth: 1.8 }
-    text fit (738, 39) "适应画布" { size: 14 weight: 550 color: Studio.Text align: middle }
+    text fit (738, 39) "适应画布" { size: 14 weight: 550 color: Studio.Text align: center }
     path focus "M850 31 v-6 h6 M862 25 h6 v6 M868 37 v6 h-6 M856 43 h-6 v-6" { fill: none stroke: Studio.Ink strokeWidth: 1.7 }
     text count (1414, 39) scope { size: 13 weight: 500 color: Studio.Quiet align: end }
   }
@@ -317,7 +317,7 @@ region PagePicker (264, 306) {
     path check "M23 121 l3 3 6 -6" { stroke: #ffffff fill: none strokeWidth: 1.7 }
     text only (242, 126) "只看此页" { size: 12 color: Studio.Blue align: end }
     rect apply (16, 248, 232, 40) { fill: Studio.Blue radius: 9 }
-    text show (132, 273) "显示 1 个页面" { size: 14 color: Studio.Paper weight: 600 align: middle }
+    text show (132, 273) "显示 1 个页面" { size: 14 color: Studio.Paper weight: 600 align: center }
   }
 }
 
@@ -343,7 +343,7 @@ region ProjectConfig (840, 572) {
     text endDevices (68, 382) "}" { size: 15 color: Studio.Ink }
     text end (50, 406) "}" { size: 15 color: Studio.Ink }
     text result (520, 119) "配置预览" { size: 14 color: Studio.Text weight: 700 }
-    text cancel (620, 537) "取消" { size: 14 color: Studio.Ink align: middle }
+    text cancel (620, 537) "取消" { size: 14 color: Studio.Ink align: center }
   }
   layer Valid {
     text export (32, 537) "下载 JSON" { size: 14 color: Studio.Blue weight: 600 }
@@ -359,7 +359,7 @@ region ProjectConfig (840, 572) {
     text car (520, 390) "车载中控" { size: 15 color: Studio.Text }
     text carSize (808, 390) "1920 × 720" { size: 14 color: Studio.Quiet align: end }
     rect button (684, 510, 124, 42) { fill: Studio.Blue radius: 10 }
-    text apply (746, 537) "应用到画布" { size: 14 color: Studio.Paper align: middle weight: 650 }
+    text apply (746, 537) "应用到画布" { size: 14 color: Studio.Paper align: center weight: 650 }
   }
   layer Error {
     rect disabled (22, 513, 126, 39) { fill: #e3e7ee radius: 8 }
@@ -368,7 +368,7 @@ region ProjectConfig (840, 572) {
     text warning (32, 458) "车载中控的 width 必须大于 0。" { size: 13 color: #bc3b35 }
     text wait (520, 171) "修正配置后可查看预览" { size: 14 color: Studio.Quiet }
     rect button (684, 510, 124, 42) { fill: #e3e7ee radius: 10 }
-    text apply (746, 537) "应用到画布" { size: 14 color: Studio.Quiet align: middle weight: 650 }
+    text apply (746, 537) "应用到画布" { size: 14 color: Studio.Quiet align: center weight: 650 }
   }
   state Ready { Panel Valid }
   state Invalid { Panel Error }
@@ -384,7 +384,7 @@ region DeviceHeader (1440, 68) {
     path slash "M138 23 l-5 22" { fill: none stroke: Studio.Line strokeWidth: 1.6 }
     text page (158, 40) "路线详情" { size: 16 weight: 650 color: Studio.Text }
     text size (246, 39) "手机    390 × 844" { size: 14 color: Studio.Quiet }
-    text mode (720, 40) title { size: 16 weight: 650 color: Studio.Text align: middle }
+    text mode (720, 40) title { size: 16 weight: 650 color: Studio.Text align: center }
     text frame (1120, 39) "设备外观" { size: 14 color: Studio.Ink }
     text safe (1212, 39) "安全区" { size: 14 color: Studio.Ink }
   }
@@ -486,7 +486,7 @@ region TrailNav (1280, 96) {
     text brand (138, 60) "山野行迹" { size: 32 weight: 750 color: #183d32 }
     text tabs (480, 57) "发现路线　　　路线地图　　　我的足迹" { size: 23 weight: 600 color: #355448 }
     circle user (1206, 48, 23) { fill: #ffc27b }
-    text me (1206, 56) "山" { size: 22 color: #533722 align: middle }
+    text me (1206, 56) "山" { size: 22 color: #533722 align: center }
   }
 }
 
@@ -521,24 +521,24 @@ region HikeRoute (1280, 800) {
     text detail2 (48, 744) "傍晚登上观景台，远眺连绵的群山。" { size: 26 color: #566858 }
     text tag (760, 170) "杭州   /   临安区" { size: 24 color: #46705e }
     text name (760, 271) "北岭环线" { size: 66 weight: 750 color: #183d32 }
-    text distance (836, 380) "6.8 km" { size: 36 color: #1b4634 weight: 700 align: middle }
-    text distanceLabel (836, 432) "全程" { size: 22 color: #62766b align: middle }
-    text ascent (1000, 380) "420 m" { size: 36 color: #1b4634 weight: 700 align: middle }
-    text ascentLabel (1000, 432) "爬升" { size: 22 color: #62766b align: middle }
-    text duration (1176, 380) "3 h" { size: 36 color: #1b4634 weight: 700 align: middle }
-    text durationLabel (1176, 432) "用时" { size: 22 color: #62766b align: middle }
+    text distance (836, 380) "6.8 km" { size: 36 color: #1b4634 weight: 700 align: center }
+    text distanceLabel (836, 432) "全程" { size: 22 color: #62766b align: center }
+    text ascent (1000, 380) "420 m" { size: 36 color: #1b4634 weight: 700 align: center }
+    text ascentLabel (1000, 432) "爬升" { size: 22 color: #62766b align: center }
+    text duration (1176, 380) "3 h" { size: 36 color: #1b4634 weight: 700 align: center }
+    text durationLabel (1176, 432) "用时" { size: 22 color: #62766b align: center }
     path rule "M760 485 H1232" { fill: none stroke: #ced6cb strokeWidth: 2 }
     text difficulty (760, 558) "中等难度    ·    环形路线" { size: 26 color: #2c543f }
     rect go (760, 650, 300, 88) { fill: #205c46 radius: 44 }
-    text start (910, 705) "开始徒步" { size: 29 weight: 650 color: #ffffff align: middle }
+    text start (910, 705) "开始徒步" { size: 29 weight: 650 color: #ffffff align: center }
   }
   layer Save {
     rect save (1084, 650, 148, 88) { fill: #e5eedf radius: 44 }
-    text label (1158, 705) "收藏" { size: 27 color: #205c46 align: middle }
+    text label (1158, 705) "收藏" { size: 27 color: #205c46 align: center }
   }
   layer Saved {
     rect save (1084, 650, 148, 88) { fill: #f8d5a4 radius: 44 }
-    text label (1158, 705) "已收藏" { size: 27 color: #733818 align: middle }
+    text label (1158, 705) "已收藏" { size: 27 color: #733818 align: center }
   }
   state Default { Body Save }
   state Favorite { Body Saved }
@@ -594,7 +594,7 @@ region PocketHome (390, 844) {
     scale RouteMap thumb (18, 616, 84, 84)
     text trail (120, 652) "北岭环线" { size: 20 color: #17352d weight: 700 }
     text length (120, 685) "6.8 公里   ·   约 3 小时" { size: 16 color: #627268 }
-    text tabs (195, 801) "发现　　　　地图　　　　足迹" { size: 18 weight: 650 color: #215743 align: middle }
+    text tabs (195, 801) "发现　　　　地图　　　　足迹" { size: 18 weight: 650 color: #215743 align: center }
   }
 }
 
@@ -604,26 +604,26 @@ region PocketRoute (390, 844) {
     scale Ridge scene (0, 0, 390, 260)
     text place (26, 314) "杭州   /   临安区" { size: 17 color: #46705e }
     text title (24, 379) "北岭环线" { size: 42 weight: 750 color: #183d32 }
-    text distance (78, 469) "6.8 km" { size: 25 color: #1b4634 weight: 700 align: middle }
-    text distanceLabel (78, 505) "全程" { size: 16 color: #62766b align: middle }
-    text ascent (195, 469) "420 m" { size: 25 color: #1b4634 weight: 700 align: middle }
-    text ascentLabel (195, 505) "爬升" { size: 16 color: #62766b align: middle }
-    text duration (312, 469) "3 h" { size: 25 color: #1b4634 weight: 700 align: middle }
-    text durationLabel (312, 505) "用时" { size: 16 color: #62766b align: middle }
+    text distance (78, 469) "6.8 km" { size: 25 color: #1b4634 weight: 700 align: center }
+    text distanceLabel (78, 505) "全程" { size: 16 color: #62766b align: center }
+    text ascent (195, 469) "420 m" { size: 25 color: #1b4634 weight: 700 align: center }
+    text ascentLabel (195, 505) "爬升" { size: 16 color: #62766b align: center }
+    text duration (312, 469) "3 h" { size: 25 color: #1b4634 weight: 700 align: center }
+    text durationLabel (312, 505) "用时" { size: 16 color: #62766b align: center }
     path line "M26 545 H364" { fill: none stroke: #ced6cb }
     text heading (26, 604) "沿途风景" { size: 23 weight: 650 color: #15392c }
     text desc (26, 646) "从林间小径出发，沿山脊向西穿行。" { size: 18 color: #566858 }
     text end (26, 678) "傍晚登上观景台，远眺连绵的群山。" { size: 18 color: #566858 }
     rect go (24, 745, 220, 62) { fill: #205c46 radius: 31 }
-    text start (134, 784) "开始徒步" { size: 21 color: #ffffff align: middle weight: 650 }
+    text start (134, 784) "开始徒步" { size: 21 color: #ffffff align: center weight: 650 }
   }
   layer Save {
     rect action (256, 745, 110, 62) { fill: #e5eedf radius: 31 }
-    text save (311, 784) "收藏" { size: 20 color: #205c46 align: middle }
+    text save (311, 784) "收藏" { size: 20 color: #205c46 align: center }
   }
   layer Saved {
     rect action (256, 745, 110, 62) { fill: #f8d5a4 radius: 31 }
-    text save (311, 784) "已收藏" { size: 20 color: #733818 align: middle }
+    text save (311, 784) "已收藏" { size: 20 color: #733818 align: center }
   }
   state Default { Body Save }
   state Favorite { Body Saved }
@@ -786,7 +786,7 @@ region Editor (1200, 736) {
     ZoomBar zoom (1138, 137, 50, 116) { scale: "62.5%" }
     ModeSwitch mode (1138, 68, 50, 58) { label: "合成" }
     rect reset (1138, 264, 50, 40) { fill: #242d3b radius: 9 }
-    text label (1163, 289) "重置" { size: 11 color: Ink.Main weight: 600 align: middle }
+    text label (1163, 289) "重置" { size: 11 color: Ink.Main weight: 600 align: center }
   }
   layer Surface "画布" {
     rect canvas (0, 0, 1200, 736) { fill: Ink.Stage }
@@ -914,7 +914,7 @@ region LayerTree (240, 400) {
     text more (56, 324) "•••" { size: 12 color: Ink.Muted }
   }
   layer Actions "图层操作菜单" {
-    text menu (178, 31) "•••" { size: 13 color: Ink.Muted align: middle }
+    text menu (178, 31) "•••" { size: 13 color: Ink.Muted align: center }
   }
   state Both "完整画面" { Heading Add Content Background Actions }
   state Single "仅发布面板" { Heading Add Content Hidden Actions }
@@ -970,7 +970,7 @@ region ModeSwitch (50, 58) {
   layer Control "切换画布视角" {
     rect face (0.5, 0.5, 49, 57) { fill: #242d3b stroke: Ink.Line radius: 22 }
     path icon "M16 15 l9 -5 9 5 -9 5z M16 20 l9 5 9 -5 M16 25 l9 5 9 -5" { fill: none stroke: Ink.Main strokeWidth: 1.4 }
-    text mode (25, 46) label { size: 11 color: Ink.Main align: middle }
+    text mode (25, 46) label { size: 11 color: Ink.Main align: center }
   }
 }
 
@@ -988,22 +988,22 @@ region Toolbar (1200, 56) {
   }
   layer RightActions "右栏时的操作" {
     circle actions (904, 33, 21) { fill: #242d3b stroke: Ink.Line }
-    text more (904, 38) "···" { size: 15 color: Ink.Muted align: middle }
+    text more (904, 38) "···" { size: 15 color: Ink.Muted align: center }
   }
   layer Actions "文件菜单" {
     circle actions (1164, 33, 21) { fill: #242d3b stroke: Ink.Line }
-    text more (1164, 38) "···" { size: 15 color: Ink.Muted align: middle }
+    text more (1164, 38) "···" { size: 15 color: Ink.Muted align: center }
   }
   layer Editing "编辑工具" {
     rect tools (404, 12, 404, 42) { fill: #242d3b stroke: Ink.Line radius: 21 }
     path selected "M425 50 H455" { fill: none stroke: Ink.Accent strokeWidth: 2 }
-    text tool0 (440, 38) "选择" { size: 13 color: Ink.Accent align: middle }
-    text tool1 (500, 38) "矩形" { size: 13 color: Ink.Muted align: middle }
-    text tool2 (560, 38) "文字" { size: 13 color: Ink.Muted align: middle }
-    text tool3 (620, 38) "撤销" { size: 13 color: Ink.Muted align: middle }
-    text tool4 (680, 38) "重做" { size: 13 color: Ink.Muted align: middle }
+    text tool0 (440, 38) "选择" { size: 13 color: Ink.Accent align: center }
+    text tool1 (500, 38) "矩形" { size: 13 color: Ink.Muted align: center }
+    text tool2 (560, 38) "文字" { size: 13 color: Ink.Muted align: center }
+    text tool3 (620, 38) "撤销" { size: 13 color: Ink.Muted align: center }
+    text tool4 (680, 38) "重做" { size: 13 color: Ink.Muted align: center }
     rect back (716, 16, 86, 34) { fill: Ink.Active radius: 21 }
-    text label (759, 38) "返回分层" { size: 13 color: Ink.Accent weight: 650 align: middle }
+    text label (759, 38) "返回分层" { size: 13 color: Ink.Accent weight: 650 align: center }
   }
   state View "查看" { Actions }
   state Conditions "条件注解" { Conditions Actions }
@@ -1016,7 +1016,7 @@ region ZoomBar (50, 116) {
   layer Bar "画布缩放" {
     rect bar (0.5, 0.5, 49, 115) { fill: #242d3b stroke: Ink.Line radius: 24 }
     path buttons "M18 20 H32 M25 13 V27 M18 96 H32" { fill: none stroke: Ink.Main strokeWidth: 1.6 }
-    text value (25, 62) scale { size: 11 color: Ink.Muted weight: 600 align: middle }
+    text value (25, 62) scale { size: 11 color: Ink.Muted weight: 600 align: center }
   }
 }
 
@@ -1040,8 +1040,8 @@ region Stack (680, 520) {
 region StatesComparison (960, 624) {
   layer States "按状态" {
     rect active (20, 16, 88, 36) { fill: Ink.Active radius: 7 }
-    text scope0 (64, 39) "按状态" { size: 14 color: Ink.Accent weight: 650 align: middle }
-    text scope1 (152, 39) "按视图" { size: 14 color: Ink.Muted weight: 650 align: middle }
+    text scope0 (64, 39) "按状态" { size: 14 color: Ink.Accent weight: 650 align: center }
+    text scope1 (152, 39) "按视图" { size: 14 color: Ink.Muted weight: 650 align: center }
     text hint (880, 39) "点击画面查看图层" { size: 13 color: Ink.Muted align: end }
     text caption0 (20, 200) "完整画面" { size: 14 color: Ink.Main weight: 650 }
     rect well0 (20, 215, 289, 166.6) { fill: #202735 }
@@ -1058,8 +1058,8 @@ region StatesComparison (960, 624) {
 region ViewsComparison (960, 624) {
   layer Views "按视图" {
     rect active (108, 16, 88, 36) { fill: Ink.Active radius: 7 }
-    text scope0 (64, 39) "按状态" { size: 14 color: Ink.Muted weight: 650 align: middle }
-    text scope1 (152, 39) "按视图" { size: 14 color: Ink.Accent weight: 650 align: middle }
+    text scope0 (64, 39) "按状态" { size: 14 color: Ink.Muted weight: 650 align: center }
+    text scope1 (152, 39) "按视图" { size: 14 color: Ink.Accent weight: 650 align: center }
     text caption0 (120, 87) "合成" { size: 14 color: Ink.Main weight: 650 }
     rect well0 (120, 102, 340, 196) { fill: #202735 }
     scale SamplePanel preview0 (120, 102, 340, 196) { state: "Full" }
@@ -1325,8 +1325,8 @@ region ReviewStrip (480, 116) {
     path arrows "M22 45 l-7 7 7 7 M458 45 l7 7 -7 7" { fill: none stroke: Ink.Main strokeWidth: 1.8 }
     rect bg (45, 0, 390, 110) { fill: #242d3b radius: 16 }
     rect well (262, 13, 150, 62) { fill: #c4cbd4 radius: 5 }
-    text first (143, 96) "完整画面" { size: 13 color: Ink.Main align: middle }
-    text second (337, 96) "仅路线信息" { size: 13 color: Ink.Main align: middle }
+    text first (143, 96) "完整画面" { size: 13 color: Ink.Main align: center }
+    text second (337, 96) "仅路线信息" { size: 13 color: Ink.Main align: center }
   }
   layer Desktop {
     scale DesktopPreview full (81, 13, 124, 62) { state: "Full" }
@@ -1399,14 +1399,14 @@ region Review (1200, 736) {
   layer DesktopFull {
     DesktopPreview art (407, 172, 640, 320) { state: "Full" }
     ReviewStrip strip (487, 598, 480, 116) { state: "DesktopFull" }
-    text caption (727, 89) "完整画面    ·    1 / 2" { size: 14 color: Ink.Main align: middle weight: 600 }
+    text caption (727, 89) "完整画面    ·    1 / 2" { size: 14 color: Ink.Main align: center weight: 600 }
   }
   layer DesktopIsolated {
     text transparency (407, 519) "灰色表示透明区域" { size: 12 color: Ink.Muted }
     rect paper (407, 172, 640, 320) { fill: #c4cbd4 }
     DesktopPreview art (407, 172, 640, 320) { state: "Isolated" }
     ReviewStrip strip (487, 598, 480, 116) { state: "DesktopIsolated" }
-    text caption (727, 89) "仅路线信息    ·    2 / 2" { size: 14 color: Ink.Main align: middle weight: 600 }
+    text caption (727, 89) "仅路线信息    ·    2 / 2" { size: 14 color: Ink.Main align: center weight: 600 }
   }
   layer PhoneBar {
     ReviewBar tools (0, 0, 1200, 56) { state: "Phone" }
@@ -1431,14 +1431,14 @@ region Review (1200, 736) {
   layer PhoneFull {
     PhonePreview art (567, 110, 320, 440) { state: "Full" }
     ReviewStrip strip (487, 598, 480, 116) { state: "PhoneFull" }
-    text caption (727, 89) "完整画面    ·    1 / 2" { size: 14 color: Ink.Main align: middle weight: 600 }
+    text caption (727, 89) "完整画面    ·    1 / 2" { size: 14 color: Ink.Main align: center weight: 600 }
   }
   layer PhoneIsolated {
     text transparency (567, 575) "灰色表示透明区域" { size: 12 color: Ink.Muted }
     rect paper (567, 110, 320, 440) { fill: #c4cbd4 }
     PhonePreview art (567, 110, 320, 440) { state: "Isolated" }
     ReviewStrip strip (487, 598, 480, 116) { state: "PhoneIsolated" }
-    text caption (727, 89) "仅路线信息    ·    2 / 2" { size: 14 color: Ink.Main align: middle weight: 600 }
+    text caption (727, 89) "仅路线信息    ·    2 / 2" { size: 14 color: Ink.Main align: center weight: 600 }
   }
   layer Zoom {
     ModeSwitch mode (1138, 68, 50, 58)

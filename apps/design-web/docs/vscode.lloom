@@ -10,7 +10,7 @@ region VSCodeDesign "lloom Design" (1440, 900) {
   layer ConfigLink {
     rect cover (22, 829, 136, 48) { fill: #eef1f5 }
     rect button (24, 832, 118, 44) { fill: #ffffff stroke: #dce1ea radius: 9 }
-    text label (83, 859) "编辑工程配置" { size: 14 color: #1a2435 align: middle }
+    text label (83, 859) "编辑工程配置" { size: 14 color: #1a2435 align: center }
   }
   layer Config {
     rect shade (0, 0, 1440, 900) { fill: #101c36 opacity: 0.36 }
@@ -20,7 +20,7 @@ region VSCodeDesign "lloom Design" (1440, 900) {
     rect sourceActions (532, 263, 260, 26) { fill: #ffffff }
     rect download (319, 672, 133, 49) { fill: #ffffff }
     rect save (984, 674, 124, 42) { fill: #315ce8 radius: 10 }
-    text saveLabel (1046, 701) "保存并应用" { size: 14 color: #ffffff align: middle weight: 650 }
+    text saveLabel (1046, 701) "保存并应用" { size: 14 color: #ffffff align: center weight: 650 }
   }
   layer ConfigInvalid {
     rect shade (0, 0, 1440, 900) { fill: #101c36 opacity: 0.36 }
@@ -28,7 +28,7 @@ region VSCodeDesign "lloom Design" (1440, 900) {
     rect sourceActions (532, 263, 260, 26) { fill: #ffffff }
     rect download (319, 672, 133, 49) { fill: #ffffff }
     rect save (984, 674, 124, 42) { fill: #e3e7ee radius: 10 }
-    text saveLabel (1046, 701) "保存并应用" { size: 14 color: #667388 align: middle weight: 650 }
+    text saveLabel (1046, 701) "保存并应用" { size: 14 color: #667388 align: center weight: 650 }
   }
   layer Compare {
     Design project (0, 0, 1440, 900) { state: "Compare" }
@@ -43,7 +43,7 @@ region VSCodeDesign "lloom Design" (1440, 900) {
     Design project (0, 0, 1440, 900) { state: "Layers" }
     rect cover (1145, 822, 271, 50) { fill: #ffffff }
     rect button (1146, 824, 262, 38) { fill: #315ce8 radius: 9 }
-    text label (1277, 849) "打开源码" { size: 14 weight: 650 color: #ffffff align: middle }
+    text label (1277, 849) "打开源码" { size: 14 weight: 650 color: #ffffff align: center }
   }
   layer MessagePanel {
     rect panel (24, 76, 1392, 94) { fill: #ffffff stroke: #dce1ea radius: 10 }
@@ -54,7 +54,7 @@ region VSCodeDesign "lloom Design" (1440, 900) {
   layer Error {
     text status (40, 105) "工程配置需要非空 name 和 devices 对象。" { size: 14 color: #1a2435 }
     rect button (40, 116, 116, 38) { fill: #315ce8 radius: 9 }
-    text label (98, 141) "编辑工程配置" { size: 14 color: #ffffff align: middle }
+    text label (98, 141) "编辑工程配置" { size: 14 color: #ffffff align: center }
   }
   state Overview "项目画布" { Overview ConfigLink }
   state Filter "筛选页面" { Filter ConfigLink }

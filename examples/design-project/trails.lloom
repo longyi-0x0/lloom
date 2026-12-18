@@ -38,7 +38,7 @@ region PocketHome {
     scale RouteMap thumb (18, 616, 84, 84)
     text trail (120, 652) "北岭环线" { size: 20 color: #17352d weight: 700 }
     text length (120, 685) "6.8 公里   ·   约 3 小时" { size: 16 color: #627268 }
-    text tabs (195, 801) "发现　　　　地图　　　　足迹" { size: 18 weight: 650 color: #215743 align: middle }
+    text tabs (195, 801) "发现　　　　地图　　　　足迹" { size: 18 weight: 650 color: #215743 align: center }
   }
 }
 
@@ -54,24 +54,24 @@ region HikeRoute {
     text detail2 (48, 744) "傍晚登上观景台，远眺连绵的群山。" { size: 26 color: #566858 }
     text tag (760, 170) "杭州   /   临安区" { size: 24 color: #46705e }
     text name (760, 271) "北岭环线" { size: 66 weight: 750 color: #183d32 }
-    text distance (836, 380) "6.8 km" { size: 36 color: #1b4634 weight: 700 align: middle }
-    text distanceLabel (836, 432) "全程" { size: 22 color: #62766b align: middle }
-    text ascent (1000, 380) "420 m" { size: 36 color: #1b4634 weight: 700 align: middle }
-    text ascentLabel (1000, 432) "爬升" { size: 22 color: #62766b align: middle }
-    text duration (1176, 380) "3 h" { size: 36 color: #1b4634 weight: 700 align: middle }
-    text durationLabel (1176, 432) "用时" { size: 22 color: #62766b align: middle }
+    text distance (836, 380) "6.8 km" { size: 36 color: #1b4634 weight: 700 align: center }
+    text distanceLabel (836, 432) "全程" { size: 22 color: #62766b align: center }
+    text ascent (1000, 380) "420 m" { size: 36 color: #1b4634 weight: 700 align: center }
+    text ascentLabel (1000, 432) "爬升" { size: 22 color: #62766b align: center }
+    text duration (1176, 380) "3 h" { size: 36 color: #1b4634 weight: 700 align: center }
+    text durationLabel (1176, 432) "用时" { size: 22 color: #62766b align: center }
     path rule "M760 485 H1232" { fill: none stroke: #ced6cb strokeWidth: 2 }
     text difficulty (760, 558) "中等难度    ·    环形路线" { size: 26 color: #2c543f }
     rect go (760, 650, 300, 88) { fill: #205c46 radius: 44 }
-    text start (910, 705) "开始徒步" { size: 29 weight: 650 color: #ffffff align: middle }
+    text start (910, 705) "开始徒步" { size: 29 weight: 650 color: #ffffff align: center }
   }
   layer Save "收藏按钮" {
     rect save (1084, 650, 148, 88) { fill: #e5eedf radius: 44 }
-    text label (1158, 705) "收藏" { size: 27 color: #205c46 align: middle }
+    text label (1158, 705) "收藏" { size: 27 color: #205c46 align: center }
   }
   layer Saved "已收藏按钮" {
     rect save (1084, 650, 148, 88) { fill: #f8d5a4 radius: 44 }
-    text label (1158, 705) "已收藏" { size: 27 color: #733818 align: middle }
+    text label (1158, 705) "已收藏" { size: 27 color: #733818 align: center }
   }
   state Default "默认" { Body Save }
   state Favorite "已收藏" { Body Saved }
@@ -85,26 +85,26 @@ region PocketRoute {
     scale Ridge scene (0, 0, 390, 260)
     text place (26, 314) "杭州   /   临安区" { size: 17 color: #46705e }
     text title (24, 379) "北岭环线" { size: 42 weight: 750 color: #183d32 }
-    text distance (78, 469) "6.8 km" { size: 25 color: #1b4634 weight: 700 align: middle }
-    text distanceLabel (78, 505) "全程" { size: 16 color: #62766b align: middle }
-    text ascent (195, 469) "420 m" { size: 25 color: #1b4634 weight: 700 align: middle }
-    text ascentLabel (195, 505) "爬升" { size: 16 color: #62766b align: middle }
-    text duration (312, 469) "3 h" { size: 25 color: #1b4634 weight: 700 align: middle }
-    text durationLabel (312, 505) "用时" { size: 16 color: #62766b align: middle }
+    text distance (78, 469) "6.8 km" { size: 25 color: #1b4634 weight: 700 align: center }
+    text distanceLabel (78, 505) "全程" { size: 16 color: #62766b align: center }
+    text ascent (195, 469) "420 m" { size: 25 color: #1b4634 weight: 700 align: center }
+    text ascentLabel (195, 505) "爬升" { size: 16 color: #62766b align: center }
+    text duration (312, 469) "3 h" { size: 25 color: #1b4634 weight: 700 align: center }
+    text durationLabel (312, 505) "用时" { size: 16 color: #62766b align: center }
     path line "M26 545 H364" { fill: none stroke: #ced6cb }
     text heading (26, 604) "沿途风景" { size: 23 weight: 650 color: #15392c }
     text desc (26, 646) "从林间小径出发，沿山脊向西穿行。" { size: 18 color: #566858 }
     text end (26, 678) "傍晚登上观景台，远眺连绵的群山。" { size: 18 color: #566858 }
     rect go (24, 745, 220, 62) { fill: #205c46 radius: 31 }
-    text start (134, 784) "开始徒步" { size: 21 color: #ffffff align: middle weight: 650 }
+    text start (134, 784) "开始徒步" { size: 21 color: #ffffff align: center weight: 650 }
   }
   layer Save "收藏按钮" {
     rect action (256, 745, 110, 62) { fill: #e5eedf radius: 31 }
-    text save (311, 784) "收藏" { size: 20 color: #205c46 align: middle }
+    text save (311, 784) "收藏" { size: 20 color: #205c46 align: center }
   }
   layer Saved "已收藏按钮" {
     rect action (256, 745, 110, 62) { fill: #f8d5a4 radius: 31 }
-    text save (311, 784) "已收藏" { size: 20 color: #733818 align: middle }
+    text save (311, 784) "已收藏" { size: 20 color: #733818 align: center }
   }
   state Default "默认" { Body Save }
   state Favorite "已收藏" { Body Saved }
@@ -237,6 +237,6 @@ region TrailNav (1280, 96) {
     text brand (138, 60) "山野行迹" { size: 32 weight: 750 color: #183d32 }
     text tabs (480, 57) "发现路线　　　路线地图　　　我的足迹" { size: 23 weight: 600 color: #355448 }
     circle user (1206, 48, 23) { fill: #ffc27b }
-    text me (1206, 56) "山" { size: 22 color: #533722 align: middle }
+    text me (1206, 56) "山" { size: 22 color: #533722 align: center }
   }
 }
