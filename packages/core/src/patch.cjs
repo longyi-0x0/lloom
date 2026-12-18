@@ -1,11 +1,12 @@
 const { readDocument, parseRegions, writeElement, writeRegion, moduleHeader, serializeDocument, walkElements, isInstance } = require("./document.cjs");
+const { refreshLayout } = require("./coordinates.cjs");
 const { locate, bounds, address } = require("./objects.cjs");
 
 function requireValue(ok, message) {
   if (!ok) throw new Error(message);
 }
 
-function fragment(r, kind, source, doc, options) {
+function fragment(r, kind, source, doc, options, layerContext) {
   requireValue(typeof source === "string" && source.trim(), "请提供 DSL 片段");
   const prelude = moduleHeader(doc.module).join("\n") + "\n";
   if (kind === "region") {
@@ -15,7 +16,8 @@ function fragment(r, kind, source, doc, options) {
   }
   // Resolve parameter tokens in the destination definition's lexical scope.
   const header = writeRegion({ ...r, layers: [], states: [] }).slice(0, -1);
-  const body = kind === "element" ? "layer Temp { " + source + " }" : source;
+  const parent = layerContext?.portal ? "portal Temp (" + layerContext.portal.join(", ") + ")" : "layer Temp";
+  const body = kind === "element" ? parent + " { " + source + " }" : source;
   const parsed = parseRegions(prelude + header + body + "\n}", undefined, options);
   const [wrapper] = parsed;
   requireValue(
@@ -101,6 +103,9 @@ function extract(doc, { r, l, e }, { start, count, name, id }) {
   const attrs = Object.create(null),
     props = Object.create(null);
   for (const item of elements) {
+    // The extracted Region has a new origin, dimensions and no parent grid.
+    // Freeze the selection's current geometry before rebasing it.
+    delete item.coordRules;
     item.coords[0] -= x;
     item.coords[1] -= y;
     for (const value of Object.values(item.attrs))
@@ -125,7 +130,7 @@ function insert(list, index = list.length, node) {
   list.splice(index, 0, node);
 }
 
-function apply(doc, op, options) {
+function apply(doc, op, options, hasNext) {
   if (op.op === "insert" && op.target === "$") {
     insert(doc.regions, op.index, fragment(null, "region", op.source, doc, options));
     return;
@@ -134,7 +139,9 @@ function apply(doc, op, options) {
   const { r, l, e, list, index, node } = target;
   switch (op.op) {
     case "update":
-      return update(target, op);
+      update(target, op);
+      if (hasNext && (!l || e?.coordRules)) refreshLayout(r, e);
+      return;
     case "svg": {
       requireValue(
         e?.type === "svg" && typeof op.before === "string" && op.before && typeof op.text === "string",
@@ -147,9 +154,9 @@ function apply(doc, op, options) {
     }
     case "insert":
       requireValue(!e, "元素不能作为容器");
-      return insert(l ? l.elements : r.layers, op.index, fragment(r, l ? "element" : "layer", op.source, doc, options));
+      return insert(l ? l.elements : r.layers, op.index, fragment(r, l ? "element" : "layer", op.source, doc, options, l));
     case "replace":
-      list[index] = fragment(r, e ? "element" : l ? "layer" : "region", op.source, doc, options);
+      list[index] = fragment(r, e ? "element" : l ? "layer" : "region", op.source, doc, options, l);
       return;
     case "remove":
       list.splice(index, 1);
@@ -158,7 +165,9 @@ function apply(doc, op, options) {
       const to = locate(doc, op.to);
       requireValue(l && to.r === r && !to.e && Boolean(to.l) === Boolean(e), "请在同一定义中指定目标容器");
       list.splice(index, 1);
-      return insert(e ? to.l.elements : r.layers, op.index, node);
+      insert(e ? to.l.elements : r.layers, op.index, node);
+      if (hasNext && e && l !== to.l) refreshLayout(r);
+      return;
     }
     case "state": {
       requireValue(!l && typeof op.id === "string" && op.id.trim(), "需要 Region 和状态 id");
@@ -207,14 +216,14 @@ async function proposePatch({ source, baseRevision, operations }, validateSvg, d
     try {
       if (op.target !== "$" && doc.module?.imports.length) {
         const { r } = locate(doc, op.target);
-        requireValue(doc.module.regions.includes(r), "请在声明文件中编辑导入的 Region");
+        requireValue(!doc.module.imported.has(r), "请在声明文件中编辑导入的 Region");
       }
       if (local && ["update", "svg"].includes(op.op)) {
         const { e } = locate(doc, op.target);
         if (e) touched.add(e);
         else local = false;
       } else local = false;
-      apply(doc, op, documentOptions);
+      apply(doc, op, documentOptions, index + 1 < operations.length);
     } catch (error) {
       throw new Error("操作 " + (index + 1) + "：" + error.message);
     }

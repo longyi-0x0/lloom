@@ -1,0 +1,38 @@
+/// 改变画布宽度，比较三张卡片的宽度、右侧圆点与底部操作按钮。
+@gallery("布局")
+region Weekly "本周活动" (680, 336) {
+  minSize (480, 320)
+  maxSize (1200, _)
+  grid (12, 24, 16)
+  layer Main {
+    rect paper (0, 0, 100%, 100%) { fill: #f2f5f1 }
+    text title (1c, 48) "本周活动" { size: 24 weight: 700 color: #183932 }
+    text period (end(24), 46) "06.08 — 06.14" { align: end size: 14 color: #526e63 }
+    Stat walk (1c, 76, 4c, 144) { label: "步行距离" value: "32.6 km" accent: #17866e }
+    Stat climb (5c, 76, 4c, 144) { label: "累计爬升" value: "760 m" accent: #de7b3e }
+    Stat active (9c, 76, 4c, 144) { label: "活动时间" value: "8 h 15 m" accent: #6460ae }
+    rect rule (24, end(92), toEnd(24), 1) { fill: #d3ded7 }
+    text note (24, end(41)) "已同步 7 天记录" { size: 14 color: #526e63 }
+    Action details (end(24), end(24), 128, 44)
+  }
+}
+
+region Stat (200, 144) {
+  prop label = "步行距离"
+  prop value = "32.6 km"
+  prop accent = #17866e
+  layer Main {
+    rect card (0, 0, 100%, 100%) { radius: 16 fill: #ffffff }
+    text name (18, 35) label { size: 14 color: #526e63 }
+    circle mark (end(22), 30, 5) { fill: accent }
+    text result (18, center(25)) value { size: 26 weight: 700 color: #183932 }
+    rect line (18, end(18), toEnd(18), 3) { radius: 1.5 fill: accent }
+  }
+}
+
+region Action (96, 36) {
+  layer Main {
+    rect surface (0, 0, 100%, 100%) { radius: 12 fill: #183932 }
+    text label (50%, center(5)) "查看详情" { align: center size: 14 weight: 600 color: #ffffff }
+  }
+}

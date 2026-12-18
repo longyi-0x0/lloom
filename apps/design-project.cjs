@@ -46,4 +46,20 @@ function readDesignProject(source) {
   return { name: config.name.trim(), devices };
 }
 
-module.exports = { readDesignProject };
+function annotation(region, name) {
+  const value = region.annotations?.find(item => !item.conditional && item.name === name)?.argument;
+  return typeof value === "string" ? value.trim() : undefined;
+}
+
+function projectSizeResolver(devices) {
+  return region => {
+    const device = annotation(region, "device");
+    if (!annotation(region, "page") || !device)
+      throw new Error("省略尺寸需要 @page 和 @device");
+    if (!devices || !Object.hasOwn(devices, device))
+      throw new Error(`引用的设备「${device}」缺少有效尺寸，请检查 lloom.design.json 的 devices。`);
+    return devices[device];
+  };
+}
+
+module.exports = { annotation, projectSizeResolver, readDesignProject };

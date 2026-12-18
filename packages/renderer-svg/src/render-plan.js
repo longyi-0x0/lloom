@@ -1,4 +1,4 @@
-import { address, part, locate, bounds, resolveStateLayers } from "@lonyi/lloom-core";
+import { address, part, locate, bounds, layoutRegion, resolveStateLayers } from "@lonyi/lloom-core";
 import { NAMESPACE, escapeXml, composeScene, stackedFrames, defaultLayers } from "./render.js";
 
 const TILE_GAP = 24;
@@ -54,7 +54,12 @@ function renderPlan(doc, args = {}, { regionId, stateId } = {}) {
   const { target, area, labels, states, tiles, viewport } = args;
   if (viewport !== undefined && viewport !== "design" && viewport !== "visible")
     throw new Error("viewport 需要 visible 或 design");
-  const { r, l, e } = locate(doc, target ?? part(regionId || doc.id));
+  const path = target ?? part(regionId || doc.id);
+  let { r, l, e } = locate(doc, path);
+  if (args.width !== undefined || args.height !== undefined) {
+    const resized = layoutRegion(r, args.width ?? r.width, args.height ?? r.height);
+    ({ r, l, e } = locate({ regions: [resized] }, path));
+  }
   const region = { ...r, regions: doc.regions };
   const current = !target && !args.layers && !states ? stateId : undefined;
   const state = args.state ?? current;

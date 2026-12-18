@@ -5,10 +5,12 @@ lloom 命令行工具，用于在终端检查、大纲查看、SVG 渲染及生�
 ## 用法
 
 ```text
-lloom <check|outline|render|propose> <file> [--target path] [--state id] [--viewport visible|design] [--operations file]
+lloom <check|outline|render|propose> <file> [--target path] [--state id] [--width n] [--height n] [--viewport visible|design] [--operations file]
 ```
 
 从源码仓库运行时可使用 `node apps/cli/cli.cjs ...`。CLI 接受 `.lloom` 文件，并从磁盘自动解析指向 `.lloom` 文件的相对路径具名导入。
+
+CLI 从输入文件所在目录向上查找最近的 `lloom.design.json`。当 Region 省略宽高时，CLI 根据 `@page` 和 `@device` 取得工程设备尺寸。
 
 ## 命令说明
 
@@ -23,6 +25,7 @@ lloom <check|outline|render|propose> <file> [--target path] [--state id] [--view
 
 - `--target <path>`：限定检查、大纲或渲染的目标路径（如 `Demo.Actions.submit`），不可与 `propose` 同时使用。
 - `--state <id>`：仅用于 `render`，指定要渲染的 Region 状态 ID。
+- `--width <n>` 和 `--height <n>` 可用于 `check` 和 `render`，以指定的正数作为目标所在 Region 的画布宽高，重新计算响应式坐标。未指定的轴使用声明尺寸。指定尺寸时，`check` 检查该 Region 及其内部实例，省略目标则从入口开始。超出 `minSize` 或 `maxSize` 的实例会收到警告。
 - `--viewport <visible|design>`：仅用于 `render`。`visible`（默认）按可见内容范围取景；`design` 按设计稿画布尺寸裁剪。
 - `--operations <file>`：仅用于 `propose`，指定包含 `baseRevision` 与 `operations` 数组的 JSON 文件。
 
@@ -30,10 +33,13 @@ lloom <check|outline|render|propose> <file> [--target path] [--state id] [--view
 
 ```sh
 node apps/cli/cli.cjs check examples/02-buttons.lloom
+node apps/cli/cli.cjs check examples/design-project/trails.lloom
 node apps/cli/cli.cjs outline examples/02-buttons.lloom
 node apps/cli/cli.cjs render examples/02-buttons.lloom > buttons.svg
 node apps/cli/cli.cjs render examples/05-selector.lloom --state Expanded > open.svg
 node apps/cli/cli.cjs render examples/06-trip.lloom --viewport design > cropped.svg
+node apps/cli/cli.cjs check examples/07-responsive.lloom --width 400
+node apps/cli/cli.cjs render examples/07-responsive.lloom --width 920 > wide.svg
 ```
 
 生成补丁提案时，把 `outline` 返回的 `revision` 用作操作文件的 `baseRevision`。例如操作 `{"op":"update","target":"Demo.Actions.submit","dx":4}` 会把提交按钮向右移动 4 个坐标单位：

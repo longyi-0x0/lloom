@@ -401,7 +401,7 @@ region Browse (920, 760) {
     text count (888, 47) "1 个组件" { size: 13 align: end color: Color.Muted }
     path rule "M32 72 H888" { stroke: #e6e9f1 fill: none }
     GalleryCard first (32, 97, 272, 184) { label: "构建趋势" detail: "632 × 156   ·   2 个状态" tint: #d5f4ee }
-    BuildTrend chart (54.24, 129.92, 227.52, 56.16) { state: "Full" }
+    scale BuildTrend chart (54.24, 129.92, 227.52, 56.16) { state: "Full" }
   }
   state Root { Base Root }
   state All { Base Layout Charts Controls }
@@ -413,22 +413,22 @@ region Browse (920, 760) {
 region LayoutRow (920, 184) {
   layer Content {
     GalleryCard card0 (32, 0, 272, 184) { label: "发布面板" detail: "680 × 456   ·   3 个状态" tint: #e4dfff }
-    Panel dashboard (103.4, 17.68, 129.2, 86.64) { state: "Full" }
+    scale Panel dashboard (103.4, 17.68, 129.2, 86.64) { state: "Full" }
     GalleryCard card1 (324, 0, 272, 184) { label: "面板标题" detail: "632 × 56" tint: #dcecff }
     rect backing (346, 42, 228, 38) { radius: 6 fill: #21182d }
-    Header banner (354.14, 51.62, 211.72, 18.76)
+    scale Header banner (354.14, 51.62, 211.72, 18.76)
     GalleryCard card3 (616, 0, 272, 184) { label: "操作栏" detail: "632 × 50   ·   2 个状态" tint: #ffe6d6 }
     rect footerBacking (638, 42, 228, 38) { radius: 6 fill: #21182d }
-    Footer actions (646.14, 52.625, 211.72, 16.75) { state: "Full" }
+    scale Footer actions (646.14, 52.625, 211.72, 16.75) { state: "Full" }
   }
 }
 
 region ChartsRow (920, 184) {
   layer Content {
     GalleryCard card2 (32, 0, 272, 184) { label: "构建趋势" detail: "632 × 156   ·   2 个状态" tint: #d5f4ee }
-    BuildTrend chart (54.24, 32.92, 227.52, 56.16) { state: "Full" }
+    scale BuildTrend chart (54.24, 32.92, 227.52, 56.16) { state: "Full" }
     GalleryCard card4 (324, 0, 272, 184) { label: "指标卡片" detail: "200 × 104" tint: #f9dff0 }
-    Metric metric (380, 19.4, 160, 83.2)
+    scale Metric metric (380, 19.4, 160, 83.2)
     GalleryCard card6 (616, 0, 272, 184) { label: "Signal" detail: "24 × 24" tint: #344254 }
     Signal indicator (740, 49, 24, 24)
   }
@@ -441,7 +441,7 @@ region ControlsRow (920, 184) {
     GalleryCard card5 (324, 0, 272, 184) { label: "徽标" detail: "144 × 32" tint: #e6e6ff }
     Badge badge (388, 45, 144, 32)
     GalleryCard card8 (616, 0, 272, 184) { label: "城市选择器" detail: "240 × 40   ·   2 个状态" tint: #e4dfff }
-    CitySelect city (650, 44, 204, 34) { state: "Default" }
+    scale CitySelect city (650, 44, 204, 34) { state: "Default" }
   }
 }
 
@@ -539,10 +539,10 @@ region RegionPage (920, 760) {
   }
   layer Layered {
     rect chartPlane (162, 451, 528, 130.33) { fill: #e7e9f0 stroke: #a0a2a9 }
-    BuildTrend chart (162, 451, 528, 130.33) { state: "Summary" }
+    scale BuildTrend chart (162, 451, 528, 130.33) { state: "Summary" }
     rect labelsPlane (234, 298, 528, 130.33) { fill: #808080 opacity: 0.1 }
     rect labelsOutline (234, 298, 528, 130.33) { fill: none stroke: #a0a2a9 }
-    BuildTrendLabels labels (234, 298, 528, 130.33)
+    scale BuildTrendLabels labels (234, 298, 528, 130.33)
   }
   layer Summary {
     BuildTrend trend (144, 361, 632, 156) { state: "Summary" }

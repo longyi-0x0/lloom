@@ -1,14 +1,16 @@
 import type { SvgValidator } from "@lonyi/lloom-extension-api";
 import type {
   Document, DocumentOptions, Element, Layer, ObjectDescription, PatchInput, PatchProposal,
-  DesignProject, Rectangle, Reference, Region, RegionInput, SourceRegion, Value,
+  Rectangle, Reference, Region, RegionInput, SourceRegion, Value,
 } from "./types.js";
 
 export function readDocument(source: string, regionId?: string, options?: DocumentOptions): Document;
 export function readDocuments(source: string, options?: DocumentOptions): Document[];
 export function readSourceRegions(source: string): SourceRegion[];
+export function layoutRegion(region: Document, width: number, height: number, path?: string): Document;
+export function layoutRegion(region: Region, width: number, height: number, path?: string): Region;
+export function layoutInstance(region: Region, instance: Element, path?: string): Region;
 export function writeDocument(document: RegionInput | Document | { regions: Region[] }, options?: DocumentOptions): string;
-export function readDesignProject(source: string): DesignProject;
 export function replaceRegion(source: string, definition: string, options?: DocumentOptions): { id: string; after: string };
 export function isInstance(element: Pick<Element, "type">): boolean;
 export function mergeEditedVisible(document: Document, stateId: string | undefined, editedTopFirst: Layer[]): Document;
@@ -30,7 +32,7 @@ export function referenceMap(document: Document): {
 };
 export function inspect(document: Document, target: string): Omit<ObjectDescription, "states"> & {
   definitionReferences: number; sites: string[]; states?: Region["states"] | string[];
-  props?: Region["props"]; attrs?: Element["attrs"]; content?: Value; bounds?: Rectangle;
+  props?: Region["props"]; minSize?: Region["minSize"]; maxSize?: Region["maxSize"]; attrs?: Element["attrs"]; content?: Value; bounds?: Rectangle;
   definition?: string; sharedBy?: number;
 };
 export function read(document: Document, options: { target: string; offset?: number }): {
@@ -40,7 +42,7 @@ export function outline(document: Document, options: { target?: string; depth?: 
 export function query(document: Document, options: {
   target?: string; type?: string; name?: string; area?: Rectangle; state?: string;
 }): ObjectDescription[];
-export function check(document: Document, target?: string): { target: string; warning: string; box?: Rectangle }[];
+export function check(document: Document, target?: string, size?: { width?: number; height?: number }): { target: string; warning: string; box?: Rectangle }[];
 export function resolveStateLayers(region: Region, stateId?: string): Layer[] | null;
 export function revision(source: string): Promise<string>;
 export function proposePatch(input: PatchInput, validateSvg?: SvgValidator, documentOptions?: DocumentOptions): Promise<PatchProposal>;

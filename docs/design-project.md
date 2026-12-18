@@ -1,8 +1,18 @@
 # lloom 设计工程与设备
 
-工程用根目录的 `lloom.design.json` 定义可用设备。页面用 `@device("工程设备名")` 选择设备并继承它的宽高。普通 Region 和没有指定设备的页面仍须声明宽高。
+工程用根目录的 `lloom.design.json` 定义可用设备。同时标注 `@page` 和 `@device("工程设备名")` 的页面可省略尺寸，继承工程设备的宽高。普通 Region 和没有指定设备的页面仍须声明宽高。
 
-Design Web 可以打开带配置和设计稿的工程目录。CLI 从输入文件所在目录向上查找最近的 `lloom.design.json`。Core 调用者可以通过 `DocumentOptions.devices` 提供已解析的设备。可运行示例见[山野行迹](../examples/design-project/trails.lloom)。
+Design Web 可以打开带配置和设计稿的工程目录。CLI 从输入文件所在目录向上查找最近的 `lloom.design.json`。可运行示例见[山野行迹](../examples/design-project/trails.lloom)。
+
+## 宿主解析画布尺寸
+
+[Design Web](../apps/design-web/src/project-data.ts) 和 [CLI](../apps/cli/cli.cjs) 共用[工程配置和尺寸解析逻辑](../apps/design-project.cjs)。它们读取配置、展开设备预设，并通过 `DocumentOptions.resolveRegionSize` 向 Core 提供宽高。
+
+- Region 显式声明宽高时，Core 直接使用该值。Design Web 仍会检查设备标记。要让工程页面脱离设备配置独立使用，可以补上相同的宽高。
+- Region 省略宽高时，应用检查普通注解 `@page` 和 `@device`，再按设备名查找宽高。保存时保留省略形式，下一次读取可以应用新的工程配置。
+- 缺少注解或找不到设备时，CLI 报错。Design Web 通过 `onRegionSizeError` 收集诊断，继续展示可解析的画板。
+
+其他宿主可以自行决定[如何提供画布尺寸](../packages/core/README.md#宿主提供画布尺寸)。Core 无需了解工程文件、设备名或注解含义。
 
 ## 一份工程配置
 
@@ -64,9 +74,9 @@ region RouteTitle (240, 48) {
 | --- | --- |
 | 同时有 `@page` 和 `@device` | 从工程设备继承，Region 声明省略尺寸。上例中 `MapCar` 的画布是 1920 × 720。 |
 | 只有 `@page` 的通用页面 | 页面显式声明 `(宽, 高)`。 |
-| 普通 Region，包括子组件 | 自己显式声明 `(宽, 高)`，不继承使用它的页面或父组件的尺寸。 |
+| 普通 Region，包括子组件 | 自己显式声明预览用的 `(宽, 高)`。普通实例按调用给出的宽高计算内部坐标。 |
 
-只有普通页面注解 `@device` 参与设备查找。`@!device` 是[条件注解](annotations.md#条件注解)，不提供画布尺寸。设备切换或预设更新只影响画布边界，不自动缩放、移动或重排内部元素。
+只有普通页面注解 `@device` 参与设备查找。`@!device` 是[条件注解](annotations.md#条件注解)，不提供画布尺寸。设备切换或预设更新后，[响应式坐标](responsive-coordinates.md)按新的画布尺寸计算，固定坐标保持原值。
 
 ## 自定义设备与预览
 

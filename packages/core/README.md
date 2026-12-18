@@ -19,10 +19,38 @@ const proposal = await proposePatch({
 ```
 
 - `readDocument` 验证并解析 DSL，`writeDocument` 输出规范文本。
+- `layoutRegion(region, width, height)` 计算指定尺寸下的局部几何信息。`layoutInstance(definition, instance)` 根据实例宽高和 `scale` 选择局部画布。元素的 `coords` 保持数值数组，`coordRules` 记录[响应式坐标](../../docs/responsive-coordinates.md)以便重新布局和写回。
+- `minSize` 和 `maxSize` 是可选的宽高二元组，未限制的轴在源码中写 `_`，在模型中为 `null`。`check(document, target, { width, height })` 可检查临时尺寸下的越界及嵌套实例，省略目标时使用入口 Region。
 - `readDocuments` 解析导入并返回当前文件声明的全部 Region，每个结果都包含渲染所需的文档定义。`readSourceRegions` 只解析语法，返回本地 Region（含通用 `annotations` 列表）和状态的原文偏移范围，供各 App 声明索引和源码展示使用。
 - `outline`、`query`、`inspect`、`read`、`referenceMap`、`check` 提供结构、局部源码、引用和诊断。可用 `DocumentOptions.resolveImport` 由宿主解析具名导入（详见 [Extension API](../extension-api/README.md)）。
 - `proposePatch` 校验原稿 revision 并返回修改后的正文和操作概要。宿主负责确认、写入和冲突检测，可传入同步 SVG 验证函数。
 
 SVG 渲染请使用 [Renderer SVG](../renderer-svg/README.md)（`@lonyi/lloom-renderer-svg`）。
+
+## 宿主提供画布尺寸
+
+显式声明的宽高优先。对当前条件下选中且省略宽高的 Region，Core 同步调用 `resolveRegionSize(region, moduleId)`。宿主可以直接按 ID 取值，无需注解。
+
+```js
+import { readDocument, writeDocument } from "@lonyi/lloom-core";
+
+const options = {
+  id: "home.lloom",
+  resolveRegionSize(region, moduleId) {
+    if (moduleId === "home.lloom" && region.id === "Home") {
+      return { width: 390, height: 844 };
+    }
+  },
+};
+const home = readDocument("region Home { layer Main {} }", undefined, options);
+console.log(home.width, home.height); // 390 844
+console.log(writeDocument(home, options)); // 保留 region Home { ... }
+```
+
+- `region` 提供声明时的 `id`、可选的 `name` 和 `description`，以及 `annotations` 数组。`moduleId` 为入口的 `options.id`（默认 `<入口>`）或 `resolveImport` 返回的模块 ID。导入重命名发生在此回调之后。
+- 宽高都须为正的有限数值，并满足 `minSize` 和 `maxSize`。缺少回调、回调返回 `undefined`、返回无效宽高或抛出异常时，Core 报告行号与 Region ID。提供 `onRegionSizeError(error, moduleId)` 可收集这类错误并跳过对应声明。尺寸范围、引用等校验仍会执行。
+- `readSourceRegions` 只读取语法，用 `inheritedSize: true` 标记省略尺寸的声明。编辑或生成补丁时沿用读取时的 `DocumentOptions`。对已解析的独立文档，`writeDocument` 未收到回调时会复用已有尺寸进行校验。
+
+从 0.8 迁移时，将 `DocumentOptions.devices` 换成 `resolveRegionSize`，将 `onDeviceError` 换成 `onRegionSizeError`。原有的 `readDesignProject`、`DesignProject` 和 `ProjectDevice` 已移至[应用层](../../docs/design-project.md#宿主解析画布尺寸)，Core 0.9 不再导出这些接口。
 
 文档模型、查询、渲染和补丁逻辑来自 longyi 的 Obsidian 仓库，基线提交为 `1ab8127b22b73e9e26891ecdc27d819580e3729c`，原路径为 `plugins/local-fd-view/`，经授权按 MIT 条款分发。

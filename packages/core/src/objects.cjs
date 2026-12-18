@@ -1,10 +1,9 @@
 const { isInstance, walkElements, writeElement, writeRegion } = require("./document.cjs");
 const { resolveStateLayers } = require("./state.cjs");
 
-// Escape the delimiter even for quoted DSL identifiers containing periods.
-const part = (id) => encodeURIComponent(id).replaceAll(".", "%2E");
-const address = (r, l, e, i) =>
-  [part(r.id), l && part(l.id), e && (e.id ? part(e.id) : "@" + i)].filter(Boolean).join(".");
+const { part, elementPart, address } = require("./paths.cjs");
+const { exceeds, layoutInstance, layoutRegion, sizeWarnings } = require("./coordinates.cjs");
+
 function locate(doc, target) {
   const parts = target.split(".");
   if (parts.length > 3 || parts.some((p) => !p)) throw new Error("请使用定义路径 Region.Layer.Element");
@@ -96,7 +95,7 @@ function inspect(doc, target) {
         }
       : l
         ? { states: r.states.filter((s) => s.layers.includes(l.id)).map((s) => s.id) }
-        : { props: r.props, states: r.states }),
+        : { props: r.props, states: r.states, ...(r.minSize && { minSize: r.minSize }), ...(r.maxSize && { maxSize: r.maxSize }) }),
   };
 }
 
@@ -152,7 +151,7 @@ function query(doc, { target, type, name, area, state }) {
   return rows;
 }
 
-function check(doc, target) {
+function check(doc, target, { width, height } = {}) {
   const problems = [];
   const byId = new Map(doc.regions.map((r) => [r.id, r]));
   const used = new Set();
@@ -162,20 +161,46 @@ function check(doc, target) {
     for (const l of r.layers) for (const e of walkElements(l.elements)) if (isInstance(e)) mark(byId.get(e.type));
   }
   mark(doc.regions[0]);
-  for (const r of target ? [locate(doc, target).r] : doc.regions) {
-    if (!used.has(r)) problems.push({ target: part(r.id), warning: "入口未引用" });
-    for (const l of r.layers)
-      l.elements.forEach((e, i) => {
-        const box = geometryBounds(e);
-        if (!box) return;
-        const [x, y, w, h] = box;
-        const path = address(r, l, e, i);
-        if (x < 0 || y < 0 || x + w > (l.portal?.[2] ?? r.width) || y + h > (l.portal?.[3] ?? r.height))
-          problems.push({ target: path, warning: "超出画布", box });
-        const child = byId.get(e.type);
-        if (child && Math.abs((w * child.height) / (h * child.width) - 1) > 0.001)
-          problems.push({ target: path, warning: "非等比缩放" });
+  const scoped = target || width !== undefined || height !== undefined;
+  function checkFrame(r, path, layers) {
+    for (const warning of sizeWarnings(r)) problems.push({ target: path, warning });
+    for (const layer of layers) {
+      const w = layer.portal?.[2] ?? r.width, h = layer.portal?.[3] ?? r.height;
+      const parent = path + "." + part(layer.id);
+      layer.elements.forEach((item, index) => {
+        const site = parent + "." + elementPart(item, index);
+        const box = geometryBounds(item);
+        if (box) {
+          const [x, y, bw, bh] = box;
+          if (exceeds(0, x, w) || exceeds(0, y, h) || exceeds(x + bw, w) || exceeds(y + bh, h))
+            problems.push({ target: site, warning: "超出画布", box });
+        }
+        checkItem(item, site);
       });
+    }
+  }
+  function checkItem(item, site) {
+    if (item.elements) {
+      item.elements.forEach((child, i) => checkItem(child, site + "." + elementPart(child, i)));
+      return;
+    }
+    if (!isInstance(item)) return;
+    const child = byId.get(item.type);
+    const [, , w, h] = item.coords;
+    if (item.scale && Math.abs((w * child.height) / (h * child.width) - 1) > 0.001)
+      problems.push({ target: site, warning: "非等比缩放" });
+    const instance = layoutInstance(child, item, site);
+    // An unscoped check already visits each definition at its declared size.
+    if (!scoped && instance === child) return;
+    const layers = resolveStateLayers(instance, item.attrs.state) ?? instance.layers.filter(l => !l.portal);
+    checkFrame(instance, site, layers);
+  }
+  const roots = scoped ? [locate(doc, target || part(doc.id)).r] : doc.regions;
+  for (const r of roots) {
+    const path = part(r.id);
+    if (!used.has(r)) problems.push({ target: path, warning: "入口未引用" });
+    const frame = layoutRegion(r, width ?? r.width, height ?? r.height, path);
+    checkFrame(frame, path, frame.layers);
   }
   return problems;
 }

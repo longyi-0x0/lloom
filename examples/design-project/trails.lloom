@@ -6,17 +6,17 @@ region HikeHome {
     rect paper (0, 0, 1280, 800) { fill: #fffcf4 }
     TrailNav nav (0, 0, 1280, 96)
     rect hero (48, 112, 1184, 432) { fill: #193633 }
-    Ridge picture (584, 112, 648, 432)
+    scale Ridge picture (584, 112, 648, 432)
     text kicker (96, 195) "本周精选    /    浙西" { size: 23 color: #e3cb99 }
     text heading (96, 298) "走进山野" { size: 78 weight: 750 color: #fffaf0 }
     text detail (96, 365) "沿着北岭的山脊，追一次日落。" { size: 26 color: #d1e2d5 }
     rect pill (96, 418, 194, 68) { fill: #f6d497 radius: 34 }
     text explore (129, 462) "探索路线   →" { size: 24 weight: 650 color: #193633 }
     text more (48, 626) "附近的徒步路线" { size: 35 color: #203f33 weight: 700 }
-    RouteMap thumb (48, 662, 110, 110)
+    scale RouteMap thumb (48, 662, 110, 110)
     text pathName (184, 710) "北岭环线" { size: 27 color: #17352d weight: 700 }
     text distance (184, 753) "6.8 公里   ·   约 3 小时" { size: 21 color: #627268 }
-    RouteMap thumb2 (658, 662, 110, 110)
+    scale RouteMap thumb2 (658, 662, 110, 110)
     text path2 (794, 710) "竹海古道" { size: 27 color: #17352d weight: 700 }
     text distance2 (794, 753) "4.2 公里   ·   约 2 小时" { size: 21 color: #627268 }
   }
@@ -29,13 +29,13 @@ region PocketHome {
     rect paper (0, 0, 390, 844) { fill: #fffcf4 }
     text brand (22, 55) "山野行迹" { size: 27 weight: 750 color: #183d32 }
     circle user (350, 44, 17) { fill: #ffc27b }
-    Ridge picture (18, 90, 354, 236)
+    scale Ridge picture (18, 90, 354, 236)
     rect hero (18, 326, 354, 200) { fill: #193633 }
     text title (42, 386) "走进山野" { size: 38 weight: 750 color: #fffaf0 }
     text more (42, 425) "沿着北岭的山脊，追一次日落。" { size: 17 color: #d1e2d5 }
     text go (42, 486) "探索路线    →" { size: 19 weight: 650 color: #f6d497 }
     text near (18, 585) "附近的徒步路线" { size: 23 color: #203f33 weight: 700 }
-    RouteMap thumb (18, 616, 84, 84)
+    scale RouteMap thumb (18, 616, 84, 84)
     text trail (120, 652) "北岭环线" { size: 20 color: #17352d weight: 700 }
     text length (120, 685) "6.8 公里   ·   约 3 小时" { size: 16 color: #627268 }
     text tabs (195, 801) "发现　　　　地图　　　　足迹" { size: 18 weight: 650 color: #215743 align: middle }
@@ -48,7 +48,7 @@ region HikeRoute {
   layer Body "路线内容" {
     rect paper (0, 0, 1280, 800) { fill: #fffcf4 }
     TrailNav nav (0, 0, 1280, 96)
-    Ridge scene (48, 120, 648, 432)
+    scale Ridge scene (48, 120, 648, 432)
     text summary (48, 642) "沿途风景" { size: 36 color: #15392c weight: 650 }
     text detail (48, 697) "从林间小径出发，沿山脊向西穿行。" { size: 26 color: #566858 }
     text detail2 (48, 744) "傍晚登上观景台，远眺连绵的群山。" { size: 26 color: #566858 }
@@ -82,7 +82,7 @@ region HikeRoute {
 region PocketRoute {
   layer Body "路线内容" {
     rect paper (0, 0, 390, 844) { fill: #fffcf4 }
-    Ridge scene (0, 0, 390, 260)
+    scale Ridge scene (0, 0, 390, 260)
     text place (26, 314) "杭州   /   临安区" { size: 17 color: #46705e }
     text title (24, 379) "北岭环线" { size: 42 weight: 750 color: #183d32 }
     text distance (78, 469) "6.8 km" { size: 25 color: #1b4634 weight: 700 align: middle }
@@ -124,7 +124,7 @@ region HikeLog {
     path chart "M646 427 V350 H693 V427Z M726 427 V258 H773 V427Z M806 427 V306 H853 V427Z M886 427 V189 H933 V427Z M966 427 V234 H1013 V427Z M1046 427 V291 H1093 V427Z" { fill: #6da28a }
     rect latest (1126, 169, 47, 258) { fill: #ffbc7b }
     text recent (48, 580) "最近走过" { size: 36 color: #15392c weight: 700 }
-    Ridge thumb (48, 612, 216, 144)
+    scale Ridge thumb (48, 612, 216, 144)
     text title (303, 674) "北岭环线" { size: 34 weight: 650 color: #15392c }
     text stats (303, 729) "6.8 公里    ·    2 小时 46 分" { size: 24 color: #637569 }
     text date (1216, 700) "10 月 12 日" { size: 24 color: #637569 align: end }
@@ -144,7 +144,7 @@ region PocketLog {
     path chart "M32 390 V341 H61 V390Z M81 390 V308 H110 V390Z M130 390 V327 H159 V390Z M179 390 V270 H208 V390Z M228 390 V293 H257 V390Z M277 390 V318 H306 V390Z" { fill: #6da28a }
     rect latest (326, 259, 29, 131) { fill: #ffbc7b }
     text title (24, 509) "最近走过" { size: 25 weight: 650 color: #15392c }
-    Ridge thumb (24, 546, 342, 228)
+    scale Ridge thumb (24, 546, 342, 228)
     text name (24, 815) "北岭环线    ·    6.8 公里" { size: 19 color: #15392c }
   }
 }
@@ -155,7 +155,7 @@ region HikeMap {
   layer Map {
     rect paper (0, 0, 1280, 800) { fill: #fffcf4 }
     TrailNav nav (0, 0, 1280, 96)
-    RouteMap map (576, 96, 704, 704)
+    scale RouteMap map (576, 96, 704, 704)
     text title (54, 212) "路线地图" { size: 58 weight: 750 color: #15392c }
     text current (54, 283) "北岭环线     /     6.8 公里" { size: 28 color: #537362 }
     path line "M76 380 V680" { fill: none stroke: #308363 strokeWidth: 5 }
@@ -174,7 +174,7 @@ region PocketMap {
   layer Map {
     rect paper (0, 0, 390, 844) { fill: #fffcf4 }
     text title (26, 64) "路线地图" { size: 30 color: #15392c weight: 700 }
-    RouteMap map (0, 96, 390, 390)
+    scale RouteMap map (0, 96, 390, 390)
     text trail (26, 551) "北岭环线" { size: 30 color: #15392c weight: 700 }
     path line "M38 613 V769" { fill: none stroke: #308363 strokeWidth: 3 }
     circle a (38, 613, 8) { fill: #308363 }
@@ -198,7 +198,7 @@ region CarMap {
     path line "M68 492 H1128" { fill: none stroke: #49655b strokeWidth: 3 }
     text arrival (68, 623) "北岭入口" { size: 59 color: #fffaf0 weight: 650 }
     text eta (1128, 620) "剩余 4.2 公里    ·    预计 8 分钟" { size: 40 align: end color: #d1e2d5 }
-    RouteMap map (1200, 0, 720, 720)
+    scale RouteMap map (1200, 0, 720, 720)
   }
 }
 

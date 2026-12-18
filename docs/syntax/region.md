@@ -6,13 +6,15 @@
 
 `region Button "按钮" (120, 36)` 声明宽 120、高 36 的独立画布。引用时使用 ID `Button`。显示名称可省略，默认使用 ID。文件中的第一个 Region 是入口。
 
-[设计工程](../design-project.md)中同时标注 `@page` 与 `@device` 的页面可以省略尺寸，直接继承工程设备的宽高。普通 Region 和未指定设备的页面仍须显式声明尺寸。
+独立使用时请显式声明宽高。如果宿主能提供默认画布尺寸，可以省略整个宽高元组，例如 `region Button { layer Main {} }`。读取文档时，Core 通过 [`resolveRegionSize`](../../packages/core/README.md#宿主提供画布尺寸) 取得宽高。语言层面无需特定注解。[设计工程](../design-project.md#宿主解析画布尺寸)约定由页面的设备配置提供宽高。
 
-`prop label = "确认"` 声明实例可覆盖的局部参数。参数写在普通图层和浮层之前，`state` 是保留参数名。默认值可以来自 [Token](tokens.md)。
+`prop label = "确认"` 声明实例可覆盖的局部参数。参数写在尺寸范围、栅格、图层和浮层之前，`state` 是保留参数名。默认值可以来自 [Token](tokens.md)。
+
+声明尺寸用于独立预览。[普通实例](elements.md#region-实例)根据调用位置给定的实际尺寸计算内部坐标。在所有参数之后、图层和状态之前，可用 `minSize (480, 320)` 和 `maxSize (1200, _)` 声明[适用尺寸范围](../responsive-coordinates.md#适用尺寸范围)。`_` 表示不限制这一轴。还可声明一套[列栅格](../responsive-coordinates.md#列栅格)，例如 `grid (12, 24, 16)`。
 
 ## 注解
 
-普通注解 `@name` 写在 `region`、`token`、`layer`、`portal` 或 `state` 声明前，为宿主提供元数据。[条件注解](../annotations.md#条件注解) `@!name("选项")` 用于选择 Region 或 Token 声明。同一条件空间下的不同选项可以定义同名 Region。
+普通注解 `@name` 写在 `region`、`token`、`layer`、`portal` 或 `state` 声明前，为宿主提供元数据。[条件注解](../annotations.md#条件注解) `@!name("选项")` 用于选择 Region 或 Token 声明。同一条件空间下的不同选项可以定义同名 Region。Core 执行通用的条件校验和名称绑定，宿主解释条件名称与选项的含义。
 
 同一个声明前可以连续书写多条注解。Region 的文档注释 `///` 紧贴第一条注解上方书写，中间不能有空行。
 
@@ -57,7 +59,7 @@ region Button "按钮" (120, 36) {
 
 `x`、`y` 可以为负数。例如 `portal Hint (-16, -48, 160, 40)` 向左伸出 16，底边在组件顶部上方 8。
 
-移动或缩放某个实例时，它的浮层跟随该实例。每个实例分别计算位置和参数，不能只按 Region ID 合并浮层。
+浮层外框按所属实例的实际宽高计算。浮层内的百分比和锚点以浮层自己的宽高为参照。若调用写了 `scale`，浮层也跟随整体缩放。每个实例分别计算位置和参数，不能只按 Region ID 合并浮层。
 
 浮层内的普通内容裁剪在浮层自己声明的宽高内。其子实例的浮层仍可继续提升。复用菜单内容时，可以像[选择器示例](rendering.md)一样提取独立的 `OptionList`。
 

@@ -2,7 +2,9 @@
 
 [普通注解](syntax/region.md#注解)写在 `region`、`token`、`layer`、`portal` 或 `state` 声明之前。支持无参数、单个字符串或单个 JSON 对象。Core 按原顺序保留注解，SVG 渲染忽略普通注解。
 
-注解的语义由各个宿主解释。`readDocument` 将注解保存在对应对象的可选 `annotations` 字段中。普通图层和浮层都位于 `region.layers`。仓库中的应用约定包括以下用途。
+宿主解释注解的应用含义。按[语言设计原则](language-design.md)，`@page`、`@device` 和 `@gallery` 都是应用元数据。在[设计工程](design-project.md#宿主解析画布尺寸)中，Design Web 和 CLI 根据页面与设备注解查询宽高，通过 `resolveRegionSize` 提供给 Core。
+
+`readDocument` 将注解保存在对应对象的可选 `annotations` 字段中。普通图层和浮层都位于 `region.layers`。仓库中的应用约定包括以下用途。
 
 - **应用页面索引**（`@page`、`@device`、`@entry`）：用于 Design 视角下的多页面、多设备版本组织。
 - **组件画廊**（`@gallery`）：用于 [Gallery](../apps/gallery-web/README.md) 扫描与目录分组。
@@ -10,7 +12,9 @@
 
 ## 条件注解
 
-条件注解 `@!name("选项")` 决定哪些 Token 和 Region 参与名称绑定。每条声明最多有一个条件注解，选项必须是非空字符串，可以和多个普通注解并用。
+条件注解 `@!name("选项")` 决定哪些 Token 和 Region 参与名称绑定。Core 负责解析、校验并根据宿主传入的选择和回退规则绑定名称。宿主决定 `name` 和选项的含义以及如何让用户选择。新增条件空间不需要修改 Core。
+
+每条声明最多有一个条件注解，选项必须是非空字符串，可以和多个普通注解并用。
 
 ```lloom
 @!theme("晨光") token Color = { paper: #fff9ed ink: #1e3440 }

@@ -1,6 +1,6 @@
 {
   "name": "@lonyi/lloom-cli",
-  "version": "0.5.0",
+  "version": "0.7.1",
   "description": "lloom command-line interface",
   "license": "MIT",
   "type": "module",
@@ -13,16 +13,19 @@
     "@lonyi/lloom-core": "workspace:*",
     "@lonyi/lloom-renderer-svg": "workspace:*"
   },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  },
   "bin": {
-    "lloom": "./cli.cjs"
+    "lloom": "./dist/cli.cjs"
   },
   "files": [
-    "cli.cjs",
+    "dist/cli.cjs",
     "LICENSE"
   ],
   "scripts": {
-    "build": "node --check cli.cjs",
-    "prepack": "node -e \"require('node:fs').copyFileSync('../../LICENSE', 'LICENSE')\""
+    "build": "esbuild cli.cjs --bundle --platform=node --packages=external --outfile=dist/cli.cjs",
+    "prepack": "pnpm run build && node -e \"require('node:fs').copyFileSync('../../LICENSE', 'LICENSE')\""
   },
   "engines": {
     "node": ">=22"

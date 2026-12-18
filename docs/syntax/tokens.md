@@ -60,6 +60,8 @@ token Copy = {
 
 允许在样式属性、文字内容、参数默认值、实例参数、坐标和尺寸中使用类型匹配的值。坐标与尺寸在解析后继续遵守现有数值约束。
 
+数值 Token 也可以用作[锚点偏移、尺寸范围和栅格参数](../responsive-coordinates.md)，例如 `end(Space.edge)`、`minSize (Size.narrow, _)` 和 `grid (12, Space.edge, 16)`。百分比和列单位直接写成 `50%`、`4c`。单独的 `center`、`end` 和 `toEnd` 在元素及浮层坐标中优先作为关键字解析，同名 Token 可用 `Space.end` 这样的限定路径引用。
+
 Token 在声明文件内共享。被导入的组件在原文件中解析自己的依赖，调用方只需导入自己直接使用的名称。
 
 下面使用[跨文件导入](file.md#跨文件引用)。`tokens.lloom` 可以只声明 Token，没有画布入口。`button.lloom` 中第一个 Region 仍是入口。

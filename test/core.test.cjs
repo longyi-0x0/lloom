@@ -4,7 +4,7 @@ const { resolve } = require("node:path");
 const { spawnSync } = require("node:child_process");
 const { test } = require("node:test");
 const {
-  check, inspect, outline, proposePatch, readDesignProject, readDocument, readDocuments, readSourceRegions, referenceMap, resolveStateLayers, revision, writeDocument,
+  check, inspect, outline, proposePatch, readDocument, readDocuments, readSourceRegions, referenceMap, resolveStateLayers, revision, writeDocument,
 } = require("@lonyi/lloom-core");
 
 const { renderPlan, stackedFrames } = require("@lonyi/lloom-renderer-svg");
@@ -12,34 +12,67 @@ const { renderPlan, stackedFrames } = require("@lonyi/lloom-renderer-svg");
 const example = resolve(__dirname, "../packages/ui/docs/panel.lloom");
 const source = readFileSync(example, "utf8");
 
-test("inherits project sizes without materializing dimensions during edits", async () => {
-  const { devices } = readDesignProject(JSON.stringify({
-    name: "Routes",
-    devices: { Phone: { preset: "mobile", height: 900, safeArea: { bottom: 22 } } },
-  }));
-  assert.deepEqual(devices.Phone.safeArea, { top: 47, right: 0, bottom: 22, left: 0 });
-  assert.throws(() => readDesignProject('{"name":"Routes","devices":{"Phone":{"width":0,"height":20}}}'), /Phone 的 width/);
+test("resolves omitted sizes by declaration and keeps them implicit on save", () => {
+  const design = `region A { layer Main {} }
+/// A second canvas
+@canvas("wide") region B "Second" { layer Main {} }
+@page("Route") @device("Phone") region C (30, 40) { layer Main {} }`;
+  const calls = [];
+  const options = {
+    id: "main",
+    resolveRegionSize(region, moduleId) {
+      calls.push([region.id, moduleId, region.annotations.length]);
+      return { width: region.annotations[0]?.argument === "wide" ? 200 : 100, height: 50 };
+    },
+  };
+  assert.deepEqual(readSourceRegions(design).map(r => !!r.inheritedSize), [true, true, false]);
+  const docs = readDocuments(design, options);
+  assert.deepEqual(calls, [["A", "main", 0], ["B", "main", 1]]);
+  assert.deepEqual(docs.map(r => [r.width, r.height]), [[100, 50], [200, 50], [30, 40]]);
+  const saved = writeDocument(docs[0]);
+  assert.match(saved, /region A \{/);
+  assert.match(saved, /region B "Second" \{/);
+  assert.equal(writeDocument(readDocument(saved, undefined, options), options), saved);
+  assert.throws(() => writeDocument(docs[0], { resolveRegionSize: () => undefined }), /resolveRegionSize/);
+});
 
-  const source = `@page("Route")
-@device("Phone")
-region PhonePage { layer Main { rect shape (0, 0, 30, 40) } }
-region Manual (20, 10) { layer Main {} }`;
-  assert.throws(() => readDocument(source), /PhonePage.*Phone.*lloom.design.json/);
-  assert.throws(() => readDocument('region NotAPage { layer Main {} }', undefined, { devices }), /需要 @page 和 @device/);
+test("passes the defining module and only the active declaration to the size resolver", () => {
+  const calls = [];
+  const doc = readDocument('import { Tile } from "./tile" region Root (100,100) { layer L { Tile t (0,0,12,14) } }', undefined, {
+    conditions: { device: "B" },
+    resolveImport: () => ({ id: "lib/tile", source: `@!device("A") region Tile { layer First {} }
+      @!device("B") region Tile { layer Second {} }` }),
+    resolveRegionSize(region, moduleId) {
+      calls.push([moduleId, region.id, region.annotations[0].argument]);
+      return { width: 12, height: 14 };
+    },
+  });
+  assert.deepEqual(calls, [["lib/tile", "Tile", "B"]]);
+  assert.equal(doc.regions.find(region => region.id === "Tile").width, 12);
+});
+
+test("reports unresolved sizes with source locations and preserves skipped declarations", () => {
+  const design = `region A (100, 50) { layer L {} }
+@page("Route") @device("Phone") region B { layer L {} }`;
+  assert.throws(() => readDocument(design), /第2行.*B.*resolveRegionSize/);
+  for (const size of [null, {}, { width: 0, height: 1 }, { width: 2, height: -1 },
+    { width: Infinity, height: 1 }, { width: 2, height: NaN }]) {
+    assert.throws(() => readDocument(design, undefined, { resolveRegionSize: () => size }), /第2行.*B.*正的有限数值/);
+  }
+  const failure = new Error("missing viewport");
   const diagnostics = [];
-  assert.deepEqual(readDocuments(source, { onDeviceError: error => diagnostics.push(error) }).map(doc => doc.id), ["Manual"]);
+  const options = {
+    id: "app",
+    resolveRegionSize() { throw failure; },
+    onRegionSizeError(error, moduleId) { diagnostics.push({ error, moduleId }); },
+  };
+  const docs = readDocuments(design, options);
+  assert.deepEqual(docs.map(doc => doc.id), ["A"]);
   assert.equal(diagnostics.length, 1);
-
-  const options = { devices };
-  const page = readDocument(source, "PhonePage", options);
-  assert.deepEqual([page.width, page.height], [390, 900]);
-  assert.match(writeDocument(page), /region PhonePage \{/);
-  const result = await proposePatch({
-    source, baseRevision: await revision(source),
-    operations: [{ op: "update", target: "PhonePage.Main.shape", dx: 2 }],
-  }, undefined, options);
-  assert.match(result.after, /region PhonePage \{/);
-  assert.equal(readDocument(result.after, "PhonePage", options).layers[0].elements[0].coords[0], 2);
+  assert.equal(diagnostics[0].moduleId, "app");
+  assert.equal(diagnostics[0].error.cause, failure);
+  assert.match(diagnostics[0].error.message, /第2行.*B.*missing viewport/);
+  assert.ok(writeDocument(docs[0], options).includes(design.split("\n")[1]));
 });
 
 test("round-trips nested regions and finds declaration sites", () => {
@@ -327,8 +360,8 @@ test("renders selected Portals above ordinary content outside nested and scaled 
 region Page (160, 100) {
   layer Foreground { rect (0, 0, 160, 100) { fill: #ffffff } }
   layer Content {
-    Card one (100, 60, 40, 25) { state: "Open" label: "First" }
-    Card two (112, 62, 40, 25) { state: "Open" label: "Second" }
+    scale Card one (100, 60, 40, 25) { state: "Open" label: "First" }
+    scale Card two (112, 62, 40, 25) { state: "Open" label: "Second" }
     Select closed (0, 0, 20, 20)
   }
 }
@@ -336,7 +369,7 @@ region Card (20, 25) {
   prop label = ""
   layer Content {
     group anchor (3, 4) {
-      Select slot (2, 3, 10, 10) { state: "Expanded" label: label }
+      scale Select slot (2, 3, 10, 10) { state: "Expanded" label: label }
     }
   }
   state Open { Content }

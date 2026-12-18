@@ -1,14 +1,14 @@
 const { icons } = require("./icons.cjs");
 const { validateConnections } = require("./connector.cjs");
+const { initializeLayout, layoutInstance, writeCoordinate, sizeWarnings } = require("./coordinates.cjs");
 const shapes = new Map([["rect", 4], ["circle", 3], ["text", 2], ["path", 0], ["icon", 4], ["connector", 0]]);
 const isInstance = item => item.type !== "svg" && item.type !== "group" && !shapes.has(item.type);
 const quote = JSON.stringify;
 const bareId = id => /^[\p{L}_][\p{L}\p{N}_-]*$/u.test(id);
 const token = id => bareId(id) ? id : quote(id);
 
-const references = new WeakMap();
-const originalTypes = new WeakMap();
-const trivia = new WeakMap();
+const { references, originalTypes, trivia, copyMetadata } = require("./metadata.cjs");
+const { part, elementPart } = require("./paths.cjs");
 
 function attachTrivia(node, key, comments) {
   if (!comments.length) return;
@@ -118,11 +118,37 @@ function parseModule(source, ranges) {
     }
     return annotations;
   }
-  function tuple(n) {
+  function coordinate() {
+    const kind = peek();
+    if (["center", "end", "toEnd"].includes(kind) && tokens[i + 1]?.[0] !== ".") {
+      i++;
+      if (!take("(")) return { kind, value: 0 };
+      const offset = value({});
+      expect(")");
+      return { kind, value: offset };
+    }
+    const number = value({});
+    if (typeof number === "number") {
+      if (take("%")) return { kind: "percent", value: number };
+      if (take("c")) {
+        if (!/^\d+$/.test(kind)) fail("列号和跨度需要正整数字面量");
+        return { kind: "column", value: number };
+      }
+    }
+    return number;
+  }
+  function numberOrToken() {
+    return value({});
+  }
+  function sizeLimit() {
+    if (tokens[i + 1]?.[0] !== "." && take("_")) return null;
+    return numberOrToken();
+  }
+  function tuple(n, read = coordinate) {
     expect("(");
     const values = [];
     if (!take(")")) {
-      do { values.push(value({})); } while (take(","));
+      do { values.push(read()); } while (take(","));
       expect(")");
     }
     if (!n.includes(values.length)) fail("坐标数量错误");
@@ -183,7 +209,14 @@ function parseModule(source, ranges) {
   function parseItem(props, depth) {
     const leading = beforeNextToken();
     const start = tokens[i]?.index;
+    if (peek() === "@" && tokens[i + 1]?.[0] === "scale")
+      fail("实例缩放请使用 scale，去掉前面的 @", start);
+    const scale = take("scale");
     const item = element(props, depth);
+    if (scale) {
+      if (!isInstance(item)) fail("scale 仅适用于 Region 实例", start);
+      item.scale = true;
+    }
     const end = tokens[i - 1].index + tokens[i - 1][0].length;
     ranges?.set(item, [start, end]);
     attachTrivia(item, "before", leading);
@@ -247,9 +280,7 @@ function parseModule(source, ranges) {
     register(key, "Region", condition);
     if (!isInstance({ type: key })) fail("Region 名称与内置图元冲突");
     const name = peek()?.startsWith('"') ? id() : undefined;
-    const size = peek() === "(" ? tuple([2]) : undefined;
-    if (!size && (!annotationText(annotations, "page") || !annotationText(annotations, "device")))
-      fail("省略尺寸需要 @page 和 @device");
+    const size = peek() === "(" ? tuple([2], numberOrToken) : undefined;
     const props = Object.create(null);
     const region = { id: key, width: size?.[0], height: size?.[1], props, layers: [], states: [] };
     if (!size) region.inheritedSize = true;
@@ -263,10 +294,26 @@ function parseModule(source, ranges) {
       const leading = beforeNextToken();
       if (take("prop")) {
         const name = id();
-        if (region.layers.length || name === "state" || Object.hasOwn(props, name)) fail("参数须在图层前声明，名称唯一且不能为 state");
+        if (region.minSize || region.maxSize || region.grid || region.layers.length || region.states.length ||
+            name === "state" || Object.hasOwn(props, name))
+          fail("参数须在尺寸范围、栅格和图层前声明，名称唯一且不能为 state");
         expect("=");
         props[name] = value({});
         attachTrivia(props, name, leading);
+        continue;
+      }
+      if (peek() === "minSize" || peek() === "maxSize") {
+        const key = id();
+        if (region[key] || region.layers.length || region.states.length)
+          fail(key + " 只能在参数之后、图层和状态之前声明一次");
+        region[key] = tuple([2], sizeLimit);
+        attachTrivia(region, key, leading);
+        continue;
+      }
+      if (take("grid")) {
+        if (region.grid || region.layers.length || region.states.length) fail("grid 只能在参数之后、图层和状态之前声明一次");
+        region.grid = tuple([3], numberOrToken);
+        attachTrivia(region, "grid", leading);
         continue;
       }
       const start = tokens[i]?.index;
@@ -311,9 +358,16 @@ function parseModule(source, ranges) {
 }
 
 const regionCondition = region => region.annotations?.find(item => item.conditional);
-function annotationText(annotations, name) {
-  const argument = annotations?.find(item => !item.conditional && item.name === name)?.argument;
-  return typeof argument === "string" ? argument.trim() : undefined;
+
+function resolveSize(region, moduleId, options) {
+  const { id, name, description, annotations = [] } = region;
+  const size = options.resolveRegionSize?.({ id, name, description, annotations }, moduleId);
+  if (size === undefined) throw new Error("省略尺寸时需要宿主通过 resolveRegionSize 提供宽高");
+  const { width, height } = size ?? {};
+  if (![width, height].every(value => Number.isFinite(value) && value > 0))
+    throw new Error("resolveRegionSize 返回的宽高须为正的有限数值");
+  region.width = width;
+  region.height = height;
 }
 
 function link(source, ranges, options) {
@@ -351,18 +405,17 @@ function link(source, ranges, options) {
     module.regions = module.regions.filter((region, index) => {
       if (enabled(regionCondition(region))) {
         if (!region.inheritedSize) return true;
-        const device = annotationText(region.annotations, "device");
-        const size = options.devices && Object.hasOwn(options.devices, device) ? options.devices[device] : undefined;
-        if (size && [size.width, size.height].every(value => Number.isFinite(value) && value > 0)) {
-          region.width = size.width;
-          region.height = size.height;
+        try {
+          resolveSize(region, id, options);
           return true;
+        } catch (cause) {
+          const offset = module.regionRanges.get(region)[0];
+          const line = text.slice(0, offset).split("\n").length;
+          const message = cause instanceof Error ? cause.message : String(cause);
+          const error = new Error(`第${line}行：${region.id} ${message}`, { cause });
+          if (!options.onRegionSizeError) throw error;
+          options.onRegionSizeError(error, id);
         }
-        const offset = module.regionRanges.get(region)[0];
-        const line = text.slice(0, offset).split("\n").length;
-        const error = new Error(`第${line}行：${region.id} 的设备「${device}」缺少有效尺寸，请检查 lloom.design.json 的 devices。`);
-        if (!options.onDeviceError) throw error;
-        options.onDeviceError(error, id);
       }
       module.inactive.push({ index, region, raw: text.slice(...module.regionRanges.get(region)) });
       return false;
@@ -458,8 +511,17 @@ function link(source, ranges, options) {
     }
     owner[key] = value;
   }
-  function coordinates(owner, keys, module, positiveAt) {
+  function coordinates(owner, keys, module, positiveAt, node) {
     keys.forEach((key, index) => {
+      const rule = owner[key];
+      if (node && rule?.kind) {
+        const expression = rule.value;
+        rule.value = resolve(expression, module, true);
+        if (!Number.isFinite(rule.value)) throw new Error(rule.kind + " 偏移须为有限数值");
+        if (expression?.path) rule.token = expressionSource(expression);
+        (node.coordRules ??= {})[key] = rule;
+        return;
+      }
       assign(owner, key, module);
       if (!Number.isFinite(owner[key]) || (index >= positiveAt && owner[key] <= 0))
         throw new Error("坐标须为有限数值，尺寸须为正数");
@@ -467,7 +529,7 @@ function link(source, ranges, options) {
   }
   function elements(items, module) {
     for (const item of items) {
-      if (item.coords) coordinates(item.coords, Object.keys(item.coords), module, 2);
+      if (item.coords) coordinates(item.coords, Object.keys(item.coords), module, 2, item);
       for (const key of Object.keys(item.attrs ?? {})) assign(item.attrs, key, module);
       if (Object.hasOwn(item, "content")) assign(item, "content", module);
       if (item.elements) elements(item.elements, module);
@@ -485,17 +547,37 @@ function link(source, ranges, options) {
     verifyTokens(Object.fromEntries(module.tokens), module);
     for (const region of module.regions) {
       coordinates(region, ["width", "height"], module, 0);
+      for (const key of ["minSize", "maxSize"]) {
+        const limits = region[key];
+        if (!limits) continue;
+        for (const axis of [0, 1]) {
+          if (limits[axis] === null) continue;
+          assign(limits, axis, module);
+          if (!Number.isFinite(limits[axis]) || limits[axis] <= 0)
+            throw new Error(region.id + " " + key + " 需要正的有限数值或 _");
+        }
+      }
+      for (const axis of [0, 1]) {
+        if ((region.minSize?.[axis] ?? 0) > (region.maxSize?.[axis] ?? Infinity))
+          throw new Error(region.id + " " + (axis ? "高度" : "宽度") + "的 minSize 不能大于 maxSize");
+      }
+      const warnings = sizeWarnings(region, true);
+      if (warnings.length) throw new Error(region.id + " 默认" + warnings.join("，"));
+      if (region.grid) coordinates(region.grid, [0, 1, 2], module, 3);
       for (const key of Object.keys(region.props)) assign(region.props, key, module);
       for (const layer of region.layers) {
-        if (layer.portal) coordinates(layer.portal, Object.keys(layer.portal), module, 2);
+        if (layer.portal) coordinates(layer.portal, Object.keys(layer.portal), module, 2, layer);
         elements(layer.elements, module);
       }
       region.id = regionIds.get(region);
+      initializeLayout(region);
     }
   }
   const selectors = Array.from(conditions, ([name, values]) =>
     ({ name, values: [...values], selected: selected.get(name) }));
-  return { ...root, selectors, definitions: [...modules.values()].flatMap(module => module.regions) };
+  // Track imports at link time. Newly inserted or extracted Regions are always local.
+  const imported = [...modules.values()].filter(module => module !== root).flatMap(module => module.regions);
+  return { ...root, selectors, imported: new Set(imported), definitions: [...root.regions, ...imported] };
 }
 
 function parseRegions(source, ranges, options) {
@@ -534,7 +616,7 @@ function selectRegion(module, region) {
   return {
     ...region, regions: module.definitions,
     ...(module.selectors.length ? { conditions: module.selectors } : {}),
-    ...(module.comments.length || module.imports.length || module.declarations.length || module.groups.size ? { module } : {}),
+    ...(module.comments.length || module.imports.length || module.declarations.length || module.groups.size || module.inactive.length ? { module } : {}),
   };
 }
 
@@ -551,6 +633,7 @@ function readSourceRegions(source) {
     name: region.name,
     description: region.description,
     annotations: region.annotations,
+    ...(region.inheritedSize && { inheritedSize: true }),
     range: regionRanges.get(region),
     states: region.states.map(state => ({
       id: state.id, name: state.name, range: stateRanges.get(state),
@@ -663,6 +746,21 @@ function validate(regions) {
     return cost;
   }
   regions.forEach(visit);
+  // Validate instance sizes only after checking recursion and expansion limits.
+  function checkInstances(items, path) {
+    items.forEach((item, i) => {
+      const target = path + "." + elementPart(item, i);
+      if (item.elements) return checkInstances(item.elements, target);
+      if (!isInstance(item)) return;
+      const child = index.get(item.type);
+      const instance = layoutInstance(child, item, target);
+      if (instance !== child) checkLayers(instance, target);
+    });
+  }
+  function checkLayers(region, path) {
+    for (const layer of region.layers) checkInstances(layer.elements, path + "." + part(layer.id));
+  }
+  regions.forEach(region => checkLayers(region, part(region.id)));
 }
 
 const literal = v => typeof v === "object" ? token(v.prop) : quote(v);
@@ -679,14 +777,8 @@ function field(owner, key) {
   return ref && Object.is(ref.value, owner[key]) ? expressionSource(ref.expression) : literal(owner[key]);
 }
 
-function copyMetadata(from, to) {
-  const refs = references.get(from);
-  if (refs) references.set(to, refs);
-  if (trivia.has(from)) trivia.set(to, trivia.get(from));
-  return to;
-}
 function writeElement(item, includeComments = false, includeInside = includeComments, indent = "") {
-  const markup = indent + writeElementBody(item, indent);
+  const markup = indent + (item.scale ? "scale " : "") + writeElementBody(item, indent);
   return [...(includeComments ? commentLines(item, "before", indent) : []),
     ...(includeInside ? commentLines(item, "inside", indent) : []), markup].join("\n");
 }
@@ -697,7 +789,7 @@ function writeElementBody(item, indent) {
     const body = item.source;
     return "svg" + identity + " " + (body.includes('"""') || body.endsWith('"') ? quote(body) : '"""' + body + '"""');
   }
-  const coords = item.coords.length ? " (" + item.coords.map((_, index) => field(item.coords, index)).join(", ") + ")" : "";
+  const coords = item.coords.length ? " (" + coordinateSource(item, item.coords) + ")" : "";
   if (item.type === "group") {
     const inner = indent + "  ";
     return [
@@ -709,7 +801,12 @@ function writeElementBody(item, indent) {
   }
   const text = item.content === undefined ? "" : " " + field(item, "content");
   const attrs = Object.entries(item.attrs).map(([k]) => token(k) + ": " + field(item.attrs, k));
-  return token(originalTypes.get(item) ?? item.type) + identity + coords + text + (attrs.length ? " { " + attrs.join(" ") + " }" : "");
+  const type = originalTypes.get(item) ?? item.type;
+  return (type === "scale" ? quote(type) : token(type)) + identity + coords + text + (attrs.length ? " { " + attrs.join(" ") + " }" : "");
+}
+
+function coordinateSource(owner, coords) {
+  return coords.map((_, index) => writeCoordinate(owner, coords, index, field(coords, index))).join(", ");
 }
 
 function annotationSource({ name, argument, conditional }) {
@@ -731,9 +828,15 @@ function writeRegion(region) {
   for (const k of Object.keys(region.props ?? {})) {
     lines.push(...commentLines(region.props, k, "  "), "  prop " + token(k) + " = " + field(region.props, k));
   }
+  for (const key of ["minSize", "maxSize", "grid"]) {
+    const tuple = region[key];
+    if (!tuple) continue;
+    const values = tuple.map((value, index) => value === null ? "_" : field(tuple, index));
+    lines.push(...commentLines(region, key, "  "), "  " + key + " (" + values.join(", ") + ")");
+  }
   for (const layer of region.layers) {
     const header = layer.portal
-      ? "portal " + name(layer) + " (" + layer.portal.map((_, index) => field(layer.portal, index)).join(", ") + ")"
+      ? "portal " + name(layer) + " (" + coordinateSource(layer, layer.portal) + ")"
       : "layer " + name(layer);
     lines.push(...commentLines(layer, "before", "  "), ...writeAnnotations(layer, "  "), "  " + header + " {");
     for (const item of layer.elements ?? []) lines.push(writeElement(item, true, true, "    "));
@@ -758,9 +861,9 @@ function moduleHeader(module, comments = false) {
 
 function serializeDocument(document) {
   const { module } = document;
-  const imported = new Set(module?.definitions.filter(region => !module.regions.includes(region)));
-  const regions = (document.regions ?? [document]).filter(region => !imported.has(region));
-  if (imported.size && imported.has(document.regions.find(region => region.id === document.id)))
+  const imported = module?.imported;
+  const regions = (document.regions ?? [document]).filter(region => !imported?.has(region));
+  if (imported?.size && [...imported].some(region => region.id === document.id))
     throw new Error("请在声明文件中编辑导入的 Region");
   const lines = module ? moduleHeader(module, true) : [];
   const body = regions.map(region => writeRegion(region.id === document.id ? copyMetadata(region, document) : region));
@@ -771,14 +874,16 @@ function serializeDocument(document) {
 
 function writeDocument(document, options) {
   const source = serializeDocument(document);
-  const devices = options?.devices ?? Object.fromEntries((document.regions ?? [document])
-    .filter(region => region.inheritedSize)
-    .map(region => [annotationText(region.annotations, "device"), { width: region.width, height: region.height }]));
-  if (!document.module?.imports.length) readDocument(source, undefined, {
-    ...options,
-    devices,
-    conditions: Object.fromEntries((document.conditions ?? []).map(item => [item.name, item.selected])),
-  });
+  if (!document.module?.imports.length) {
+    // Validate the omitted-size form even when the caller only kept the resolved document.
+    const inherited = new Map((document.regions ?? [document])
+      .filter(region => region.inheritedSize).map(region => [region.id, region]));
+    readDocument(source, undefined, {
+      ...options,
+      resolveRegionSize: options?.resolveRegionSize ?? (region => inherited.get(region.id)),
+      conditions: Object.fromEntries((document.conditions ?? []).map(item => [item.name, item.selected])),
+    });
+  }
   return source;
 }
 

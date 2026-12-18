@@ -3,10 +3,11 @@ const { existsSync, readFileSync, realpathSync } = require("node:fs");
 const { dirname, resolve } = require("node:path");
 const { readFile } = require("node:fs/promises");
 const { parseArgs } = require("node:util");
-const { check, outline, proposePatch, readDesignProject, readDocument, revision } = require("@lonyi/lloom-core");
+const { projectSizeResolver, readDesignProject } = require("../design-project.cjs");
+const { check, outline, proposePatch, readDocument, revision } = require("@lonyi/lloom-core");
 const { renderPlan } = require("@lonyi/lloom-renderer-svg");
 
-const usage = "Usage: lloom <check|outline|render|propose> <file> [--target path] [--state id] [--viewport visible|design] [--operations file]";
+const usage = "Usage: lloom <check|outline|render|propose> <file> [--target path] [--state id] [--width n] [--height n] [--viewport visible|design] [--operations file]";
 const isDocumentFile = file => file.toLowerCase().endsWith(".lloom");
 
 function projectDevices(file) {
@@ -28,6 +29,8 @@ async function run(args) {
       help: { type: "boolean", short: "h" },
       target: { type: "string" },
       state: { type: "string" },
+      width: { type: "string" },
+      height: { type: "string" },
       viewport: { type: "string" },
       operations: { type: "string" },
     },
@@ -37,11 +40,18 @@ async function run(args) {
   if (!isDocumentFile(file)) throw new Error("设计文件后缀必须为 .lloom：" + file);
   if (command !== "render" && (values.state !== undefined || values.viewport !== undefined))
     throw new Error("--state 和 --viewport 仅用于 render");
+  const size = {};
+  for (const key of ["width", "height"]) {
+    if (values[key] === undefined) continue;
+    if (command !== "render" && command !== "check") throw new Error("--width 和 --height 仅用于 render 或 check");
+    size[key] = Number(values[key]);
+    if (!Number.isFinite(size[key]) || size[key] <= 0) throw new Error("--" + key + " 需要正数");
+  }
   const id = realpathSync(file);
   const source = await readFile(id, "utf8");
   const documentOptions = {
     id,
-    devices: projectDevices(id),
+    resolveRegionSize: projectSizeResolver(projectDevices(id)),
     resolveImport(specifier, importer) {
       if (!/^\.\.?\//.test(specifier) || !isDocumentFile(specifier))
         throw new Error("导入需要 .lloom 相对路径 " + specifier);
@@ -57,8 +67,8 @@ async function run(args) {
   if (values.operations) throw new Error("--operations is only available for propose");
   const document = readDocument(source, undefined, documentOptions);
   const target = values.target;
-  if (command === "render") return renderPlan(document, { target, state: values.state, viewport: values.viewport }).markup;
-  const rows = command === "check" ? check(document, target) : outline(document, { target });
+  if (command === "render") return renderPlan(document, { ...size, target, state: values.state, viewport: values.viewport }).markup;
+  const rows = command === "check" ? check(document, target, size) : outline(document, { target });
   return JSON.stringify({ revision: await revision(source), rows }, null, 2);
 }
 

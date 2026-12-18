@@ -1,5 +1,7 @@
 # 架构与开发指南
 
+修改语言行为前，请先读[语言设计原则](language-design.md)。[语法手册](syntax/README.md)描述当前支持的写法，[注解与应用约定](annotations.md)说明 Core 和宿主的分工。
+
 ## 工作区职责
 
 `apps/` 下的工作区提供独立的运行入口。Design 管理浏览器页面、本地文档读取和下载。Gallery 管理目录选择、文件读取、浏览器导航和离线导出。CLI 和 MCP 分别面向终端和 STDIO 客户端，通过 npm 分发。
@@ -30,6 +32,8 @@ graph TD
   UI --> Core["packages/core"]
   UI --> SVG["packages/renderer-svg"]
   Gallery["apps/gallery-web"] --> UI
+  Design --> Project["apps/design-project.cjs"]
+  CLI --> Project
   Design --> Core
   Design --> SVG
   VSCode["VS Code Webview"] --> UI
@@ -53,7 +57,7 @@ graph TD
 1. 在仓库根目录运行 `pnpm install --frozen-lockfile`。需要 Node.js 22 或更新版本。工作区依然由 `pnpm-workspace.yaml` 的 `apps/*` 和 `packages/*` 匹配，内部依赖通过 `workspace:*` 连接。
 2. `pnpm run build` 按依赖顺序构建。TypeScript 包生成 ESM、CommonJS 和对应声明，UI 包另外生成 `ui.css` 和 `gallery.css`。两个浏览器应用将公开包入口打包到各自的 `dist/`，继续通过仓库根目录的静态服务器访问。
 3. `pnpm run typecheck` 构建并检查全部 TypeScript 工作区。`pnpm test` 构建并运行 `test/*.test.cjs`。开发时可从根目录运行 `pnpm --filter '@lonyi/lloom-design-web...' run build` 或 `pnpm --filter '@lonyi/lloom-gallery-web...' run build`，同时构建指定应用及其工作区依赖。
-4. 构建后运行 `pnpm --dir <工作区目录> pack` 生成 npm 归档。pnpm 会在归档中将 `workspace:*` 替换为依赖版本。CLI 应用打包原生脚本，MCP 同时打包 STDIO 入口和程序化 API。
+4. 构建后运行 `pnpm --dir <工作区目录> pack` 生成 npm 归档。pnpm 会在归档中将 `workspace:*` 替换为依赖版本。CLI 将命令入口和共享的工程配置解析代码打包为 `dist/cli.cjs`，MCP 同时打包 STDIO 入口和程序化 API。
 5. 推送版本更新到 `main` 后，工作流先运行测试，再按依赖顺序发布尚未发布的公开版本。共享 UI 的公开包名为 `@lonyi/lloom-ui`。Design App 和 Gallery App 为私有工作区。[Publish to npm 工作流](https://github.com/longyi-0x0/lloom/actions/workflows/publish-npm.yml)
 6. 有 `@lonyi` 发布权限的维护者可在构建工作区后首次发布两个 UI 包。包创建后，分别配置 npm Trusted Publishing（GitHub 所有者 `longyi-0x0`、仓库 `lloom`、工作流 `publish-npm.yml`），启用 `Allow npm publish`。
 
@@ -107,7 +111,9 @@ lloom/
 │   │   ├── README.md
 │   │   ├── server.mjs
 │   │   └── tsconfig.json
-│   └── design-documents.mjs
+│   ├── design-documents.mjs
+│   ├── design-project.cjs
+│   └── design-project.d.cts
 ├── docs/
 │   ├── syntax/
 │   │   ├── elements.md
@@ -117,7 +123,10 @@ lloom/
 │   │   ├── rendering.md
 │   │   └── tokens.md
 │   ├── annotations.md
-│   └── architecture.md
+│   ├── architecture.md
+│   ├── design-project.md
+│   ├── language-design.md
+│   └── responsive-coordinates.md
 ├── examples/
 │   ├── 04-imports/
 │   │   ├── actions.lloom
@@ -128,17 +137,22 @@ lloom/
 │   ├── 03-reading-card.lloom
 │   ├── 05-selector.lloom
 │   ├── 06-trip.lloom
-│   ├── panel.lloom
+│   ├── 07-responsive.lloom
 │   └── README.md
 ├── packages/
 │   ├── core/
 │   │   ├── src/
+│   │   │   ├── connector.cjs
+│   │   │   ├── coordinates.cjs
 │   │   │   ├── document.cjs
+│   │   │   ├── icons.cjs
 │   │   │   ├── index.cts
 │   │   │   ├── index.ts
 │   │   │   ├── layer-edit.cjs
+│   │   │   ├── metadata.cjs
 │   │   │   ├── objects.cjs
 │   │   │   ├── patch.cjs
+│   │   │   ├── paths.cjs
 │   │   │   ├── runtime.cjs
 │   │   │   ├── runtime.d.cts
 │   │   │   ├── state.cjs
@@ -211,7 +225,9 @@ lloom/
 │       │   └── verification.md
 │       └── SKILL.md
 ├── test/
+│   ├── coordinates.test.cjs
 │   ├── core.test.cjs
+│   ├── design-project.test.cjs
 │   ├── gallery.test.cjs
 │   └── tools-mcp.test.cjs
 ├── .gitignore

@@ -61,7 +61,7 @@ async function load(file: string, source = readFile(file)) {
 }
 
 function renderComparison(document: Document, input: ToolObject) {
-  const { target, viewport } = input as RenderOptions;
+  const { target, viewport, width: layoutWidth, height: layoutHeight } = input as RenderOptions;
   const { r, l } = locate(document, target ?? part(document.id));
   if (l || input.state !== undefined) throw new Error("Compare states of a Region without a single-state or layer/element selection.");
   const byId = new Map(r.states.map(state => [state.id, state]));
@@ -90,7 +90,7 @@ function renderComparison(document: Document, input: ToolObject) {
     };
   });
   const { markup, width, height } = renderPlan(document, {
-    target, viewport, states: ids, statePage: { offset, size },
+    target, viewport, width: layoutWidth, height: layoutHeight, states: ids, statePage: { offset, size },
   });
   return {
     markup, width, height,
@@ -201,7 +201,8 @@ region TaskCard "Task card" (328, 80) {
   });
   registry.register(toolDefinitions.check, async input => {
     const { document, revision } = await preview(input);
-    const rows = check(document, input.target as string).map(row => ({
+    const { target, width, height } = input as RenderOptions;
+    const rows = check(document, target, { width, height }).map(row => ({
       ...row, code: diagnosticCodes.get(row.warning) ?? "layout-warning", severity: "warning",
     }));
     return { revision, rows };
@@ -211,8 +212,8 @@ region TaskCard "Task card" (328, 80) {
     if (input.states !== undefined) return renderComparison(document, input);
     if (input.offset !== undefined || input.pageSize !== undefined)
       throw new Error("Pagination requires states.");
-    const { target, state, viewport } = input as RenderOptions;
-    const { markup, width, height } = renderPlan(document, { target, state, viewport });
+    const { target, state, viewport, width: layoutWidth, height: layoutHeight } = input as RenderOptions;
+    const { markup, width, height } = renderPlan(document, { target, state, viewport, width: layoutWidth, height: layoutHeight });
     return { markup, width, height };
   });
   registry.register(toolDefinitions.gallery, async input => {

@@ -6,7 +6,7 @@ lloom render panel.lloom > panel.svg
 lloom render panel.lloom --target Panel.Dashboard.trend > trend.svg
 ```
 
-读取 `check` 输出的 `rows`，其中会报告入口未引用的定义、越界对象和非等比缩放。渲染实例用实际参数并裁到实例矩形，渲染父 Region 则能检查实例与周边的间距和遮挡。
+读取 `check` 输出的 `rows`，其中会报告入口未引用的定义、越界对象、超出适用尺寸范围的实例和非等比缩放。检查响应式布局时，给 `check` 和 `render` 传入相同的 `--width` 或 `--height`。渲染实例用实际参数并裁到实例矩形，渲染父 Region 则能检查实例与周边的间距和遮挡。
 
 用 `@lonyi/lloom-renderer-svg` 的 JavaScript API 选取状态、矩形或图层。
 

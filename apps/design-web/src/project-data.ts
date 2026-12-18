@@ -1,15 +1,11 @@
-import { readDesignProject, readDocuments, readSourceRegions } from "@lonyi/lloom-core";
-import type { DesignProject, Document, DocumentOptions, Region } from "@lonyi/lloom-core";
+import { readDocuments, readSourceRegions, type Document, type DocumentOptions } from "@lonyi/lloom-core";
+import { annotation, projectSizeResolver, readDesignProject, type DesignProject } from "../../design-project.cjs";
 
+export { annotation };
 export const configName = "lloom.design.json";
 const base = "https://design.invalid/";
 const assetId = (path: string) => new URL(path.split("/").map(encodeURIComponent).join("/"), base).href;
 export const assetPath = (id: string) => decodeURIComponent(new URL(id).pathname.slice(1));
-
-export function annotation(region: Pick<Region, "annotations">, name: string) {
-  const value = region.annotations?.find(item => !item.conditional && item.name === name)?.argument;
-  return typeof value === "string" ? value.trim() : undefined;
-}
 
 export interface ProjectFiles {
   sources: Map<string, string>;
@@ -33,6 +29,7 @@ export interface ProjectIndex {
 
 export function indexProject(files: ProjectFiles, source: string): ProjectIndex {
   const config = readDesignProject(source);
+  const resolveRegionSize = projectSizeResolver(config.devices);
   const diagnostics = new Set<string>();
   const boards = new Map<string, Artboard>();
   const sizes = new Map<string, DocumentOptions>();
@@ -46,8 +43,8 @@ export function indexProject(files: ProjectFiles, source: string): ProjectIndex 
   const location = (source: string, offset: number, path: string) => path + ":" + source.slice(0, offset).split("\n").length;
   for (const [path, source] of files.sources) {
     const options: DocumentOptions = {
-      id: assetId(path), resolveImport, devices: config.devices,
-      onDeviceError(error, importer) { diagnostics.add(assetPath(importer) + " · " + error.message); },
+      id: assetId(path), resolveImport, resolveRegionSize,
+      onRegionSizeError(error, moduleId) { diagnostics.add(assetPath(moduleId) + " · " + error.message); },
     };
     sizes.set(path, options);
     try {

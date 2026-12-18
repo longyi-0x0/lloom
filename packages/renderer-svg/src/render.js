@@ -1,4 +1,4 @@
-import { connectorPoints, geometryBounds, icons, isInstance, resolveStateLayers } from "@lonyi/lloom-core";
+import { connectorPoints, geometryBounds, icons, isInstance, layoutInstance, part, resolveStateLayers } from "@lonyi/lloom-core";
 
 const NAMESPACE = "http://www.w3.org/2000/svg";
 
@@ -115,17 +115,21 @@ function composeScene(region, layers, prefix = "fd", frame = [0, 0, region.width
   const frameAt = ([x, y, sx, sy], left, top, scaleX = 1, scaleY = 1) =>
     [x + left * sx, y + top * sy, sx * scaleX, sy * scaleY];
 
-  function compose(selected, props, transform) {
-    const drawElements = (items, scope, current, context = items) => {
+  function compose(selected, props, transform, path) {
+    const drawElements = (items, scope, current, parent, context = items) => {
       const siblings = new Map(context.filter(item => item.id).map(item => [item.id, item]));
-      return items.map(item => draw(item, scope, current, siblings)).join("");
+      return items.map((item, i) => {
+        const index = context === items ? i : context.indexOf(item);
+        const site = parent + "." + (item.id ? part(item.id) : "@" + index);
+        return draw(item, scope, current, siblings, site);
+      }).join("");
     };
-    const draw = (item, scope, current, siblings) => {
+    const draw = (item, scope, current, siblings, site) => {
       const resolve = value => value?.prop ? props[value.prop] : value;
       if (item.type === "group") {
         const [x, y] = item.coords;
         const childTransform = frameAt(current, x, y);
-        return `<g transform="translate(${x} ${y})">${drawElements(item.elements, scope, childTransform)}</g>`;
+        return `<g transform="translate(${x} ${y})">${drawElements(item.elements, scope, childTransform, site)}</g>`;
       }
       if (!isInstance(item)) {
         const markup = item.type === "svg" ? scopeIds(item.source, scope)
@@ -137,31 +141,31 @@ function composeScene(region, layers, prefix = "fd", frame = [0, 0, region.width
         if (remaining < 0) throw new Error("Region 渲染内容过大");
         return markup;
       }
-      const child = definitions.get(item.type);
+      const child = layoutInstance(definitions.get(item.type), item, site);
       const [x, y, width, height] = item.coords;
       const values = Object.fromEntries(Object.entries(item.attrs).map(([key, value]) => [key, resolve(value)]));
       const visible = resolveStateLayers(child, values.state) ?? defaultLayers(child);
       const childTransform = frameAt(current, x, y, width / child.width, height / child.height);
-      const body = compose(visible, { ...child.props, ...values }, childTransform);
+      const body = compose(visible, { ...child.props, ...values }, childTransform, site);
       return `<svg x="${x}" y="${y}" width="${width}" height="${height}" viewBox="0 0 ${child.width} ${child.height}" preserveAspectRatio="none" overflow="hidden">${body}</svg>`;
     };
     const markup = [];
     for (const layer of [...selected].reverse()) {
       if (layer.portal) {
         const [x, y] = layer.portal;
-        pending.push({ layer, transform: frameAt(transform, x, y), props });
+        pending.push({ layer, transform: frameAt(transform, x, y), props, path });
       } else {
         const scope = prefix + ++serial + "-";
-        markup.push(drawElements(layer.elements, scope, transform, layer.connectionContext));
+        markup.push(drawElements(layer.elements, scope, transform, path + "." + part(layer.id), layer.connectionContext));
       }
     }
     return markup.join("");
   }
 
-  const ordinary = compose(layers, region.props, [0, 0, 1, 1]);
+  const ordinary = compose(layers, region.props, [0, 0, 1, 1], part(region.id));
   const floating = [];
   for (let index = 0; index < pending.length; index++) {
-    const { layer, transform, props } = pending[index];
+    const { layer, transform, props, path } = pending[index];
     const [x, y, sx, sy] = transform;
     const [, , width, height] = layer.portal;
     const viewport = [x, y, width * sx, height * sy];
@@ -169,7 +173,7 @@ function composeScene(region, layers, prefix = "fd", frame = [0, 0, region.width
       throw new Error("浮层变换超出数值范围");
     bounds = unionBounds(bounds, viewport);
     if (!bounds.every(Number.isFinite)) throw new Error("可见边界超出数值范围");
-    const body = compose([{ elements: layer.elements, connectionContext: layer.connectionContext }], props, transform);
+    const body = compose([{ ...layer, portal: undefined }], props, transform, path);
     floating.push(`<svg x="${x}" y="${y}" width="${viewport[2]}" height="${viewport[3]}" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" overflow="hidden">${body}</svg>`);
   }
   const body = floating.length

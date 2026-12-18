@@ -1,6 +1,6 @@
 {
   "name": "@lonyi/lloom-renderer-svg",
-  "version": "0.4.4",
+  "version": "0.5.2",
   "description": "Native SVG renderer for lloom designs",
   "license": "MIT",
   "type": "module",

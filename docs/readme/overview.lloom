@@ -17,9 +17,9 @@ region Overview "发布面板与趋势图的两种状态" (1248, 504) {
     circle summary (664, 394, 5) { fill: #8157f0 stroke: #ffffff strokeWidth: 2 }
   }
   layer Artwork "面板与状态对照" {
-    Panel panel (40, 96, 544, 364.8) { state: "Full" }
-    BuildTrend full (664, 96, 544, 134.28) { state: "Full" }
-    BuildTrend summary (664, 326.5, 544, 134.28) { state: "Summary" }
+    scale Panel panel (40, 96, 544, 364.8) { state: "Full" }
+    scale BuildTrend full (664, 96, 544, 134.28) { state: "Full" }
+    scale BuildTrend summary (664, 326.5, 544, 134.28) { state: "Summary" }
   }
   layer Captions "区域、状态和图层" {
     group PanelHeading (40, 44) {

@@ -89,6 +89,10 @@ const outputPath = { ...string, minLength: 1 };
 const galleryStates = { enum: ["default", "all"] };
 const state = { ...string, minLength: 1 };
 const viewport = { enum: ["visible", "design"] };
+const layoutSize = {
+  width: { ...number, exclusiveMinimum: 0, description: "Override the Region layout width." },
+  height: { ...number, exclusiveMinimum: 0, description: "Override the Region layout height." },
+};
 const layoutChecks = ["overlap", "spacing", "alignment", "occlusion", "text-overflow"];
 
 const outlineRow = object({
@@ -122,7 +126,7 @@ export const toolDefinitions = {
     name: "lloom.check",
     annotations: localReadOnly,
     description: "Check layout diagnostics for a file or an unsaved proposal. When given a target, check its containing Region.",
-    inputSchema: object({ file, proposalId, target }, []),
+    inputSchema: object({ file, proposalId, target, ...layoutSize }, []),
     outputSchema: object({
       revision: string,
       rows: { type: "array", items: object({
@@ -169,6 +173,7 @@ export const toolDefinitions = {
     description: "Render a file or unsaved proposal. Compare selected or all states of one Region on a common frame. Choose png for a visual preview or svg for markup (default).",
     inputSchema: object({
       file, proposalId, target,
+      ...layoutSize,
       state: { ...string, description: "State ID for the selected Region. Do not combine with a layer or element target." },
       states: {
         description: "State IDs in comparison order, or all for declaration order. Use a Region target or omit it for the entry Region. Cannot be combined with state.",

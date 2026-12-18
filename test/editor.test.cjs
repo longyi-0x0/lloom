@@ -60,6 +60,23 @@ region Card (20, 20) {
   assert.deepEqual(result.states, document.states);
 });
 
+test("renaming a portal and moving a child keep both sets of anchors", async () => {
+  const design = `region Select (200,40) {
+    portal Menu (0,48,100%,120) { rect check (end(16),center,20,20) }
+    state Open { Menu }
+  }`;
+  const session = new EditorSession(design, { onChange() {} }, {});
+  session.setActiveState("Open");
+  const [{ id, elements }] = session.resolveDocument().layers;
+  session.editLayers([{ id, name: "Renamed", elements }]);
+  assert.match(session.data, /portal Menu "Renamed" \(0, 48, 100%, 120\)/);
+  const history = session.createHistory();
+  await history.apply({ op: "update", target: "Select.Menu.check", dx: 8 });
+  assert.match(session.data, /end\(8\), center/);
+  await history.apply("undo");
+  assert.match(session.data, /end\(16\), center/);
+});
+
 test("editor history rolls back a rejected commit and invalidates undo on source replacement", async () => {
   let reject = true;
   const session = new EditorSession(source, {
@@ -108,4 +125,22 @@ test("inspecting alternate Token aliases does not change the selected preview", 
   `, { onChange() {} }, {});
   const { document } = session.resolveDocument();
   assert.deepEqual([document.width, document.height], [10, 10]);
+});
+
+test("host canvas sizes survive layer edits and undo", async () => {
+  const session = new EditorSession('region Panel { layer Main { rect box (0,0,10,10) } }', {
+    onChange() {},
+    documentOptions: { resolveRegionSize: () => ({ width: 300, height: 200 }) },
+  }, {});
+  const [{ id, elements }] = session.resolveDocument().layers;
+  session.editLayers([{ id, elements, name: "Renamed" }]);
+  const edited = session.data;
+  const history = session.createHistory();
+  await history.apply({ op: "update", target: "Panel.Main.box", dx: 2 });
+  assert.match(session.data, /region Panel \{/);
+  assert.equal(session.resolveDocument().document.layers[0].elements[0].coords[0], 2);
+  await history.apply("undo");
+  assert.equal(session.data, edited);
+  const { document } = session.resolveDocument();
+  assert.deepEqual([document.width, document.height, document.layers[0].name], [300, 200, "Renamed"]);
 });

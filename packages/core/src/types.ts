@@ -2,11 +2,20 @@ import type { ImportResolver } from "@lonyi/lloom-extension-api";
 
 export type Value = string | number | { prop: string };
 export type Rectangle = [x: number, y: number, width: number, height: number];
+export interface CoordinateRule {
+  kind: "center" | "end" | "toEnd" | "percent" | "column";
+  value: number;
+  token?: string;
+  initial: number;
+  basis: number;
+}
 
 export interface Element {
   id?: string;
   type: string;
   coords?: number[];
+  coordRules?: Record<number, CoordinateRule>;
+  scale?: true;
   attrs?: Record<string, Value>;
   content?: Value;
   source?: string;
@@ -15,6 +24,7 @@ export interface Element {
 
 export interface Layer {
   portal?: Rectangle;
+  coordRules?: Record<number, CoordinateRule>;
   id: string;
   name: string;
   annotations?: Annotation[];
@@ -47,6 +57,9 @@ export interface Region {
   width: number;
   height: number;
   inheritedSize?: true;
+  minSize?: [width: number | null, height: number | null];
+  maxSize?: [width: number | null, height: number | null];
+  grid?: [columns: number, margin: number, gap: number];
   props: Record<string, Value>;
   layers: Layer[];
   states: State[];
@@ -57,7 +70,7 @@ export interface Document extends Region {
   regions: Region[];
 }
 
-export interface SourceRegion extends Pick<Region, "id" | "name" | "description" | "annotations"> {
+export interface SourceRegion extends Pick<Region, "id" | "name" | "description" | "annotations" | "inheritedSize"> {
   range: [start: number, end: number];
   states: (Pick<State, "id" | "name" | "annotations"> & { range: [start: number, end: number] })[];
 }
@@ -115,25 +128,18 @@ export interface PatchProposal {
 
 export type TokenValue = number | string | { [field: string]: TokenValue };
 
+/** Called synchronously for an active declaration with no explicit size, before import names are remapped. */
+export type RegionSizeResolver = (
+  region: Readonly<Pick<Region, "id" | "name" | "description"> & { annotations: readonly Annotation[] }>,
+  moduleId: string,
+) => { width: number; height: number } | undefined;
+
 export interface DocumentOptions {
-  devices?: Readonly<Record<string, Pick<ProjectDevice, "width" | "height">>>;
-  onDeviceError?: (error: Error, importer: string) => void;
+  resolveRegionSize?: RegionSizeResolver;
+  /** When provided, report and skip declarations whose size could not be resolved. */
+  onRegionSizeError?: (error: Error, moduleId: string) => void;
   inspectTokens?: (name: string, variants: ReadonlyMap<string, TokenValue>) => void;
   conditions?: Record<string, string>;
   id?: string;
   resolveImport?: ImportResolver;
-}
-
-export interface ProjectDevice {
-  width: number;
-  height: number;
-  safeArea: { top: number; right: number; bottom: number; left: number };
-  radius: number;
-  overlay?: string;
-  chrome?: "phone";
-}
-
-export interface DesignProject {
-  name: string;
-  devices: Record<string, ProjectDevice>;
 }

@@ -88,6 +88,15 @@ test("stdio exposes the local inspect, propose, preview and apply workflow", asy
   assert.match(starterOverview.markup, /Check previews/);
   assert.doesNotMatch(starterOverview.markup, /Owner · Design/);
   const starterStates = await result("render", { file: starterFile, target: "TaskBoard", states: "all" });
+  const responsive = resolve(__dirname, "../examples/07-responsive.lloom");
+  const narrowCheck = await result("check", { file: responsive, width: 400 });
+  assert.equal(narrowCheck.rows[0].target, "Weekly");
+  assert.match(narrowCheck.rows[0].warning, /400.*minSize.*480/);
+  assert.equal(narrowCheck.rows[0].severity, "warning");
+  const wide = await result("render", { file: responsive, width: 920, height: 400 });
+  assert.match(wide.markup, /x="768" y="332" width="128" height="44"/);
+  const resizedStates = await result("render", { file: starterFile, states: "all", width: 700 });
+  assert.equal(resizedStates.width, 1424);
   assert.deepEqual(starterStates.comparison.panels.map(panel => panel.id), ["Overview", "Selected"]);
   assert.match(starterStates.markup, /Owner · Design/);
   assert.match((await result("render", { file: starterFile, target: "TaskCard" })).markup, /Task title/);

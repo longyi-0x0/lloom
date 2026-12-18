@@ -1,4 +1,5 @@
-import type { Layer, ProjectDevice } from "@lonyi/lloom-core";
+import type { Layer } from "@lonyi/lloom-core";
+import type { ProjectDevice } from "../../design-project.cjs";
 import { visibleLayers } from "@lonyi/lloom-editor";
 import { LloomEditor } from "./editor.js";
 import { configName, indexProject, type Artboard, type ProjectFiles } from "./project-data.js";

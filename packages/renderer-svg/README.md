@@ -22,8 +22,12 @@ const { markup, width, height } = renderPlan(document);
 
 ### `RenderOptions`
 
+`width` 和 `height` 指定目标所属 Region 的实际画布尺寸，未指定的轴使用声明尺寸。先重新计算[响应式坐标](../../docs/responsive-coordinates.md)，再按 `viewport` 或 `area` 取景。
+
 ```ts
 interface RenderOptions {
+  width?: number;
+  height?: number;
   viewport?: "visible" | "design";
   target?: string;
   area?: Rectangle;

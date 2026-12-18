@@ -37,43 +37,43 @@ region Design (1440, 900) {
     rect tag (168, 106, 40, 22) { fill: #dfe7ff radius: 6 }
     text entry (188, 122) "入口" { size: 12 color: Studio.Blue weight: 600 align: middle }
     rect shadowHikeHome (55, 144, 309.2, 195) { fill: #d3dae4 radius: 3 }
-    HikeHome viewHikeHome (56, 144, 307.2, 192)
+    scale HikeHome viewHikeHome (56, 144, 307.2, 192)
     text dHikeHome (56, 359) "桌面" { size: 13 color: Studio.Ink weight: 550 }
     text sHikeHome (94, 359) "1280 × 800" { size: 12 color: Studio.Quiet }
     rect shadowPocketHome (380.2, 144, 95.6, 205.56) { fill: #d3dae4 radius: 3 }
-    PocketHome viewPocketHome (381.2, 144, 93.6, 202.56)
+    scale PocketHome viewPocketHome (381.2, 144, 93.6, 202.56)
     text dPocketHome (381.2, 369.56) "手机" { size: 13 color: Studio.Ink weight: 550 }
     text nRoute (510.6, 123) "02" { size: 13 color: Studio.Quiet weight: 650 }
     text tRoute (539.6, 123) "路线详情" { size: 18 color: Studio.Text weight: 700 }
     rect shadowHikeRoute (509.6, 144, 309.2, 195) { fill: #d3dae4 radius: 3 }
-    HikeRoute viewHikeRoute (510.6, 144, 307.2, 192) { state: "Default" }
+    scale HikeRoute viewHikeRoute (510.6, 144, 307.2, 192) { state: "Default" }
     text dHikeRoute (510.6, 359) "桌面" { size: 13 color: Studio.Ink weight: 550 }
     text sHikeRoute (548.6, 359) "1280 × 800" { size: 12 color: Studio.Quiet }
     text statesHikeRoute (817.8, 359) "2 个状态" { size: 12 color: Studio.Blue weight: 600 align: end }
     rect shadowPocketRoute (834.8, 144, 95.6, 205.56) { fill: #d3dae4 radius: 3 }
-    PocketRoute viewPocketRoute (835.8, 144, 93.6, 202.56) { state: "Default" }
+    scale PocketRoute viewPocketRoute (835.8, 144, 93.6, 202.56) { state: "Default" }
     text dPocketRoute (835.8, 369.56) "手机" { size: 13 color: Studio.Ink weight: 550 }
     text statesPocketRoute (929.4, 369.56) "2 状态" { size: 12 color: Studio.Blue weight: 600 align: end }
     text nLog (965.2, 123) "03" { size: 13 color: Studio.Quiet weight: 650 }
     text tLog (994.2, 123) "我的足迹" { size: 18 color: Studio.Text weight: 700 }
     rect shadowHikeLog (964.2, 144, 309.2, 195) { fill: #d3dae4 radius: 3 }
-    HikeLog viewHikeLog (965.2, 144, 307.2, 192)
+    scale HikeLog viewHikeLog (965.2, 144, 307.2, 192)
     text dHikeLog (965.2, 359) "桌面" { size: 13 color: Studio.Ink weight: 550 }
     text sHikeLog (1003.2, 359) "1280 × 800" { size: 12 color: Studio.Quiet }
     rect shadowPocketLog (1289.4, 144, 95.6, 205.56) { fill: #d3dae4 radius: 3 }
-    PocketLog viewPocketLog (1290.4, 144, 93.6, 202.56)
+    scale PocketLog viewPocketLog (1290.4, 144, 93.6, 202.56)
     text dPocketLog (1290.4, 369.56) "手机" { size: 13 color: Studio.Ink weight: 550 }
     text nMap (56, 429) "04" { size: 13 color: Studio.Quiet weight: 650 }
     text tMap (85, 429) "路线地图" { size: 18 color: Studio.Text weight: 700 }
     rect shadowHikeMap (55, 450, 462.8, 291) { fill: #d3dae4 radius: 3 }
-    HikeMap viewHikeMap (56, 450, 460.8, 288)
+    scale HikeMap viewHikeMap (56, 450, 460.8, 288)
     text dHikeMap (56, 761) "桌面" { size: 13 color: Studio.Ink weight: 550 }
     text sHikeMap (94, 761) "1280 × 800" { size: 12 color: Studio.Quiet }
     rect shadowPocketMap (533.8, 450, 142.4, 306.84) { fill: #d3dae4 radius: 3 }
-    PocketMap viewPocketMap (534.8, 450, 140.4, 303.84)
+    scale PocketMap viewPocketMap (534.8, 450, 140.4, 303.84)
     text dPocketMap (534.8, 776.84) "手机" { size: 13 color: Studio.Ink weight: 550 }
     rect shadowCarMap (692.2, 450, 693.2, 262.2) { fill: #d3dae4 radius: 3 }
-    CarMap viewCarMap (693.2, 450, 691.2, 259.2)
+    scale CarMap viewCarMap (693.2, 450, 691.2, 259.2)
     text dCarMap (693.2, 732.2) "车载中控" { size: 13 color: Studio.Ink weight: 550 }
     text sCarMap (757.2, 732.2) "1920 × 720" { size: 12 color: Studio.Quiet }
   }
@@ -83,26 +83,26 @@ region Design (1440, 900) {
     rect tag (198, 135, 40, 22) { fill: #dfe7ff radius: 6 }
     text entry (218, 151) "入口" { size: 12 color: Studio.Blue weight: 600 align: middle }
     rect shadowPocketHome (85, 173, 290.6, 627.56) { fill: #d3dae4 radius: 3 }
-    PocketHome viewPocketHome (86, 173, 288.6, 624.56)
+    scale PocketHome viewPocketHome (86, 173, 288.6, 624.56)
     text dPocketHome (86, 820.56) "手机" { size: 13 color: Studio.Ink weight: 550 }
     text sPocketHome (124, 820.56) "390 × 844" { size: 12 color: Studio.Quiet }
     text nRoute (412, 152) "02" { size: 13 color: Studio.Quiet weight: 650 }
     text tRoute (441, 152) "路线详情" { size: 18 color: Studio.Text weight: 700 }
     rect shadowPocketRoute (411, 173, 290.6, 627.56) { fill: #d3dae4 radius: 3 }
-    PocketRoute viewPocketRoute (412, 173, 288.6, 624.56) { state: "Default" }
+    scale PocketRoute viewPocketRoute (412, 173, 288.6, 624.56) { state: "Default" }
     text dPocketRoute (412, 820.56) "手机" { size: 13 color: Studio.Ink weight: 550 }
     text sPocketRoute (450, 820.56) "390 × 844" { size: 12 color: Studio.Quiet }
     text statesPocketRoute (700.6, 820.56) "2 个状态" { size: 12 color: Studio.Blue weight: 600 align: end }
     text nLog (738, 152) "03" { size: 13 color: Studio.Quiet weight: 650 }
     text tLog (767, 152) "我的足迹" { size: 18 color: Studio.Text weight: 700 }
     rect shadowPocketLog (737, 173, 290.6, 627.56) { fill: #d3dae4 radius: 3 }
-    PocketLog viewPocketLog (738, 173, 288.6, 624.56)
+    scale PocketLog viewPocketLog (738, 173, 288.6, 624.56)
     text dPocketLog (738, 820.56) "手机" { size: 13 color: Studio.Ink weight: 550 }
     text sPocketLog (776, 820.56) "390 × 844" { size: 12 color: Studio.Quiet }
     text nMap (1064, 152) "04" { size: 13 color: Studio.Quiet weight: 650 }
     text tMap (1093, 152) "路线地图" { size: 18 color: Studio.Text weight: 700 }
     rect shadowPocketMap (1063, 173, 290.6, 627.56) { fill: #d3dae4 radius: 3 }
-    PocketMap viewPocketMap (1064, 173, 288.6, 624.56)
+    scale PocketMap viewPocketMap (1064, 173, 288.6, 624.56)
     text dPocketMap (1064, 820.56) "手机" { size: 13 color: Studio.Ink weight: 550 }
     text sPocketMap (1102, 820.56) "390 × 844" { size: 12 color: Studio.Quiet }
   }
@@ -110,12 +110,12 @@ region Design (1440, 900) {
     text nRoute (84.75, 136) "02" { size: 13 color: Studio.Quiet weight: 650 }
     text tRoute (113.75, 136) "路线详情" { size: 18 color: Studio.Text weight: 700 }
     rect shadowHikeRoute (83.75, 157, 962, 603) { fill: #d3dae4 radius: 3 }
-    HikeRoute viewHikeRoute (84.75, 157, 960, 600) { state: "Default" }
+    scale HikeRoute viewHikeRoute (84.75, 157, 960, 600) { state: "Default" }
     text dHikeRoute (84.75, 780) "桌面" { size: 13 color: Studio.Ink weight: 550 }
     text sHikeRoute (122.75, 780) "1280 × 800" { size: 12 color: Studio.Quiet }
     text statesHikeRoute (1044.75, 780) "2 个状态" { size: 12 color: Studio.Blue weight: 600 align: end }
     rect shadowPocketRoute (1061.75, 157, 294.5, 636) { fill: #d3dae4 radius: 3 }
-    PocketRoute viewPocketRoute (1062.75, 157, 292.5, 633) { state: "Default" }
+    scale PocketRoute viewPocketRoute (1062.75, 157, 292.5, 633) { state: "Default" }
     text dPocketRoute (1062.75, 813) "手机" { size: 13 color: Studio.Ink weight: 550 }
     text sPocketRoute (1100.75, 813) "390 × 844" { size: 12 color: Studio.Quiet }
     text statesPocketRoute (1355.25, 813) "2 个状态" { size: 12 color: Studio.Blue weight: 600 align: end }
@@ -124,7 +124,7 @@ region Design (1440, 900) {
     text nMap (67.2, 189) "04" { size: 13 color: Studio.Quiet weight: 650 }
     text tMap (96.2, 189) "路线地图" { size: 18 color: Studio.Text weight: 700 }
     rect shadowCarMap (66.2, 210, 1307.6, 492.6) { fill: #d3dae4 radius: 3 }
-    CarMap viewCarMap (67.2, 210, 1305.6, 489.6)
+    scale CarMap viewCarMap (67.2, 210, 1305.6, 489.6)
     text dCarMap (67.2, 722.6) "车载中控" { size: 13 color: Studio.Ink weight: 550 }
     text sCarMap (131.2, 722.6) "1920 × 720" { size: 12 color: Studio.Quiet }
   }
@@ -152,19 +152,19 @@ region Design (1440, 900) {
     DeviceHeader tools (0, 0, 1440, 68) { state: "Compare" title: "状态对照" }
     text a (357, 143) "默认" { size: 16 color: Studio.Text weight: 650 }
     text b (771, 143) "已收藏" { size: 16 color: Studio.Text weight: 650 }
-    PocketRoute first (357, 162, 312, 675.2) { state: "Default" }
-    PocketRoute second (771, 162, 312, 675.2) { state: "Favorite" }
+    scale PocketRoute first (357, 162, 312, 675.2) { state: "Default" }
+    scale PocketRoute second (771, 162, 312, 675.2) { state: "Favorite" }
   }
   layer Default {
-    PocketRoute preview (558.15, 90, 323.7, 700.52) { state: "Default" }
+    scale PocketRoute preview (558.15, 90, 323.7, 700.52) { state: "Default" }
     StateStrip tray (570, 804, 300, 76) { state: "Default" }
   }
   layer Favorite {
-    PocketRoute preview (558.15, 90, 323.7, 700.52) { state: "Favorite" }
+    scale PocketRoute preview (558.15, 90, 323.7, 700.52) { state: "Favorite" }
     StateStrip tray (570, 804, 300, 76) { state: "Favorite" }
   }
   layer Safe {
-    PhoneChrome frame (558.15, 90, 323.7, 700.52) { state: "Both" }
+    scale PhoneChrome frame (558.15, 90, 323.7, 700.52) { state: "Both" }
     rect active (1108, 16, 158, 36) { fill: Studio.Tint radius: 9 }
     text frameOn (1120, 39) "设备外观" { size: 14 color: Studio.Blue }
     text safeOn (1212, 39) "安全区" { size: 14 color: Studio.Blue }
@@ -382,8 +382,8 @@ region StateStrip (300, 76) {
   layer States {
     rect tray (1, 1, 298, 74) { fill: Studio.Paper radius: 18 stroke: Studio.Line }
     path arrows "M26 32 l-6 6 6 6 M274 32 l6 6 -6 6" { fill: none stroke: Studio.Ink strokeWidth: 1.6 }
-    PocketRoute a (54, 13, 23.4, 50.64) { state: "Default" }
-    PocketRoute b (168, 13, 23.4, 50.64) { state: "Favorite" }
+    scale PocketRoute a (54, 13, 23.4, 50.64) { state: "Default" }
+    scale PocketRoute b (168, 13, 23.4, 50.64) { state: "Favorite" }
     text first (89, 43) "默认" { size: 13 color: Studio.Text }
     text second (203, 43) "已收藏" { size: 13 color: Studio.Text }
   }
@@ -408,7 +408,7 @@ region CarMap (1920, 720) {
     path line "M68 492 H1128" { fill: none stroke: #49655b strokeWidth: 3 }
     text arrival (68, 623) "北岭入口" { size: 59 color: #fffaf0 weight: 650 }
     text eta (1128, 620) "剩余 4.2 公里    ·    预计 8 分钟" { size: 40 align: end color: #d1e2d5 }
-    RouteMap map (1200, 0, 720, 720)
+    scale RouteMap map (1200, 0, 720, 720)
   }
 }
 
@@ -456,17 +456,17 @@ region HikeHome (1280, 800) {
     rect paper (0, 0, 1280, 800) { fill: #fffcf4 }
     TrailNav nav (0, 0, 1280, 96)
     rect hero (48, 112, 1184, 432) { fill: #193633 }
-    Ridge picture (584, 112, 648, 432)
+    scale Ridge picture (584, 112, 648, 432)
     text kicker (96, 195) "本周精选    /    浙西" { size: 23 color: #e3cb99 }
     text heading (96, 298) "走进山野" { size: 78 weight: 750 color: #fffaf0 }
     text detail (96, 365) "沿着北岭的山脊，追一次日落。" { size: 26 color: #d1e2d5 }
     rect pill (96, 418, 194, 68) { fill: #f6d497 radius: 34 }
     text explore (129, 462) "探索路线   →" { size: 24 weight: 650 color: #193633 }
     text more (48, 626) "附近的徒步路线" { size: 35 color: #203f33 weight: 700 }
-    RouteMap thumb (48, 662, 110, 110)
+    scale RouteMap thumb (48, 662, 110, 110)
     text pathName (184, 710) "北岭环线" { size: 27 color: #17352d weight: 700 }
     text distance (184, 753) "6.8 公里   ·   约 3 小时" { size: 21 color: #627268 }
-    RouteMap thumb2 (658, 662, 110, 110)
+    scale RouteMap thumb2 (658, 662, 110, 110)
     text path2 (794, 710) "竹海古道" { size: 27 color: #17352d weight: 700 }
     text distance2 (794, 753) "4.2 公里   ·   约 2 小时" { size: 21 color: #627268 }
   }
@@ -476,7 +476,7 @@ region HikeRoute (1280, 800) {
   layer Body {
     rect paper (0, 0, 1280, 800) { fill: #fffcf4 }
     TrailNav nav (0, 0, 1280, 96)
-    Ridge scene (48, 120, 648, 432)
+    scale Ridge scene (48, 120, 648, 432)
     text summary (48, 642) "沿途风景" { size: 36 color: #15392c weight: 650 }
     text detail (48, 697) "从林间小径出发，沿山脊向西穿行。" { size: 26 color: #566858 }
     text detail2 (48, 744) "傍晚登上观景台，远眺连绵的群山。" { size: 26 color: #566858 }
@@ -509,7 +509,7 @@ region HikeMap (1280, 800) {
   layer Map {
     rect paper (0, 0, 1280, 800) { fill: #fffcf4 }
     TrailNav nav (0, 0, 1280, 96)
-    RouteMap map (576, 96, 704, 704)
+    scale RouteMap map (576, 96, 704, 704)
     text title (54, 212) "路线地图" { size: 58 weight: 750 color: #15392c }
     text current (54, 283) "北岭环线     /     6.8 公里" { size: 28 color: #537362 }
     path line "M76 380 V680" { fill: none stroke: #308363 strokeWidth: 5 }
@@ -534,7 +534,7 @@ region HikeLog (1280, 800) {
     path chart "M646 427 V350 H693 V427Z M726 427 V258 H773 V427Z M806 427 V306 H853 V427Z M886 427 V189 H933 V427Z M966 427 V234 H1013 V427Z M1046 427 V291 H1093 V427Z" { fill: #6da28a }
     rect latest (1126, 169, 47, 258) { fill: #ffbc7b }
     text recent (48, 580) "最近走过" { size: 36 color: #15392c weight: 700 }
-    Ridge thumb (48, 612, 216, 144)
+    scale Ridge thumb (48, 612, 216, 144)
     text title (303, 674) "北岭环线" { size: 34 weight: 650 color: #15392c }
     text stats (303, 729) "6.8 公里    ·    2 小时 46 分" { size: 24 color: #637569 }
     text date (1216, 700) "10 月 12 日" { size: 24 color: #637569 align: end }
@@ -546,13 +546,13 @@ region PocketHome (390, 844) {
     rect paper (0, 0, 390, 844) { fill: #fffcf4 }
     text brand (22, 55) "山野行迹" { size: 27 weight: 750 color: #183d32 }
     circle user (350, 44, 17) { fill: #ffc27b }
-    Ridge picture (18, 90, 354, 236)
+    scale Ridge picture (18, 90, 354, 236)
     rect hero (18, 326, 354, 200) { fill: #193633 }
     text title (42, 386) "走进山野" { size: 38 weight: 750 color: #fffaf0 }
     text more (42, 425) "沿着北岭的山脊，追一次日落。" { size: 17 color: #d1e2d5 }
     text go (42, 486) "探索路线    →" { size: 19 weight: 650 color: #f6d497 }
     text near (18, 585) "附近的徒步路线" { size: 23 color: #203f33 weight: 700 }
-    RouteMap thumb (18, 616, 84, 84)
+    scale RouteMap thumb (18, 616, 84, 84)
     text trail (120, 652) "北岭环线" { size: 20 color: #17352d weight: 700 }
     text length (120, 685) "6.8 公里   ·   约 3 小时" { size: 16 color: #627268 }
     text tabs (195, 801) "发现　　　　地图　　　　足迹" { size: 18 weight: 650 color: #215743 align: middle }
@@ -562,7 +562,7 @@ region PocketHome (390, 844) {
 region PocketRoute (390, 844) {
   layer Body {
     rect paper (0, 0, 390, 844) { fill: #fffcf4 }
-    Ridge scene (0, 0, 390, 260)
+    scale Ridge scene (0, 0, 390, 260)
     text place (26, 314) "杭州   /   临安区" { size: 17 color: #46705e }
     text title (24, 379) "北岭环线" { size: 42 weight: 750 color: #183d32 }
     text distance (78, 469) "6.8 km" { size: 25 color: #1b4634 weight: 700 align: middle }
@@ -594,7 +594,7 @@ region PocketMap (390, 844) {
   layer Map {
     rect paper (0, 0, 390, 844) { fill: #fffcf4 }
     text title (26, 64) "路线地图" { size: 30 color: #15392c weight: 700 }
-    RouteMap map (0, 96, 390, 390)
+    scale RouteMap map (0, 96, 390, 390)
     text trail (26, 551) "北岭环线" { size: 30 color: #15392c weight: 700 }
     path line "M38 613 V769" { fill: none stroke: #308363 strokeWidth: 3 }
     circle a (38, 613, 8) { fill: #308363 }
@@ -617,7 +617,7 @@ region PocketLog (390, 844) {
     path chart "M32 390 V341 H61 V390Z M81 390 V308 H110 V390Z M130 390 V327 H159 V390Z M179 390 V270 H208 V390Z M228 390 V293 H257 V390Z M277 390 V318 H306 V390Z" { fill: #6da28a }
     rect latest (326, 259, 29, 131) { fill: #ffbc7b }
     text title (24, 509) "最近走过" { size: 25 weight: 650 color: #15392c }
-    Ridge thumb (24, 546, 342, 228)
+    scale Ridge thumb (24, 546, 342, 228)
     text name (24, 815) "北岭环线    ·    6.8 公里" { size: 19 color: #15392c }
   }
 }
@@ -724,7 +724,7 @@ region Editor (1200, 736) {
     rect resize (488.4, 410, 8, 8) { fill: #242d3b stroke: Ink.Accent strokeWidth: 1.5 }
   }
   layer Editable "编辑画板" {
-    SamplePanel panel (298, 219.6, 612, 352.8) { state: "ContentOnly" }
+    scale SamplePanel panel (298, 219.6, 612, 352.8) { state: "ContentOnly" }
   }
   layer Zoom "画布缩放" {
     ModeSwitch mode (1138, 68, 50, 58)
@@ -988,10 +988,10 @@ region Stack (680, 520) {
     text back (586, 379) "画布背景" { size: 14 color: Ink.Main weight: 600 }
   }
   layer Front "发布面板" {
-    SamplePanel front (180, 0, 425, 245) { state: "ContentOnly" }
+    scale SamplePanel front (180, 0, 425, 245) { state: "ContentOnly" }
   }
   layer Rear "画布背景" {
-    SamplePanel back (75, 275, 425, 245) { state: "BackgroundOnly" }
+    scale SamplePanel back (75, 275, 425, 245) { state: "BackgroundOnly" }
   }
   layer Guides "层间连线" {
     path links "M180 0 L75 275 M605 0 L500 275 M180 245 L75 520 M605 245 L500 520" { fill: none stroke: Ink.Muted strokeWidth: 1 }
@@ -1006,13 +1006,13 @@ region StatesComparison (960, 624) {
     text hint (880, 39) "点击画面查看图层" { size: 13 color: Ink.Muted align: end }
     text caption0 (20, 200) "完整画面" { size: 14 color: Ink.Main weight: 650 }
     rect well0 (20, 215, 289, 166.6) { fill: #202735 }
-    SamplePanel preview0 (20, 215, 289, 166.6) { state: "Full" }
+    scale SamplePanel preview0 (20, 215, 289, 166.6) { state: "Full" }
     text caption1 (332, 200) "仅发布面板" { size: 14 color: Ink.Main weight: 650 }
     rect well1 (332, 215, 289, 166.6) { fill: #202735 }
-    SamplePanel preview1 (332, 215, 289, 166.6) { state: "ContentOnly" }
+    scale SamplePanel preview1 (332, 215, 289, 166.6) { state: "ContentOnly" }
     text caption2 (644, 200) "仅画布背景" { size: 14 color: Ink.Main weight: 650 }
     rect well2 (644, 215, 289, 166.6) { fill: #202735 }
-    SamplePanel preview2 (644, 215, 289, 166.6) { state: "BackgroundOnly" }
+    scale SamplePanel preview2 (644, 215, 289, 166.6) { state: "BackgroundOnly" }
   }
 }
 
@@ -1023,17 +1023,17 @@ region ViewsComparison (960, 624) {
     text scope1 (152, 39) "按视图" { size: 14 color: Ink.Accent weight: 650 align: middle }
     text caption0 (120, 87) "合成" { size: 14 color: Ink.Main weight: 650 }
     rect well0 (120, 102, 340, 196) { fill: #202735 }
-    SamplePanel preview0 (120, 102, 340, 196) { state: "Full" }
+    scale SamplePanel preview0 (120, 102, 340, 196) { state: "Full" }
     text caption1 (500, 87) "分层" { size: 14 color: Ink.Main weight: 650 }
     rect well1 (500, 102, 340, 196) { fill: #202735 }
-    SamplePanel rear (548, 173, 204, 117.6) { state: "BackgroundOnly" }
-    SamplePanel front (588, 110, 204, 117.6) { state: "ContentOnly" }
+    scale SamplePanel rear (548, 173, 204, 117.6) { state: "BackgroundOnly" }
+    scale SamplePanel front (588, 110, 204, 117.6) { state: "ContentOnly" }
     text caption2 (120, 335) "单层 · 发布面板" { size: 14 color: Ink.Main weight: 650 }
     rect well2 (120, 350, 340, 196) { fill: #202735 }
-    SamplePanel preview2 (120, 350, 340, 196) { state: "ContentOnly" }
+    scale SamplePanel preview2 (120, 350, 340, 196) { state: "ContentOnly" }
     text caption3 (500, 335) "单层 · 画布背景" { size: 14 color: Ink.Main weight: 650 }
     rect well3 (500, 350, 340, 196) { fill: #202735 }
-    SamplePanel preview3 (500, 350, 340, 196) { state: "BackgroundOnly" }
+    scale SamplePanel preview3 (500, 350, 340, 196) { state: "BackgroundOnly" }
   }
 }
 
@@ -1290,12 +1290,12 @@ region ReviewStrip (480, 116) {
     text second (337, 96) "仅路线信息" { size: 13 color: Ink.Main align: middle }
   }
   layer Desktop {
-    DesktopPreview full (81, 13, 124, 62) { state: "Full" }
-    DesktopPreview isolated (275, 13, 124, 62) { state: "Isolated" }
+    scale DesktopPreview full (81, 13, 124, 62) { state: "Full" }
+    scale DesktopPreview isolated (275, 13, 124, 62) { state: "Isolated" }
   }
   layer Phone {
-    PhonePreview full (121, 13, 44, 60.5) { state: "Full" }
-    PhonePreview isolated (315, 13, 44, 60.5) { state: "Isolated" }
+    scale PhonePreview full (121, 13, 44, 60.5) { state: "Full" }
+    scale PhonePreview isolated (315, 13, 44, 60.5) { state: "Isolated" }
   }
   layer First {
     rect outline (52, 6, 182, 98) { fill: none stroke: Ink.Accent strokeWidth: 2 radius: 11 }
@@ -1348,9 +1348,9 @@ region Review (1200, 736) {
   layer DesktopCards {
     PreviewLabel left (282, 250, 432, 44)
     PreviewLabel right (740, 250, 432, 44) { label: "仅路线信息" count: "1 个图层" }
-    DesktopPreview a (282, 300, 432, 216) { state: "Full" }
+    scale DesktopPreview a (282, 300, 432, 216) { state: "Full" }
     rect paper (740, 300, 432, 216) { fill: #c4cbd4 }
-    DesktopPreview b (740, 300, 432, 216) { state: "Isolated" }
+    scale DesktopPreview b (740, 300, 432, 216) { state: "Isolated" }
     text removed (740, 550) "灰色表示透明区域" { size: 13 color: Ink.Muted }
   }
   layer DesktopSingle {
@@ -1380,9 +1380,9 @@ region Review (1200, 736) {
     text leftCount (626, 239) "2 个图层" { size: 13 color: Ink.Muted align: end }
     text right (828, 239) "仅路线信息" { size: 16 color: Ink.Main weight: 650 }
     text rightCount (1084, 239) "1 个图层" { size: 13 color: Ink.Muted align: end }
-    PhonePreview a (370, 260, 256, 352) { state: "Full" }
+    scale PhonePreview a (370, 260, 256, 352) { state: "Full" }
     rect paper (828, 260, 256, 352) { fill: #c4cbd4 }
-    PhonePreview b (828, 260, 256, 352) { state: "Isolated" }
+    scale PhonePreview b (828, 260, 256, 352) { state: "Isolated" }
     text removed (828, 646) "灰色表示透明区域" { size: 13 color: Ink.Muted }
   }
   layer PhoneSingle {

@@ -155,8 +155,7 @@ export class EditorSession<View extends EditorViewState = EditorViewState> {
     let selectedLayer: string | undefined;
     const layers = edited.map(layer => {
       if (layer.elements) {
-        const annotations = originals.get(layer.id)?.annotations;
-        return { ...(annotations && { annotations }), ...layer, elements: layer.elements };
+        return { ...originals.get(layer.id), ...layer, elements: layer.elements };
       }
       let { id } = layer;
       if (ids.has(id)) {
