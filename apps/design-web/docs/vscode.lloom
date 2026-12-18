@@ -1,0 +1,49 @@
+import { Design } from "../../../packages/ui/docs/editor.lloom"
+
+region VSCodeDesign "lloom Design" (1440, 900) {
+  layer Overview {
+    Design project (0, 0, 1440, 900) { state: "Overview" }
+  }
+  layer Filter {
+    Design project (0, 0, 1440, 900) { state: "Filter" }
+  }
+  layer ConfigLink {
+    rect cover (22, 829, 136, 48) { fill: #eef1f5 }
+    rect button (24, 832, 118, 44) { fill: #ffffff stroke: #dce1ea radius: 9 }
+    text label (83, 859) "打开工程配置" { size: 14 color: #1a2435 align: middle }
+  }
+  layer Compare {
+    Design project (0, 0, 1440, 900) { state: "Compare" }
+  }
+  layer Preview {
+    Design project (0, 0, 1440, 900) { state: "Preview" }
+  }
+  layer SafeArea {
+    Design project (0, 0, 1440, 900) { state: "SafeArea" }
+  }
+  layer Layers {
+    Design project (0, 0, 1440, 900) { state: "Layers" }
+    rect cover (1145, 822, 271, 50) { fill: #ffffff }
+    rect button (1146, 824, 262, 38) { fill: #315ce8 radius: 9 }
+    text label (1277, 849) "打开源码" { size: 14 weight: 650 color: #ffffff align: middle }
+  }
+  layer MessagePanel {
+    rect panel (24, 76, 1392, 94) { fill: #ffffff stroke: #dce1ea radius: 10 }
+    rect button (40, 116, 116, 38) { fill: #315ce8 radius: 9 }
+    text label (98, 141) "打开工程配置" { size: 14 color: #ffffff align: middle }
+  }
+  layer Loading {
+    text status (40, 105) "正在读取设计工程…" { size: 14 color: #1a2435 }
+  }
+  layer Error {
+    text status (40, 105) "工程配置需要非空 name 和 devices 对象。" { size: 14 color: #1a2435 }
+  }
+  state Overview "项目画布" { Overview ConfigLink }
+  state Filter "筛选页面" { Filter ConfigLink }
+  state Compare "状态对照" { Compare }
+  state Preview "预览" { Preview }
+  state SafeArea "设备外观与安全区" { SafeArea }
+  state Layers "图层与源码跳转" { Layers }
+  state Loading "读取工程" { MessagePanel Loading }
+  state Error "工程配置错误" { Overview ConfigLink MessagePanel Error }
+}

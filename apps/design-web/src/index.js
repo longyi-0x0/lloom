@@ -1,5 +1,5 @@
 import { LloomEditor } from "./editor.js";
-import { startProject } from "./project-view.js";
+import { startProject } from "./project-web.js";
 import "./styles.css";
 import { designDocuments, loadDesignDocument } from "../../design-documents.mjs";
 

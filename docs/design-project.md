@@ -4,6 +4,8 @@
 
 Design Web 可以打开带配置和设计稿的工程目录。CLI 和 MCP 从输入文件所在目录向上查找最近的 `lloom.design.json`。Gallery Web 和离线画廊导出为每个设计文件查找所选目录范围内最近的配置。可运行示例见[山野行迹](../examples/design-project/trails.lloom)。
 
+VS Code 的 lloom 扩展提供 `lloom: Open Design Project` 命令，也可在资源管理器中右键打开 `lloom.design.json`。项目画布随工作区文件更新，在图层检查中可跳转到画板的源码声明。[VS Code 宿主设计稿](../apps/design-web/docs/vscode.lloom)
+
 ## 宿主解析画布尺寸
 
 Design Web、CLI、MCP 和 Gallery Web 共用[工程配置和尺寸解析逻辑](../apps/design-project.cjs)。它们读取配置、展开设备预设，并通过 `DocumentOptions.resolveRegionSize` 向 Core 提供宽高。

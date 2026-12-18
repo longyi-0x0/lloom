@@ -17,6 +17,7 @@ export interface Artboard {
   device: string;
   entry: boolean;
   path: string;
+  line: number;
   document: Document;
 }
 
@@ -40,7 +41,6 @@ export function indexProject(files: ProjectFiles, source: string): ProjectIndex 
     const source = files.sources.get(assetPath(id));
     if (source !== undefined) return { id, source };
   };
-  const location = (source: string, offset: number, path: string) => path + ":" + source.slice(0, offset).split("\n").length;
   for (const [path, source] of files.sources) {
     const options: DocumentOptions = {
       id: assetId(path), resolveImport, resolveRegionSize,
@@ -54,7 +54,8 @@ export function indexProject(files: ProjectFiles, source: string): ProjectIndex 
         if (!page) continue;
         const origin = origins.find(item => item.id === document.id && (item.annotations ?? []).every(note =>
           document.annotations?.some(active => active.name === note.name && active.argument === note.argument && active.conditional === note.conditional)));
-        const at = location(source, origin?.range[0] ?? 0, path);
+        const line = source.slice(0, origin?.range[0] ?? 0).split("\n").length;
+        const at = path + ":" + line;
         const device = annotation(document, "device") ?? "";
         const preset = config.devices[device];
         if (device && !preset) {
@@ -70,7 +71,7 @@ export function indexProject(files: ProjectFiles, source: string): ProjectIndex 
           continue;
         }
         const entry = !!document.annotations?.some(item => !item.conditional && item.name === "entry");
-        boards.set(key, { page, device, document, entry, path });
+        boards.set(key, { page, device, document, entry, path, line });
       }
     } catch (error) {
       diagnostics.add(path + " · " + (error instanceof Error ? error.message : String(error)));

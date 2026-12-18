@@ -1,37 +1,26 @@
 import type { Layer } from "@lonyi/lloom-core";
 import type { ProjectDevice } from "../../design-project.cjs";
 import { visibleLayers } from "@lonyi/lloom-editor";
-import { LloomEditor } from "./editor.js";
-import { configName, indexProject, type Artboard, type ProjectFiles } from "./project-data.js";
+import { indexProject, type Artboard, type ProjectFiles } from "./project-data.js";
 import { action, append, isTyping, mountLayerInspection, mountStateStrip, reviewArtwork, reviewStates } from "./review.js";
 
 const sameBoard = (first: Artboard, second: Artboard) => first.page === second.page && first.device === second.device;
 type OpenBoard = { board: Artboard; state: string; mode: "preview" | "compare"; fromCompare?: boolean };
 
-async function fetchText(url: URL) {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error("无法读取 " + url.pathname);
-  return response.text();
+interface ProjectAction {
+  label: string;
+  run: () => void;
 }
 
-function download(source: string, name: string, type: string) {
-  const url = URL.createObjectURL(new Blob([source], { type }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+interface ProjectHost {
+  configure: (project: { files: ProjectFiles; config: string; apply: (files: ProjectFiles, config: string) => void }) => ProjectAction;
+  source: (board: Artboard, state: string, layer?: string) => ProjectAction & { disabled?: boolean };
 }
 
-export async function startProject(root: HTMLElement, fileControls: HTMLElement) {
-  const example = new URL("../../examples/design-project/", document.baseURI);
-  const [exampleConfig, artwork] = await Promise.all([configName, "trails.lloom"].map(name => fetchText(new URL(name, example))));
-  let config = exampleConfig;
-  let files: ProjectFiles = { sources: new Map([["trails.lloom", artwork]]), overlays: new Map() };
+export function mountProject(root: HTMLElement, files: ProjectFiles, config: string, host: ProjectHost) {
   let index = indexProject(files, config);
   const view = append(root, "div");
   view.className = "design-project";
-  fileControls.hidden = true;
   let deviceFilter = new Set<string>();
   let pageFilter: Set<string> | undefined;
   let opened: OpenBoard | undefined;
@@ -45,7 +34,6 @@ export async function startProject(root: HTMLElement, fileControls: HTMLElement)
   let hand = false;
   let space = false;
   let resize: ResizeObserver | undefined;
-  let viewportRequest = 0;
   let renderRevision = 0;
 
   const boardKey = (board: Artboard, type: string) => JSON.stringify([board.page, board.device, type]);
@@ -76,15 +64,37 @@ export async function startProject(root: HTMLElement, fileControls: HTMLElement)
     else view.querySelector<HTMLElement>(".project-layer-toggle")?.focus({ preventScroll: true });
   }
   function update(nextFiles: ProjectFiles, draft: string) {
-    files = nextFiles;
-    config = draft;
-    index = indexProject(files, config);
+    replaceIndex(nextFiles, draft);
     pan = { x: 0, y: 0, scale: 1 };
     deviceFilter.clear();
     pageFilter = undefined;
     opened = undefined;
     render();
   }
+  function replaceIndex(nextFiles: ProjectFiles, draft: string) {
+    index = indexProject(nextFiles, draft);
+    files = nextFiles;
+    config = draft;
+  }
+
+  function refresh(nextFiles: ProjectFiles, draft: string) {
+    replaceIndex(nextFiles, draft);
+    deviceFilter = new Set([...deviceFilter].filter(device => index.boards.some(board => board.device === device)));
+    if (pageFilter) {
+      pageFilter = new Set([...pageFilter].filter(page => index.boards.some(board => board.page === page)));
+      if (!pageFilter.size) pageFilter = undefined;
+    }
+    if (opened) {
+      const active = opened;
+      const board = index.boards.find(other => sameBoard(active.board, other));
+      opened = board ? { ...active, board, state: reviewStates(board.document).find(state => state.id === active.state)?.id
+        ?? reviewStates(board.document)[0].id } : undefined;
+      if (!opened || !visibleLayers(opened.board.document, opened.state).some(layer => layer.id === selectedLayer))
+        resetLayers();
+    }
+    render();
+  }
+
   function render() {
     renderRevision++;
     resize?.disconnect();
@@ -196,7 +206,8 @@ export async function startProject(root: HTMLElement, fileControls: HTMLElement)
 
     const footer = append(view, "footer");
     footer.className = "project-dock";
-    action(footer, "读取配置", () => editConfig());
+    const configuration = host.configure({ files, config, apply: update });
+    action(footer, configuration.label, configuration.run);
     const tools = append(footer, "div");
     tools.setAttribute("role", "group");
     tools.setAttribute("aria-label", "画布工具");
@@ -303,106 +314,6 @@ export async function startProject(root: HTMLElement, fileControls: HTMLElement)
     updateButton();
   }
 
-  function editConfig() {
-    const dialog = append(view, "dialog");
-    dialog.className = "project-config";
-    const head = append(dialog, "header");
-    append(head, "h2", "工程配置");
-    append(head, "span", configName);
-    action(head, "×", () => dialog.close()).setAttribute("aria-label", "关闭工程配置");
-    const body = append(dialog, "div");
-    body.className = "project-config-body";
-    const inputSide = append(body, "section");
-    const inputHeading = append(inputSide, "header");
-    append(inputHeading, "strong", "JSON");
-    const local = append(inputHeading, "input");
-    local.type = "file";
-    local.accept = ".json,application/json";
-    local.hidden = true;
-    action(inputHeading, "读取本地文件…", () => local.click());
-    const folder = append(inputHeading, "input");
-    folder.type = "file";
-    folder.setAttribute("webkitdirectory", "");
-    folder.multiple = true;
-    folder.hidden = true;
-    action(inputHeading, "打开工程目录…", () => folder.click());
-    const source = append(inputSide, "textarea");
-    source.setAttribute("aria-label", "工程配置 JSON");
-    source.spellcheck = false;
-    source.value = config;
-    const result = append(body, "section");
-    const status = append(dialog, "p");
-    status.setAttribute("role", "status");
-    const foot = append(dialog, "footer");
-    const save = action(foot, "下载 JSON", () => download(source.value, configName, "application/json"));
-    action(foot, "取消", () => dialog.close());
-    const apply = action(foot, "应用到画布", () => {
-      const draft = source.value;
-      dialog.close();
-      update(draftFiles, draft);
-      view.querySelector<HTMLElement>(".project-dock > button")?.focus();
-    });
-    apply.className = "project-primary";
-    let draftFiles = files;
-    const refresh = () => {
-      result.replaceChildren();
-      append(result, "strong", "配置预览");
-      try {
-        const draft = indexProject(draftFiles, source.value);
-        append(result, "h3", draft.config.name);
-        append(result, "p", `${Object.keys(draft.config.devices).length} 台设备 · ${draft.boards.length} 张画板`);
-        for (const [name, device] of Object.entries(draft.config.devices)) {
-          const row = append(result, "div");
-          append(row, "span", name);
-          append(row, "span", `${device.width} × ${device.height} · ${draft.boards.filter(board => board.device === name).length} 张`);
-        }
-        status.textContent = draft.diagnostics[0] ?? "配置有效，应用后仅更新当前画布。";
-        status.dataset.invalid = "false";
-        apply.disabled = save.disabled = false;
-      } catch (error) {
-        append(result, "p", "修正配置后可查看预览");
-        invalid(error);
-      }
-    };
-    function invalid(error: unknown) {
-      status.textContent = error instanceof Error ? error.message : String(error);
-      status.dataset.invalid = "true";
-      apply.disabled = save.disabled = true;
-    }
-    source.oninput = () => { viewportRequest++; refresh(); };
-    local.onchange = async () => {
-      const file = local.files?.[0];
-      if (!file) return;
-      const request = ++viewportRequest;
-      try {
-        const draft = await file.text();
-        if (request !== viewportRequest || !dialog.open) return;
-        source.value = draft;
-        refresh();
-      } catch (error) { if (request === viewportRequest) invalid(error); }
-    };
-    folder.onchange = async () => {
-      const request = ++viewportRequest;
-      const selected = [...folder.files ?? []];
-      if (!selected.length) return;
-      try {
-        const entries = new Map(await Promise.all(selected.filter(file => /\.(lloom|svg)$/i.test(file.name) || file.name === configName)
-          .map(async file => [file.webkitRelativePath.split("/").slice(1).join("/"), await file.text()] as const)));
-        if (request !== viewportRequest || !dialog.open) return;
-        draftFiles = {
-          sources: new Map([...entries].filter(([path]) => /\.lloom$/i.test(path))),
-          overlays: new Map([...entries].filter(([path]) => /\.svg$/i.test(path))),
-        };
-        source.value = entries.get(configName) ?? "";
-        refresh();
-        if (!entries.has(configName)) invalid(new Error("工程目录缺少 " + configName + "。"));
-      } catch (error) { if (request === viewportRequest) invalid(error); }
-    };
-    dialog.onclose = () => { viewportRequest++; dialog.remove(); };
-    refresh();
-    dialog.showModal();
-  }
-
   function renderPreview(active: OpenBoard) {
     const { board, state, mode } = active;
     const document = board.document;
@@ -499,12 +410,13 @@ export async function startProject(root: HTMLElement, fileControls: HTMLElement)
         selectedLayer = layer.id;
         for (const row of inspection.querySelectorAll<HTMLElement>("[data-layer-id]")) row.toggleAttribute("data-selected", row.dataset.layerId === layer.id);
         highlight(layer);
-        edit.disabled = false;
+        edit.disabled = !!host.source(board, state, selectedLayer).disabled;
       });
       highlight(document.layers.find(layer => layer.id === selectedLayer));
-      const edit = action(drawer, "编辑所选图层", () => { if (selectedLayer) editBoard(active, selectedLayer); });
+      const source = host.source(board, state, selectedLayer);
+      const edit = action(drawer, source.label, () => host.source(board, state, selectedLayer).run());
       edit.className = "project-primary";
-      edit.disabled = !selectedLayer;
+      edit.disabled = !!source.disabled;
     }
     const revision = renderRevision;
     view.onkeyup = null;
@@ -554,38 +466,6 @@ export async function startProject(root: HTMLElement, fileControls: HTMLElement)
     return frame;
   }
 
-  function editBoard(active: OpenBoard, layer: string) {
-    const path = active.board.path;
-    const source = files.sources.get(path)!;
-    const editorRoot = append(root, "div");
-    editorRoot.className = "project-editor";
-    view.hidden = true;
-    fileControls.hidden = false;
-    fileControls.querySelector("h1")!.textContent = path;
-    const open = fileControls.querySelector<HTMLButtonElement>("#open")!;
-    const save = fileControls.querySelector<HTMLButtonElement>("#download")!;
-    open.hidden = true;
-    save.onclick = () => download(files.sources.get(path)!, path.split("/").at(-1)!, "text/plain;charset=utf-8");
-    const editor = new LloomEditor(editorRoot, source, {
-      fileControls,
-      documentOptions: index.sizes.get(path),
-      onChange(next) { files.sources.set(path, next); },
-      onError(error) { fileControls.querySelector("#error")!.textContent = error.message; },
-      onProject() {
-        editor.destroy();
-        editorRoot.remove();
-        fileControls.hidden = true;
-        fileControls.querySelector("#error")!.textContent = "";
-        index = indexProject(files, config);
-        const board = index.boards.find(other => sameBoard(active.board, other));
-        opened = board ? { ...active, board } : undefined;
-        view.hidden = false;
-        render();
-        view.querySelector<HTMLElement>(".project-layer-close")?.focus();
-      },
-    });
-    editor.openRegion(active.board.document.id, undefined, active.state);
-    editor.editLayer(active.board.document.id, active.state, layer);
-  }
   render();
+  return { refresh, view, documentOptions: (path: string) => index.sizes.get(path) };
 }
