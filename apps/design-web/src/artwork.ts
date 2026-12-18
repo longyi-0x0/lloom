@@ -32,10 +32,13 @@ export function mountArtwork(parent: HTMLElement, options: {
     job = 0;
     if (!input) return;
     const { box, legacy } = input;
-    const { clientWidth: width, clientHeight: height } = parent;
+    const { width, height, left, top, right, bottom } = parent.getBoundingClientRect();
     if (!width || !height) return;
     const pixelRatio = view.devicePixelRatio || 1;
-    const size = [width, height, pixelRatio].join("/");
+    // Match the bitmap to the device pixels the browser uses to composite the frame.
+    const pixelWidth = Math.round(right * pixelRatio) - Math.round(left * pixelRatio);
+    const pixelHeight = Math.round(bottom * pixelRatio) - Math.round(top * pixelRatio);
+    const size = [width, height, pixelWidth, pixelHeight, pixelRatio].join("/");
     if (size === lastSize) return;
     lastSize = size;
     let scene: Scene;
@@ -53,8 +56,11 @@ export function mountArtwork(parent: HTMLElement, options: {
       renderer ??= createCanvasRenderer(canvas);
       const scale = Math.min(width / box[2], height / box[3]);
       const artwork = options.decorate?.(drawing, scale) ?? drawing;
-      renderer.render(artwork, { width: options.contain ? box[2] * scale : width,
-        height: options.contain ? box[3] * scale : height, pixelRatio });
+      renderer.render(artwork, {
+        width: options.contain ? box[2] * scale : pixelWidth / pixelRatio,
+        height: options.contain ? box[3] * scale : pixelHeight / pixelRatio,
+        pixelRatio,
+      });
       fallback.style.display = "none";
       canvas.style.display = "block";
       parent.dataset.renderer = "canvas";

@@ -65,8 +65,26 @@ export function validateDrawing(data: unknown): asserts data is DisplayList {
   if (stack.length) throw new Error("Unbalanced drawing scopes");
 }
 
+const maxJsonBytes = 32_000_000;
+
+function checkJsonSize(json: string) {
+  if (json.length > maxJsonBytes) throw new Error("Drawing JSON exceeds size limit");
+  let bytes = json.length;
+  for (let i = 0; i < json.length; i++) {
+    const unit = json.charCodeAt(i);
+    if (unit < 0x80) continue;
+    if (unit < 0x800) bytes++;
+    else if (unit >= 0xd800 && unit <= 0xdbff &&
+      json.charCodeAt(i + 1) >= 0xdc00 && json.charCodeAt(i + 1) <= 0xdfff) {
+      bytes += 2;
+      i++;
+    } else bytes += 2;
+    if (bytes > maxJsonBytes) throw new Error("Drawing JSON exceeds size limit");
+  }
+}
+
 export function decodeDrawing(json: string): DisplayList {
-  if (json.length > 32_000_000) throw new Error("Drawing JSON exceeds size limit");
+  checkJsonSize(json);
   const data: unknown = JSON.parse(json);
   validateDrawing(data);
   return data;
@@ -75,6 +93,6 @@ export function decodeDrawing(json: string): DisplayList {
 export function encodeDrawing(drawing: DisplayList): string {
   validateDrawing(drawing);
   const json = JSON.stringify(drawing);
-  if (json.length > 32_000_000) throw new Error("Drawing JSON exceeds size limit");
+  checkJsonSize(json);
   return json;
 }

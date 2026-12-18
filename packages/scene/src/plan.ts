@@ -49,10 +49,10 @@ export function selectScene(doc: Document, args: ScenePlanOptions & { states?: s
     : args.layers
       ? resolveIds(r.layers, args.layers, "渲染")
       : (resolveStateLayers(r, state) ?? defaultLayers(r));
-  return { r, l, e, region, layers };
+  return { r, l, e, region, layers, state };
 }
 
-export function frameScene({ l, e, region, layers }: ReturnType<typeof selectScene>, args: ScenePlanOptions) {
+export function frameScene({ l, e, region, layers, state }: ReturnType<typeof selectScene>, args: ScenePlanOptions) {
   const elementBounds = e && bounds(e);
   const translated: Rectangle | undefined = elementBounds && l?.portal
     ? [elementBounds[0] + l.portal[0], elementBounds[1] + l.portal[1], elementBounds[2], elementBounds[3]]
@@ -60,6 +60,7 @@ export function frameScene({ l, e, region, layers }: ReturnType<typeof selectSce
   const design: Rectangle = translated && translated[2] ? translated : [0, 0, region.width, region.height];
   // The preview frame grows around Portal declarations. Explicit crops stay fixed.
   const scene = compileScene(region, { layers, bounds: design });
+  scene.state = state || null;
   return { scene, box: args.area ?? (args.viewport === "design" ? design : scene.bounds) };
 }
 

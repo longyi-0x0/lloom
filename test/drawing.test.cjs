@@ -20,6 +20,24 @@ test("portable drawing resolves relative paths and lifts portals out of the root
   assert.throws(() => decodeDrawing(JSON.stringify({ ...drawing, commands: [{ op: "restore" }] })), /Invalid drawing command/);
 });
 
+test("drawing JSON size is capped in UTF-8 bytes when encoding and decoding", () => {
+  const text = "汉😀".repeat(333333);
+  const drawing = {
+    format: "lloom-drawing", version: 1, viewport: [0, 0, 1, 1],
+    commands: Array.from({ length: 14 }, () => ({
+      op: "drawText", text, at: [0, 0], align: "start", size: 12, weight: 400,
+      paint: { fill: [0, 0, 0, 1], stroke: null, width: 0, cap: "butt", join: "miter", dash: [] },
+    })),
+  };
+  const oversized = JSON.stringify(drawing);
+  assert.ok(oversized.length < 32_000_000);
+  assert.ok(Buffer.byteLength(oversized) > 32_000_000);
+  assert.throws(() => encodeDrawing(drawing), /Drawing JSON exceeds size limit/);
+  assert.throws(() => decodeDrawing(oversized), /Drawing JSON exceeds size limit/);
+  drawing.commands.pop();
+  assert.equal(decodeDrawing(encodeDrawing(drawing)).commands[0].text, text);
+});
+
 test("reused drawing primitives match clean compilation after moving a sibling", () => {
   const doc = readDocument(geometry);
   const compile = createSceneCompiler();

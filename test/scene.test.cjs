@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { readDocument } = require("@lonyi/lloom-core");
-const { compileScene } = require("@lonyi/lloom-scene");
+const { compileScene, planScene } = require("@lonyi/lloom-scene");
 const { renderScene, renderPlan } = require("@lonyi/lloom-renderer-svg");
 
 test("scene keeps definition addresses and lifts nested portals in world coordinates", () => {
@@ -69,4 +69,19 @@ test("scene snapshots resolve props, text lines, connectors and state without mu
   assert.deepEqual(JSON.parse(JSON.stringify(scene)), scene);
   assert.equal(renderScene(scene), renderPlan(doc, options).markup);
   assert.equal(compileScene(doc).portals.length, 0);
+});
+
+test("scene planning retains the selected state at the requested size", () => {
+  const doc = readDocument(`
+    region Menu (100, 60) {
+      layer Main { rect bg (0, 0, 100%, 60) {} }
+      portal Pop (0, 60, 100%, 20) {}
+      state Open { Main Pop }
+    }`);
+  const options = { width: 140, state: "Open" };
+  const { scene, box } = planScene(doc, options);
+  assert.deepEqual(scene, compileScene(doc, options));
+  assert.equal(scene.state, "Open");
+  assert.deepEqual(box, [0, 0, 140, 80]);
+  assert.equal(planScene(doc, { layers: ["Main"] }).scene.state, null);
 });
