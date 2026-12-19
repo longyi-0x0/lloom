@@ -25,8 +25,9 @@ export async function verifyEditor(browser) {
   const page = await browser.newPage();
   try {
     const url = `http://127.0.0.1:${server.address().port}/apps/design-web/`;
-    await page.goto(url);
-    await page.getByRole("button", { name: /预览 发现路线 · 桌面/ }).click();
+    await verifyWave(page, url);
+    await page.goto(url + "?example=trails");
+    await page.getByRole("button", { name: /设计 发现路线 · 桌面/ }).dblclick();
     const preview = page.locator(".project-device-frame[data-renderer=canvas]");
     await preview.waitFor();
     const canvasImage = await preview.screenshot({ animations: "disabled" });
@@ -47,8 +48,8 @@ export async function verifyEditor(browser) {
     const redo = page.getByRole("button", { name: "重做", exact: true });
     await redo.click();
     assert.ok(await undo.isEnabled());
-    await page.goto(url + "?renderer=svg");
-    await page.getByRole("button", { name: /预览 发现路线 · 桌面/ }).click();
+    await page.goto(url + "?example=trails&renderer=svg");
+    await page.getByRole("button", { name: /设计 发现路线 · 桌面/ }).dblclick();
     const legacy = page.locator(".project-device-frame[data-renderer=svg]");
     await legacy.locator("img").first().waitFor();
     const svgImage = await legacy.screenshot({ animations: "disabled" });
@@ -112,6 +113,42 @@ export async function verifyEditor(browser) {
   }
 }
 
+async function verifyWave(page, url) {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(url);
+  const rail = page.locator(".application-rail");
+  const grouping = page.getByLabel("分组方式");
+  await grouping.waitFor();
+  assert.equal((await rail.boundingBox()).y, 0);
+  assert.equal((await rail.boundingBox()).height, 900);
+  assert.equal(await grouping.inputValue(), "page");
+  assert.equal(await page.locator(".application-board").count(), 11);
+  await grouping.selectOption("surface");
+  assert.deepEqual(await rail.locator("summary small").allTextContents(), ["8", "2", "1"]);
+  const player = page.getByRole("button", { name: /设计 .*正在播放 · 主窗口/ });
+  await player.click();
+  await grouping.selectOption("page");
+  assert.equal(await player.getAttribute("aria-pressed"), "true");
+  await player.dblclick();
+  await page.getByRole("button", { name: "暂停", exact: true }).click();
+  await page.getByRole("button", { name: "对照全部状态", exact: true }).click();
+  assert.equal(await page.locator(".project-preview-frames .project-device-frame").count(), 3);
+  await page.getByRole("button", { name: "退出状态对照", exact: true }).click();
+  assert.equal(await page.getByRole("button", { name: "暂停", exact: true }).getAttribute("aria-pressed"), "true");
+  await page.getByRole("button", { name: "流程", exact: true }).click();
+  await page.getByLabel("流程 Surface").selectOption("菜单栏弹窗");
+  assert.equal(await page.locator(".application-flow .application-board").count(), 2);
+  await page.getByRole("button", { name: /运行/ }).click();
+  const launch = page.getByRole("dialog");
+  await launch.getByRole("radio", { name: /菜单栏弹窗/ }).check();
+  assert.equal(await launch.getByLabel("起始页面").locator("option").count(), 2);
+  await launch.getByRole("button", { name: /开始运行/ }).click();
+  await page.getByRole("button", { name: "查看队列", exact: true }).click();
+  await page.getByRole("button", { name: "切换歌曲", exact: true }).waitFor();
+  await page.keyboard.press("Escape");
+  assert.equal(await page.getByRole("button", { name: "流程", exact: true }).getAttribute("aria-pressed"), "true");
+}
+
 async function createProjectFixture(path) {
   const device = x => ({ width: 1180, height: 682, background: "./host.svg",
     viewport: { x, y: 56, width: 966 - x, height: 626 } });
@@ -153,7 +190,7 @@ async function verifyApplicationOverview(page, url, directory, localPlugin) {
   const boards = page.locator(".application-board");
   await boards.last().waitFor();
   assert.equal(await boards.count(), localPlugin ? 6 : 4);
-  assert.equal(await page.locator(".application-matrix thead th").count(), localPlugin ? 5 : 3);
+  assert.equal(await page.getByLabel("分组方式").inputValue(), "page");
   const save = async name => {
     if (process.env.LLOOM_PREVIEW_ARTIFACTS)
       await page.screenshot({ path: resolve(process.env.LLOOM_PREVIEW_ARTIFACTS, name + ".png") });
@@ -163,11 +200,9 @@ async function verifyApplicationOverview(page, url, directory, localPlugin) {
   assert.equal(await page.locator(".project-device-background").count(), 0);
   await save("application-pages-only");
   await page.getByRole("button", { name: "显示宿主", exact: true }).click();
-  const nav = page.getByRole("navigation", { name: "应用导航" });
-  await nav.getByRole("button", { name: "组件画廊", exact: true }).click();
-  await nav.getByRole("button", { name: "对话侧窗", exact: true }).click();
-  assert.equal(await boards.count(), 1);
-  await boards.first().click();
+  await page.getByLabel("分组方式").selectOption("surface");
+  const galleryBoard = page.getByRole("button", { name: /设计 .*组件画廊 · 对话侧窗/ });
+  await galleryBoard.dblclick();
   const frame = page.locator(".application-preview .project-device-frame");
   const viewport = frame.locator(".project-device-viewport").first();
   await viewport.locator("[data-renderer=canvas]").waitFor();
@@ -200,13 +235,13 @@ async function verifyApplicationOverview(page, url, directory, localPlugin) {
   await frame.locator("canvas:visible").first().waitFor();
   await save("application-content");
   await page.locator('[data-thumbnail="Compare"]').click();
-  await page.getByRole("button", { name: "切到独立窗口", exact: true }).click();
+  await page.locator(".application-surface-select").selectOption("独立窗口");
   assert.equal(await page.locator('[data-thumbnail="Compare"]').getAttribute("aria-pressed"), "true");
-  await page.getByRole("button", { name: "对照", exact: true }).click();
+  await page.getByRole("button", { name: "对照全部状态", exact: true }).click();
   assert.equal(await page.locator(".project-preview[data-mode=compare] .project-device-frame").count(), localPlugin ? 5 : 2);
-  await page.getByRole("button", { name: "‹ 应用总览", exact: true }).click();
-  assert.equal(await boards.count(), 1);
-  assert.equal(await boards.first().evaluate(button => button === document.activeElement), true);
+  await page.getByRole("button", { name: "‹ 全景", exact: true }).click();
+  assert.equal(await boards.count(), localPlugin ? 6 : 4);
+  assert.equal(await page.locator(".application-board[aria-pressed=true]").evaluate(button => button === document.activeElement), true);
   await page.getByRole("button", { name: "编辑工程配置", exact: true }).click();
   const input = page.getByRole("textbox", { name: "工程配置 JSON" });
   const config = JSON.parse(await input.inputValue());
@@ -216,13 +251,11 @@ async function verifyApplicationOverview(page, url, directory, localPlugin) {
   assert.equal(await page.getByRole("button", { name: "应用到画布", exact: true }).isDisabled(), true);
   if (localPlugin) {
     await page.getByRole("button", { name: "取消", exact: true }).click();
-    await nav.getByRole("button", { name: "应用总览", exact: true }).click();
-    await page.getByRole("button", { name: /预览 对话\/消息内预览 · Codex 对话页/ }).click();
+    await page.getByRole("button", { name: /设计 对话\/消息内预览 · Codex 对话页/ }).dblclick();
     await page.getByText("内容区 764 × 316 · X 48 · Y 98", { exact: true }).waitFor();
     await viewport.locator("[data-renderer=canvas]").waitFor();
     await save("application-conversation");
-    await nav.getByRole("button", { name: "应用总览", exact: true }).click();
-    await page.getByRole("button", { name: /预览 对话\/工具结果预览 · Codex 工具结果/ }).click();
+    await page.getByRole("button", { name: /设计 对话\/工具结果预览 · Codex 工具结果/ }).dblclick();
     await page.getByText("内容区 740 × 210 · X 60 · Y 229", { exact: true }).waitFor();
     await viewport.locator("[data-renderer=canvas]").waitFor();
     await save("application-tool-result");
@@ -246,9 +279,11 @@ async function verifyVSCodeWebview(page) {
     window.testProjectSources = [["trails.lloom", source]];
     window.postMessage({ type: "project", config, sources: window.testProjectSources, overlays: [] });
   }, { config, source });
-  const matrix = page.getByRole("table", { name: "页面与视窗" });
-  await matrix.waitFor();
-  assert.equal(await matrix.locator(".application-board").count(), 9);
+  const canvas = page.getByLabel("应用画布", { exact: true });
+  await canvas.waitFor();
+  assert.equal(await canvas.locator(".application-board").count(), 9);
+  await page.getByLabel("分组方式").selectOption("surface");
+  assert.deepEqual(await page.locator(".application-nav summary small").allTextContents(), ["4", "4", "1"]);
   await page.getByRole("button", { name: "打开工程…", exact: true }).click();
   await page.getByRole("button", { name: "编辑工程配置", exact: true }).click();
   const input = page.getByRole("textbox", { name: "工程配置 JSON" });
@@ -263,7 +298,7 @@ async function verifyVSCodeWebview(page) {
     window.postMessage({ type: "project", config, sources: window.testProjectSources, overlays: [] });
   }, revisedConfig);
   await page.getByRole("dialog").waitFor({ state: "hidden" });
-  await page.getByRole("button", { name: /预览 发现路线 · 桌面/ }).click();
+  await page.getByRole("button", { name: /设计 发现路线 · 桌面/ }).dblclick();
   await page.locator(".project-device-frame[data-renderer=canvas]").waitFor();
   await page.getByRole("button", { name: "图层", exact: true }).click();
   await page.getByRole("button", { name: "打开源码", exact: true }).click();

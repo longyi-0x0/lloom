@@ -12,13 +12,17 @@ export interface ProjectWindow {
   background?: string;
   viewports?: Record<string, Viewport>;
   chrome?: "phone";
+  surface?: string;
 }
+
+export interface ProjectTransition { from: string; to: string; label: string }
 
 export interface DesignProject {
   name: string;
   windows: Record<string, ProjectWindow>;
   /** Legacy alias for the normalized window definitions. */
   devices: DesignProject["windows"];
+  flows: Record<string, ProjectTransition[]>;
 }
 
 export function annotation(region: { annotations?: readonly Annotation[] }, name: string): string | undefined;

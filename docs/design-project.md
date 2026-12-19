@@ -6,6 +6,14 @@ Design Web 可以打开带配置和设计稿的工程目录。CLI 和 MCP 从输
 
 在 VS Code 中打开 `lloom.design.json` 默认进入项目画布，也可用 `lloom: Open Design Project` 命令。点击「编辑工程配置」可在画布内修改 JSON 并预览视窗变化；「保存并应用」写回配置文件。项目画布随工作区文件更新，在图层检查中可跳转到画板的源码声明。[VS Code 宿主设计稿](../apps/design-web/docs/vscode.lloom)
 
+## Surface 与流程
+
+在项目工作区，Surface 表示宿主提供的界面空间。默认每个已绑定的视窗各形成一个 Surface。可以在多个 `windows` 条目中设置同名的 `surface`，把它们归到同一个宿主空间。页面用相同的 `@page` 路径参加多个 Surface，或在同一个 Surface 下提供多个视窗版本。
+
+`flows` 按 Surface 名称列出页面跳转。每项用 `from` 和 `to` 写完整的页面路径，用 `label` 写操作名称。流程画布和运行预览共用这些跳转。Surface 中带 `@entry` 的页面优先作为默认起始页，也可在运行前手动选择。
+
+Wave 工程演示了主窗口、菜单栏弹窗和桌面小组件。 [工程配置](../apps/design-web/lloom.design.json) · [页面与流程设计](../apps/design-web/docs/application.md)
+
 ## 宿主解析画布尺寸
 
 Design Web、CLI、MCP 和 Gallery Web 共用[工程配置和尺寸解析逻辑](../apps/design-project.cjs)。它们读取配置、展开视窗预设，并通过 `DocumentOptions.resolveRegionSize` 向 Core 提供宽高。

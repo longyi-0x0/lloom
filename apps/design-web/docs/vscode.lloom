@@ -1,84 +1,15 @@
-import { ProjectConfig } from "../../../packages/ui/docs/editor.lloom"
-import { Application, Gallery } from "./application.lloom"
+import { Application } from "./application.lloom"
 
-region VSCodeDesign "lloom Design" (1440, 900) {
-  layer Overview {
-    Application project (0, 0, 1440, 900) { state: "Overview" }
+region VSCode (1488,976) {
+  layer Workspace {
+    Application app (48,52,1440,900) { state: "Overview" }
   }
-  layer PagesOnly {
-    Application project (0, 0, 1440, 900) { state: "PagesOnly" }
+  layer Shell {
+    rect (0,0,1488,976) { fill: #272830 radius: 0 }
+    text (65,33) "Wave   /   lloom.design.json" { size: 14 weight: 500 color: #ffffff }
+    text (16,88) "☰" { size: 18 weight: 500 color: #ffffff }
+    text (16,141) "⌕" { size: 20 weight: 500 color: #ffffff }
+    text (16,192) "◈" { size: 19 weight: 500 color: #b2a3ff }
+    text (64,967) "Wave      ·      Design" { size: 13 weight: 500 color: #ffffff }
   }
-  layer Preview {
-    Application project (0, 0, 1440, 900) { state: "Device" }
-  }
-  layer Content {
-    Application project (0, 0, 1440, 900) { state: "Content" }
-  }
-  layer Filter {
-    rect hiddenRow (240, 502, 1172, 374) { fill: #f3f5f8 }
-    rect selected (12, 230, 192, 38) { fill: #e8efff radius: 8 }
-    text page (50, 255) "组件画廊" { size: 14 color: #265cdb }
-  }
-  layer Config {
-    rect shade (0, 0, 1440, 900) { fill: #101c36 opacity: 0.36 }
-    ProjectConfig dialog (300, 164, 840, 572) { state: "Ready" }
-    rect status (325, 602, 327, 26) { fill: #ffffff }
-    text saveStatus (332, 622) "配置有效，保存后更新当前画布。" { size: 13 color: #197556 }
-    rect sourceActions (532, 263, 260, 26) { fill: #ffffff }
-    rect download (319, 672, 133, 49) { fill: #ffffff }
-    rect save (984, 674, 124, 42) { fill: #315ce8 radius: 10 }
-    text saveLabel (1046, 701) "保存并应用" { size: 14 color: #ffffff align: center weight: 650 }
-  }
-  layer ConfigInvalid {
-    rect shade (0, 0, 1440, 900) { fill: #101c36 opacity: 0.36 }
-    ProjectConfig dialog (300, 164, 840, 572) { state: "Invalid" }
-    rect sourceActions (532, 263, 260, 26) { fill: #ffffff }
-    rect download (319, 672, 133, 49) { fill: #ffffff }
-    rect save (984, 674, 124, 42) { fill: #e3e7ee radius: 10 }
-    text saveLabel (1046, 701) "保存并应用" { size: 14 color: #667388 align: center weight: 650 }
-  }
-  layer Compare {
-    rect surface (216, 64, 1224, 836) { fill: #f3f5f8 }
-    text back (248, 111) "‹ 应用总览" { size: 14 color: #265cdb }
-    text title (352, 111) "文件视图/组件画廊" { size: 16 weight: 600 color: #192431 }
-    text defaults (264, 204) "组件画廊" { size: 15 weight: 600 color: #192431 }
-    text comparison (666, 204) "状态对照" { size: 15 weight: 600 color: #192431 }
-    scale Gallery defaultPage (264, 221, 360, 338.38)
-    scale Gallery comparedPage (666, 221, 360, 338.38)
-  }
-  layer Layers {
-    rect drawer (1120, 150, 320, 750) { fill: #ffffff stroke: #dce1ea }
-    text close (1405, 188) "×" { size: 18 color: #192431 }
-    text state (1144, 224) "GallerySide / 组件画廊" { size: 14 color: #59697b }
-    text layers (1144, 259) "图层" { size: 14 weight: 650 color: #192431 }
-    text first (1144, 304) "›  Gallery" { size: 14 color: #192431 }
-    rect button (1136, 844, 288, 40) { fill: #265cdb radius: 9 }
-    text label (1280, 869) "打开源码" { size: 14 weight: 650 color: #ffffff align: center }
-  }
-  layer SafeArea {
-    rect guide (571, 255, 600, 560) { fill: none stroke: #265cdb strokeWidth: 2 }
-  }
-  layer MessagePanel {
-    rect panel (24, 76, 1392, 94) { fill: #ffffff stroke: #dce1ea radius: 10 }
-  }
-  layer Loading {
-    text status (40, 105) "正在读取设计工程…" { size: 14 color: #1a2435 }
-  }
-  layer Error {
-    text status (40, 105) "工程配置需要非空 name 和 devices 对象。" { size: 14 color: #1a2435 }
-    rect button (40, 116, 116, 38) { fill: #315ce8 radius: 9 }
-    text label (98, 141) "编辑工程配置" { size: 14 color: #ffffff align: center }
-  }
-  state Overview "应用总览" { Overview }
-  state PagesOnly "总览 · 仅看内容" { PagesOnly }
-  state Filter "筛选页面" { Overview Filter }
-  state Config "编辑并保存工程配置" { Overview Config }
-  state ConfigInvalid "配置草稿无效" { Overview ConfigInvalid }
-  state Compare "状态对照" { Overview Compare }
-  state Preview "预览宿主" { Preview }
-  state Content "预览内容" { Content }
-  state SafeArea "视窗外观与安全区" { Preview SafeArea }
-  state Layers "图层与源码跳转" { Content Layers }
-  state Loading "读取工程" { MessagePanel Loading }
-  state Error "工程配置错误" { Overview MessagePanel Error }
 }

@@ -79,7 +79,7 @@ export function indexProject(files: ProjectFiles, source: string): ProjectIndex 
         }
         const device = reference?.window ?? "";
         const name = reference?.name ?? "default";
-        if (content && !document.inheritedSize)
+        if (content && !document.inheritedSize && (content.width !== document.width || content.height !== document.height))
           diagnostics.add(`${at} · ${document.id} 使用显式尺寸 ${document.width} × ${document.height}，内容区「${device}/${name}」为 ${content.width} × ${content.height}。移除显式尺寸即可继承。`);
         const key = JSON.stringify([page, device]);
         const previous = boards.get(key);
@@ -109,5 +109,13 @@ export function indexProject(files: ProjectFiles, source: string): ProjectIndex 
   const pages = [...new Set([...boards.values()].map(board => board.page))];
   const result = pages.flatMap(page => [...boards.values()].filter(board => board.page === page)
     .sort((first, second) => (order.get(first.device) ?? -1) - (order.get(second.device) ?? -1)));
+  for (const [surface, transitions] of Object.entries(config.flows)) {
+    const surfacePages = new Set(result.filter(board => (config.windows[board.device]?.surface ?? board.device) === surface)
+      .map(board => board.page));
+    for (const { from, to } of transitions) {
+      if (!surfacePages.has(from) || !surfacePages.has(to))
+        diagnostics.add(`「${surface}」的跳转「${from} → ${to}」引用了未绑定到此 Surface 的页面。`);
+    }
+  }
   return { config, boards: result, diagnostics: [...diagnostics], sizes };
 }

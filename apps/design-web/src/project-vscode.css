@@ -27,19 +27,3 @@ body:has(.project-message:not([hidden])) .application-config { visibility: hidde
   font: inherit;
   cursor: pointer;
 }
-@media (max-width: 1050px) {
-  .design-application { grid-template-columns: 152px minmax(0, 1fr); }
-  .application-bar { grid-template-columns: 152px minmax(0, 1fr) auto; }
-  .application-bar > div { padding-inline: 10px; }
-  .application-brand { font-size: 14px; }
-  .application-workspace { padding-inline: 16px; }
-}
-
-@media (max-width: 560px) {
-  .design-application { grid-template-columns: 116px minmax(0, 1fr); }
-  .application-bar { grid-template-columns: 116px minmax(0, 1fr) auto; }
-  .application-bar .project-mark { display: none; }
-  .application-rail { padding-inline: 6px; }
-  .application-nav h3 ~ button { padding-left: 14px; }
-  .application-workspace { padding-inline: 10px; }
-}

@@ -1,228 +1,744 @@
-token Ink = {
-  Main: #192431
-  Muted: #59697b
-  Line: #dce2e9
-  Paper: #ffffff
-  Desk: #f3f5f8
-  Accent: #265cdb
-  Tint: #e8efff
+region Application (1440,900) {
+  layer Canvas {
+    rect (0,0,1440,900) { fill: #f5f6f9 radius: 0 }
+    rect (0,0,224,900) { fill: #ffffff radius: 0 }
+    rect (223,0,1,900) { fill: #e3e5eb radius: 0 }
+    rect (20,23,5,15) { fill: #5746df radius: 2 }
+    rect (27,18,5,20) { fill: #5746df radius: 2 }
+    rect (34,23,5,15) { fill: #5746df radius: 2 }
+    text (54,34) "Wave" { size: 18 weight: 700 color: #20232c }
+    rect (707,21,250,38) { fill: #ffffff radius: 12 stroke: #e3e5eb }
+    rect (710,24,80,32) { fill: #eeecff radius: 9 }
+    text (750,45) "全景" { size: 13 weight: 600 color: #5746df align: center }
+    text (832,45) "设计" { size: 13 weight: 600 color: #687080 align: center }
+    text (914,45) "流程" { size: 13 weight: 600 color: #687080 align: center }
+    text (1230,45) "已保存" { size: 13 weight: 500 color: #687080 }
+    rect (1304,23,98,34) { fill: #20232c radius: 8 }
+    text (1353,45) "▶   运行" { size: 13 weight: 600 color: #ffffff align: center }
+    rect (16,76,191,34) { fill: #f5f6f9 radius: 7 }
+    circle (34,92,7) { fill: #687080 }
+    circle (34,92,5) { fill: #f5f6f9 }
+    path "M39 97 l5 5" { fill: none stroke: #687080 strokeWidth: 1.6 }
+    text (266,48) "Wave" { size: 25 weight: 700 color: #20232c }
+    text (358,45) "8 个页面   /   3 个 Surface" { size: 13 weight: 500 color: #687080 }
+  }
+  layer PageTree {
+    rect (119,13,89,30) { fill: #f5f6f9 radius: 15 stroke: #e3e5eb }
+    text (156,33) "页面" { size: 13 weight: 600 color: #414857 align: center }
+    path "M189 26 l4 4 l4 -4" { fill: none stroke: #687080 strokeWidth: 1.5 }
+    text (55,98) "搜索页面" { size: 13 weight: 500 color: #687080 }
+    text (20,155) "页面" { size: 13 weight: 650 color: #687080 }
+    text (184,156) "+" { size: 18 weight: 500 color: #687080 }
+    text (21,194) "⌄   探索与播放" { size: 14 weight: 650 color: #20232c }
+    rect (44,219,10,13) { fill: none radius: 2 stroke: #687080 }
+    text (66,230) "发现" { size: 14 weight: 500 color: #20232c }
+    rect (44,255,10,13) { fill: none radius: 2 stroke: #687080 }
+    text (66,266) "专辑" { size: 14 weight: 500 color: #20232c }
+    rect (44,291,10,13) { fill: none radius: 2 stroke: #687080 }
+    text (66,302) "正在播放" { size: 14 weight: 500 color: #20232c }
+    rect (44,327,10,13) { fill: none radius: 2 stroke: #687080 }
+    text (66,338) "播放队列" { size: 14 weight: 500 color: #20232c }
+    text (21,386) "⌄   个人与搜索" { size: 14 weight: 650 color: #20232c }
+    rect (44,411,10,13) { fill: none radius: 2 stroke: #687080 }
+    text (66,422) "音乐库" { size: 14 weight: 500 color: #20232c }
+    rect (44,447,10,13) { fill: none radius: 2 stroke: #687080 }
+    text (66,458) "收藏曲目" { size: 14 weight: 500 color: #20232c }
+    rect (44,483,10,13) { fill: none radius: 2 stroke: #687080 }
+    text (66,494) "最近播放" { size: 14 weight: 500 color: #20232c }
+    rect (44,519,10,13) { fill: none radius: 2 stroke: #687080 }
+    text (66,530) "搜索" { size: 14 weight: 500 color: #20232c }
+    rect (16,846,190,32) { fill: #f5f6f9 radius: 8 }
+    text (111,867) "＋  新建页面" { size: 13 weight: 600 color: #20232c align: center }
+  }
+  layer SurfaceTree {
+    rect (119,13,89,30) { fill: #f5f6f9 radius: 15 stroke: #e3e5eb }
+    text (156,33) "Surface" { size: 13 weight: 600 color: #414857 align: center }
+    path "M189 26 l4 4 l4 -4" { fill: none stroke: #687080 strokeWidth: 1.5 }
+    text (55,98) "搜索 Surface 或页面" { size: 13 weight: 500 color: #687080 }
+    path "M21 144 l5 5 l5 -5" { fill: none stroke: #687080 strokeWidth: 1.5 }
+    text (42,151) "主窗口" { size: 14 weight: 650 color: #20232c }
+    text (192,151) "8" { size: 12 weight: 500 color: #687080 align: center }
+    rect (44,176,10,13) { fill: none radius: 2 stroke: #687080 }
+    text (66,187) "发现" { size: 14 weight: 500 color: #20232c }
+    rect (44,212,10,13) { fill: none radius: 2 stroke: #687080 }
+    text (66,223) "专辑" { size: 14 weight: 500 color: #20232c }
+    rect (44,248,10,13) { fill: none radius: 2 stroke: #687080 }
+    text (66,259) "正在播放" { size: 14 weight: 500 color: #20232c }
+    rect (44,284,10,13) { fill: none radius: 2 stroke: #687080 }
+    text (66,295) "播放队列" { size: 14 weight: 500 color: #20232c }
+    rect (44,320,10,13) { fill: none radius: 2 stroke: #687080 }
+    text (66,331) "音乐库" { size: 14 weight: 500 color: #20232c }
+    rect (44,356,10,13) { fill: none radius: 2 stroke: #687080 }
+    text (66,367) "收藏曲目" { size: 14 weight: 500 color: #20232c }
+    rect (44,392,10,13) { fill: none radius: 2 stroke: #687080 }
+    text (66,403) "最近播放" { size: 14 weight: 500 color: #20232c }
+    rect (44,428,10,13) { fill: none radius: 2 stroke: #687080 }
+    text (66,439) "搜索" { size: 14 weight: 500 color: #20232c }
+    path "M21 484 l5 5 l5 -5" { fill: none stroke: #687080 strokeWidth: 1.5 }
+    text (42,491) "菜单栏弹窗" { size: 14 weight: 650 color: #20232c }
+    text (192,491) "2" { size: 12 weight: 500 color: #687080 align: center }
+    rect (44,516,10,13) { fill: none radius: 2 stroke: #687080 }
+    text (66,527) "正在播放" { size: 14 weight: 500 color: #20232c }
+    rect (44,552,10,13) { fill: none radius: 2 stroke: #687080 }
+    text (66,563) "播放队列" { size: 14 weight: 500 color: #20232c }
+    path "M21 608 l5 5 l5 -5" { fill: none stroke: #687080 strokeWidth: 1.5 }
+    text (42,615) "桌面小组件" { size: 14 weight: 650 color: #20232c }
+    text (192,615) "1" { size: 12 weight: 500 color: #687080 align: center }
+    rect (44,640,10,13) { fill: none radius: 2 stroke: #687080 }
+    text (66,651) "正在播放" { size: 14 weight: 500 color: #20232c }
+  }
+  portal GroupMenu (0,0,224,160) {
+    rect (119,13,89,30) { fill: #eeecff radius: 15 stroke: #d4cffc }
+    text (156,33) "页面" { size: 13 weight: 600 color: #5746df align: center }
+    path "M189 30 l4 -4 l4 4" { fill: none stroke: #5746df strokeWidth: 1.5 }
+    rect (68,52,140,86) { fill: #20232c opacity: 0.07 radius: 12 }
+    rect (68,49,140,86) { fill: #ffffff radius: 12 stroke: #e3e5eb }
+    rect (74,55,128,36) { fill: #eeecff radius: 7 }
+    text (86,78) "页面" { size: 14 weight: 600 color: #5746df }
+    path "M178 73 l4 4 l8 -9" { fill: none stroke: #5746df strokeWidth: 1.7 }
+    text (86,115) "Surface" { size: 14 weight: 500 color: #20232c }
+  }
+  layer ByPage {
+    text (268,131) "发现" { size: 16 weight: 600 color: #20232c }
+    text (268,157) "主窗口" { size: 12 weight: 500 color: #687080 }
+    rect (267,168,122,242) { fill: #e3e5eb radius: 3 }
+    scale Discover DiscoverBoard (268,169,120,240)
+    text (436,131) "专辑" { size: 16 weight: 600 color: #20232c }
+    text (436,157) "主窗口" { size: 12 weight: 500 color: #687080 }
+    rect (435,168,122,242) { fill: #e3e5eb radius: 3 }
+    scale Album AlbumBoard (436,169,120,240)
+    text (604,131) "正在播放" { size: 16 weight: 600 color: #20232c }
+    text (604,157) "主窗口" { size: 12 weight: 500 color: #687080 }
+    rect (603,168,122,242) { fill: #e3e5eb radius: 3 }
+    scale Player PlayerBoard (604,169,120,240)
+    text (748,157) "菜单栏弹窗" { size: 12 weight: 500 color: #687080 }
+    rect (747,168,122,162) { fill: #e3e5eb radius: 3 }
+    scale MiniPlayer MiniPlayerBoard (748,169,120,160)
+    text (892,157) "桌面小组件" { size: 12 weight: 500 color: #687080 }
+    rect (891,168,122,122) { fill: #e3e5eb radius: 3 }
+    scale Widget WidgetBoard (892,169,120,120)
+    text (1060,131) "播放队列" { size: 16 weight: 600 color: #20232c }
+    text (1060,157) "主窗口" { size: 12 weight: 500 color: #687080 }
+    rect (1059,168,122,242) { fill: #e3e5eb radius: 3 }
+    scale Queue QueueBoard (1060,169,120,240)
+    text (1204,157) "菜单栏弹窗" { size: 12 weight: 500 color: #687080 }
+    rect (1203,168,122,162) { fill: #e3e5eb radius: 3 }
+    scale MiniQueue MiniQueueBoard (1204,169,120,160)
+    text (268,477) "音乐库" { size: 16 weight: 600 color: #20232c }
+    text (268,503) "主窗口" { size: 12 weight: 500 color: #687080 }
+    rect (267,514,122,242) { fill: #e3e5eb radius: 3 }
+    scale Library LibraryBoard (268,515,120,240)
+    text (436,477) "收藏曲目" { size: 16 weight: 600 color: #20232c }
+    text (436,503) "主窗口" { size: 12 weight: 500 color: #687080 }
+    rect (435,514,122,242) { fill: #e3e5eb radius: 3 }
+    scale Likes LikesBoard (436,515,120,240)
+    text (604,477) "最近播放" { size: 16 weight: 600 color: #20232c }
+    text (604,503) "主窗口" { size: 12 weight: 500 color: #687080 }
+    rect (603,514,122,242) { fill: #e3e5eb radius: 3 }
+    scale Recent RecentBoard (604,515,120,240)
+    text (772,477) "搜索" { size: 16 weight: 600 color: #20232c }
+    text (772,503) "主窗口" { size: 12 weight: 500 color: #687080 }
+    rect (771,514,122,242) { fill: #e3e5eb radius: 3 }
+    scale Search SearchBoard (772,515,120,240)
+    rect (1254,846,148,36) { fill: #ffffff radius: 9 stroke: #e3e5eb }
+    text (1328,869) "−     33%     ＋    ⛶" { size: 14 weight: 500 color: #20232c align: center }
+  }
+  layer BySurface {
+    text (268,131) "主窗口" { size: 16 weight: 600 color: #20232c }
+    text (268,157) "发现" { size: 12 weight: 500 color: #687080 }
+    rect (267,168,122,242) { fill: #e3e5eb radius: 3 }
+    scale Discover DiscoverBoard (268,169,120,240)
+    text (412,157) "专辑" { size: 12 weight: 500 color: #687080 }
+    rect (411,168,122,242) { fill: #e3e5eb radius: 3 }
+    scale Album AlbumBoard (412,169,120,240)
+    text (556,157) "正在播放" { size: 12 weight: 500 color: #687080 }
+    rect (555,168,122,242) { fill: #e3e5eb radius: 3 }
+    scale Player PlayerBoard (556,169,120,240)
+    text (700,157) "播放队列" { size: 12 weight: 500 color: #687080 }
+    rect (699,168,122,242) { fill: #e3e5eb radius: 3 }
+    scale Queue QueueBoard (700,169,120,240)
+    text (844,157) "音乐库" { size: 12 weight: 500 color: #687080 }
+    rect (843,168,122,242) { fill: #e3e5eb radius: 3 }
+    scale Library LibraryBoard (844,169,120,240)
+    text (988,157) "收藏曲目" { size: 12 weight: 500 color: #687080 }
+    rect (987,168,122,242) { fill: #e3e5eb radius: 3 }
+    scale Likes LikesBoard (988,169,120,240)
+    text (1132,157) "最近播放" { size: 12 weight: 500 color: #687080 }
+    rect (1131,168,122,242) { fill: #e3e5eb radius: 3 }
+    scale Recent RecentBoard (1132,169,120,240)
+    text (1276,157) "搜索" { size: 12 weight: 500 color: #687080 }
+    rect (1275,168,122,242) { fill: #e3e5eb radius: 3 }
+    scale Search SearchBoard (1276,169,120,240)
+    text (268,477) "菜单栏弹窗" { size: 16 weight: 600 color: #20232c }
+    text (268,503) "正在播放" { size: 12 weight: 500 color: #687080 }
+    rect (267,514,122,162) { fill: #e3e5eb radius: 3 }
+    scale MiniPlayer MiniPlayerBoard (268,515,120,160)
+    text (412,503) "播放队列" { size: 12 weight: 500 color: #687080 }
+    rect (411,514,122,162) { fill: #e3e5eb radius: 3 }
+    scale MiniQueue MiniQueueBoard (412,515,120,160)
+    text (600,477) "桌面小组件" { size: 16 weight: 600 color: #20232c }
+    text (600,503) "正在播放" { size: 12 weight: 500 color: #687080 }
+    rect (599,514,122,122) { fill: #e3e5eb radius: 3 }
+    scale Widget WidgetBoard (600,515,120,120)
+    rect (1254,846,148,36) { fill: #ffffff radius: 9 stroke: #e3e5eb }
+    text (1328,869) "−     33%     ＋    ⛶" { size: 14 weight: 500 color: #20232c align: center }
+  }
+  layer Preview {
+    rect (0,0,1440,900) { fill: #20232c radius: 0 }
+    text (32,39) "‹   返回设计" { size: 14 weight: 500 color: #ffffff }
+    text (720,39) "Wave    /    主窗口     ·     360 × 720" { size: 14 weight: 500 color: #ffffff align: center }
+    Discover home (540,90,360,720)
+  }
+  layer Map {
+    rect (0,0,1440,900) { fill: #f5f6f9 radius: 0 }
+    rect (0,0,224,900) { fill: #ffffff radius: 0 }
+    rect (223,0,1,900) { fill: #e3e5eb radius: 0 }
+    rect (20,23,5,15) { fill: #5746df radius: 2 }
+    rect (27,18,5,20) { fill: #5746df radius: 2 }
+    rect (34,23,5,15) { fill: #5746df radius: 2 }
+    text (54,34) "Wave" { size: 18 weight: 700 color: #20232c }
+    rect (707,21,250,38) { fill: #ffffff radius: 12 stroke: #e3e5eb }
+    text (750,45) "全景" { size: 13 weight: 600 color: #687080 align: center }
+    text (832,45) "设计" { size: 13 weight: 600 color: #687080 align: center }
+    rect (874,24,80,32) { fill: #eeecff radius: 9 }
+    text (914,45) "流程" { size: 13 weight: 600 color: #5746df align: center }
+    text (1230,45) "已保存" { size: 13 weight: 500 color: #687080 }
+    rect (1304,23,98,34) { fill: #20232c radius: 8 }
+    text (1353,45) "▶   运行" { size: 13 weight: 600 color: #ffffff align: center }
+    rect (16,76,191,34) { fill: #f5f6f9 radius: 7 }
+    circle (34,92,7) { fill: #687080 }
+    circle (34,92,5) { fill: #f5f6f9 }
+    path "M39 97 l5 5" { fill: none stroke: #687080 strokeWidth: 1.6 }
+    text (268,48) "播放流程" { size: 24 weight: 700 color: #20232c }
+    rect (394,24,148,32) { fill: #ffffff radius: 8 }
+    text (468,45) "主窗口   ⌄" { size: 13 weight: 600 color: #20232c align: center }
+    text (310,306) "发现" { size: 13 weight: 600 color: #5746df }
+    rect (309,317,154,306) { fill: #e3e5eb radius: 2 }
+    scale Discover DiscoverPage (310,318,152,304)
+    rect (310,200,152,32) { fill: #eeecff radius: 8 }
+    text (386,221) "起始页面" { size: 13 weight: 600 color: #5746df align: center }
+    path "M386 232 v60 m-5 -6 l5 6 l5 -6" { fill: none stroke: #5746df strokeWidth: 1.6 }
+    path "M462 470 h138 m-6 -5 l6 5 l-6 5" { fill: none stroke: #5746df strokeWidth: 1.6 }
+    text (531,455) "打开专辑" { size: 13 weight: 500 color: #5746df align: center }
+    text (602,306) "专辑" { size: 13 weight: 600 color: #5746df }
+    rect (601,317,154,306) { fill: #e3e5eb radius: 2 }
+    scale Album AlbumPage (602,318,152,304)
+    path "M754 470 h138 m-6 -5 l6 5 l-6 5" { fill: none stroke: #5746df strokeWidth: 1.6 }
+    text (823,455) "播放歌曲" { size: 13 weight: 500 color: #5746df align: center }
+    text (894,306) "正在播放" { size: 13 weight: 600 color: #5746df }
+    rect (893,317,154,306) { fill: #e3e5eb radius: 2 }
+    scale Player PlayerPage (894,318,152,304)
+    path "M1046 470 h138 m-6 -5 l6 5 l-6 5" { fill: none stroke: #5746df strokeWidth: 1.6 }
+    text (1115,455) "查看队列" { size: 13 weight: 500 color: #5746df align: center }
+    text (1186,306) "播放队列" { size: 13 weight: 600 color: #20232c }
+    rect (1185,317,154,306) { fill: #e3e5eb radius: 2 }
+    scale Queue QueuePage (1186,318,152,304)
+    path "M1262 622 v80 H970 v-78 m-5 6 l5 -6 l5 6" { fill: none stroke: #5746df strokeWidth: 1.6 }
+    text (1116,728) "切换歌曲" { size: 13 weight: 500 color: #5746df align: center }
+    rect (1254,846,148,36) { fill: #ffffff radius: 9 stroke: #e3e5eb }
+    text (1328,869) "−     42%     ＋    ⛶" { size: 14 weight: 500 color: #20232c align: center }
+  }
+  portal Launch (0, 0, 1440, 900) {
+    rect (0,0,1440,900) { fill: #18182c opacity: 0.26 }
+    rect (506,208,428,484) { fill: #ffffff radius: 16 }
+    text (538,260) "运行 Wave" { size: 22 weight: 700 color: #20232c }
+    text (881,259) "×" { size: 22 weight: 500 color: #687080 }
+    text (538,304) "Surface" { size: 13 weight: 500 color: #687080 }
+    rect (538,320,364,46) { fill: #eeecff radius: 8 }
+    circle (561,343,8) { fill: #5746df }
+    circle (561,343,3) { fill: #ffffff }
+    text (582,349) "主窗口" { size: 14 weight: 500 color: #20232c }
+    text (774,349) "发现" { size: 13 weight: 500 color: #687080 }
+    rect (538,370,364,46) { fill: #ffffff radius: 8 }
+    circle (561,393,8) { fill: #e3e5eb }
+    circle (561,393,6) { fill: #ffffff }
+    text (582,399) "菜单栏弹窗" { size: 14 weight: 500 color: #20232c }
+    text (774,399) "正在播放" { size: 13 weight: 500 color: #687080 }
+    rect (538,420,364,46) { fill: #ffffff radius: 8 }
+    circle (561,443,8) { fill: #e3e5eb }
+    circle (561,443,6) { fill: #ffffff }
+    text (582,449) "桌面小组件" { size: 14 weight: 500 color: #20232c }
+    text (774,449) "正在播放" { size: 13 weight: 500 color: #687080 }
+    text (538,499) "起始页面" { size: 14 weight: 500 color: #20232c }
+    text (774,499) "发现          ⌄" { size: 13 weight: 500 color: #687080 }
+    text (538,548) "视口" { size: 13 weight: 500 color: #687080 }
+    rect (538,562,364,42) { fill: #ffffff radius: 8 stroke: #e3e5eb }
+    text (555,589) "手机     360 × 720" { size: 14 weight: 500 color: #20232c }
+    text (872,588) "⌄" { size: 14 weight: 500 color: #20232c }
+    rect (538,630,364,32) { fill: #5746df radius: 8 }
+    text (720,651) "▶   开始运行" { size: 13 weight: 600 color: #ffffff align: center }
+  }
+  state Overview "按页面" { Canvas PageTree ByPage }
+  state Surface "按 Surface" { Canvas SurfaceTree BySurface }
+  state Grouping "切换分组" { Canvas PageTree ByPage GroupMenu }
+  state Flow { Map PageTree }
+  state Run { Canvas PageTree ByPage Launch }
+  state Preview { Preview }
 }
 
 @entry
-@page("应用总览")
-region Application (1440, 900) {
-  layer Base {
-    rect desk (0, 0, 100%, 100%) { fill: Ink.Desk }
-    rect rail (0, 0, 216, 100%) { fill: Ink.Paper }
-    rect top (0, 0, 100%, 64) { fill: Ink.Paper }
-    path lines "M0 64 H1440 M216 64 V900" { stroke: Ink.Line fill: none }
-    rect brand (22, 16, 32, 32) { fill: Ink.Accent radius: 9 }
-    path mark "M28 29 l10 -6 10 6 -10 6z M28 34 l10 6 10 -6" { fill: none stroke: Ink.Paper strokeWidth: 2 }
-    text name (65, 38) "lloom Design" { size: 17 weight: 700 color: Ink.Main }
-    text project (242, 38) "Codex 插件" { size: 16 weight: 600 color: Ink.Main }
-    text config (1310, 37) "编辑工程配置" { size: 14 color: Ink.Accent }
-    text pages (24, 178) "页面" { size: 13 color: Ink.Muted }
-    text folder (24, 216) "⌄   文件视图" { size: 15 weight: 600 color: Ink.Main }
-    text gallery (50, 256) "组件画廊" { size: 14 color: Ink.Main }
-    text design (50, 294) "项目画布" { size: 14 color: Ink.Main }
-    path rule "M22 327 H194" { stroke: Ink.Line }
-    text devices (24, 366) "视窗" { size: 13 color: Ink.Muted }
-    text wide (46, 448) "独立窗口" { size: 14 color: Ink.Main }
-    rect window (24, 437, 14, 11) { radius: 2 fill: none stroke: Ink.Muted }
-    text open (24, 868) "打开工程…" { size: 14 color: Ink.Accent }
-  }
-  layer Matrix {
-    rect selected (12, 88, 192, 42) { fill: Ink.Tint radius: 8 }
-    path grid "M24 102 h6 v6 h-6z M33 102 h6 v6 h-6z M24 111 h6 v6 h-6z M33 111 h6 v6 h-6z" { fill: Ink.Accent }
-    text all (50, 115) "应用总览" { size: 15 weight: 600 color: Ink.Accent }
-    text device (24, 408) "◫   对话侧窗" { size: 14 color: Ink.Main }
-    text title (248, 119) "应用总览" { size: 26 weight: 700 color: Ink.Main }
-    text stats (378, 118) "2 个页面    /    2 个视窗    /    4 张画板" { size: 14 color: Ink.Muted }
-    text first (402, 172) "对话侧窗" { size: 16 weight: 600 color: Ink.Main }
-    text firstSize (490, 172) "666 × 626" { size: 14 color: Ink.Muted }
-    text second (922, 172) "独立窗口" { size: 16 weight: 600 color: Ink.Main }
-    text secondSize (1010, 172) "966 × 626" { size: 14 color: Ink.Muted }
-    text group (248, 172) "文件视图" { size: 14 color: Ink.Muted }
-    text gallery (248, 218) "组件画廊" { size: 17 weight: 600 color: Ink.Main }
-    text galleryStates (248, 248) "3 个状态   ›" { size: 14 color: Ink.Accent }
-    text project (248, 562) "项目画布" { size: 17 weight: 600 color: Ink.Main }
-    text projectStates (248, 592) "2 个状态   ›" { size: 14 color: Ink.Accent }
-    path row "M248 505 H1408" { stroke: Ink.Line }
-  }
-  layer Frames {
-    Toggle mode (1198, 89, 210, 40) { state: "Host" }
-    scale Host a (402, 194, 483.8, 279.62) { state: "Gallery" }
-    scale Host b (922, 194, 483.8, 279.62) { state: "WideGallery" }
-    scale Host c (402, 538, 483.8, 279.62) { state: "Project" }
-    scale Host d (922, 538, 483.8, 279.62) { state: "WideProject" }
-  }
-  layer Pages {
-    Toggle mode (1198, 89, 210, 40) { state: "Content" }
-    scale Gallery a (402, 194, 299.7, 281.7)
-    scale WideGallery b (922, 194, 434.7, 281.7)
-    scale Project c (402, 538, 299.7, 281.7)
-    scale WideProject d (922, 538, 434.7, 281.7)
-  }
-  layer Focus {
-    text all (24, 115) "▦   应用总览" { size: 15 color: Ink.Main }
-    rect selected (12, 381, 192, 42) { fill: Ink.Tint radius: 8 }
-    text device (24, 408) "◫   对话侧窗" { size: 14 weight: 600 color: Ink.Accent }
-    text title (248, 119) "对话侧窗" { size: 26 weight: 700 color: Ink.Main }
-    text page (393, 118) "文件视图  /  组件画廊   ⌄" { size: 15 color: Ink.Muted }
-    text controls (856, 155) "安全区      对照      图层      切到独立窗口" { size: 14 color: Ink.Main }
-    text state (683, 842) "‹      默认      ·      状态对照      ·      预览      ›" { size: 15 color: Ink.Main }
-  }
-  layer Context {
-    Toggle mode (1198, 89, 210, 40) { state: "Host" }
-    scale Host preview (297, 198, 1062, 613.8) { state: "Guide" }
-    text info (297, 178) "宿主   1180 × 682" { size: 14 color: Ink.Muted }
-    text origin (567, 178) "内容区   666 × 626     ·     X 300    Y 56" { size: 14 weight: 600 color: Ink.Accent }
-  }
-  layer Isolated {
-    Toggle mode (1198, 89, 210, 40) { state: "Content" }
-    text size (495, 178) "组件画廊    /    666 × 626    ·    原点 (0, 0)" { size: 14 color: Ink.Muted }
-    Gallery content (495, 192, 666, 626)
-  }
-  layer MultiViewport {
-    Toggle mode (1198, 89, 210, 40) { state: "Host" }
-    text info (235, 239) "宿主 1180 × 682" { size: 14 color: Ink.Muted }
-    text areas (382, 239) "default · actions" { size: 14 weight: 600 color: Ink.Accent }
-    scale Host preview (235, 252, 864, 499.6) { state: "Guide" }
-    rect actions (248, 662, 193.3, 35.1) { fill: Ink.Paper stroke: Ink.Accent strokeWidth: 2 }
-    text actionsName (253, 676) "actions" { size: 11 weight: 600 color: Ink.Accent }
-    text action (258, 690) "发布确认" { size: 14 weight: 600 color: Ink.Main }
-    rect drawer (1120, 145, 320, 755) { fill: Ink.Paper stroke: Ink.Line }
-    text content (1144, 219) "内容区" { size: 14 color: Ink.Main }
-    rect select (1203, 197, 148, 32) { fill: Ink.Desk stroke: Ink.Line radius: 7 }
-    text selection (1215, 219) "actions   ⌄" { size: 14 color: Ink.Main }
-    text layerName (1144, 282) "›  操作" { size: 14 color: Ink.Main }
-  }
-  state Overview "应用总览" { Base Matrix Frames }
-  state PagesOnly "应用总览 · 仅看内容" { Base Matrix Pages }
-  state Device "对话侧窗 · 查看宿主" { Base Focus Context }
-  state Content "对话侧窗 · 仅看内容" { Base Focus Isolated }
-  state MultiViewport "对话侧窗 · 多个内容区" { Base Focus MultiViewport }
-}
-
-region Toggle (210, 40) {
-  layer Base { rect bg (0, 0, 210, 40) { fill: #e2e7ef radius: 10 } }
-  layer Left { rect selected (3, 3, 102, 34) { fill: Ink.Paper radius: 8 } }
-  layer Right { rect selected (105, 3, 102, 34) { fill: Ink.Paper radius: 8 } }
-  layer Labels {
-    text host (54, 25) "显示宿主" { align: center size: 14 color: Ink.Main }
-    text content (156, 25) "仅看内容" { align: center size: 14 color: Ink.Main }
-  }
-  state Host { Base Left Labels }
-  state Content { Base Right Labels }
-}
-
-region Host (1180, 682) {
-  layer Shell {
-    rect bg (0, 0, 1180, 682) { fill: Ink.Paper }
-    rect list (966, 0, 214, 682) { fill: #f8f8fa }
-    text files (984, 34) "文件" { size: 15 weight: 600 }
-    text dir (984, 92) "⌄  docs" { size: 14 color: Ink.Muted }
-    text source (854, 34) "查看源码" { size: 14 color: #533bb8 }
-    text close (934, 34) "×" { size: 18 }
-  }
-  layer Chat {
-    text thread (24, 34) "发布面板设计" { size: 15 weight: 600 }
-    rect bubble (34, 84, 240, 40) { fill: #f8f8fa radius: 14 }
-    text request (51, 109) "看看不同视窗上的发布页面" { size: 14 }
-    text reply (24, 156) "右侧可以对照桌面和手机尺寸。" { size: 15 }
-    rect composer (18, 616, 264, 48) { radius: 17 fill: none stroke: Ink.Line }
-    text input (34, 646) "继续对话…" { size: 14 color: Ink.Muted }
-    path divider "M300 0 V682" { stroke: Ink.Line }
-  }
-  layer GalleryFile { rect active (974, 104, 198, 34) { fill: #ede8fd radius: 7 } }
-  layer ProjectFile { rect active (974, 180, 198, 34) { fill: #ede8fd radius: 7 } }
-  layer Labels {
-    text components (1002, 126) "components.lloom" { size: 14 }
-    text release (1002, 161) "release.lloom" { size: 14 }
-    text project (984, 202) "lloom.design.json" { size: 14 }
-    path lines "M0 55 H1180 M966 0 V682" { stroke: Ink.Line fill: none }
-    rect border (0, 0, 1180, 682) { stroke: Ink.Line strokeWidth: 2 fill: none }
-  }
-  layer Gallery {
-    text title (328, 34) "components.lloom" { size: 16 weight: 600 }
-    Gallery page (300, 56, 666, 626)
-  }
-  layer WideGallery {
-    text title (28, 34) "components.lloom" { size: 16 weight: 600 }
-    Gallery page (0, 56, 966, 626)
-  }
-  layer Project {
-    text title (328, 34) "lloom.design.json" { size: 16 weight: 600 }
-    Project page (300, 56, 666, 626)
-  }
-  layer WideProject {
-    text title (28, 34) "lloom.design.json" { size: 16 weight: 600 }
-    Project page (0, 56, 966, 626)
-  }
-  layer Guide { rect edge (300, 56, 666, 626) { fill: none stroke: Ink.Accent strokeWidth: 3 } }
-  state Gallery { Shell Chat GalleryFile Gallery Labels }
-  state WideGallery { Shell GalleryFile WideGallery Labels }
-  state Project { Shell Chat ProjectFile Project Labels }
-  state WideProject { Shell ProjectFile WideProject Labels }
-  state Guide { Shell Chat GalleryFile Gallery Labels Guide }
-  layer ChatTitle { text title (328, 34) "预览" { size: 16 weight: 600 } }
-  layer WindowTitle { text title (28, 34) "预览" { size: 16 weight: 600 } }
-  state ChatBackground { Shell Chat Labels ChatTitle }
-  state WindowBackground { Shell Labels WindowTitle }
-}
-
-region Gallery (666, 626) {
+@page("探索与播放/发现")
+@viewport("主窗口")
+region Discover (360,720) {
   layer Content {
-    rect surface (0, 0, 100%, 100%) { fill: Ink.Paper }
-    text heading (28, 40) "全部 Region" { size: 18 weight: 600 color: Ink.Main }
-    rect search (end(144), 17, 174, 34) { fill: Ink.Desk radius: 9 }
-    text label (end(302), 39) "筛选 Region 或状态" { size: 14 color: Ink.Muted }
-    rect zoom (end(28), 17, 104, 34) { fill: none stroke: Ink.Line radius: 9 }
-    text level (end(80), 39) "−    100%    +" { size: 14 color: Ink.Main align: center }
-    text group (28, 90) "发布流程" { size: 15 weight: 600 color: Ink.Main }
-    rect tile (28, 107, 240, 190) { fill: #f8f8fa stroke: Ink.Line radius: 12 }
-    Panel panel (46, 122, 204, 115)
-    text name (44, 262) "发布面板" { size: 15 weight: 600 color: Ink.Main }
-    text states (44, 282) "默认 · 提交中" { size: 13 color: Ink.Muted }
-    rect second (284, 107, 224, 190) { fill: #f8f8fa stroke: Ink.Line radius: 12 }
-    rect button (328, 156, 136, 40) { fill: #533bb8 radius: 9 }
-    text publish (396, 182) "发布" { size: 16 align: center color: Ink.Paper }
-    text buttonName (300, 262) "主按钮" { size: 15 weight: 600 color: Ink.Main }
-    text size (300, 282) "136 × 40" { size: 13 color: Ink.Muted }
+    scale Cover0 art22_112 (22,112,316,316)
+    text (22,467) "Afterglow" { size: 30 weight: 720 color: #20232c }
+    text (22,492) "本周精选  /  Nova Lane" { size: 15 weight: 500 color: #687080 }
+    text (22,545) "新发行" { size: 20 weight: 700 color: #20232c }
+    scale Cover1 art22_562 (22,562,96,96)
+    scale Cover2 art132_562 (132,562,96,96)
+    scale Cover3 art242_562 (242,562,96,96)
+  }
+  layer Home {
+    rect (121,703,118,5) { fill: #20232c radius: 3 }
+  }
+  layer Frame {
+    rect (0,0,360,720) { fill: #ffffff radius: 0 }
+    text (22,29) "9:41" { size: 13 weight: 700 color: #20232c }
+    rect (310,18,27,11) { fill: #20232c radius: 3 }
+    text (22,84) "Wave." { size: 29 weight: 750 color: #20232c }
+    text (307,78) "•••" { size: 16 weight: 500 color: #20232c }
   }
 }
 
-region Panel (204, 115) {
-  layer Body {
-    rect bg (0, 0, 100%, 100%) { fill: #efebff radius: 7 }
-    rect card (14, 12, toEnd(14), toEnd(12)) { fill: Ink.Paper radius: 6 }
-    text title (25, 33) "发布面板" { size: 10 weight: 700 }
-    text name (25, 55) "目标环境" { size: 8 }
-    text env (end(24), 55) "生产环境" { size: 8 align: end }
-    text ready (25, 70) "●   构建已通过" { size: 8 color: #14765e }
-    rect button (end(25), end(22), 50, 16) { fill: #533bb8 radius: 4 }
-    text label (end(50), end(11)) "发布" { size: 8 color: Ink.Paper align: center }
+@page("探索与播放/专辑")
+@viewport("主窗口")
+region Album (360,720) {
+  layer Content {
+    scale Cover0 art62_106 (62,106,236,236)
+    text (180,380) "Afterglow" { size: 28 weight: 700 color: #20232c align: center }
+    text (180,407) "Nova Lane  ·  2026" { size: 15 weight: 500 color: #687080 align: center }
+    rect (22,432,316,32) { fill: #19191e radius: 8 }
+    text (180,453) "▶   播放专辑" { size: 13 weight: 600 color: #ffffff align: center }
+    scale Cover0 art22_490 (22,490,48,48)
+    text (84,509) "Afterglow" { size: 16 weight: 650 color: #19191e }
+    text (84,530) "Nova Lane" { size: 13 weight: 500 color: #687080 }
+    text (305,519) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover1 art22_556 (22,556,48,48)
+    text (84,575) "Blue Hour" { size: 16 weight: 650 color: #19191e }
+    text (84,596) "Ellis Day" { size: 13 weight: 500 color: #687080 }
+    text (305,585) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover2 art22_622 (22,622,48,48)
+    text (84,641) "Soft Signal" { size: 16 weight: 650 color: #19191e }
+    text (84,662) "Mira Sun" { size: 13 weight: 500 color: #687080 }
+    text (305,651) "•••" { size: 13 weight: 500 color: #20232c }
+  }
+  layer Home {
+    rect (121,703,118,5) { fill: #20232c radius: 3 }
+  }
+  layer Frame {
+    rect (0,0,360,720) { fill: #ffffff radius: 0 }
+    text (22,29) "9:41" { size: 13 weight: 700 color: #20232c }
+    rect (310,18,27,11) { fill: #20232c radius: 3 }
+    text (22,84) "‹  专辑" { size: 29 weight: 750 color: #20232c }
+    text (307,78) "•••" { size: 16 weight: 500 color: #20232c }
   }
 }
 
-region Project (666, 626) {
-  layer Body {
-    rect bg (0, 0, 100%, 100%) { fill: Ink.Desk }
-    rect header (0, 0, 100%, 62) { fill: Ink.Paper }
-    text title (26, 38) "发布工具" { size: 18 weight: 700 }
-    text devices (end(25), 38) "全部视窗      桌面      手机" { size: 15 color: Ink.Accent align: end }
-    text page (32, 126) "发布确认" { size: 18 weight: 600 }
-    text desktop (32, 172) "桌面" { size: 14 color: Ink.Muted }
-    scale Panel desktopView (32, 188, 408, 230)
-    text phone (470, 172) "手机" { size: 14 color: Ink.Muted }
-    Panel phoneView (470, 188, 156, 310)
+@page("探索与播放/正在播放")
+@viewport("主窗口")
+region Player (360,720) {
+  layer Content {
+    scale Cover0 art22_124 (22,124,316,316)
+    text (22,491) "Afterglow" { size: 30 weight: 700 color: #ffffff }
+    text (22,520) "Nova Lane" { size: 17 weight: 500 color: #bfc0ca }
+    text (307,498) "♥" { size: 26 weight: 500 color: #dafe65 }
+    rect (22,553,316,4) { fill: #49494f radius: 2 }
+    rect (22,553,124,4) { fill: #dafe65 radius: 2 }
+    text (22,581) "1:24" { size: 13 weight: 500 color: #ffffff }
+    text (303,581) "3:36" { size: 13 weight: 500 color: #ffffff }
+    circle (180,637,34) { fill: #dafe65 }
+    rect (171,625,6,24) { fill: #19191e radius: 0 }
+    rect (183,625,6,24) { fill: #19191e radius: 0 }
+    text (76,645) "◀◀" { size: 17 weight: 500 color: #ffffff align: center }
+    text (284,645) "▶▶" { size: 17 weight: 500 color: #ffffff align: center }
+  }
+  layer Home {
+    rect (121,703,118,5) { fill: #ffffff radius: 3 }
+  }
+  layer Pause {
+    circle (180,637,33) { fill: #dafe65 }
+    path "M172 624 L193 637 L172 650 Z" { fill: #19191e stroke: #19191e strokeWidth: 1 }
+  }
+  layer Wait {
+    circle (180,637,33) { fill: #dafe65 }
+    path "M180 622 A15 15 0 1 1 165 637" { fill: none stroke: #19191e strokeWidth: 4 }
+  }
+  layer Frame {
+    rect (0,0,360,720) { fill: #19191e radius: 0 }
+    text (22,29) "9:41" { size: 13 weight: 700 color: #ffffff }
+    rect (310,18,27,11) { fill: #ffffff radius: 3 }
+    text (22,84) "正在播放" { size: 29 weight: 750 color: #ffffff }
+    text (307,78) "•••" { size: 16 weight: 500 color: #ffffff }
+  }
+  state Playing "播放中" { Frame Content Home }
+  state Paused "暂停" { Frame Content Home Pause }
+  state Loading "缓冲中" { Frame Content Home Wait }
+}
+
+@page("探索与播放/播放队列")
+@viewport("主窗口")
+region Queue (360,720) {
+  layer Content {
+    rect (20,116,320,86) { fill: #19191e radius: 10 }
+    scale Cover0 art32_128 (32,128,62,62)
+    text (110,154) "Afterglow" { size: 18 weight: 700 color: #ffffff }
+    text (110,181) "正在播放" { size: 13 weight: 500 color: #dafe65 }
+    text (22,246) "接下来" { size: 19 weight: 650 color: #20232c }
+    scale Cover1 art22_270 (22,270,48,48)
+    text (84,289) "Blue Hour" { size: 16 weight: 650 color: #19191e }
+    text (84,310) "Ellis Day" { size: 13 weight: 500 color: #687080 }
+    text (305,299) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover2 art22_336 (22,336,48,48)
+    text (84,355) "Soft Signal" { size: 16 weight: 650 color: #19191e }
+    text (84,376) "Mira Sun" { size: 13 weight: 500 color: #687080 }
+    text (305,365) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover3 art22_402 (22,402,48,48)
+    text (84,421) "Overture" { size: 16 weight: 650 color: #19191e }
+    text (84,442) "Kento" { size: 13 weight: 500 color: #687080 }
+    text (305,431) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover4 art22_468 (22,468,48,48)
+    text (84,487) "Loops" { size: 16 weight: 650 color: #19191e }
+    text (84,508) "Low Tide" { size: 13 weight: 500 color: #687080 }
+    text (305,497) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover5 art22_534 (22,534,48,48)
+    text (84,553) "Indigo" { size: 16 weight: 650 color: #19191e }
+    text (84,574) "Luna" { size: 13 weight: 500 color: #687080 }
+    text (305,563) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover6 art22_600 (22,600,48,48)
+    text (84,619) "Mirage" { size: 16 weight: 650 color: #19191e }
+    text (84,640) "Arlo Park" { size: 13 weight: 500 color: #687080 }
+    text (305,629) "•••" { size: 13 weight: 500 color: #20232c }
+  }
+  layer Home {
+    rect (121,703,118,5) { fill: #20232c radius: 3 }
+  }
+  layer Frame {
+    rect (0,0,360,720) { fill: #ffffff radius: 0 }
+    text (22,29) "9:41" { size: 13 weight: 700 color: #20232c }
+    rect (310,18,27,11) { fill: #20232c radius: 3 }
+    text (22,84) "播放队列" { size: 29 weight: 750 color: #20232c }
+    text (307,78) "•••" { size: 16 weight: 500 color: #20232c }
   }
 }
 
-region WideGallery (966, 626) {
-  layer Page { Gallery content (0, 0, 100%, 100%) }
+@page("个人与搜索/音乐库")
+@viewport("主窗口")
+region Library (360,720) {
+  layer Content {
+    scale Cover2 art22_126 (22,126,150,150)
+    text (22,301) "收藏曲目" { size: 16 weight: 650 color: #20232c }
+    scale Cover1 art188_126 (188,126,150,150)
+    text (188,301) "最近播放" { size: 16 weight: 650 color: #20232c }
+    scale Cover4 art22_330 (22,330,150,150)
+    text (22,505) "私人电台" { size: 16 weight: 650 color: #20232c }
+    scale Cover3 art188_330 (188,330,150,150)
+    text (188,505) "周末歌单" { size: 16 weight: 650 color: #20232c }
+    scale Cover5 art22_548 (22,548,48,48)
+    text (84,567) "Indigo" { size: 16 weight: 650 color: #19191e }
+    text (84,588) "Luna" { size: 13 weight: 500 color: #687080 }
+    text (305,577) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover6 art22_614 (22,614,48,48)
+    text (84,633) "Mirage" { size: 16 weight: 650 color: #19191e }
+    text (84,654) "Arlo Park" { size: 13 weight: 500 color: #687080 }
+    text (305,643) "•••" { size: 13 weight: 500 color: #20232c }
+  }
+  layer Home {
+    rect (121,703,118,5) { fill: #20232c radius: 3 }
+  }
+  layer Frame {
+    rect (0,0,360,720) { fill: #ffffff radius: 0 }
+    text (22,29) "9:41" { size: 13 weight: 700 color: #20232c }
+    rect (310,18,27,11) { fill: #20232c radius: 3 }
+    text (22,84) "音乐库" { size: 29 weight: 750 color: #20232c }
+    text (307,78) "•••" { size: 16 weight: 500 color: #20232c }
+  }
 }
 
-region WideProject (966, 626) {
-  layer Page { Project content (0, 0, 100%, 100%) }
+@page("个人与搜索/收藏曲目")
+@viewport("主窗口")
+region Likes (360,720) {
+  layer Content {
+    rect (22,113,316,106) { fill: #dafe65 radius: 10 }
+    text (42,176) "♥   28 首歌曲" { size: 23 weight: 700 color: #19191e }
+    scale Cover2 art22_247 (22,247,48,48)
+    text (84,266) "Soft Signal" { size: 16 weight: 650 color: #19191e }
+    text (84,287) "Mira Sun" { size: 13 weight: 500 color: #687080 }
+    text (305,276) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover3 art22_313 (22,313,48,48)
+    text (84,332) "Overture" { size: 16 weight: 650 color: #19191e }
+    text (84,353) "Kento" { size: 13 weight: 500 color: #687080 }
+    text (305,342) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover4 art22_379 (22,379,48,48)
+    text (84,398) "Loops" { size: 16 weight: 650 color: #19191e }
+    text (84,419) "Low Tide" { size: 13 weight: 500 color: #687080 }
+    text (305,408) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover5 art22_445 (22,445,48,48)
+    text (84,464) "Indigo" { size: 16 weight: 650 color: #19191e }
+    text (84,485) "Luna" { size: 13 weight: 500 color: #687080 }
+    text (305,474) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover6 art22_511 (22,511,48,48)
+    text (84,530) "Mirage" { size: 16 weight: 650 color: #19191e }
+    text (84,551) "Arlo Park" { size: 13 weight: 500 color: #687080 }
+    text (305,540) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover7 art22_577 (22,577,48,48)
+    text (84,596) "Rewind" { size: 16 weight: 650 color: #19191e }
+    text (84,617) "Koa" { size: 13 weight: 500 color: #687080 }
+    text (305,606) "•••" { size: 13 weight: 500 color: #20232c }
+  }
+  layer Home {
+    rect (121,703,118,5) { fill: #20232c radius: 3 }
+  }
+  layer Frame {
+    rect (0,0,360,720) { fill: #ffffff radius: 0 }
+    text (22,29) "9:41" { size: 13 weight: 700 color: #20232c }
+    rect (310,18,27,11) { fill: #20232c radius: 3 }
+    text (22,84) "收藏曲目" { size: 29 weight: 750 color: #20232c }
+    text (307,78) "•••" { size: 16 weight: 500 color: #20232c }
+  }
+}
+
+@page("个人与搜索/最近播放")
+@viewport("主窗口")
+region Recent (360,720) {
+  layer Content {
+    text (22,134) "今天" { size: 17 weight: 600 color: #687080 }
+    scale Cover0 art22_154 (22,154,48,48)
+    text (84,173) "Afterglow" { size: 16 weight: 650 color: #19191e }
+    text (84,194) "Nova Lane" { size: 13 weight: 500 color: #687080 }
+    text (305,183) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover1 art22_220 (22,220,48,48)
+    text (84,239) "Blue Hour" { size: 16 weight: 650 color: #19191e }
+    text (84,260) "Ellis Day" { size: 13 weight: 500 color: #687080 }
+    text (305,249) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover2 art22_286 (22,286,48,48)
+    text (84,305) "Soft Signal" { size: 16 weight: 650 color: #19191e }
+    text (84,326) "Mira Sun" { size: 13 weight: 500 color: #687080 }
+    text (305,315) "•••" { size: 13 weight: 500 color: #20232c }
+    text (22,392) "昨天" { size: 17 weight: 600 color: #687080 }
+    scale Cover3 art22_411 (22,411,48,48)
+    text (84,430) "Overture" { size: 16 weight: 650 color: #19191e }
+    text (84,451) "Kento" { size: 13 weight: 500 color: #687080 }
+    text (305,440) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover4 art22_477 (22,477,48,48)
+    text (84,496) "Loops" { size: 16 weight: 650 color: #19191e }
+    text (84,517) "Low Tide" { size: 13 weight: 500 color: #687080 }
+    text (305,506) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover5 art22_543 (22,543,48,48)
+    text (84,562) "Indigo" { size: 16 weight: 650 color: #19191e }
+    text (84,583) "Luna" { size: 13 weight: 500 color: #687080 }
+    text (305,572) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover6 art22_609 (22,609,48,48)
+    text (84,628) "Mirage" { size: 16 weight: 650 color: #19191e }
+    text (84,649) "Arlo Park" { size: 13 weight: 500 color: #687080 }
+    text (305,638) "•••" { size: 13 weight: 500 color: #20232c }
+  }
+  layer Home {
+    rect (121,703,118,5) { fill: #20232c radius: 3 }
+  }
+  layer Frame {
+    rect (0,0,360,720) { fill: #ffffff radius: 0 }
+    text (22,29) "9:41" { size: 13 weight: 700 color: #20232c }
+    rect (310,18,27,11) { fill: #20232c radius: 3 }
+    text (22,84) "最近播放" { size: 29 weight: 750 color: #20232c }
+    text (307,78) "•••" { size: 16 weight: 500 color: #20232c }
+  }
+}
+
+@page("个人与搜索/搜索")
+@viewport("主窗口")
+region Search (360,720) {
+  layer Content {
+    rect (22,110,316,52) { fill: #f5f6f9 radius: 26 }
+    text (42,142) "Nova" { size: 18 weight: 500 color: #20232c }
+    text (22,209) "最佳匹配" { size: 16 weight: 500 color: #687080 }
+    scale Cover0 art22_230 (22,230,92,92)
+    text (135,270) "Nova Lane" { size: 22 weight: 700 color: #20232c }
+    text (135,299) "艺人" { size: 14 weight: 500 color: #687080 }
+    text (22,368) "歌曲" { size: 18 weight: 650 color: #20232c }
+    scale Cover0 art22_395 (22,395,48,48)
+    text (84,414) "Afterglow" { size: 16 weight: 650 color: #19191e }
+    text (84,435) "Nova Lane" { size: 13 weight: 500 color: #687080 }
+    text (305,424) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover1 art22_461 (22,461,48,48)
+    text (84,480) "Blue Hour" { size: 16 weight: 650 color: #19191e }
+    text (84,501) "Ellis Day" { size: 13 weight: 500 color: #687080 }
+    text (305,490) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover2 art22_527 (22,527,48,48)
+    text (84,546) "Soft Signal" { size: 16 weight: 650 color: #19191e }
+    text (84,567) "Mira Sun" { size: 13 weight: 500 color: #687080 }
+    text (305,556) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover3 art22_593 (22,593,48,48)
+    text (84,612) "Overture" { size: 16 weight: 650 color: #19191e }
+    text (84,633) "Kento" { size: 13 weight: 500 color: #687080 }
+    text (305,622) "•••" { size: 13 weight: 500 color: #20232c }
+  }
+  layer Home {
+    rect (121,703,118,5) { fill: #20232c radius: 3 }
+  }
+  layer Frame {
+    rect (0,0,360,720) { fill: #ffffff radius: 0 }
+    text (22,29) "9:41" { size: 13 weight: 700 color: #20232c }
+    rect (310,18,27,11) { fill: #20232c radius: 3 }
+    text (22,84) "搜索" { size: 29 weight: 750 color: #20232c }
+    text (307,78) "•••" { size: 16 weight: 500 color: #20232c }
+  }
+}
+
+@entry
+@page("探索与播放/正在播放")
+@viewport("菜单栏弹窗")
+region MiniPlayer (360,480) {
+  layer Content {
+    rect (0,0,360,480) { fill: #1b1b24 radius: 16 }
+    scale Cover0 artwork (44,24,272,272)
+    text (180,335) "Afterglow" { size: 26 weight: 700 color: #ffffff align: center }
+    text (180,364) "Nova Lane" { size: 17 weight: 500 color: #bfc0ca align: center }
+    rect (30,386,300,4) { fill: #585865 radius: 2 }
+    rect (30,386,116,4) { fill: #dafe65 radius: 2 }
+    text (180,444) "◀◀       Ⅱ       ▶▶" { size: 23 weight: 700 color: #ffffff align: center }
+  }
+}
+
+@page("探索与播放/播放队列")
+@viewport("菜单栏弹窗")
+region MiniQueue (360,480) {
+  layer Content {
+    rect (0,0,360,480) { fill: #ffffff radius: 9 }
+    text (24,46) "播放队列" { size: 24 weight: 600 color: #20232c }
+    scale Cover0 item0 (24,72,60,60)
+    text (102,98) "Afterglow" { size: 18 weight: 600 color: #5746df }
+    text (102,121) "Nova Lane" { size: 15 weight: 600 color: #687080 }
+    scale Cover1 item1 (24,152,60,60)
+    text (102,178) "Blue Hour" { size: 18 weight: 600 color: #20232c }
+    text (102,201) "Ellis Day" { size: 15 weight: 600 color: #687080 }
+    scale Cover2 item2 (24,232,60,60)
+    text (102,258) "Soft Signal" { size: 18 weight: 600 color: #20232c }
+    text (102,281) "Mira Sun" { size: 15 weight: 600 color: #687080 }
+    scale Cover3 item3 (24,312,60,60)
+    text (102,338) "Overture" { size: 18 weight: 600 color: #20232c }
+    text (102,361) "Kento" { size: 15 weight: 600 color: #687080 }
+    scale Cover4 item4 (24,392,60,60)
+    text (102,418) "Loops" { size: 18 weight: 600 color: #20232c }
+    text (102,441) "Low Tide" { size: 15 weight: 600 color: #687080 }
+  }
+}
+
+@entry
+@page("探索与播放/正在播放")
+@viewport("桌面小组件")
+region Widget (360,360) {
+  layer Content {
+    rect (0,0,360,360) { fill: #1b1b24 radius: 16 }
+    scale Cover0 artwork (104,24,152,152)
+    text (180,215) "Afterglow" { size: 26 weight: 700 color: #ffffff align: center }
+    text (180,244) "Nova Lane" { size: 17 weight: 500 color: #bfc0ca align: center }
+    rect (30,266,300,4) { fill: #585865 radius: 2 }
+    rect (30,266,116,4) { fill: #dafe65 radius: 2 }
+    text (180,324) "◀◀       Ⅱ       ▶▶" { size: 23 weight: 700 color: #ffffff align: center }
+  }
+}
+
+region Cover0 (300,300) {
+  layer Print {
+    rect (0,0,300,300) { fill: #ff653d radius: 0 }
+    circle (150,150,140) { fill: #19191e }
+    circle (150,161,127) { fill: #ff653d }
+    circle (150,172,114) { fill: #19191e }
+    circle (150,183,101) { fill: #ff653d }
+    circle (150,194,88) { fill: #19191e }
+    circle (150,205,75) { fill: #ff653d }
+    circle (150,216,62) { fill: #19191e }
+    circle (150,227,49) { fill: #ff653d }
+    circle (150,238,36) { fill: #19191e }
+    circle (150,249,23) { fill: #ff653d }
+    text (17,285) "W / 01" { size: 13 weight: 700 color: #ffffff }
+  }
+}
+
+region Cover1 (300,300) {
+  layer Print {
+    rect (0,0,300,300) { fill: #b2a3ff radius: 0 }
+    circle (80,80,70) { fill: #19191e }
+    circle (220,80,70) { fill: #19191e }
+    circle (80,220,70) { fill: #19191e }
+    circle (220,220,70) { fill: #19191e }
+    circle (150,150,45) { fill: #dafe65 }
+    text (17,285) "W / 02" { size: 13 weight: 700 color: #ffffff }
+  }
+}
+
+region Cover2 (300,300) {
+  layer Print {
+    rect (0,0,300,300) { fill: #dafe65 radius: 0 }
+    rect (20,115,32,70) { fill: #19191e radius: 16 }
+    rect (58,85,32,130) { fill: #19191e radius: 16 }
+    rect (96,55,32,190) { fill: #19191e radius: 16 }
+    rect (134,25,32,250) { fill: #19191e radius: 16 }
+    rect (172,55,32,190) { fill: #19191e radius: 16 }
+    rect (210,85,32,130) { fill: #19191e radius: 16 }
+    rect (248,115,32,70) { fill: #19191e radius: 16 }
+    text (17,285) "W / 03" { size: 13 weight: 700 color: #ffffff }
+  }
+}
+
+region Cover3 (300,300) {
+  layer Print {
+    rect (0,0,300,300) { fill: #ffd1dd radius: 0 }
+    path "M0 0 L150 150 L300 0 V300 L150 150 L0 300 Z" { fill: #19191e stroke: #19191e strokeWidth: 1 }
+    circle (150,150,59) { fill: #ff653d }
+    text (17,285) "W / 04" { size: 13 weight: 700 color: #ffffff }
+  }
+}
+
+region Cover4 (300,300) {
+  layer Print {
+    rect (0,0,300,300) { fill: #51d9c8 radius: 0 }
+    circle (150,150,140) { fill: #19191e }
+    circle (150,161,127) { fill: #ff653d }
+    circle (150,172,114) { fill: #19191e }
+    circle (150,183,101) { fill: #ff653d }
+    circle (150,194,88) { fill: #19191e }
+    circle (150,205,75) { fill: #ff653d }
+    circle (150,216,62) { fill: #19191e }
+    circle (150,227,49) { fill: #ff653d }
+    circle (150,238,36) { fill: #19191e }
+    circle (150,249,23) { fill: #ff653d }
+    text (17,285) "W / 05" { size: 13 weight: 700 color: #ffffff }
+  }
+}
+
+region Cover5 (300,300) {
+  layer Print {
+    rect (0,0,300,300) { fill: #ffbf48 radius: 0 }
+    circle (80,80,70) { fill: #19191e }
+    circle (220,80,70) { fill: #19191e }
+    circle (80,220,70) { fill: #19191e }
+    circle (220,220,70) { fill: #19191e }
+    circle (150,150,45) { fill: #dafe65 }
+    text (17,285) "W / 06" { size: 13 weight: 700 color: #ffffff }
+  }
+}
+
+region Cover6 (300,300) {
+  layer Print {
+    rect (0,0,300,300) { fill: #78aaff radius: 0 }
+    rect (20,115,32,70) { fill: #19191e radius: 16 }
+    rect (58,85,32,130) { fill: #19191e radius: 16 }
+    rect (96,55,32,190) { fill: #19191e radius: 16 }
+    rect (134,25,32,250) { fill: #19191e radius: 16 }
+    rect (172,55,32,190) { fill: #19191e radius: 16 }
+    rect (210,85,32,130) { fill: #19191e radius: 16 }
+    rect (248,115,32,70) { fill: #19191e radius: 16 }
+    text (17,285) "W / 07" { size: 13 weight: 700 color: #ffffff }
+  }
+}
+
+region Cover7 (300,300) {
+  layer Print {
+    rect (0,0,300,300) { fill: #ef5281 radius: 0 }
+    path "M0 0 L150 150 L300 0 V300 L150 150 L0 300 Z" { fill: #19191e stroke: #19191e strokeWidth: 1 }
+    circle (150,150,59) { fill: #ff653d }
+    text (17,285) "W / 08" { size: 13 weight: 700 color: #ffffff }
+  }
 }

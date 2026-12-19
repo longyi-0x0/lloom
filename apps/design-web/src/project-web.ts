@@ -20,13 +20,21 @@ function download(source: string, name: string, type: string) {
 }
 
 export async function startProject(root: HTMLElement, fileControls: HTMLElement) {
-  const example = new URL("../../examples/design-project/", document.baseURI);
-  const [config, artwork] = await Promise.all([configName, "trails.lloom"].map(name => fetchText(new URL(name, example))));
-  let files: ProjectFiles = { sources: new Map([["trails.lloom", artwork]]), overlays: new Map() };
+  const trails = new URLSearchParams(location.search).get("example") === "trails";
+  const example = new URL(trails ? "../../examples/design-project/" : "./", document.baseURI);
+  const path = trails ? "trails.lloom" : "docs/application.lloom";
+  const [config, artwork] = await Promise.all([configName, path].map(name => fetchText(new URL(name, example))));
+  let files: ProjectFiles = { sources: new Map([[path, artwork]]), overlays: new Map() };
   let activeConfig = config;
+  let modified = false;
   fileControls.hidden = true;
   const project = mountProject(root, files, config, {
-    applicationOverview: true,
+    saveStatus: () => modified ? "有未下载的修改" : "已保存",
+    async createPage(path, source) {
+      files.sources.set(path, source);
+      download(source, path, "text/plain;charset=utf-8");
+      project.refresh(files, activeConfig);
+    },
     configure: ({ files, config, apply }) => ({
       label: "编辑工程配置",
       run: openDirectory => editProjectConfig(project.view, files, config, {
@@ -36,10 +44,11 @@ export async function startProject(root: HTMLElement, fileControls: HTMLElement)
         download: draft => download(draft, configName, "application/json"),
         apply(nextFiles, draft) {
           files = nextFiles;
+          modified = draft !== activeConfig;
           activeConfig = draft;
           apply(files, draft);
         },
-        onClose: () => project.view.querySelector<HTMLElement>(openDirectory ? ".application-rail > button" : ".application-config")?.focus(),
+        onClose: () => project.view.querySelector<HTMLElement>(openDirectory ? ".application-open" : ".application-config")?.focus(),
       }),
     }),
     source: (board, state, layer) => ({
@@ -63,7 +72,7 @@ export async function startProject(root: HTMLElement, fileControls: HTMLElement)
     const editor = new LloomEditor(editorRoot, source, {
       fileControls,
       documentOptions: project.documentOptions(path),
-      onChange(next) { files.sources.set(path, next); },
+      onChange(next) { modified ||= next !== files.sources.get(path); files.sources.set(path, next); },
       onError(error) { fileControls.querySelector("#error")!.textContent = error.message; },
       onProject() {
         editor.destroy();

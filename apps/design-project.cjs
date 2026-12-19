@@ -77,9 +77,25 @@ function readDesignProject(source) {
         throw new Error(name + " 的 " + field + " 需要相对 SVG 路径。");
       assets[field] = path;
     }
-    windows[name] = { width, height, radius, safeArea, viewports, ...assets, ...(preset.chrome && { chrome: preset.chrome }) };
+    const surface = settings.surface;
+    if (surface !== undefined && (typeof surface !== "string" || !surface.trim() || surface.trim() !== surface))
+      throw new Error(name + " 的 surface 需要不带首尾空格的名称。");
+    windows[name] = { width, height, radius, safeArea, viewports, ...assets,
+      ...(surface !== undefined && { surface }), ...(preset.chrome && { chrome: preset.chrome }) };
   }
-  return { name: config.name.trim(), windows, devices: windows };
+  const flows = Object.create(null);
+  if (Object.hasOwn(config, "flows")) {
+    if (!object(config.flows)) throw new Error("工程配置的 flows 需要对象。");
+    const surfaces = new Set(Object.entries(windows).map(([name, window]) => window.surface ?? name));
+    for (const [surface, steps] of Object.entries(config.flows)) {
+      if (!surfaces.has(surface)) throw new Error("流程引用了未知 Surface「" + surface + "」。");
+      if (!Array.isArray(steps) || steps.some(step =>
+        !object(step) || ["from", "to", "label"].some(field => typeof step[field] !== "string" || !step[field].trim())))
+        throw new Error("「" + surface + "」的流程需要包含 from、to 和 label 的跳转列表。");
+      flows[surface] = steps.map(({ from, to, label }) => ({ from, to, label }));
+    }
+  }
+  return { name: config.name.trim(), windows, devices: windows, flows };
 }
 
 function annotation(region, name) {
