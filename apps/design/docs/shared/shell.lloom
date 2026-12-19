@@ -305,6 +305,54 @@ region PlatformTree "按平台浏览" (219, 411) {
     text (57, 319) "桌面小组件" { size: 14 weight: 500 color: C.Ink }
     text (192, 319) "正在播放" { size: 13 align: end color: C.Sub }
   }
+  layer DesktopPages {
+    path "M20 62 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    text (39, 69) "桌面端" { size: 14 weight: 650 color: C.Ink }
+    text (192, 69) "9" { size: 13 align: end color: C.Sub }
+    rect (12, 80, 195, 32) { fill: #e2ddfa radius: 7 }
+    rect (38, 90, 9, 12) { fill: none radius: 2 stroke: C.Brand }
+    text (57, 101) "画布" { size: 14 weight: 650 color: C.Brand }
+    rect (38, 122, 9, 12) { fill: none radius: 2 stroke: C.Sub }
+    text (57, 133) "单文件" { size: 14 weight: 500 color: C.Ink }
+    rect (38, 154, 9, 12) { fill: none radius: 2 stroke: C.Sub }
+    text (57, 165) "全景" { size: 14 weight: 500 color: C.Ink }
+    rect (38, 186, 9, 12) { fill: none radius: 2 stroke: C.Sub }
+    text (57, 197) "运行" { size: 14 weight: 500 color: C.Ink }
+    rect (38, 218, 9, 12) { fill: none radius: 2 stroke: C.Sub }
+    text (57, 229) "版本" { size: 14 weight: 500 color: C.Ink }
+    rect (38, 250, 9, 12) { fill: none radius: 2 stroke: C.Sub }
+    text (57, 261) "首页" { size: 14 weight: 500 color: C.Ink }
+    rect (38, 282, 9, 12) { fill: none radius: 2 stroke: C.Sub }
+    text (57, 293) "设置" { size: 14 weight: 500 color: C.Ink }
+    rect (38, 314, 9, 12) { fill: none radius: 2 stroke: C.Sub }
+    text (57, 325) "发送确认" { size: 14 weight: 500 color: C.Ink }
+    rect (38, 346, 9, 12) { fill: none radius: 2 stroke: C.Sub }
+    text (57, 357) "搜索" { size: 14 weight: 500 color: C.Ink }
+    path "M22 384 l4 4 l-4 4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    text (39, 393) "网页端" { size: 14 weight: 650 color: C.Ink }
+    text (192, 393) "3" { size: 13 align: end color: C.Sub }
+  }
+  layer WebPages {
+    path "M22 60 l4 4 l-4 4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    text (39, 69) "桌面端" { size: 14 weight: 650 color: C.Ink }
+    text (192, 69) "9" { size: 13 align: end color: C.Sub }
+    path "M20 98 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    text (39, 105) "网页端" { size: 14 weight: 650 color: C.Ink }
+    text (192, 105) "3" { size: 13 align: end color: C.Sub }
+    rect (38, 126, 9, 12) { fill: none radius: 2 stroke: C.Sub }
+    text (57, 137) "登录" { size: 14 weight: 500 color: C.Ink }
+    rect (38, 158, 9, 12) { fill: none radius: 2 stroke: C.Sub }
+    text (57, 169) "全景" { size: 14 weight: 500 color: C.Ink }
+    rect (12, 180, 195, 32) { fill: #e2ddfa radius: 7 }
+    rect (38, 190, 9, 12) { fill: none radius: 2 stroke: C.Brand }
+    text (57, 201) "画布" { size: 14 weight: 650 color: C.Brand }
+    path "M22 228 l4 4 l-4 4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    text (39, 237) "Codex" { size: 14 weight: 650 color: C.Ink }
+    text (192, 237) "12" { size: 13 align: end color: C.Sub }
+    path "M22 264 l4 4 l-4 4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    text (39, 273) "编辑器" { size: 14 weight: 650 color: C.Ink }
+    text (192, 273) "2" { size: 13 align: end color: C.Sub }
+  }
   layer DesignProject {
     path "M22 60 l4 4 l-4 4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
     text (39, 69) "桌面端" { size: 14 weight: 650 color: C.Ink }
@@ -314,28 +362,63 @@ region PlatformTree "按平台浏览" (219, 411) {
     text (192, 105) "3" { size: 13 align: end color: C.Sub }
     path "M20 134 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
     text (39, 141) "Codex" { size: 14 weight: 650 color: C.Ink }
-    text (192, 141) "4" { size: 13 align: end color: C.Sub }
-    rect (12, 155, 195, 34) { fill: #e2ddfa radius: 7 }
-    rect (38, 166, 9, 12) { fill: none radius: 2 stroke: C.Brand }
-    text (57, 177) "文件侧窗" { size: 14 weight: 650 color: C.Brand }
-    text (192, 177) "画布" { size: 13 align: end color: C.Brand }
-    rect (38, 200, 9, 12) { fill: none radius: 2 stroke: C.Sub }
-    text (57, 211) "独立窗口" { size: 14 weight: 500 color: C.Ink }
-    text (192, 211) "画布" { size: 13 align: end color: C.Sub }
-    rect (38, 234, 9, 12) { fill: none radius: 2 stroke: C.Sub }
-    text (57, 245) "消息预览" { size: 14 weight: 500 color: C.Ink }
-    text (192, 245) "审阅" { size: 13 align: end color: C.Sub }
-    rect (38, 268, 9, 12) { fill: none radius: 2 stroke: C.Sub }
-    text (57, 279) "工具结果" { size: 14 weight: 500 color: C.Ink }
-    text (192, 279) "审阅" { size: 13 align: end color: C.Sub }
-    path "M20 318 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
-    text (39, 325) "编辑器" { size: 14 weight: 650 color: C.Ink }
-    text (192, 325) "2" { size: 13 align: end color: C.Sub }
-    rect (38, 350, 9, 12) { fill: none radius: 2 stroke: C.Sub }
-    text (57, 361) "单文件" { size: 14 weight: 500 color: C.Ink }
-    rect (38, 384, 9, 12) { fill: none radius: 2 stroke: C.Sub }
-    text (57, 395) "全景" { size: 14 weight: 500 color: C.Ink }
+    text (192, 141) "12" { size: 13 align: end color: C.Sub }
+    rect (38, 187, 9, 12) { fill: none radius: 2 stroke: C.Sub }
+    text (57, 197) "输入候选" { size: 14 weight: 500 color: C.Ink }
+    text (192, 197) "候选" { size: 13 align: end color: C.Sub }
+    rect (38, 210, 9, 12) { fill: none radius: 2 stroke: C.Sub }
+    text (57, 220) "设计对话" { size: 14 weight: 500 color: C.Ink }
+    text (192, 220) "2" { size: 13 align: end color: C.Sub }
+    rect (38, 233, 9, 12) { fill: none radius: 2 stroke: C.Sub }
+    text (57, 243) "工具结果" { size: 14 weight: 500 color: C.Ink }
+    text (192, 243) "检查" { size: 13 align: end color: C.Sub }
+    rect (38, 256, 9, 12) { fill: none radius: 2 stroke: C.Sub }
+    text (57, 266) "网页预览" { size: 14 weight: 500 color: C.Ink }
+    text (192, 266) "审阅" { size: 13 align: end color: C.Sub }
   }
-  default state Design "Design · 多平台" { Base DesignProject }
+  layer EditorPages {
+    text (57, 316) "另有 6 个空间" { size: 12 color: C.Sub }
+    path "M20 328 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    text (39, 335) "编辑器" { size: 14 weight: 650 color: C.Ink }
+    text (192, 335) "2" { size: 13 align: end color: C.Sub }
+    rect (38, 357, 9, 12) { fill: none radius: 2 stroke: C.Sub }
+    text (57, 366) "单文件" { size: 14 weight: 500 color: C.Ink }
+  }
+  layer CodexSelection {
+    rect (12, 155, 195, 30) { fill: #e2ddfa radius: 7 }
+    rect (38, 165, 9, 12) { fill: none radius: 2 stroke: C.Brand }
+    text (57, 174) "插件目录" { size: 14 weight: 650 color: C.Brand }
+    text (192, 174) "插件" { size: 13 align: end color: C.Brand }
+    rect (38, 279, 9, 12) { fill: none radius: 2 stroke: C.Sub }
+    text (57, 289) "文件画廊" { size: 14 weight: 500 color: C.Ink }
+    text (192, 289) "单文件" { size: 13 align: end color: C.Sub }
+    rect (38, 302, 9, 12) { fill: none radius: 2 stroke: C.Sub }
+    text (57, 312) "会话画布" { size: 14 weight: 500 color: C.Ink }
+    text (192, 312) "播放器" { size: 13 align: end color: C.Sub }
+    rect (38, 325, 9, 12) { fill: none radius: 2 stroke: C.Sub }
+    text (57, 335) "选区对话" { size: 14 weight: 500 color: C.Ink }
+    text (192, 335) "选区" { size: 13 align: end color: C.Sub }
+    rect (38, 348, 9, 12) { fill: none radius: 2 stroke: C.Sub }
+    text (57, 358) "视觉审阅" { size: 14 weight: 500 color: C.Ink }
+    text (192, 358) "审阅" { size: 13 align: end color: C.Sub }
+    rect (38, 371, 9, 12) { fill: none radius: 2 stroke: C.Sub }
+    text (57, 381) "验收" { size: 14 weight: 500 color: C.Ink }
+    text (192, 381) "验收" { size: 13 align: end color: C.Sub }
+    rect (38, 394, 9, 12) { fill: none radius: 2 stroke: C.Sub }
+    text (57, 404) "全局 Design" { size: 14 weight: 500 color: C.Ink }
+    text (192, 404) "正在播放" { size: 13 align: end color: C.Sub }
+  }
+  layer EditorSelection {
+    rect (38, 165, 9, 12) { fill: none radius: 2 stroke: C.Sub }
+    text (57, 174) "插件目录" { size: 14 weight: 500 color: C.Ink }
+    text (192, 174) "插件" { size: 13 align: end color: C.Sub }
+    rect (12, 378, 195, 30) { fill: #e2ddfa radius: 7 }
+    rect (38, 386, 9, 12) { fill: none radius: 2 stroke: C.Brand }
+    text (57, 396) "全景" { size: 14 weight: 650 color: C.Brand }
+  }
+  state Editor "编辑器 · 全景" { Base DesignProject EditorPages EditorSelection }
+  default state Desktop "桌面端 · 直接显示页面" { Base DesktopPages }
+  state Web "网页端 · 直接显示页面" { Base WebPages }
+  state Design "Design · 多平台" { Base DesignProject CodexSelection }
   state Wave "Wave · 多页面空间" { Base Music }
 }

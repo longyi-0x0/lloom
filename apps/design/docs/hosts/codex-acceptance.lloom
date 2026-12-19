@@ -1,0 +1,995 @@
+import { C } from "../shared/theme.lloom"
+import { Player, Discover, Album, MiniPlayer, Record } from "../shared/wave.lloom"
+import { Choice } from "./codex-inline.lloom"
+
+// 预设验收样例。切换视图、重跑和修复均为原型状态，不访问外部系统。
+@gallery("Codex")
+@entry
+@page("协作/验收")
+@viewport("Codex/验收")
+region Acceptance "Codex · 验收" {
+  layer Base {
+    rect (0, 0, 1100, 720) { fill: C.Canvas radius: 0 }
+    rect (0, 0, 190, 720) { fill: C.Paper radius: 0 }
+    text (23, 46) "Wave" { size: 22 weight: 700 color: C.Ink }
+    text (23, 73) "桌面端   /   示例工程" { size: 13 weight: 500 color: C.Sub }
+    text (23, 111) "画面与交互" { size: 13 weight: 600 color: C.Muted }
+    text (23, 303) "版本" { size: 13 weight: 600 color: C.Muted }
+    text (23, 451) "工具" { size: 13 weight: 600 color: C.Muted }
+    Choice Compare (16, 130, 158, 32) { label: "截图对照" bg: C.Paper ink: C.Ink }
+    Choice Matrix (16, 176, 158, 32) { label: "尺寸矩阵" bg: C.Paper ink: C.Ink }
+    Choice Flow (16, 222, 158, 32) { label: "流程预演" bg: C.Paper ink: C.Ink }
+    Choice Commit (16, 322, 158, 32) { label: "提交检查" bg: C.Paper ink: C.Ink }
+    Choice Trees (16, 368, 158, 32) { label: "工作树比较" bg: C.Paper ink: C.Ink }
+    Choice Agent (16, 470, 158, 32) { label: "Agent 画布" bg: C.Paper ink: C.Ink }
+    Choice Settings (16, 516, 158, 32) { label: "插件设置" bg: C.Paper ink: C.Ink }
+    rect (20, 617, 150, 1) { fill: C.Line radius: 0 }
+    Choice exit (16, 645, 158, 32) { label: "‹  回到会话画布" }
+  }
+  layer Tab0 {
+    rect (16, 130, 158, 32) { fill: C.Light radius: 8 }
+    rect (16, 135, 3, 22) { fill: C.Brand radius: 1 }
+    text (95, 151) "截图对照" { size: 14 weight: 650 color: C.Brand align: center }
+  }
+  layer Tab1 {
+    rect (16, 176, 158, 32) { fill: C.Light radius: 8 }
+    rect (16, 181, 3, 22) { fill: C.Brand radius: 1 }
+    text (95, 197) "尺寸矩阵" { size: 14 weight: 650 color: C.Brand align: center }
+  }
+  layer Tab2 {
+    rect (16, 222, 158, 32) { fill: C.Light radius: 8 }
+    rect (16, 227, 3, 22) { fill: C.Brand radius: 1 }
+    text (95, 243) "流程预演" { size: 14 weight: 650 color: C.Brand align: center }
+  }
+  layer Tab3 {
+    rect (16, 322, 158, 32) { fill: C.Light radius: 8 }
+    rect (16, 327, 3, 22) { fill: C.Brand radius: 1 }
+    text (95, 343) "提交检查" { size: 14 weight: 650 color: C.Brand align: center }
+  }
+  layer Tab4 {
+    rect (16, 368, 158, 32) { fill: C.Light radius: 8 }
+    rect (16, 373, 3, 22) { fill: C.Brand radius: 1 }
+    text (95, 389) "工作树比较" { size: 14 weight: 650 color: C.Brand align: center }
+  }
+  layer Tab5 {
+    rect (16, 470, 158, 32) { fill: C.Light radius: 8 }
+    rect (16, 475, 3, 22) { fill: C.Brand radius: 1 }
+    text (95, 491) "Agent 画布" { size: 14 weight: 650 color: C.Brand align: center }
+  }
+  layer Tab6 {
+    rect (16, 516, 158, 32) { fill: C.Light radius: 8 }
+    rect (16, 521, 3, 22) { fill: C.Brand radius: 1 }
+    text (95, 537) "插件设置" { size: 14 weight: 650 color: C.Brand align: center }
+  }
+  layer Pair {
+    text (222, 48) "设计稿" { size: 18 weight: 650 color: C.Ink }
+    text (512, 48) "实现截图" { size: 18 weight: 650 color: C.Ink }
+    scale Player expected (222, 84, 252, 504) { state: "Disc" }
+    text (222, 628) "Player  /  Playing     ·     360 × 720     ·     70%" { size: 15 weight: 600 color: C.Ink }
+    text (222, 661) "固定条件     Afterglow   ·   01:24   ·   系统字体   ·   动画暂停" { size: 14 weight: 500 color: C.Sub }
+  }
+  layer Difference {
+    scale Shifted actual (512, 84, 252, 504)
+    rect (527, 170, 222, 222) { fill: none stroke: C.Brand strokeWidth: 2 radius: 0 }
+    text (679, 48) "+16 px" { size: 16 weight: 650 color: C.Amber }
+  }
+  layer Compare {
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 49) "封面下移 16 px" { size: 21 weight: 700 color: C.Ink }
+    text (818, 81) "实现截图示例   /   1 处偏差" { size: 14 weight: 500 color: C.Sub }
+    rect (818, 106, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 153) "Player.NewCover.cover" { size: 16 weight: 650 color: C.Ink }
+    text (818, 192) "主窗口    /    Playing" { size: 14 weight: 500 color: C.Sub }
+    text (818, 235) "设计稿       Y   124 px" { size: 14 weight: 500 color: C.Ink }
+    text (818, 274) "运行画面    Y   140 px" { size: 15 weight: 650 color: C.Amber }
+    rect (818, 306, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 350) "实现关联     PlayerView.tsx" { size: 14 weight: 500 color: C.Sub }
+    text (818, 382) "人工确认   ·   封面上边距" { size: 14 weight: 500 color: C.Sub }
+    Choice inspect (818, 416, 258, 32) { label: "查看局部对照" bg: C.Light ink: C.Brand }
+    Choice design (818, 538, 258, 32) { label: "按实现更新设计…" }
+    Choice fix (818, 590, 258, 32) { label: "按设计修复实现…" bg: C.Light ink: C.Brand }
+    Choice rerun (818, 646, 258, 32) { label: "重新采集并对照" bg: C.Brand ink: C.Paper }
+  }
+  layer Detail {
+    text (222, 53) "封面上边距" { size: 24 weight: 700 color: C.Ink }
+    text (222, 86) "以设计稿的上边缘为基准    /    100%" { size: 14 weight: 500 color: C.Sub }
+    rect (231, 134, 524, 466) { fill: C.Ink radius: 12 }
+    scale Record record (335, 210, 316, 316)
+    rect (265, 194, 454, 2) { fill: C.Brand radius: 0 }
+    rect (265, 210, 454, 1) { fill: C.Light radius: 0 }
+    text (304, 575) "Y 124     →     Y 140       /       +16 px" { size: 17 weight: 600 color: C.Paper }
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 49) "定位偏差" { size: 21 weight: 700 color: C.Ink }
+    text (818, 81) "Player.NewCover.cover" { size: 14 weight: 500 color: C.Sub }
+    rect (818, 106, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 166) "文件    shared/wave.lloom" { size: 14 weight: 500 color: C.Ink }
+    text (818, 206) "对象    316 × 316" { size: 14 weight: 500 color: C.Ink }
+    text (818, 254) "实现    PlayerView.tsx" { size: 14 weight: 500 color: C.Ink }
+    text (818, 295) "属性    cover.marginTop" { size: 14 weight: 500 color: C.Ink }
+    Choice agent (818, 586, 258, 32) { label: "让 Agent 在画布定位" bg: C.Light ink: C.Brand }
+    Choice back (818, 646, 258, 32) { label: "返回截图对照" bg: C.Brand ink: C.Paper }
+  }
+  layer Fix {
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 49) "修复实现" { size: 21 weight: 700 color: C.Ink }
+    text (818, 81) "保持设计稿不变" { size: 14 weight: 500 color: C.Sub }
+    rect (818, 106, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 164) "实现    Y 140 → 124 px" { size: 17 weight: 650 color: C.Ink }
+    text (818, 211) "仅限播放状态的封面。" { size: 14 weight: 500 color: C.Ink }
+    rect (818, 251, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 298) "预览操作不写入文件。" { size: 14 weight: 500 color: C.Sub }
+    text (818, 335) "实际修改需另行确认。" { size: 14 weight: 500 color: C.Sub }
+    Choice back (818, 588, 258, 32) { label: "取消" }
+    Choice next (818, 646, 258, 32) { label: "查看修复后重跑结果" bg: C.Brand ink: C.Paper }
+  }
+  layer Change {
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 49) "更新设计" { size: 21 weight: 700 color: C.Ink }
+    text (818, 81) "保留当前实现" { size: 14 weight: 500 color: C.Sub }
+    rect (818, 106, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 164) "设计    Y 124 → 140 px" { size: 17 weight: 650 color: C.Ink }
+    text (818, 211) "仅限播放状态的封面。" { size: 14 weight: 500 color: C.Ink }
+    rect (818, 251, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 298) "预览操作不写入文件。" { size: 14 weight: 500 color: C.Sub }
+    text (818, 335) "实际修改需另行确认。" { size: 14 weight: 500 color: C.Sub }
+    Choice back (818, 588, 258, 32) { label: "取消" }
+    Choice next (818, 646, 258, 32) { label: "核对坐标提案" bg: C.Brand ink: C.Paper }
+  }
+  layer Proposed {
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 49) "确认设计提案" { size: 21 weight: 700 color: C.Ink }
+    text (818, 81) "shared/wave.lloom" { size: 14 color: C.Sub }
+    rect (818, 106, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 158) "Player.NewCover.cover" { size: 16 weight: 650 color: C.Ink }
+    text (818, 203) "原稿     (22, 124, 316, 316)" { size: 15 color: C.Sub }
+    text (818, 244) "提案     (22, 140, 316, 316)" { size: 15 color: C.Brand }
+    text (818, 305) "只改设计，保留实现和其他状态。" { size: 14 color: C.Sub }
+    text (818, 346) "版本与依赖已复核。" { size: 14 color: C.Green }
+    Choice cancel (818, 588, 258, 32) { label: "取消" }
+    Choice approve (818, 646, 258, 32) { label: "确认更新并重跑" bg: C.Brand ink: C.Paper }
+  }
+  layer Updated {
+    text (222, 48) "更新后的设计" { size: 18 weight: 650 color: C.Ink }
+    text (512, 48) "实现截图" { size: 18 weight: 650 color: C.Ink }
+    scale Shifted design (222, 84, 252, 504)
+    scale Shifted actual (512, 84, 252, 504)
+    text (222, 628) "Player   /   Playing     ·     360 × 720     ·     70%" { size: 15 color: C.Sub }
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 49) "设计已更新" { size: 21 weight: 700 color: C.Ink }
+    text (818, 81) "模拟写回   /   重跑通过" { size: 14 color: C.Green }
+    text (818, 158) "两侧坐标均为 Y 140 px。" { size: 15 color: C.Ink }
+    Choice back (818, 646, 258, 32) { label: "回看原始偏差" bg: C.Light ink: C.Brand }
+  }
+  layer Passed {
+    scale Player actual (512, 84, 252, 504) { state: "Disc" }
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 49) "对照通过" { size: 21 weight: 700 color: C.Ink }
+    text (818, 81) "同一状态和尺寸   /   重跑示例" { size: 14 weight: 500 color: C.Sub }
+    rect (818, 106, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 155) "✓   封面位置一致" { size: 17 weight: 650 color: C.Green }
+    text (818, 205) "两侧坐标均为 Y 124 px。" { size: 14 weight: 500 color: C.Ink }
+    text (818, 251) "未替换原始失败记录。" { size: 14 weight: 500 color: C.Sub }
+    Choice back (818, 588, 258, 32) { label: "回看原始偏差" }
+    Choice matrix (818, 646, 258, 32) { label: "查看尺寸矩阵" bg: C.Brand ink: C.Paper }
+  }
+  layer Grid {
+    text (222, 53) "尺寸矩阵" { size: 24 weight: 700 color: C.Ink }
+    text (222, 86) "主窗口   /   3 个状态 × 3 个视口     ·     单位 px" { size: 14 weight: 500 color: C.Sub }
+    rect (222, 126, 846, 398) { fill: C.Paper radius: 14 }
+    text (248, 178) "Player" { size: 17 weight: 650 color: C.Ink }
+    text (448, 178) "320 × 640" { size: 16 weight: 650 color: C.Ink }
+    text (660, 178) "360 × 720" { size: 16 weight: 650 color: C.Ink }
+    text (872, 178) "414 × 828" { size: 16 weight: 650 color: C.Ink }
+    rect (246, 202, 798, 1) { fill: C.Line radius: 0 }
+    rect (246, 306, 798, 1) { fill: C.Line radius: 0 }
+    rect (246, 410, 798, 1) { fill: C.Line radius: 0 }
+    scale Player sample0 (249, 217, 36, 72) { state: "Disc" }
+    text (304, 259) "播放中" { size: 16 weight: 600 color: C.Ink }
+    scale Player sample1 (249, 321, 36, 72) { state: "Paused" }
+    text (304, 363) "暂停" { size: 16 weight: 600 color: C.Ink }
+    scale Player sample2 (249, 425, 36, 72) { state: "Loading" }
+    text (304, 467) "缓冲中" { size: 16 weight: 600 color: C.Ink }
+    text (461, 260) "✓  通过" { size: 15 weight: 650 color: C.Green }
+    text (885, 260) "✓  通过" { size: 15 weight: 650 color: C.Green }
+    text (673, 364) "✓  通过" { size: 15 weight: 650 color: C.Green }
+    text (885, 364) "✓  通过" { size: 15 weight: 650 color: C.Green }
+    text (461, 468) "✓  通过" { size: 15 weight: 650 color: C.Green }
+    text (673, 468) "✓  通过" { size: 15 weight: 650 color: C.Green }
+    text (223, 679) "视口尺寸决定实际取景。查看缩放不会切换播放状态。" { size: 14 weight: 500 color: C.Sub }
+  }
+  layer Matrix {
+    Choice fail (629, 238, 166, 32) { label: "失败   +16 px" bg: #ffe9e9 ink: #b62e41 }
+    Choice warn (417, 342, 166, 32) { label: "警告   边界" bg: #fff0d9 ink: C.Amber }
+    Choice skip (841, 446, 166, 32) { label: "未运行   →" bg: C.Field ink: C.Sub }
+    text (224, 587) "6 通过   ·   1 警告   ·   1 失败   ·   1 未运行" { size: 16 weight: 600 color: C.Ink }
+    Choice run (858, 565, 208, 32) { label: "修复后重跑全部" bg: C.Brand ink: C.Paper }
+  }
+  layer FixedMatrix {
+    text (673, 260) "✓  通过" { size: 15 weight: 650 color: C.Green }
+    Choice warn (417, 342, 166, 32) { label: "警告   边界" bg: #fff0d9 ink: C.Amber }
+    Choice skip (841, 446, 166, 32) { label: "未运行   →" bg: C.Field ink: C.Sub }
+    text (224, 587) "7 通过   ·   1 警告   ·   0 失败   ·   1 未运行" { size: 16 weight: 600 color: C.Ink }
+    Choice run (858, 565, 208, 32) { label: "修复后重跑全部" bg: C.Brand ink: C.Paper }
+  }
+  layer Complete {
+    text (673, 260) "✓  通过" { size: 15 weight: 650 color: C.Green }
+    text (461, 364) "✓  通过" { size: 15 weight: 650 color: C.Green }
+    text (885, 468) "✓  通过" { size: 15 weight: 650 color: C.Green }
+    text (224, 587) "9 项已运行     ·     全部通过" { size: 16 weight: 600 color: C.Green }
+    Choice run (858, 565, 208, 32) { label: "回看首次检查" bg: C.Brand ink: C.Paper }
+  }
+  layer Warning {
+    scale NarrowView view (332, 28, 320, 640)
+    rect (348, 436, 286, 40) { fill: #19191e radius: 0 }
+    text (351, 464) "Afterglow (Live Edit)" { size: 25 weight: 700 color: C.Paper }
+    text (606, 467) "♥" { size: 22 weight: 500 color: #dafe65 }
+    rect (347, 436, 287, 39) { fill: none stroke: #f9ae4b strokeWidth: 2 }
+    text (222, 699) "设计预览   ·   暂停   /   320 × 640" { size: 15 weight: 500 color: C.Sub }
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 49) "边界警告" { size: 21 weight: 700 color: C.Ink }
+    text (818, 81) "暂停   /   320 × 640" { size: 14 weight: 500 color: C.Sub }
+    rect (818, 106, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 165) "长标题与收藏按钮间距不足。" { size: 14 weight: 600 color: C.Amber }
+    text (818, 219) "长曲名样例   /   原尺寸 100%" { size: 14 weight: 500 color: C.Sub }
+  }
+  layer WarningActions {
+    Choice back (818, 588, 258, 32) { label: "返回矩阵" }
+    Choice retry (818, 646, 258, 32) { label: "重跑这一项" bg: C.Brand ink: C.Paper }
+  }
+  layer WarningResult {
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 49) "单项通过" { size: 21 weight: 700 color: C.Ink }
+    text (818, 81) "暂停   /   320 × 640" { size: 14 weight: 500 color: C.Sub }
+    rect (818, 106, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 165) "✓   已获取匹配的实现截图" { size: 15 weight: 650 color: C.Green }
+    text (818, 216) "本次结果独立于原始报告。" { size: 14 weight: 500 color: C.Sub }
+    Choice back (818, 588, 258, 32) { label: "返回首次报告" }
+    Choice all (818, 646, 258, 32) { label: "修复后重跑全部" bg: C.Brand ink: C.Paper }
+  }
+  layer WarningArt {
+    scale NarrowView view (332, 28, 320, 640)
+    rect (348, 436, 244, 40) { fill: #19191e radius: 0 }
+    text (351, 463) "Afterglow (Live Edit)" { size: 21 weight: 700 color: C.Paper }
+    text (222, 699) "重跑预览   ·   暂停   /   320 × 640" { size: 15 weight: 500 color: C.Sub }
+  }
+  layer Pending {
+    scale LargeView view (337, 45, 310.5, 621)
+    text (222, 699) "设计预览   ·   缓冲中   /   414 × 828" { size: 15 weight: 500 color: C.Sub }
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 49) "尚未运行" { size: 21 weight: 700 color: C.Ink }
+    text (818, 81) "缓冲中   /   414 × 828" { size: 14 weight: 500 color: C.Sub }
+    rect (818, 106, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 165) "尚无实现截图，不能判定通过。" { size: 14 weight: 600 color: C.Amber }
+    text (818, 219) "保留原视口和状态   /   75%" { size: 14 weight: 500 color: C.Sub }
+  }
+  layer PendingActions {
+    Choice back (818, 588, 258, 32) { label: "返回矩阵" }
+    Choice retry (818, 646, 258, 32) { label: "运行这一项" bg: C.Brand ink: C.Paper }
+  }
+  layer PendingResult {
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 49) "单项通过" { size: 21 weight: 700 color: C.Ink }
+    text (818, 81) "缓冲中   /   414 × 828" { size: 14 weight: 500 color: C.Sub }
+    rect (818, 106, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 165) "✓   已获取匹配的实现截图" { size: 15 weight: 650 color: C.Green }
+    text (818, 216) "本次结果独立于原始报告。" { size: 14 weight: 500 color: C.Sub }
+    Choice back (818, 588, 258, 32) { label: "返回首次报告" }
+    Choice all (818, 646, 258, 32) { label: "修复后重跑全部" bg: C.Brand ink: C.Paper }
+  }
+  layer PendingArt {
+    scale LargeView view (337, 45, 310.5, 621)
+    text (222, 699) "重跑预览   ·   缓冲中   /   414 × 828" { size: 15 weight: 500 color: C.Sub }
+  }
+  layer Flow {
+    text (222, 53) "流程预演" { size: 24 weight: 700 color: C.Ink }
+    text (222, 86) "Wave    /    发现 → 专辑 → 播放 → 收起" { size: 14 weight: 500 color: C.Sub }
+    scale Discover screen (360, 118, 264, 528)
+    text (222, 684) "当前页面     发现     /     360 × 720" { size: 15 weight: 500 color: C.Sub }
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 49) "步骤记录" { size: 21 weight: 700 color: C.Ink }
+    text (818, 81) "1 / 4    ·    逐步运行" { size: 14 weight: 500 color: C.Sub }
+    rect (818, 106, 258, 1) { fill: C.Line radius: 0 }
+    rect (831, 161, 2, 77) { fill: C.Line radius: 0 }
+    circle (832, 153, 13) { fill: C.Brand }
+    text (828, 158) "1" { size: 14 weight: 650 color: C.Paper }
+    text (859, 158) "发现" { size: 16 weight: 650 color: C.Ink }
+    text (859, 187) "入口" { size: 14 weight: 500 color: C.Sub }
+    rect (831, 252, 2, 77) { fill: C.Line radius: 0 }
+    circle (832, 244, 13) { fill: C.Field }
+    text (828, 249) "2" { size: 14 weight: 650 color: C.Muted }
+    text (859, 249) "专辑" { size: 16 weight: 650 color: C.Muted }
+    text (859, 278) "openAlbum" { size: 14 weight: 500 color: C.Sub }
+    rect (831, 343, 2, 77) { fill: C.Line radius: 0 }
+    circle (832, 335, 13) { fill: C.Field }
+    text (828, 340) "3" { size: 14 weight: 650 color: C.Muted }
+    text (859, 340) "正在播放" { size: 16 weight: 650 color: C.Muted }
+    text (859, 369) "playTrack" { size: 14 weight: 500 color: C.Sub }
+    circle (832, 426, 13) { fill: C.Field }
+    text (828, 431) "4" { size: 14 weight: 650 color: C.Muted }
+    text (859, 431) "菜单栏弹窗" { size: 16 weight: 650 color: C.Muted }
+    text (859, 460) "minimize" { size: 14 weight: 500 color: C.Sub }
+    Choice next (818, 646, 258, 32) { label: "打开专辑" bg: C.Brand ink: C.Paper }
+  }
+  layer AlbumStep {
+    text (222, 53) "流程预演" { size: 24 weight: 700 color: C.Ink }
+    text (222, 86) "Wave    /    发现 → 专辑 → 播放 → 收起" { size: 14 weight: 500 color: C.Sub }
+    scale Album screen (360, 118, 264, 528)
+    text (222, 684) "当前页面     专辑     /     360 × 720" { size: 15 weight: 500 color: C.Sub }
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 49) "步骤记录" { size: 21 weight: 700 color: C.Ink }
+    text (818, 81) "2 / 4    ·    逐步运行" { size: 14 weight: 500 color: C.Sub }
+    rect (818, 106, 258, 1) { fill: C.Line radius: 0 }
+    rect (831, 161, 2, 77) { fill: C.Green radius: 0 }
+    circle (832, 153, 13) { fill: C.Green }
+    text (828, 158) "1" { size: 14 weight: 650 color: C.Paper }
+    text (859, 158) "发现" { size: 16 weight: 650 color: C.Ink }
+    text (859, 187) "入口" { size: 14 weight: 500 color: C.Sub }
+    rect (831, 252, 2, 77) { fill: C.Line radius: 0 }
+    circle (832, 244, 13) { fill: C.Brand }
+    text (828, 249) "2" { size: 14 weight: 650 color: C.Paper }
+    text (859, 249) "专辑" { size: 16 weight: 650 color: C.Ink }
+    text (859, 278) "openAlbum" { size: 14 weight: 500 color: C.Sub }
+    rect (831, 343, 2, 77) { fill: C.Line radius: 0 }
+    circle (832, 335, 13) { fill: C.Field }
+    text (828, 340) "3" { size: 14 weight: 650 color: C.Muted }
+    text (859, 340) "正在播放" { size: 16 weight: 650 color: C.Muted }
+    text (859, 369) "playTrack" { size: 14 weight: 500 color: C.Sub }
+    circle (832, 426, 13) { fill: C.Field }
+    text (828, 431) "4" { size: 14 weight: 650 color: C.Muted }
+    text (859, 431) "菜单栏弹窗" { size: 16 weight: 650 color: C.Muted }
+    text (859, 460) "minimize" { size: 14 weight: 500 color: C.Sub }
+    Choice broken (818, 531, 258, 32) { label: "演示播放事件断链" bg: C.Light ink: C.Brand }
+    Choice prev (818, 588, 258, 32) { label: "上一步" }
+    Choice next (818, 646, 258, 32) { label: "播放歌曲" bg: C.Brand ink: C.Paper }
+  }
+  layer PlayStep {
+    text (222, 53) "流程预演" { size: 24 weight: 700 color: C.Ink }
+    text (222, 86) "Wave    /    发现 → 专辑 → 播放 → 收起" { size: 14 weight: 500 color: C.Sub }
+    scale Player screen (360, 118, 264, 528) { state: "Disc" }
+    text (222, 684) "当前页面     正在播放     /     360 × 720" { size: 15 weight: 500 color: C.Sub }
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 49) "步骤记录" { size: 21 weight: 700 color: C.Ink }
+    text (818, 81) "3 / 4    ·    逐步运行" { size: 14 weight: 500 color: C.Sub }
+    rect (818, 106, 258, 1) { fill: C.Line radius: 0 }
+    rect (831, 161, 2, 77) { fill: C.Green radius: 0 }
+    circle (832, 153, 13) { fill: C.Green }
+    text (828, 158) "1" { size: 14 weight: 650 color: C.Paper }
+    text (859, 158) "发现" { size: 16 weight: 650 color: C.Ink }
+    text (859, 187) "入口" { size: 14 weight: 500 color: C.Sub }
+    rect (831, 252, 2, 77) { fill: C.Green radius: 0 }
+    circle (832, 244, 13) { fill: C.Green }
+    text (828, 249) "2" { size: 14 weight: 650 color: C.Paper }
+    text (859, 249) "专辑" { size: 16 weight: 650 color: C.Ink }
+    text (859, 278) "openAlbum" { size: 14 weight: 500 color: C.Sub }
+    rect (831, 343, 2, 77) { fill: C.Line radius: 0 }
+    circle (832, 335, 13) { fill: C.Brand }
+    text (828, 340) "3" { size: 14 weight: 650 color: C.Paper }
+    text (859, 340) "正在播放" { size: 16 weight: 650 color: C.Ink }
+    text (859, 369) "playTrack" { size: 14 weight: 500 color: C.Sub }
+    circle (832, 426, 13) { fill: C.Field }
+    text (828, 431) "4" { size: 14 weight: 650 color: C.Muted }
+    text (859, 431) "菜单栏弹窗" { size: 16 weight: 650 color: C.Muted }
+    text (859, 460) "minimize" { size: 14 weight: 500 color: C.Sub }
+    Choice prev (818, 588, 258, 32) { label: "上一步" }
+    Choice next (818, 646, 258, 32) { label: "收起播放器" bg: C.Brand ink: C.Paper }
+  }
+  layer Collapsed {
+    text (222, 53) "流程预演" { size: 24 weight: 700 color: C.Ink }
+    text (222, 86) "Wave    /    发现 → 专辑 → 播放 → 收起" { size: 14 weight: 500 color: C.Sub }
+    scale MiniPlayer screen (360, 195, 264, 352)
+    text (222, 684) "当前页面     菜单栏弹窗     /     360 × 480" { size: 15 weight: 500 color: C.Sub }
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 49) "步骤记录" { size: 21 weight: 700 color: C.Ink }
+    text (818, 81) "4 / 4    ·    已完成" { size: 14 weight: 500 color: C.Sub }
+    rect (818, 106, 258, 1) { fill: C.Line radius: 0 }
+    rect (831, 161, 2, 77) { fill: C.Green radius: 0 }
+    circle (832, 153, 13) { fill: C.Green }
+    text (828, 158) "1" { size: 14 weight: 650 color: C.Paper }
+    text (859, 158) "发现" { size: 16 weight: 650 color: C.Ink }
+    text (859, 187) "入口" { size: 14 weight: 500 color: C.Sub }
+    rect (831, 252, 2, 77) { fill: C.Green radius: 0 }
+    circle (832, 244, 13) { fill: C.Green }
+    text (828, 249) "2" { size: 14 weight: 650 color: C.Paper }
+    text (859, 249) "专辑" { size: 16 weight: 650 color: C.Ink }
+    text (859, 278) "openAlbum" { size: 14 weight: 500 color: C.Sub }
+    rect (831, 343, 2, 77) { fill: C.Green radius: 0 }
+    circle (832, 335, 13) { fill: C.Green }
+    text (828, 340) "3" { size: 14 weight: 650 color: C.Paper }
+    text (859, 340) "正在播放" { size: 16 weight: 650 color: C.Ink }
+    text (859, 369) "playTrack" { size: 14 weight: 500 color: C.Sub }
+    circle (832, 426, 13) { fill: C.Brand }
+    text (828, 431) "4" { size: 14 weight: 650 color: C.Paper }
+    text (859, 431) "菜单栏弹窗" { size: 16 weight: 650 color: C.Ink }
+    text (859, 460) "minimize" { size: 14 weight: 500 color: C.Sub }
+    Choice prev (818, 588, 258, 32) { label: "上一步" }
+    Choice next (818, 646, 258, 32) { label: "从头预演" bg: C.Brand ink: C.Paper }
+  }
+  layer Broken {
+    text (222, 53) "流程中断" { size: 24 weight: 700 color: C.Ink }
+    text (222, 86) "保留最后一次成功画面    /    第 2 步" { size: 14 weight: 500 color: C.Sub }
+    scale Album screen (360, 118, 264, 528)
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 49) "播放事件未绑定" { size: 21 weight: 700 color: C.Ink }
+    text (818, 81) "专辑    →    正在播放" { size: 14 weight: 500 color: C.Sub }
+    rect (818, 106, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 155) "playTrack   ·   找不到目标页" { size: 15 weight: 650 color: C.Amber }
+    text (818, 204) "停在专辑，未执行后续步骤。" { size: 14 weight: 500 color: C.Ink }
+    rect (818, 252, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 300) "当前路径不可达" { size: 16 weight: 650 color: C.Ink }
+    text (818, 341) "03   Player.Playing" { size: 14 weight: 500 color: C.Ink }
+    text (818, 379) "04   MiniPlayer" { size: 14 weight: 500 color: C.Ink }
+    text (818, 453) "检查 flows.event 与页面路径。" { size: 14 weight: 500 color: C.Sub }
+    Choice back (818, 588, 258, 32) { label: "回到断点" }
+    Choice retry (818, 646, 258, 32) { label: "修复后从第 2 步重跑" bg: C.Brand ink: C.Paper }
+  }
+  layer StagedIssue {
+    text (222, 50) "S17" { size: 16 weight: 650 color: C.Sub }
+    Choice back (818, 588, 258, 32) { label: "返回 S17 报告" }
+    Choice rerun (818, 646, 258, 32) { label: "修复后检查新快照" bg: C.Brand ink: C.Paper }
+  }
+  layer Report {
+    text (222, 53) "提交检查" { size: 24 weight: 700 color: C.Ink }
+    text (222, 86) "main    /    暂存快照    ·    不含未暂存内容" { size: 14 weight: 500 color: C.Sub }
+    rect (222, 128, 846, 395) { fill: C.Paper radius: 14 }
+    text (249, 177) "语法与导入" { size: 16 weight: 650 color: C.Ink }
+    text (425, 177) "shared/wave.lloom" { size: 14 weight: 500 color: C.Sub }
+    rect (246, 204, 795, 1) { fill: C.Line radius: 0 }
+    text (249, 253) "渲染覆盖" { size: 16 weight: 650 color: C.Ink }
+    text (425, 253) "3 个状态 × 3 个视口" { size: 14 weight: 500 color: C.Sub }
+    rect (246, 280, 795, 1) { fill: C.Line radius: 0 }
+    text (249, 329) "视觉变化" { size: 16 weight: 650 color: C.Ink }
+    text (425, 329) "Player.Playing   /   封面" { size: 14 weight: 500 color: C.Sub }
+    rect (246, 356, 795, 1) { fill: C.Line radius: 0 }
+    text (249, 405) "边界检查" { size: 16 weight: 650 color: C.Ink }
+    text (425, 405) "窄屏暂停状态" { size: 14 weight: 500 color: C.Sub }
+    rect (246, 432, 795, 1) { fill: C.Line radius: 0 }
+    text (249, 481) "设计关联" { size: 16 weight: 650 color: C.Ink }
+    text (425, 481) "PlayerView.tsx" { size: 14 weight: 500 color: C.Sub }
+    rect (246, 508, 795, 1) { fill: C.Line radius: 0 }
+    text (864, 329) "1 项已审阅" { size: 15 weight: 650 color: C.Green }
+  }
+  layer Syntax {
+    text (222, 53) "语法与导入" { size: 24 weight: 700 color: C.Ink }
+    text (222, 86) "S17    /    shared/wave.lloom    /    源码片段示例" { size: 14 color: C.Sub }
+    rect (222, 129, 544, 365) { fill: C.Ink radius: 14 }
+    text (250, 186) "region MiniQueue (360, 480) {" { size: 16 color: C.Paper }
+    text (273, 229) "layer Content {" { size: 16 color: C.Paper }
+    rect (241, 252, 502, 50) { fill: #5a3044 radius: 6 }
+    text (291, 283) "scale Cover0 item0 (24, 72, 60, )" { size: 16 color: #ffcbcf }
+    text (273, 338) "}" { size: 16 color: C.Paper }
+    text (250, 379) "}" { size: 16 color: C.Paper }
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 49) "缺少实例高度" { size: 21 weight: 700 color: C.Ink }
+    text (818, 81) "MiniQueue.Content.item0" { size: 14 color: C.Sub }
+    text (818, 161) "坐标元组缺少第四个值。" { size: 15 color: C.Amber }
+    text (818, 207) "修复示例    (24, 72, 60, 60)" { size: 14 color: C.Sub }
+    text (818, 268) "渲染数据来自上次有效快照。" { size: 14 color: C.Sub }
+    Choice back (818, 588, 258, 32) { label: "返回 S17 报告" }
+    Choice rerun (818, 646, 258, 32) { label: "修复后检查新快照" bg: C.Brand ink: C.Paper }
+  }
+  layer Commit {
+    Choice syntax (830, 154, 190, 32) { label: "1 处语法错误" bg: #ffe9e9 ink: #b62e41 }
+    text (222, 648) "渲染与视觉结果来自上次有效快照，需重新验证。" { size: 14 color: C.Sub }
+    text (937, 55) "快照  S17" { size: 14 weight: 500 color: C.Sub }
+    Choice matrix (830, 230, 190, 32) { label: "8 / 9   ·   补运行" bg: C.Light ink: C.Brand }
+    Choice warning (830, 382, 190, 32) { label: "1 个警告" bg: C.Light ink: C.Brand }
+    Choice missing (830, 458, 190, 32) { label: "缺少对应设计" bg: C.Light ink: C.Brand }
+    text (222, 570) "检查未通过" { size: 18 weight: 650 color: C.Amber }
+    text (222, 605) "修复语法，补齐渲染覆盖与设计关联后再检查。" { size: 15 weight: 500 color: C.Sub }
+    Choice run (836, 572, 232, 32) { label: "检查修复后的暂存快照" bg: C.Brand ink: C.Paper }
+  }
+  layer MissingDesign {
+    text (222, 53) "缺少对应设计" { size: 24 weight: 700 color: C.Ink }
+    text (222, 86) "暂存快照 S17    /    PlayerView.tsx" { size: 14 weight: 500 color: C.Sub }
+    rect (222, 129, 544, 442) { fill: C.Ink radius: 14 }
+    text (249, 183) "PlayerView.tsx" { size: 18 weight: 650 color: C.Paper }
+    text (249, 241) "+   loadingIndicator: true" { size: 16 weight: 500 color: C.Light }
+    text (249, 294) "+   progressLabel: \"正在缓冲\"" { size: 16 weight: 500 color: C.Light }
+    text (249, 523) "实现新增状态文案，暂存区没有配套设计。" { size: 15 weight: 500 color: C.Paper }
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 49) "检查关联" { size: 21 weight: 700 color: C.Ink }
+    text (818, 81) "自动推断   ·   待人工确认" { size: 14 weight: 500 color: C.Sub }
+    rect (818, 106, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 165) "候选    Player.Loading" { size: 16 weight: 650 color: C.Ink }
+    scale Player sample (875, 201, 140, 280) { state: "Loading" }
+    text (818, 531) "需补齐设计稿后再检查。" { size: 14 weight: 500 color: C.Sub }
+    Choice back (818, 588, 258, 32) { label: "返回报告" }
+    Choice rerun (818, 646, 258, 32) { label: "补齐后复查新快照" bg: C.Brand ink: C.Paper }
+  }
+  layer Ready {
+    text (864, 177) "✓  通过" { size: 15 weight: 650 color: C.Green }
+    text (937, 55) "快照  S18" { size: 14 weight: 500 color: C.Sub }
+    text (864, 253) "✓  9 / 9" { size: 15 weight: 650 color: C.Green }
+    text (864, 405) "✓  通过" { size: 15 weight: 650 color: C.Green }
+    text (864, 481) "✓  已确认" { size: 15 weight: 650 color: C.Green }
+    text (222, 571) "检查通过，尚未提交" { size: 18 weight: 650 color: C.Green }
+    text (222, 609) "报告仅保存在本地。分享前先选择附件。" { size: 15 weight: 500 color: C.Sub }
+    Choice old (222, 645, 164, 32) { label: "查看 S17" bg: C.Paper ink: C.Ink }
+    Choice pr (836, 575, 232, 32) { label: "选择 PR 附件…" bg: C.Brand ink: C.Paper }
+  }
+  layer Pack {
+    text (222, 53) "PR 附件" { size: 24 weight: 700 color: C.Ink }
+    text (222, 86) "暂存快照 S18   /   仅本地预览" { size: 14 weight: 500 color: C.Sub }
+    rect (222, 129, 544, 462) { fill: C.Paper radius: 14 }
+    scale Player old (266, 174, 198, 396) { state: "Playing" }
+    scale Player new (520, 174, 198, 396) { state: "Disc" }
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 49) "选择分享内容" { size: 21 weight: 700 color: C.Ink }
+    text (818, 81) "不会自动发布" { size: 14 weight: 500 color: C.Sub }
+    rect (818, 106, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 163) "✓   检查摘要   ·   9 项通过" { size: 15 weight: 650 color: C.Green }
+    text (818, 271) "排除源码、绝对路径和会话记录。" { size: 14 weight: 500 color: C.Sub }
+    Choice back (818, 588, 258, 32) { label: "返回检查报告" }
+  }
+  layer Attachments {
+    Choice toggle (818, 198, 258, 32) { label: "＋   添加封面对照图" bg: C.Light ink: C.Brand }
+    Choice prepare (818, 646, 258, 32) { label: "生成本地预览" bg: C.Brand ink: C.Paper }
+  }
+  layer WithImage {
+    Choice toggle (818, 198, 258, 32) { label: "－   移除封面对照图" bg: C.Light ink: C.Brand }
+    Choice prepare (818, 646, 258, 32) { label: "生成本地预览" bg: C.Brand ink: C.Paper }
+  }
+  layer Bundle {
+    text (222, 53) "附件已准备" { size: 24 weight: 700 color: C.Ink }
+    text (222, 86) "S18   /   检查摘要 + 1 张对照图" { size: 14 weight: 500 color: C.Sub }
+    rect (222, 144, 846, 408) { fill: C.Paper radius: 14 }
+    text (265, 214) "Wave    ·    提交检查通过" { size: 22 weight: 650 color: C.Ink }
+    text (265, 277) "9 / 9   已渲染        1 项视觉变化        0 个未解决问题" { size: 16 weight: 500 color: C.Ink }
+    text (265, 361) "本地草稿   ·   尚未发布到 PR" { size: 16 weight: 650 color: C.Green }
+    Choice back (266, 449, 220, 32) { label: "返回附件选择" bg: C.Light ink: C.Brand }
+    scale Player old (788, 204, 108, 216) { state: "Playing" }
+    scale Player new (918, 204, 108, 216) { state: "Disc" }
+  }
+  layer Summary {
+    text (222, 53) "附件已准备" { size: 24 weight: 700 color: C.Ink }
+    text (222, 86) "S18   /   仅检查摘要" { size: 14 weight: 500 color: C.Sub }
+    rect (222, 144, 846, 408) { fill: C.Paper radius: 14 }
+    text (265, 214) "Wave    ·    提交检查通过" { size: 22 weight: 650 color: C.Ink }
+    text (265, 277) "9 / 9   已渲染        1 项视觉变化        0 个未解决问题" { size: 16 weight: 500 color: C.Ink }
+    text (265, 361) "本地草稿   ·   尚未发布到 PR" { size: 16 weight: 650 color: C.Green }
+    Choice back (266, 449, 220, 32) { label: "返回附件选择" bg: C.Light ink: C.Brand }
+  }
+  layer TreesPair {
+    text (222, 53) "工作树比较" { size: 24 weight: 700 color: C.Ink }
+    text (222, 86) "同一页面    /    Player.Playing    /    360 × 720" { size: 14 weight: 500 color: C.Sub }
+    text (226, 133) "主工作树    ·    原封面" { size: 16 weight: 650 color: C.Ink }
+    text (515, 133) "黑胶方案    ·    本地修改" { size: 16 weight: 650 color: C.Ink }
+    scale Player main (226, 158, 234, 468) { state: "Playing" }
+    scale Player vinyl (515, 158, 234, 468) { state: "Disc" }
+    text (226, 661) "main    /    8c21fa3" { size: 14 weight: 500 color: C.Sub }
+    text (515, 661) "cover-study    /    4b3fa20" { size: 14 weight: 500 color: C.Sub }
+  }
+  layer Trees {
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 49) "两个工作树" { size: 21 weight: 700 color: C.Ink }
+    text (818, 81) "按各自的工程与依赖渲染" { size: 14 weight: 500 color: C.Sub }
+    rect (818, 106, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 151) "Wave    ·    main" { size: 16 weight: 650 color: C.Ink }
+    text (818, 188) "~/work/wave" { size: 14 weight: 500 color: C.Ink }
+    text (818, 224) "干净   ·   无本地修改" { size: 14 weight: 500 color: C.Green }
+    rect (818, 263, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 306) "播放器封面   ·   cover-study" { size: 15 weight: 650 color: C.Ink }
+    text (818, 343) "~/work/wave-cover" { size: 14 weight: 500 color: C.Ink }
+    text (818, 379) "1 个未提交文件" { size: 14 weight: 500 color: C.Amber }
+    rect (818, 417, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 459) "同名实例，状态和尺寸一致。" { size: 14 weight: 500 color: C.Sub }
+    Choice keep (818, 588, 258, 32) { label: "保留主工作树" }
+    Choice choose (818, 646, 258, 32) { label: "检查黑胶方案的依赖" bg: C.Brand ink: C.Paper }
+  }
+  layer Conflict {
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 49) "共享文件冲突" { size: 21 weight: 700 color: C.Ink }
+    text (818, 81) "cover-study    →    main" { size: 14 weight: 500 color: C.Sub }
+    rect (818, 106, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 153) "shared/wave.lloom" { size: 16 weight: 650 color: C.Ink }
+    text (818, 191) "两端均修改了 Player。" { size: 14 weight: 500 color: C.Amber }
+    text (818, 237) "依赖    Record   ·   已存在" { size: 14 weight: 500 color: C.Ink }
+    rect (818, 274, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 313) "建议范围" { size: 16 weight: 650 color: C.Ink }
+    text (818, 359) "仅引入 Playing 的图层绑定。" { size: 14 weight: 500 color: C.Ink }
+    text (818, 397) "保留主分支的暂停与缓冲状态。" { size: 14 weight: 500 color: C.Sub }
+    Choice back (818, 588, 258, 32) { label: "取消" }
+    Choice scope (818, 646, 258, 32) { label: "查看局部方案" bg: C.Brand ink: C.Paper }
+  }
+  layer MergeScope {
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 49) "局部方案" { size: 21 weight: 700 color: C.Ink }
+    text (818, 81) "1 个文件    /    1 个状态" { size: 14 weight: 500 color: C.Sub }
+    rect (818, 106, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 168) "✓   Player.Playing" { size: 16 weight: 650 color: C.Green }
+    text (818, 212) "保留    Paused、Loading" { size: 14 weight: 500 color: C.Ink }
+    text (818, 256) "排除    其他本地变更" { size: 14 weight: 500 color: C.Ink }
+    rect (818, 304, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 345) "确认前不会合并或写入。" { size: 14 weight: 500 color: C.Sub }
+    text (818, 389) "进入审阅后选择 A 黑胶唱片。" { size: 14 weight: 500 color: C.Sub }
+    Choice back (818, 588, 258, 32) { label: "重新选择" }
+    Choice review (818, 646, 258, 32) { label: "进入提案审阅  →" bg: C.Brand ink: C.Paper }
+  }
+  layer Keep {
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 49) "保留主工作树" { size: 21 weight: 700 color: C.Ink }
+    text (818, 81) "main   /   8c21fa3" { size: 14 weight: 500 color: C.Sub }
+    rect (818, 106, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 168) "未修改任一工作树。" { size: 15 weight: 650 color: C.Green }
+    Choice back (818, 646, 258, 32) { label: "重新比较" bg: C.Brand ink: C.Paper }
+  }
+  layer Agent {
+    text (222, 53) "Agent 操作画布" { size: 24 weight: 700 color: C.Ink }
+    text (222, 86) "Wave    /    桌面端    /    主窗口" { size: 14 weight: 500 color: C.Sub }
+    scale Discover home (364, 119, 252, 504)
+    text (222, 668) "当前取景    发现   /   70%" { size: 15 weight: 500 color: C.Sub }
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 49) "操作预览" { size: 21 weight: 700 color: C.Ink }
+    text (818, 81) "仅调整本会话的视图" { size: 14 weight: 500 color: C.Sub }
+    rect (818, 106, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 157) "定位播放中的黑胶封面" { size: 17 weight: 650 color: C.Ink }
+    text (818, 217) "01    打开正在播放页面" { size: 14 weight: 500 color: C.Sub }
+    text (818, 262) "02    切换至 Playing" { size: 14 weight: 500 color: C.Sub }
+    text (818, 307) "03    选中封面并放大" { size: 14 weight: 500 color: C.Sub }
+    rect (818, 364, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 405) "原取景已保留，可随时返回。" { size: 14 weight: 500 color: C.Ink }
+    text (818, 449) "修改文件需另行审阅。" { size: 14 weight: 500 color: C.Sub }
+    Choice missing (818, 587, 258, 32) { label: "演示对象失效" }
+    Choice start (818, 646, 258, 32) { label: "开始定位" bg: C.Brand ink: C.Paper }
+  }
+  layer Opened {
+    text (222, 53) "正在播放" { size: 24 weight: 700 color: C.Ink }
+    text (222, 86) "主窗口    /    360 × 720" { size: 14 weight: 500 color: C.Sub }
+    scale Player view (361, 117, 256, 512) { state: "Paused" }
+    text (222, 669) "Paused   ·   71%" { size: 15 weight: 500 color: C.Sub }
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 49) "已打开正在播放" { size: 21 weight: 700 color: C.Ink }
+    text (818, 81) "第 1 步    /    共 3 步" { size: 14 weight: 500 color: C.Sub }
+    rect (818, 106, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 159) "当前为 Paused，选区为空。" { size: 14 weight: 500 color: C.Ink }
+    text (818, 204) "文件内容未改变。" { size: 14 weight: 500 color: C.Green }
+    Choice stop (818, 588, 258, 32) { label: "停止并恢复原取景" }
+    Choice next (818, 646, 258, 32) { label: "切换至播放中" bg: C.Brand ink: C.Paper }
+  }
+  layer Switched {
+    text (222, 53) "正在播放" { size: 24 weight: 700 color: C.Ink }
+    text (222, 86) "主窗口    /    360 × 720" { size: 14 weight: 500 color: C.Sub }
+    scale Player view (361, 117, 256, 512) { state: "Disc" }
+    text (222, 669) "Playing   ·   71%" { size: 15 weight: 500 color: C.Sub }
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 49) "已切换至 Playing" { size: 21 weight: 700 color: C.Ink }
+    text (818, 81) "第 2 步    /    共 3 步" { size: 14 weight: 500 color: C.Sub }
+    rect (818, 106, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 159) "即将定位 NewCover.cover。" { size: 14 weight: 500 color: C.Ink }
+    text (818, 204) "文件内容未改变。" { size: 14 weight: 500 color: C.Green }
+    Choice stop (818, 588, 258, 32) { label: "停止并恢复原取景" }
+    Choice next (818, 646, 258, 32) { label: "定位并放大封面" bg: C.Brand ink: C.Paper }
+  }
+  layer Located {
+    text (222, 53) "Player.NewCover.cover" { size: 24 weight: 700 color: C.Ink }
+    text (222, 86) "Playing    /    原始尺寸 316 × 316    /    150%" { size: 14 weight: 500 color: C.Sub }
+    scale Record disc (254, 129, 474, 474)
+    rect (253, 128, 476, 476) { fill: none stroke: C.Brand strokeWidth: 2 radius: 0 }
+    text (222, 665) "选区    X 22    Y 124     ·     源码未修改" { size: 15 weight: 500 color: C.Sub }
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 49) "已定位封面" { size: 21 weight: 700 color: C.Ink }
+    text (818, 81) "第 3 步    /    共 3 步" { size: 14 weight: 500 color: C.Sub }
+    rect (818, 106, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 151) "✓   已打开页面并切换状态" { size: 15 weight: 650 color: C.Green }
+    text (818, 198) "✓   选区已放大至 150%" { size: 15 weight: 650 color: C.Green }
+    rect (818, 248, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 292) "shared/wave.lloom" { size: 14 weight: 500 color: C.Ink }
+    text (818, 334) "Player.NewCover.cover" { size: 15 weight: 650 color: C.Ink }
+    text (818, 409) "请求改图会进入独立的提案审阅。" { size: 14 weight: 500 color: C.Sub }
+    Choice compare (818, 535, 258, 32) { label: "回到截图偏差" }
+    Choice reset (818, 588, 258, 32) { label: "恢复原取景" }
+    Choice review (818, 646, 258, 32) { label: "探索修改方案  →" bg: C.Brand ink: C.Paper }
+  }
+  layer Lost {
+    text (222, 53) "定位已停止" { size: 24 weight: 700 color: C.Ink }
+    text (222, 86) "历史引用    /    71b0c1a" { size: 14 weight: 500 color: C.Sub }
+    scale Player view (361, 117, 256, 512) { state: "Disc" }
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 49) "找不到原实例" { size: 21 weight: 700 color: C.Ink }
+    text (818, 81) "Player.Artwork.cover" { size: 14 weight: 500 color: C.Sub }
+    rect (818, 106, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 155) "播放中的封面绑定已变化。" { size: 14 weight: 500 color: C.Amber }
+    text (818, 202) "没有自动选择同名对象。" { size: 14 weight: 500 color: C.Ink }
+    rect (818, 250, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 299) "候选    Player.NewCover.cover" { size: 14 weight: 500 color: C.Ink }
+    text (818, 352) "确认后只更新当前取景。" { size: 14 weight: 500 color: C.Sub }
+    Choice back (818, 588, 258, 32) { label: "取消并恢复原取景" }
+    Choice choose (818, 646, 258, 32) { label: "选中这个实例" bg: C.Brand ink: C.Paper }
+  }
+  layer Preferences {
+    text (222, 53) "插件设置" { size: 24 weight: 700 color: C.Ink }
+    text (222, 86) "当前工作区   /   Wave     ·     仅在此原型会话内保留选择" { size: 14 weight: 500 color: C.Sub }
+    rect (222, 113, 846, 482) { fill: C.Paper radius: 14 }
+    text (246, 149) "文件初始视图" { size: 16 weight: 650 color: C.Ink }
+    text (246, 175) "仅在用 lloom 打开文件时生效。" { size: 14 weight: 500 color: C.Sub }
+    Preference opening (731, 139, 308, 32) { first: "文件画廊" second: "源码" }
+    rect (246, 193, 791, 1) { fill: C.Line radius: 0 }
+    text (246, 227) "画廊排列" { size: 16 weight: 650 color: C.Ink }
+    text (246, 253) "调整单文件总览中的组件密度。" { size: 14 weight: 500 color: C.Sub }
+    Preference columns (731, 217, 308, 32) { first: "自适应" second: "紧凑" }
+    rect (246, 271, 791, 1) { fill: C.Line radius: 0 }
+    text (246, 305) "预览缩放" { size: 16 weight: 650 color: C.Ink }
+    text (246, 331) "缩放不改变实例的实际尺寸。" { size: 14 weight: 500 color: C.Sub }
+    Preference zoom (731, 295, 308, 32) { first: "适应画布" second: "100%" }
+    rect (246, 349, 791, 1) { fill: C.Line radius: 0 }
+    text (246, 383) "默认视口" { size: 16 weight: 650 color: C.Ink }
+    text (246, 409) "未指定视口时使用。" { size: 14 weight: 500 color: C.Sub }
+    Preference viewport (731, 373, 308, 32) { first: "工程默认" second: "360 × 720" }
+    rect (246, 427, 791, 1) { fill: C.Line radius: 0 }
+    text (246, 461) "试稿保留" { size: 16 weight: 650 color: C.Ink }
+    text (246, 487) "只影响临时试稿。写回始终单独确认。" { size: 14 weight: 500 color: C.Sub }
+    Preference save (731, 451, 308, 32) { first: "仅本会话" second: "本地快照" }
+    rect (246, 505, 791, 1) { fill: C.Line radius: 0 }
+    text (246, 539) "Agent 调整视图" { size: 16 weight: 650 color: C.Ink }
+    text (246, 565) "允许切换页面、状态、选区和缩放。" { size: 14 weight: 500 color: C.Sub }
+    Preference agent (731, 529, 308, 32) { first: "先确认" second: "本会话允许" }
+    rect (246, 583, 791, 1) { fill: C.Line radius: 0 }
+    text (223, 641) "文件授权和默认查看器由 Codex 管理。" { size: 14 weight: 500 color: C.Sub }
+    Choice about (844, 628, 224, 32) { label: "查看权限说明" bg: C.Light ink: C.Brand }
+  }
+  layer Permissions {
+    text (222, 53) "权限与保存" { size: 24 weight: 700 color: C.Ink }
+    text (222, 86) "工作区偏好不会扩大文件访问范围。" { size: 14 weight: 500 color: C.Sub }
+    rect (222, 129, 846, 436) { fill: C.Paper radius: 14 }
+    text (254, 190) "当前会话" { size: 17 weight: 650 color: C.Ink }
+    text (254, 231) "可以调整画布取景。切换会话不会携带原选区。" { size: 15 weight: 500 color: C.Sub }
+    text (254, 310) "设计文件" { size: 17 weight: 650 color: C.Ink }
+    text (254, 351) "由宿主授权读取。写回前重新核对版本并请求确认。" { size: 15 weight: 500 color: C.Sub }
+    text (254, 430) "Git 与外部分享" { size: 17 weight: 650 color: C.Ink }
+    text (254, 471) "暂存、提交和发布分别确认。生成报告不会自动上传。" { size: 15 weight: 500 color: C.Sub }
+    Choice back (222, 613, 194, 32) { label: "返回插件设置" bg: C.Light ink: C.Brand }
+  }
+
+  default state Compare "截图 · 封面下移" { Base Tab0 Pair Difference Compare }
+  state Detail "截图 · 局部定位" { Base Tab0 Detail }
+  state Fix "截图 · 修复实现" { Base Tab0 Pair Difference Fix }
+  state Change "截图 · 更新设计" { Base Tab0 Pair Difference Change }
+  state Proposed "截图 · 核对设计坐标" { Base Tab0 Pair Difference Proposed }
+  state Updated "截图 · 设计更新后重跑" { Base Tab0 Updated }
+  state Passed "截图 · 同条件重跑" { Base Tab0 Pair Passed }
+  state Matrix "矩阵 · 初次检查" { Base Tab1 Grid Matrix }
+  state FixedMatrix "矩阵 · 偏差复核" { Base Tab1 Grid FixedMatrix }
+  state Complete "矩阵 · 完整重跑" { Base Tab1 Grid Complete }
+  state Warning "矩阵 · 边界警告" { Base Tab1 Warning WarningActions }
+  state WarningPass "矩阵 · 边界警告复核" { Base Tab1 WarningArt WarningResult }
+  state Pending "矩阵 · 尚未运行" { Base Tab1 Pending PendingActions }
+  state PendingPass "矩阵 · 尚未运行复核" { Base Tab1 PendingArt PendingResult }
+  state Flow "预演 · 发现" { Base Tab2 Flow }
+  state AlbumStep "预演 · 专辑" { Base Tab2 AlbumStep }
+  state PlayStep "预演 · 正在播放" { Base Tab2 PlayStep }
+  state Collapsed "预演 · 菜单栏弹窗" { Base Tab2 Collapsed }
+  state Broken "预演 · 断链和不可达" { Base Tab2 Broken }
+  state StagedPending "提交 · 定位未运行项" { Base Tab3 Pending StagedIssue }
+  state StagedWarning "提交 · 复核窄屏警告" { Base Tab3 Warning StagedIssue }
+  state Syntax "提交 · 定位语法错误" { Base Tab3 Syntax }
+  state Commit "提交 · 暂存快照" { Base Tab3 Report Commit }
+  state MissingDesign "提交 · 定位缺稿" { Base Tab3 MissingDesign }
+  state Ready "提交 · 修复后通过" { Base Tab3 Report Ready }
+  state Attachments "提交 · ＋   添加封面对照图" { Base Tab3 Pack Attachments }
+  state WithImage "提交 · －   移除封面对照图" { Base Tab3 Pack WithImage }
+  state Bundle "提交 · 检查摘要 + 1 张对照图" { Base Tab3 Bundle }
+  state Summary "提交 · 仅检查摘要" { Base Tab3 Summary }
+  state Trees "工作树 · 分支和本地变更" { Base Tab4 TreesPair Trees }
+  state Conflict "工作树 · 冲突与依赖" { Base Tab4 TreesPair Conflict }
+  state MergeScope "工作树 · 合并范围" { Base Tab4 TreesPair MergeScope }
+  state Keep "工作树 · 不合并" { Base Tab4 TreesPair Keep }
+  state Agent "Agent · 查看操作" { Base Tab5 Agent }
+  state Opened "Agent · 已打开正在播放" { Base Tab5 Opened }
+  state Switched "Agent · 已切换至 Playing" { Base Tab5 Switched }
+  state Located "Agent · 选中并放大" { Base Tab5 Located }
+  state Lost "Agent · 旧引用失效" { Base Tab5 Lost }
+  state Settings "设置 · 工作区偏好" { Base Tab6 Preferences }
+  state Permissions "设置 · 权限边界" { Base Tab6 Permissions }
+
+  @setState("Compare")
+  on press Base.Compare -> Base_Compare
+  @setState("Matrix")
+  on press Base.Matrix -> Base_Matrix
+  @setState("Flow")
+  on press Base.Flow -> Base_Flow
+  @setState("Commit")
+  on press Base.Commit -> Base_Commit
+  @setState("Trees")
+  on press Base.Trees -> Base_Trees
+  @setState("Agent")
+  on press Base.Agent -> Base_Agent
+  @setState("Settings")
+  on press Base.Settings -> Base_Settings
+  on press Base.exit -> backToCanvas
+  @setState("Detail")
+  on press Compare.inspect -> Compare_inspect
+  @setState("Fix")
+  on press Compare.fix -> Compare_fix
+  @setState("Change")
+  on press Compare.design -> Compare_design
+  @setState("Passed")
+  on press Compare.rerun -> Compare_rerun
+  @setState("Compare")
+  on press Detail.back -> Detail_back
+  @setState("Located")
+  on press Detail.agent -> Detail_agent
+  @setState("Compare")
+  on press Fix.back -> Fix_back
+  @setState("Passed")
+  on press Fix.next -> Fix_next
+  @setState("Compare")
+  on press Change.back -> Change_back
+  @setState("Proposed")
+  on press Change.next -> requestOffset
+  @setState("Change")
+  on press Proposed.cancel -> cancelOffset
+  @setState("Updated")
+  on press Proposed.approve -> approveOffset
+  @setState("Compare")
+  on press Updated.back -> originalResult
+  @setState("Compare")
+  on press Passed.back -> Passed_back
+  @setState("FixedMatrix")
+  on press Passed.matrix -> Passed_matrix
+  @setState("Compare")
+  on press Matrix.fail -> Matrix_fail
+  @setState("Warning")
+  on press Matrix.warn -> Matrix_warn
+  @setState("Pending")
+  on press Matrix.skip -> Matrix_skip
+  @setState("Complete")
+  on press Matrix.run -> Matrix_run
+  @setState("Warning")
+  on press FixedMatrix.warn -> FixedMatrix_warn
+  @setState("Pending")
+  on press FixedMatrix.skip -> FixedMatrix_skip
+  @setState("Complete")
+  on press FixedMatrix.run -> FixedMatrix_run
+  @setState("Matrix")
+  on press Complete.run -> Complete_run
+  @setState("Matrix")
+  on press WarningActions.back -> Warning_back
+  @setState("WarningPass")
+  on press WarningActions.retry -> Warning_retry
+  @setState("Matrix")
+  on press WarningResult.back -> WarningResult_back
+  @setState("Complete")
+  on press WarningResult.all -> WarningResult_all
+  @setState("Matrix")
+  on press PendingActions.back -> Pending_back
+  @setState("PendingPass")
+  on press PendingActions.retry -> Pending_retry
+  @setState("Matrix")
+  on press PendingResult.back -> PendingResult_back
+  @setState("Complete")
+  on press PendingResult.all -> PendingResult_all
+  @setState("AlbumStep")
+  on press Flow.next -> Flow_next
+  @setState("PlayStep")
+  on press AlbumStep.next -> AlbumStep_next
+  @setState("Broken")
+  on press AlbumStep.broken -> AlbumStep_broken
+  @setState("Flow")
+  on press AlbumStep.prev -> AlbumStep_prev
+  @setState("Collapsed")
+  on press PlayStep.next -> PlayStep_next
+  @setState("AlbumStep")
+  on press PlayStep.prev -> PlayStep_prev
+  @setState("Flow")
+  on press Collapsed.next -> Collapsed_next
+  @setState("PlayStep")
+  on press Collapsed.prev -> Collapsed_prev
+  @setState("AlbumStep")
+  on press Broken.back -> Broken_back
+  @setState("PlayStep")
+  on press Broken.retry -> Broken_retry
+  @setState("Commit")
+  on press StagedIssue.back -> returnToReport
+  @setState("Ready")
+  on press StagedIssue.rerun -> checkNewSnapshot
+  @setState("Syntax")
+  on press Commit.syntax -> inspectSyntax
+  @setState("Commit")
+  on press Syntax.back -> previousReport
+  @setState("Ready")
+  on press Syntax.rerun -> recheckSyntax
+  @setState("StagedPending")
+  on press Commit.matrix -> Commit_matrix
+  @setState("StagedWarning")
+  on press Commit.warning -> Commit_warning
+  @setState("MissingDesign")
+  on press Commit.missing -> Commit_missing
+  @setState("Ready")
+  on press Commit.run -> Commit_run
+  @setState("Commit")
+  on press MissingDesign.back -> MissingDesign_back
+  @setState("Ready")
+  on press MissingDesign.rerun -> MissingDesign_rerun
+  @setState("Commit")
+  on press Ready.old -> Ready_old
+  @setState("Attachments")
+  on press Ready.pr -> Ready_pr
+  @setState("Ready")
+  on press Pack.back -> Pack_back
+  @setState("WithImage")
+  on press Attachments.toggle -> Attachments_toggle
+  @setState("Summary")
+  on press Attachments.prepare -> Attachments_prepare
+  @setState("Attachments")
+  on press WithImage.toggle -> WithImage_toggle
+  @setState("Bundle")
+  on press WithImage.prepare -> WithImage_prepare
+  @setState("WithImage")
+  on press Bundle.back -> Bundle_back
+  @setState("Attachments")
+  on press Summary.back -> Summary_back
+  @setState("Conflict")
+  on press Trees.choose -> Trees_choose
+  @setState("Keep")
+  on press Trees.keep -> Trees_keep
+  @setState("Trees")
+  on press Conflict.back -> Conflict_back
+  @setState("MergeScope")
+  on press Conflict.scope -> Conflict_scope
+  @setState("Trees")
+  on press MergeScope.back -> MergeScope_back
+  on press MergeScope.review -> reviewTree
+  @setState("Trees")
+  on press Keep.back -> Keep_back
+  @setState("Opened")
+  on press Agent.start -> Agent_start
+  @setState("Lost")
+  on press Agent.missing -> Agent_missing
+  @setState("Agent")
+  on press Opened.stop -> Opened_stop
+  @setState("Switched")
+  on press Opened.next -> Opened_next
+  @setState("Agent")
+  on press Switched.stop -> Switched_stop
+  @setState("Located")
+  on press Switched.next -> Switched_next
+  @setState("Compare")
+  on press Located.compare -> Located_compare
+  @setState("Agent")
+  on press Located.reset -> Located_reset
+  on press Located.review -> reviewAgent
+  @setState("Agent")
+  on press Lost.back -> Lost_back
+  @setState("Located")
+  on press Lost.choose -> Lost_choose
+  @setState("Permissions")
+  on press Preferences.about -> Preferences_about
+  @setState("Settings")
+  on press Permissions.back -> Permissions_back
+}
+
+// 设计和实现使用同一曲目与播放时刻。遮掉原封面，在 Y 140 重绘截图样例。
+region Shifted (360, 720) {
+  layer Example {
+    Player screen (0, 0, 360, 720) { state: "Disc" }
+    rect (22, 124, 316, 332) { fill: #19191e radius: 0 }
+    Record shifted (22, 140, 316, 316)
+  }
+}
+
+region Preference (308, 32) {
+  prop first = ""
+  prop second = ""
+  layer First {
+    Choice active (0, 0, 150, 32) { label: first bg: C.Light ink: C.Brand }
+    Choice other (158, 0, 150, 32) { label: second }
+  }
+  layer Second {
+    Choice other (0, 0, 150, 32) { label: first }
+    Choice active (158, 0, 150, 32) { label: second bg: C.Light ink: C.Brand }
+  }
+  default state First { First }
+  state Second { Second }
+  @setState("Second")
+  on press First.other -> selectSecond
+  @setState("First")
+  on press Second.other -> selectFirst
+}
+
+// 矩阵示例把预设视口与查看倍率分开。固定画面只示意各视口的测试结果。
+region NarrowView (320, 640) {
+  layer Example { scale Player paused (0, 0, 320, 640) { state: "Paused" } }
+}
+region LargeView (414, 828) {
+  layer Example { scale Player loading (0, 0, 414, 828) { state: "Loading" } }
+}

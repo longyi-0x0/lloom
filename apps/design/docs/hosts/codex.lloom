@@ -1,202 +1,187 @@
 import { C, Mark } from "../shared/theme.lloom"
-import { Player, Record, Cover0 } from "../shared/wave.lloom"
-import { Decision, Composer } from "../shared/shell.lloom"
-import { Pair } from "../pages/design.lloom"
+import { Player, Record, Cover0, Cover1, MiniPlayer, Widget } from "../shared/wave.lloom"
 
+// 同一页的四个清单字段区域。宿主标题、分隔线、提示词底板和箭头见 frames/directory.svg。
 @gallery("Codex")
 @entry
-@page("工作区/画布")
-@viewport("Codex/文件侧窗")
-region Side "Codex · 文件侧窗" {
-  layer Compare {
-    rect (0, 0, 666, 626) { fill: C.Paper }
-    scale Mark brand1 (18, 15, 20, 20)
-    text (46, 31) "Design" { size: 15 weight: 650 color: C.Ink }
-    text (117, 31) "Wave    /    正在播放" { size: 13 weight: 500 color: C.Sub }
-    rect (0, 50, 666, 1) { fill: C.Line }
-    rect (456, 8, 193, 34) { fill: C.Field radius: 9 }
-    text (490.1666666666667, 30) "画布" { size: 13 weight: 500 color: C.Sub align: center }
-    rect (521.3333333333334, 11, 62.333333333333336, 28) { fill: C.Paper radius: 7 stroke: C.Line }
-    text (552.5, 30) "对照" { size: 13 weight: 650 color: C.Ink align: center }
-    text (614.8333333333333, 30) "状态" { size: 13 weight: 500 color: C.Sub align: center }
-    rect (0, 51, 666, 509) { fill: C.Canvas }
-    rect (0, 560, 666, 1) { fill: C.Line }
-    scale Pair comparison (69, 68, 528, 469.5) { state: "Compare" }
-    text (20, 599) "1 个文件   ·   3 个状态" { size: 14 weight: 600 color: C.Ink }
-    Decision decide (326, 572, 320, 42)
-  }
-  layer Select {
-    rect (0, 0, 666, 626) { fill: C.Paper }
-    scale Mark brand1 (18, 15, 20, 20)
-    text (46, 31) "Design" { size: 15 weight: 650 color: C.Ink }
-    text (117, 31) "Wave    /    正在播放" { size: 13 weight: 500 color: C.Sub }
-    rect (0, 50, 666, 1) { fill: C.Line }
-    rect (456, 8, 193, 34) { fill: C.Field radius: 9 }
-    rect (459, 11, 62.333333333333336, 28) { fill: C.Paper radius: 7 stroke: C.Line }
-    text (490.1666666666667, 30) "画布" { size: 13 weight: 650 color: C.Ink align: center }
-    text (552.5, 30) "对照" { size: 13 weight: 500 color: C.Sub align: center }
-    text (614.8333333333333, 30) "状态" { size: 13 weight: 500 color: C.Sub align: center }
-    rect (0, 51, 666, 509) { fill: C.Canvas }
-    rect (0, 560, 666, 1) { fill: C.Line }
-    scale Player before (214, 69, 236, 472) { state: "Playing" }
-    rect (228, 150, 208, 208) { fill: none radius: 1 stroke: C.Brand strokeWidth: 1.6 }
-    rect (228, 125, 104, 25) { fill: C.Brand radius: 8 }
-    text (280, 142.5) "专辑封面" { size: 12 weight: 600 color: C.Paper align: center }
-    text (22, 599) "主窗口    /    播放中" { size: 14 weight: 600 color: C.Ink }
-    rect (456, 574, 190, 38) { fill: C.Brand radius: 8 }
-    text (551, 598) "引用到当前对话" { size: 14 weight: 600 color: C.Paper align: center }
-  }
-  layer States {
-    rect (0, 0, 666, 626) { fill: C.Paper }
-    scale Mark brand1 (18, 15, 20, 20)
-    text (46, 31) "Design" { size: 15 weight: 650 color: C.Ink }
-    text (117, 31) "Wave    /    正在播放" { size: 13 weight: 500 color: C.Sub }
-    rect (0, 50, 666, 1) { fill: C.Line }
-    rect (456, 8, 193, 34) { fill: C.Field radius: 9 }
-    text (490.1666666666667, 30) "画布" { size: 13 weight: 500 color: C.Sub align: center }
-    text (552.5, 30) "对照" { size: 13 weight: 500 color: C.Sub align: center }
-    rect (583.6666666666666, 11, 62.333333333333336, 28) { fill: C.Paper radius: 7 stroke: C.Line }
-    text (614.8333333333333, 30) "状态" { size: 13 weight: 650 color: C.Ink align: center }
-    rect (0, 51, 666, 509) { fill: C.Canvas }
-    rect (0, 560, 666, 1) { fill: C.Line }
-    text (22, 104) "播放中" { size: 13 weight: 600 color: C.Ink }
-    scale Player disc0 (22, 123, 200, 400) { state: "Disc" }
-    text (233, 104) "暂停" { size: 13 weight: 600 color: C.Ink }
-    scale Player disc1 (233, 123, 200, 400) { state: "DiscPaused" }
-    text (444, 104) "缓冲中" { size: 13 weight: 600 color: C.Ink }
-    scale Player disc2 (444, 123, 200, 400) { state: "DiscLoading" }
-    text (22, 599) "唱片版    /    草稿" { size: 14 weight: 650 color: C.Ink }
-    Decision decide (326, 572, 320, 42)
-  }
-  layer ReadOnly {
-    rect (0, 0, 666, 626) { fill: C.Paper }
-    scale Mark brand1 (18, 15, 20, 20)
-    text (46, 31) "Design" { size: 15 weight: 650 color: C.Ink }
-    text (117, 31) "Wave    /    正在播放" { size: 13 weight: 500 color: C.Sub }
-    rect (0, 50, 666, 1) { fill: C.Line }
-    rect (456, 8, 193, 34) { fill: C.Field radius: 9 }
-    text (490.1666666666667, 30) "画布" { size: 13 weight: 500 color: C.Sub align: center }
-    rect (521.3333333333334, 11, 62.333333333333336, 28) { fill: C.Paper radius: 7 stroke: C.Line }
-    text (552.5, 30) "对照" { size: 13 weight: 650 color: C.Ink align: center }
-    text (614.8333333333333, 30) "状态" { size: 13 weight: 500 color: C.Sub align: center }
-    rect (0, 51, 666, 509) { fill: C.Canvas }
-    rect (0, 560, 666, 1) { fill: C.Line }
-    scale Pair comparison (69, 68, 528, 469.5) { state: "Compare" }
-    text (20, 599) "宿主只允许预览，原稿未修改。" { size: 14 weight: 500 color: C.Sub }
-    rect (455, 574, 190, 38) { fill: C.Brand radius: 8 }
-    text (550, 598) "在 Design 中继续" { size: 14 weight: 600 color: C.Paper align: center }
-  }
-  layer Applied {
-    rect (0, 0, 666, 626) { fill: C.Paper }
-    scale Mark brand1 (18, 15, 20, 20)
-    text (46, 31) "Design" { size: 15 weight: 650 color: C.Ink }
-    text (117, 31) "Wave    /    正在播放" { size: 13 weight: 500 color: C.Sub }
-    rect (0, 50, 666, 1) { fill: C.Line }
-    rect (456, 8, 193, 34) { fill: C.Field radius: 9 }
-    rect (459, 11, 62.333333333333336, 28) { fill: C.Paper radius: 7 stroke: C.Line }
-    text (490.1666666666667, 30) "画布" { size: 13 weight: 650 color: C.Ink align: center }
-    text (552.5, 30) "对照" { size: 13 weight: 500 color: C.Sub align: center }
-    text (614.8333333333333, 30) "状态" { size: 13 weight: 500 color: C.Sub align: center }
-    rect (0, 51, 666, 509) { fill: C.Canvas }
-    rect (0, 560, 666, 1) { fill: C.Line }
-    scale Player after (214, 69, 236, 472) { state: "Disc" }
-    icon (24, 583, 22, 22) { name: "check" color: C.Green strokeWidth: 1.7 }
-    text (55, 599) "已保存到 player.lloom" { size: 14 weight: 600 color: C.Green }
-    rect (469, 574, 173, 38) { fill: C.Field radius: 8 }
-    text (555.5, 598) "回到当前对话" { size: 14 weight: 600 color: C.Ink align: center }
-  }
-  state Review "在宿主中审阅" { Compare }
-  state Applied "宿主已保存" { Applied }
-  state Select "引用选区" { Select }
-  state States "确认三个状态" { States }
-  state ReadOnly "只读宿主" { ReadOnly }
-}
-
-@gallery("Codex")
-@entry
-@page("工作区/画布")
-@viewport("Codex/独立窗口")
-region Detached "Codex · 独立窗口" {
-  layer Main {
-    rect (0, 0, 966, 626) { fill: C.Paper }
-    scale Mark brand1 (18, 15, 20, 20)
-    text (46, 31) "Design" { size: 15 weight: 650 color: C.Ink }
-    text (117, 31) "Wave    /    正在播放" { size: 13 weight: 500 color: C.Sub }
-    rect (0, 50, 966, 1) { fill: C.Line }
-    rect (0, 51, 606, 509) { fill: C.Canvas }
-    rect (0, 560, 606, 1) { fill: C.Line }
-    rect (606, 51, 1, 575) { fill: C.Line }
-    scale Pair comparison (39, 67, 528, 469.5) { state: "Compare" }
-    text (20, 598) "主窗口   360 × 720" { size: 13 weight: 500 color: C.Sub }
-    rect (385, 576, 197, 34) { fill: C.Field radius: 9 }
-    text (419.8333333333333, 598) "画布" { size: 13 weight: 500 color: C.Sub align: center }
-    rect (451.6666666666667, 579, 63.666666666666664, 28) { fill: C.Paper radius: 7 stroke: C.Line }
-    text (483.5, 598) "对照" { size: 13 weight: 650 color: C.Ink align: center }
-    text (547.1666666666667, 598) "状态" { size: 13 weight: 500 color: C.Sub align: center }
-    text (627, 93) "探索唱片封面" { size: 18 weight: 650 color: C.Ink }
-    scale Mark brand2 (627, 128, 21, 21)
-    text (656, 145) "Design" { size: 15 weight: 650 color: C.Ink }
-    text (627, 186) "只替换了主窗口的封面，三个播放状态" { size: 14 weight: 500 color: C.Ink }
-    text (627, 210) "都已检查。" { size: 14 weight: 500 color: C.Ink }
-    rect (627, 248, 320, 1) { fill: C.Line }
-    text (627, 287) "player.lloom" { size: 14 weight: 600 color: C.Ink }
-    text (835, 287) "查看差异" { size: 14 weight: 500 color: C.Brand }
-    text (627, 318) "草稿尚未写入" { size: 14 weight: 500 color: C.Sub }
-    Decision decide (627, 373, 320, 42)
-    Composer input (627, 478, 320, 128) { scope: "唱片版 · 草稿" hint: "继续修改…" }
+@page("发现/插件")
+@viewport("Codex/插件目录/品牌")
+region Directory "Codex · 插件标识" {
+  layer Profile {
+    scale Mark logo (0, 0, 58, 58)
+    text displayName (74, 26) "lloom" { size: 26 weight: 700 color: C.Ink }
+    text category (74, 53) "Design" { size: 14 color: C.Sub }
+    text developerName (143, 53) "longyi" { size: 14 color: C.Sub }
   }
 }
 
 @gallery("Codex")
-@entry
-@page("提案/审阅")
-@viewport("Codex/消息预览")
-region Inline "Codex · 消息预览" {
-  layer Full {
-    rect (0, 0, 764, 316) { fill: C.Paper radius: 14 stroke: C.Line }
-    rect (0, 0, 358, 316) { fill: C.Canvas radius: 14 }
-    scale Player before (35, 28, 130, 260) { state: "Playing" }
-    scale Player after (193, 28, 130, 260) { state: "Disc" }
-    scale Mark brand1 (385, 30, 22, 22)
-    text (416, 48) "Design   /   唱片版" { size: 16 weight: 650 color: C.Ink }
-    text (385, 99) "正在播放    ·    主窗口" { size: 19 weight: 650 color: C.Ink }
-    text (385, 137) "保留原来的歌名和底部控件，仅替换封面。" { size: 14 weight: 500 color: C.Sub }
-    text (385, 170) "1 个文件    /    3 个状态    /    未写入" { size: 14 weight: 500 color: C.Sub }
-    rect (385, 230, 210, 40) { fill: C.Brand radius: 8 }
-    text (490, 255) "打开对照" { size: 14 weight: 600 color: C.Paper align: center }
-    rect (607, 230, 127, 40) { fill: C.Field radius: 8 }
-    text (670.5, 255) "查看源码" { size: 14 weight: 600 color: C.Ink align: center }
+@page("发现/插件")
+@viewport("Codex/插件目录/简介")
+region DirectoryDescription "Codex · 插件简介" {
+  layer Description {
+    text shortDescription (0, 26) "预览、检查和修改 .lloom 设计" { size: 22 weight: 650 color: C.Ink }
+    text longDescription (0, 59) "在 Codex 中预览 lloom 设计、定位 Region 和状态，并审阅设计修改。" { size: 15 color: C.Sub }
   }
-  layer Code {
-    rect (0, 0, 764, 316) { fill: C.Field radius: 12 }
-    text (26, 44) "player.lloom    /    修改片段" { size: 15 weight: 600 color: C.Ink }
-    rect (609, 17, 128, 36) { fill: C.Paper radius: 8 stroke: C.Line }
-    text (673, 40) "返回预览" { size: 14 weight: 600 color: C.Ink align: center }
-    rect (24, 73, 714, 1) { fill: C.Line }
-    text (28, 118) "layer Artwork {" { size: 15 weight: 500 color: C.Ink }
-    text (53, 156) "Record cover (22, 124, 316, 316)" { size: 15 weight: 500 color: C.Brand }
-    text (28, 194) "}" { size: 15 weight: 500 color: C.Ink }
-    text (28, 279) "另有新增组件 Record" { size: 14 weight: 500 color: C.Sub }
-    rect (595, 249, 142, 40) { fill: C.Brand radius: 8 }
-    text (666, 274) "查看完整差异" { size: 14 weight: 600 color: C.Paper align: center }
-  }
-  state Preview "在消息内预览" { Full }
-  state Source "查看修改片段" { Code }
 }
 
 @gallery("Codex")
+@page("发现/插件")
+@viewport("Codex/插件目录/预览提示词")
+region PreviewPrompt "Codex · 预览提示词" {
+  layer Prompt {
+    text preview (0, 21) "预览这个项目中的 .lloom 设计" { size: 15 weight: 500 color: C.Ink }
+  }
+}
+
+@gallery("Codex")
+@page("发现/插件")
+@viewport("Codex/插件目录/检查提示词")
+region CheckPrompt "Codex · 检查提示词" {
+  layer Prompt {
+    text check (0, 21) "检查 .lloom 文件并定位问题" { size: 15 weight: 500 color: C.Ink }
+  }
+}
+
+// 候选列表由 Codex 排版。内容分别取自插件清单及技能 frontmatter。
+@gallery("Codex")
 @entry
-@page("提案/审阅")
-@viewport("Codex/工具结果")
-region Result "Codex · 工具结果" {
+@page("发现/候选")
+@viewport("Codex/输入候选/插件")
+region Invocation "Codex · 插件候选" {
+  layer Plugin {
+    scale Mark composerIcon (0, 6, 36, 36)
+    text displayName (52, 19) "lloom" { size: 16 weight: 650 color: C.Ink }
+    text shortDescription (52, 43) "预览、检查和修改 .lloom 设计" { size: 14 color: C.Sub }
+  }
+}
+
+@gallery("Codex")
+@page("发现/候选")
+@viewport("Codex/输入候选/技能")
+region SkillCandidate "Codex · 技能候选" {
+  layer Skill {
+    text name (0, 18) "lloom-document" { size: 16 weight: 600 color: C.Ink }
+    text description (0, 28, 576, 52) {
+      content: "用 lloom 创建、审阅、重设计、拆分和渲染 .lloom 设计稿或 lloom.design.json 工程。适用于多宿主 UI、组件、默认状态、交互原型、页面跳转、选区修改及视觉验收。"
+      wrap: true size: 14 lineHeight: 22 color: C.Sub
+    }
+  }
+}
+
+// 对话只展示渲染附件。每个状态是一张独立图片，画面内的文字为图片标注。
+@gallery("Codex")
+@entry
+@page("设计/迭代")
+@viewport("Codex/设计对话")
+region Conversation "Codex · 对话附件" {
+  layer Project {
+    scale Player main (0, 44, 180, 360) { state: "Playing" }
+    scale MiniPlayer mini (222, 44, 224, 298.67)
+    scale Widget widget (488, 44, 224, 224)
+    text (0, 23) "主窗口   360 × 720" { size: 14 weight: 600 color: C.Ink }
+    text (222, 23) "迷你播放器   360 × 480" { size: 14 weight: 600 color: C.Ink }
+    text (488, 23) "桌面小组件   360 × 360" { size: 14 weight: 600 color: C.Ink }
+  }
+  layer Options {
+    text (0, 40) "Afterglow" { size: 24 weight: 700 color: C.Ink }
+    text (712, 40) "Player   /   Artwork      316 × 316" { size: 14 color: C.Sub align: end }
+    scale Cover0 original (0, 72, 220, 220)
+    scale Record vinyl (246, 72, 220, 220)
+    scale Cover1 geometry (492, 72, 220, 220)
+    text (0, 325) "原稿" { size: 16 weight: 650 color: C.Ink }
+    text (246, 325) "A    黑胶唱片" { size: 16 weight: 650 color: C.Ink }
+    text (492, 325) "B    几何拼色" { size: 16 weight: 650 color: C.Ink }
+    text (0, 354) "橙色同心圆" { size: 14 color: C.Sub }
+    text (246, 354) "原图作为唱片中心的标签" { size: 14 color: C.Sub }
+    text (492, 354) "荧光绿呼应播放按钮" { size: 14 color: C.Sub }
+  }
+  layer Original {
+    text (0, 21) "原稿" { size: 14 weight: 600 color: C.Sub }
+    scale Player original (0, 40, 182, 364) { state: "Playing" }
+  }
+  layer Geometry {
+    text (206, 21) "B    几何拼色" { size: 14 weight: 600 color: C.Ink }
+    scale Player draft (206, 40, 182, 364) { state: "Playing" }
+    scale Cover1 alternate (217, 102.7, 160, 160)
+    scale Cover1 detail (428, 40, 284, 284)
+  }
+  layer Vinyl {
+    text (206, 21) "A    黑胶唱片" { size: 14 weight: 600 color: C.Ink }
+    scale Player draft (206, 40, 182, 364) { state: "Disc" }
+    scale Record detail (428, 40, 284, 284)
+  }
+  layer Detail {
+    text (428, 21) "封面细节" { size: 14 weight: 600 color: C.Sub }
+    text (428, 359) "Player    /    360 × 720" { size: 15 weight: 600 color: C.Ink }
+    text (428, 388) "封面    (22, 124)    ·    316 × 316" { size: 14 color: C.Sub }
+  }
+  layer Generated {
+    scale Record cover (154, 0, 404, 404)
+  }
+  default state Options "三版封面对照图" { Options }
+  state Project "工程视窗一览" { Project }
+  state Generated "单张封面" { Generated }
+  state Review "黑胶版与原稿" { Original Vinyl Detail }
+  state Geometry "几何版与原稿" { Original Geometry Detail }
+}
+
+// MCP render 的实际三状态拼图为两列两行，最后一格留空。右侧展示返回的结构化数据。
+@gallery("Codex")
+@entry
+@page("设计/检查")
+@viewport("Codex/工具结果/图片")
+region Result "Codex · 工具图片" {
   layer Art {
-    rect (0, 0, 740, 210) { fill: C.Paper radius: 12 stroke: C.Line }
-    scale Cover0 before (17, 25, 160, 160)
-    icon (184, 93, 24, 24) { name: "arrow" color: C.Sub strokeWidth: 1.7 }
-    scale Record after (215, 25, 160, 160)
-    text (405, 54) "正在播放   /   唱片版" { size: 18 weight: 650 color: C.Ink }
-    text (405, 91) "仅封面变化，3 个状态已检查。" { size: 14 weight: 500 color: C.Sub }
-    text (405, 123) "player.lloom   ·   草稿未写入" { size: 13 weight: 500 color: C.Sub }
-    text (405, 170) "Player   /   Disc    ·    360 × 720" { size: 13 color: C.Sub }
+    scale Player playing (0, 0, 120, 240) { state: "Disc" }
+    scale Player paused (128, 0, 120, 240) { state: "DiscPaused" }
+    scale Player waiting (0, 260, 120, 240) { state: "DiscLoading" }
+    text (0, 249) "Disc" { size: 8 color: #243142 }
+    text (128, 249) "DiscPaused" { size: 8 color: #243142 }
+    text (0, 509) "DiscLoading" { size: 8 color: #243142 }
   }
+  layer NoImage {}
+  default state Preview "三状态渲染" { Art }
+  state Stale "源文件或导入已变化" { NoImage }
+  state CheckFailed "未定义的组件" { NoImage }
+}
+
+@gallery("Codex")
+@page("设计/检查")
+@viewport("Codex/工具结果/数据")
+region ResultData "Codex · 返回数据" {
+  layer Data {
+    text (0, 20) "{ \"width\": 744, \"height\": 1536," { size: 14 color: C.Ink }
+    text (12, 45) "\"comparison\": {" { size: 14 color: C.Ink }
+    text (24, 70) "\"target\": \"Player\", \"total\": 3, \"offset\": 0," { size: 14 color: C.Ink }
+    text (24, 95) "\"baseline\": \"Disc\"," { size: 14 color: C.Ink }
+    text (24, 120) "\"panels\": [" { size: 14 color: C.Ink }
+    text (36, 145) "{ \"id\": \"Disc\", \"name\": \"Disc\"," { size: 14 color: C.Ink }
+    text (48, 170) "\"layers\": [\"Frame\", \"Content\", \"Vinyl\", \"Home\"]," { size: 14 color: C.Ink }
+    text (48, 195) "\"addedLayers\": [], \"removedLayers\": []," { size: 14 color: C.Ink }
+    text (48, 220) "\"reordered\": false }," { size: 14 color: C.Ink }
+    text (36, 245) "{ \"id\": \"DiscPaused\", \"name\": \"DiscPaused\"," { size: 14 color: C.Ink }
+    text (48, 270) "\"layers\": [\"Frame\", \"Content\", \"Vinyl\", \"Home\", \"Pause\"]," { size: 14 color: C.Ink }
+    text (48, 295) "\"addedLayers\": [\"Pause\"], \"removedLayers\": []," { size: 14 color: C.Ink }
+    text (48, 320) "\"reordered\": false }," { size: 14 color: C.Ink }
+    text (36, 345) "{ \"id\": \"DiscLoading\", \"name\": \"DiscLoading\"," { size: 14 color: C.Ink }
+    text (48, 370) "\"layers\": [\"Frame\", \"Content\", \"Vinyl\", \"Home\", \"Wait\"]," { size: 14 color: C.Ink }
+    text (48, 395) "\"addedLayers\": [\"Wait\"], \"removedLayers\": []," { size: 14 color: C.Ink }
+    text (48, 420) "\"reordered\": false }" { size: 14 color: C.Ink }
+    text (24, 445) "]," { size: 14 color: C.Ink }
+    text (24, 470) "\"nextOffset\": null" { size: 14 color: C.Ink }
+    text (12, 495) "} }" { size: 14 color: C.Ink }
+  }
+  layer Stale {
+    text (0, 0, 432, 100) {
+      content: "The file or an import changed. Read the latest revision and generate a new proposal."
+      wrap: true size: 15 lineHeight: 24 color: C.Ink
+    }
+  }
+  layer Failed {
+    text (0, 20) "未知 Region Record" { size: 15 color: C.Ink }
+  }
+  default state Preview "对照数据" { Data }
+  state Stale "源文件或导入已变化" { Stale }
+  state CheckFailed "未定义的组件" { Failed }
 }

@@ -78,44 +78,207 @@
       ]
     },
     "Codex": {
-      "surfaces": {
-        "消息预览": {
-          "width": 860,
-          "height": 514,
-          "background": "./docs/hosts/frames/message.svg",
-          "viewport": { "x": 48, "y": 98, "width": 764, "height": 316 }
-        },
-        "工具结果": {
-          "width": 860,
-          "height": 556,
-          "background": "./docs/hosts/frames/result.svg",
-          "viewport": { "x": 60, "y": 229, "width": 740, "height": 210 }
-        },
-        "文件侧窗": {
-          "width": 1180,
-          "height": 682,
-          "background": "./docs/hosts/frames/side.svg",
-          "viewport": { "x": 300, "y": 56, "width": 666, "height": 626 }
-        },
-        "独立窗口": {
-          "width": 1180,
-          "height": 682,
-          "background": "./docs/hosts/frames/window.svg",
-          "viewport": { "x": 0, "y": 56, "width": 966, "height": 626 }
-        }
-      },
       "flows": [
         {
-          "from": { "surface": "文件侧窗", "page": "工作区/画布" },
-          "to": { "surface": "独立窗口", "page": "工作区/画布" },
-          "label": "展开独立窗口"
+          "from": { "surface": "会话画布", "page": "协作/播放器" },
+          "to": { "surface": "验收", "page": "协作/验收" },
+          "event": "verifyCanvas",
+          "label": "打开验收"
         },
         {
-          "from": { "surface": "独立窗口", "page": "工作区/画布" },
-          "to": { "surface": "文件侧窗", "page": "工作区/画布" },
-          "label": "返回文件侧窗"
+          "from": { "surface": "视觉审阅", "page": "协作/审阅" },
+          "to": { "surface": "验收", "page": "协作/验收" },
+          "event": "verifyExample",
+          "label": "验收黑胶示例"
+        },
+        {
+          "from": { "surface": "验收", "page": "协作/验收" },
+          "to": { "surface": "会话画布", "page": "协作/播放器" },
+          "event": "backToCanvas",
+          "label": "返回会话画布"
+        },
+        {
+          "from": { "surface": "验收", "page": "协作/验收" },
+          "to": { "surface": "视觉审阅", "page": "协作/审阅" },
+          "event": "reviewTree",
+          "label": "审阅工作树方案"
+        },
+        {
+          "from": { "surface": "验收", "page": "协作/验收" },
+          "to": { "surface": "视觉审阅", "page": "协作/审阅" },
+          "event": "reviewAgent",
+          "label": "审阅画布修改"
+        },
+        {
+          "from": { "surface": "会话画布", "page": "协作/播放器" },
+          "to": { "surface": "视觉审阅", "page": "协作/审阅" },
+          "event": "exploreCovers",
+          "label": "探索封面方案"
+        },
+        {
+          "from": { "surface": "选区对话", "page": "协作/选区" },
+          "to": { "surface": "视觉审阅", "page": "协作/审阅" },
+          "event": "compareCovers",
+          "label": "比较封面方案"
+        },
+        {
+          "from": { "surface": "视觉审阅", "page": "协作/审阅" },
+          "to": { "surface": "会话画布", "page": "协作/播放器" },
+          "event": "returnToCanvas",
+          "label": "返回会话画布"
+        },
+        {
+          "from": { "surface": "视觉审阅", "page": "协作/审阅" },
+          "to": { "surface": "会话画布", "page": "协作/播放器" },
+          "event": "closeReview",
+          "label": "关闭快照"
+        },
+        {
+          "from": { "surface": "视觉审阅", "page": "协作/审阅" },
+          "to": { "surface": "会话画布", "page": "协作/播放器" },
+          "event": "finishRestore",
+          "label": "结束恢复"
+        },
+        {
+          "from": { "surface": "设计对话", "page": "设计/会话预览" },
+          "to": { "surface": "会话画布", "page": "协作/播放器" },
+          "event": "inspectCover",
+          "label": "查看播放中的封面"
+        },
+        {
+          "from": { "surface": "文件画廊", "page": "浏览/单文件" },
+          "to": { "surface": "会话画布", "page": "协作/播放器" },
+          "event": "openCanvas",
+          "label": "打开会话画布"
+        },
+        {
+          "from": { "surface": "会话画布", "page": "协作/播放器" },
+          "to": { "surface": "文件画廊", "page": "浏览/单文件" },
+          "event": "browseFile",
+          "label": "查看文件画廊"
+        },
+        {
+          "from": { "surface": "会话画布", "page": "协作/播放器" },
+          "to": { "surface": "全局 Design", "page": "工程/正在播放" },
+          "event": "openProject",
+          "label": "查看工程"
+        },
+        {
+          "from": { "surface": "会话画布", "page": "协作/播放器" },
+          "to": { "surface": "选区对话", "page": "协作/选区" },
+          "event": "attachCover",
+          "label": "引用封面"
+        },
+        {
+          "from": { "surface": "会话画布", "page": "协作/播放器" },
+          "to": { "surface": "选区对话", "page": "协作/选区" },
+          "event": "attachNote",
+          "label": "带批注提问"
+        },
+        {
+          "from": { "surface": "选区对话", "page": "协作/选区" },
+          "to": { "surface": "会话画布", "page": "协作/播放器" },
+          "event": "returnCanvas",
+          "label": "返回会话画布"
+        },
+        {
+          "from": { "surface": "选区对话", "page": "协作/选区" },
+          "to": { "surface": "全局 Design", "page": "工程/正在播放" },
+          "event": "locateProject",
+          "label": "定位播放器"
+        },
+        {
+          "from": { "surface": "全局 Design", "page": "工程/正在播放" },
+          "to": { "surface": "会话画布", "page": "协作/播放器" },
+          "event": "backToThread",
+          "label": "返回会话画布"
+        },
+        {
+          "from": { "surface": "全局 Design", "page": "工程/正在播放" },
+          "to": { "surface": "文件画廊", "page": "浏览/单文件" },
+          "event": "singleFile",
+          "label": "打开单文件"
         }
-      ]
+      ],
+      "surfaces": {
+        "验收": {
+          "width": 1100,
+          "height": 772,
+          "background": "./docs/hosts/frames/acceptance.svg",
+          "viewport": { "x": 0, "y": 52, "width": 1100, "height": 720 }
+        },
+        "视觉审阅": {
+          "width": 1100,
+          "height": 772,
+          "background": "./docs/hosts/frames/review.svg",
+          "viewport": { "x": 0, "y": 52, "width": 1100, "height": 720 }
+        },
+        "文件画廊": {
+          "width": 1100,
+          "height": 772,
+          "background": "./docs/hosts/frames/file.svg",
+          "viewport": { "x": 0, "y": 52, "width": 1100, "height": 720 }
+        },
+        "会话画布": {
+          "width": 1100,
+          "height": 772,
+          "background": "./docs/hosts/frames/thread.svg",
+          "viewport": { "x": 0, "y": 52, "width": 1100, "height": 720 }
+        },
+        "选区对话": {
+          "width": 1100,
+          "height": 772,
+          "background": "./docs/hosts/frames/selection.svg",
+          "viewport": { "x": 0, "y": 52, "width": 1100, "height": 720 }
+        },
+        "全局 Design": {
+          "width": 1100,
+          "height": 772,
+          "background": "./docs/hosts/frames/global.svg",
+          "viewport": { "x": 0, "y": 52, "width": 1100, "height": 720 }
+        },
+        "插件目录": {
+          "width": 760,
+          "height": 422,
+          "background": "./docs/hosts/frames/directory.svg",
+          "viewports": {
+            "品牌": { "x": 24, "y": 26, "width": 264, "height": 62 },
+            "简介": { "x": 24, "y": 106, "width": 712, "height": 68 },
+            "预览提示词": { "x": 44, "y": 274, "width": 632, "height": 30 },
+            "检查提示词": { "x": 44, "y": 342, "width": 632, "height": 30 }
+          }
+        },
+        "输入候选": {
+          "width": 760,
+          "height": 376,
+          "background": "./docs/hosts/frames/invocation.svg",
+          "viewports": {
+            "插件": { "x": 48, "y": 81, "width": 636, "height": 50 },
+            "技能": { "x": 100, "y": 158, "width": 576, "height": 84 }
+          }
+        },
+        "设计对话": {
+          "width": 808,
+          "height": 676,
+          "background": "./docs/hosts/frames/conversation.svg",
+          "viewport": { "x": 48, "y": 156, "width": 712, "height": 404 }
+        },
+        "网页预览": {
+          "width": 1000,
+          "height": 716,
+          "background": "./docs/hosts/frames/browser.svg",
+          "viewport": { "x": 0, "y": 52, "width": 1000, "height": 664 }
+        },
+        "工具结果": {
+          "width": 808,
+          "height": 732,
+          "background": "./docs/hosts/frames/result.svg",
+          "viewports": {
+            "图片": { "x": 48, "y": 110, "width": 248, "height": 512 },
+            "数据": { "x": 328, "y": 110, "width": 432, "height": 512 }
+          }
+        }
+      }
     },
     "编辑器": {
       "surface": {

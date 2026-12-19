@@ -1,8 +1,13 @@
+import { Acceptance } from "./hosts/codex-acceptance.lloom"
+import { ReviewDesk } from "./hosts/codex-review.lloom"
+import { FileGallery, ThreadCanvas, SelectionChat, GlobalDesign } from "./hosts/codex-desktop.lloom"
+import { InlinePreview } from "./hosts/codex-inline.lloom"
+import { BrowserPreview } from "./hosts/codex-browser.lloom"
 import { PlatformTree } from "./shared/shell.lloom"
 import { Login, CloudProject } from "./hosts/web.lloom"
 import { Design } from "./pages/design.lloom"
-import { Side, Detached, Inline, Result } from "./hosts/codex.lloom"
-import { VSCode } from "./hosts/vscode.lloom"
+import { Directory, DirectoryDescription, PreviewPrompt, CheckPrompt, Invocation, SkillCandidate, Conversation, Result, ResultData } from "./hosts/codex.lloom"
+import { VSCode, OutlineNavigator, PreviewTools, Launch, WorkspaceModes } from "./hosts/vscode.lloom"
 import { GalleryPreview, SplitPreview } from "./hosts/vscode-gallery.lloom"
 import { Project, Preview, History } from "./pages/project.lloom"
 import { Home, Settings } from "./pages/start.lloom"
@@ -72,16 +77,42 @@ region Plugins "插件插槽" (1440, 900) {
     rect (0, 0, 1440, 900) { fill: #ebebf0 }
   }
   layer Slot0 {
-    Inline screen (338, 292, 764, 316)
+    Directory brand (364, 265, 264, 62)
+    DirectoryDescription description (364, 345, 712, 68)
+    PreviewPrompt preview (384, 513, 632, 30)
+    CheckPrompt check (384, 581, 632, 30)
   }
   layer Slot1 {
-    Result screen (350, 345, 740, 210)
+    Result image (364, 194, 248, 512)
+    ResultData data (644, 194, 432, 512)
   }
   layer Slot2 {
-    Side screen (387, 137, 666, 626) { state: "Select" }
+    Invocation plugin (402, 370, 636, 50)
+    SkillCandidate skill (454, 447, 576, 84)
   }
   layer Slot3 {
-    Detached screen (237, 137, 966, 626)
+    Conversation screen (364, 248, 712, 404)
+  }
+  layer InlineSlot {
+    InlinePreview screen (364, 248, 712, 404)
+  }
+  layer ReviewSlot {
+    ReviewDesk screen (170, 90, 1100, 720) { state: "Options" }
+  }
+  layer FileGallerySlot {
+    FileGallery screen (170, 90, 1100, 720)
+  }
+  layer ThreadCanvasSlot {
+    ThreadCanvas screen (170, 90, 1100, 720)
+  }
+  layer SelectionChatSlot {
+    SelectionChat screen (170, 90, 1100, 720)
+  }
+  layer GlobalDesignSlot {
+    GlobalDesign screen (170, 90, 1100, 720)
+  }
+  layer BrowserSlot {
+    BrowserPreview screen (220, 118, 1000, 664)
   }
   layer Slot4 {
     VSCode screen (0, 0, 1440, 900)
@@ -92,13 +123,28 @@ region Plugins "插件插槽" (1440, 900) {
   layer Slot6 {
     SplitPreview gallery (520, 165, 400, 570)
   }
-  state Inline_Preview "Codex · 消息预览" { Mat Slot0 }
+  default state Directory "Codex · 插件目录" { Mat Slot0 }
   state Result "Codex · 工具结果" { Mat Slot1 }
-  state Side_Select "Codex · 文件侧窗" { Mat Slot2 }
-  state Detached "Codex · 独立窗口" { Mat Slot3 }
+  state Invocation "Codex · 输入候选" { Mat Slot2 }
+  state Conversation "Codex · 设计对话" { Mat Slot3 }
+  state Inline "Codex · 会话预览" { Mat InlineSlot }
+  state Review "Codex · 视觉审阅" { Mat ReviewSlot }
+  state FileGallery "Codex · 文件画廊" { Mat FileGallerySlot }
+  state ThreadCanvas "Codex · 会话画布" { Mat ThreadCanvasSlot }
+  state SelectionChat "Codex · 选区对话" { Mat SelectionChatSlot }
+  state GlobalDesign "Codex · 全局 Design" { Mat GlobalDesignSlot }
+  state Browser "Codex · 网页预览" { Mat BrowserSlot }
   state EditorHost "编辑器 · 工程全景" { Mat Slot4 }
   state EditorGallery "编辑器 · 单文件画廊" { Mat Slot5 }
   state EditorGalleryCompact "编辑器 · 单文件窄屏" { Mat Slot6 }
+}
+
+// 验收独立展开，避免与 Plugins 的其他宿主累计超出实例规模限制。
+region AcceptanceTour "Codex · 验收" (1440, 900) {
+  layer Preview {
+    rect (0, 0, 1440, 900) { fill: #ebebf0 }
+    Acceptance screen (170, 90, 1100, 720)
+  }
 }
 
 region Editing "手动编辑" (1440, 900) {
@@ -167,8 +213,67 @@ region Browser "Web 工作区" (1440, 900) {
 }
 
 region Navigation "应用导航 · 平台" (219, 411) {
+  layer DesktopPages { PlatformTree tree (0, 0, 219, 411) { state: "Desktop" } }
+  layer WebPages { PlatformTree tree (0, 0, 219, 411) { state: "Web" } }
   layer Multiple { PlatformTree tree (0, 0, 219, 411) { state: "Design" } }
   layer Single { PlatformTree tree (0, 0, 219, 411) { state: "Wave" } }
-  default state Design "Design · 多平台" { Multiple }
+  default state Desktop "桌面端 · 直接显示页面" { DesktopPages }
+  state Web "网页端 · 直接显示页面" { WebPages }
+  state Design "Design · 多平台" { Multiple }
   state Wave "Wave · 单平台" { Single }
+}
+
+region Inspector "设计 · 画布左侧状态导航" (1440, 900) {
+  layer Base {
+    rect (0, 0, 1440, 900) { fill: #f5f6f9 }
+    rect (0, 0, 223, 900) { fill: #f0f0f5 }
+    rect (223, 0, 1, 900) { fill: #e3e5eb }
+    rect (18, 27, 5, 10) { fill: #5746df }
+    rect (26, 27, 5, 10) { fill: #5746df }
+    rect (34, 27, 5, 10) { fill: #5746df }
+    text (49, 36) "Design" { size: 16 weight: 700 color: #20232c }
+    rect (132, 16, 75, 32) { fill: #ffffff radius: 16 stroke: #e3e5eb }
+    text (145, 36) "按平台" { size: 12 color: #20232c }
+    path "M194 29 l4 4 4 -4" { fill: none stroke: #20232c strokeWidth: 1.5 }
+    rect (16, 64, 191, 35) { fill: #ffffff radius: 8 }
+    text (26, 86) "搜索页面" { size: 13 color: #687080 }
+    PlatformTree tree (2, 110, 219, 411) { state: "Editor" }
+    rect (16, 814, 191, 35) { fill: #ffffff radius: 8 }
+    text (112, 837) "＋  新建页面" { size: 13 weight: 650 align: center color: #20232c }
+    text (20, 871) "打开工程…" { size: 12 color: #687080 }
+    text (89, 871) "编辑工程配置" { size: 12 color: #687080 }
+    text (260, 44) "‹ 全景" { size: 14 color: #687080 }
+    text (318, 44) "工作区 / 全景" { size: 14 weight: 650 color: #20232c }
+    WorkspaceModes modes (722, 18, 220, 38) { state: "Design" }
+    Launch run (1286, 19, 118, 37)
+  }
+  layer Host {
+    rect (274, 109, 1116, 732) { fill: #23232a radius: 5 }
+    text (310, 133) "lloom" { size: 12 color: #ffffff }
+    text (1374, 133) "Visual Studio Code" { size: 12 align: end color: #ffffff }
+    path "M288 152 h9 v12 h-9 Z M285 155 v12 h9 M286 198 l5 -5" { fill: none stroke: #ccccda }
+    circle (295, 189, 5) { fill: none stroke: #ccccda }
+    rect (309, 147, 1082, 677) { fill: #5746df }
+    PreviewTools tools (582, 849, 500, 44) { state: "Host" }
+  }
+  layer Overview {
+    text (832, 93) "按页面    ·    1 / 6       宿主 1488 × 976       内容区 1440 × 900" { size: 13 align: center color: #687080 }
+    scale VSCode screen (310, 148, 1080, 675) { state: "Overview" }
+  }
+  layer Content {
+    text (832, 93) "按页面    ·    1 / 6       内容区 1440 × 900" { size: 13 align: center color: #687080 }
+    scale VSCode screen (256, 115, 1152, 720) { state: "Overview" }
+    PreviewTools tools (582, 849, 500, 44) { state: "Content" }
+  }
+  layer Rest { OutlineNavigator rail (224, 384, 300, 132) { state: "Overview" } }
+  layer Hover { OutlineNavigator rail (224, 384, 300, 132) { state: "Hover" } }
+  layer Flow {
+    text (832, 93) "流程    ·    3 / 6       宿主 1488 × 976       内容区 1440 × 900" { size: 13 align: center color: #687080 }
+    scale VSCode screen (310, 148, 1080, 675) { state: "Flow" }
+    OutlineNavigator rail (224, 384, 300, 132) { state: "Flow" }
+  }
+  default state Host "显示宿主" { Base Host Overview Rest }
+  state Hover "悬停第三条 · 流程" { Base Host Overview Hover }
+  state Flow "选择流程" { Base Host Flow }
+  state Content "仅看内容" { Base Content Rest }
 }

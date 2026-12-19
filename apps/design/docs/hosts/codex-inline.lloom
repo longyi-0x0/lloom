@@ -1,0 +1,246 @@
+import { C, Mark } from "../shared/theme.lloom"
+import { Player, Cover0, Record } from "../shared/wave.lloom"
+
+// 拟议的工具结果。三个样例各自展示一个根实例，切换只影响本条回复。
+@gallery("Codex")
+@page("设计/会话预览")
+@viewport("Codex/设计对话")
+region InlinePreview "Codex · 会话预览" {
+  layer Shell {
+    rect (1, 1, 710, 402) { fill: C.Paper stroke: C.Line radius: 16 }
+    scale Mark logo (16, 13, 28, 28)
+    text (52, 33) "lloom" { size: 17 weight: 700 color: C.Ink }
+    rect (16, 54, 680, 1) { fill: C.Line radius: 0 }
+    rect (16, 70, 418, 316) { fill: C.Canvas radius: 10 }
+  }
+  layer Tabs0 {
+    Choice tab0 (404, 11, 94, 32) { label: "临时试稿" bg: C.Light ink: C.Brand }
+    Choice tab1 (502, 11, 94, 32) { label: "工程引用" }
+    Choice tab2 (600, 11, 94, 32) { label: "临时组合" }
+  }
+  layer Tabs1 {
+    Choice tab0 (404, 11, 94, 32) { label: "临时试稿" }
+    Choice tab1 (502, 11, 94, 32) { label: "工程引用" bg: C.Light ink: C.Brand }
+    Choice tab2 (600, 11, 94, 32) { label: "临时组合" }
+  }
+  layer Tabs2 {
+    Choice tab0 (404, 11, 94, 32) { label: "临时试稿" }
+    Choice tab1 (502, 11, 94, 32) { label: "工程引用" }
+    Choice tab2 (600, 11, 94, 32) { label: "临时组合" bg: C.Light ink: C.Brand }
+  }
+  layer Sketch {
+    Now sample (65, 148, 320, 160)
+  }
+  layer Local {
+    text (458, 104) "Now" { size: 23 weight: 700 color: C.Ink }
+    text (458, 131) "320 × 160   ·   100%" { size: 13 weight: 500 color: C.Sub }
+    text (458, 176) "来源" { size: 13 weight: 500 color: C.Sub }
+    text (458, 201) "本条回复中的源码" { size: 15 weight: 600 color: C.Ink }
+    Choice action (458, 351, 232, 32) { label: "查看源码" bg: C.Light ink: C.Brand }
+  }
+  layer Unsaved {
+    text (458, 256) "仅在会话中预览，未创建文件。" { size: 14 weight: 500 color: C.Sub }
+  }
+  layer Source {
+    rect (16, 70, 680, 316) { fill: #24232e radius: 10 }
+    text (36, 100) "region Now (320, 160) {" { size: 14 weight: 500 color: C.Light }
+    text (54, 123) "layer Music {" { size: 14 weight: 500 color: C.Paper }
+    text (72, 146) "rect (0,0,320,160) { fill: #23222c radius: 20 }" { size: 14 weight: 500 color: C.Paper }
+    text (72, 169) "circle (80,80,60) { fill: #dafe65 }" { size: 14 weight: 500 color: C.Paper }
+    text (72, 192) "circle (80,80,22) { fill: #23222c }" { size: 14 weight: 500 color: C.Paper }
+    text (72, 215) "circle (80,80,5) { fill: #ffffff }" { size: 14 weight: 500 color: C.Paper }
+    text (72, 238) "text (160,80) \"Afterglow\" { size: 24 color: #ffffff }" { size: 14 weight: 500 color: C.Paper }
+    text (72, 261) "text (160,106) \"Nova Lane\" { size: 16 color: #bfc0ca }" { size: 14 weight: 500 color: C.Paper }
+    text (54, 284) "}" { size: 14 weight: 500 color: C.Paper }
+    text (36, 307) "}" { size: 14 weight: 500 color: C.Light }
+    Choice back (568, 338, 108, 32) { label: "返回预览" }
+  }
+  layer File {
+    text (458, 104) "Player" { size: 23 weight: 700 color: C.Ink }
+    text (458, 131) "360 × 720   ·   40%" { size: 13 weight: 500 color: C.Sub }
+    text (458, 176) "来源" { size: 13 weight: 500 color: C.Sub }
+    text (458, 201) "shared/wave.lloom" { size: 15 weight: 600 color: C.Ink }
+    Choice action (458, 351, 232, 32) { label: "查看引用" bg: C.Light ink: C.Brand }
+  }
+  layer Playing {
+    Choice canvas (458, 309, 232, 32) { label: "在会话画布查看封面  ↗" bg: C.Brand ink: C.Paper }
+    scale Player player (153, 84, 144, 288) { state: "Playing" }
+    text (458, 252) "状态" { size: 13 weight: 500 color: C.Sub }
+    Choice mode0 (458, 266, 74, 32) { label: "播放中" bg: C.Light ink: C.Brand }
+    Choice mode1 (537, 266, 74, 32) { label: "暂停" }
+    Choice mode2 (616, 266, 74, 32) { label: "缓冲中" }
+  }
+  layer Reference {
+    rect (16, 70, 680, 316) { fill: #24232e radius: 10 }
+    text (36, 100) "// 相对 apps/design/docs 的引用信息" { size: 14 weight: 500 color: C.Light }
+    text (36, 123) "file = shared/wave.lloom" { size: 14 weight: 500 color: C.Light }
+    text (36, 146) "target = Player" { size: 14 weight: 500 color: C.Light }
+    text (36, 192) "width = 360" { size: 14 weight: 500 color: C.Light }
+    text (36, 215) "height = 720" { size: 14 weight: 500 color: C.Light }
+    Choice back (568, 338, 108, 32) { label: "返回预览" }
+  }
+  layer RefPlaying {
+    text (36, 169) "state = Playing" { size: 14 weight: 500 color: C.Light }
+  }
+  layer RefPaused {
+    text (36, 169) "state = Paused" { size: 14 weight: 500 color: C.Light }
+  }
+  layer RefLoading {
+    text (36, 169) "state = Loading" { size: 14 weight: 500 color: C.Light }
+  }
+  layer Paused {
+    scale Player player (153, 84, 144, 288) { state: "Paused" }
+    text (458, 252) "状态" { size: 13 weight: 500 color: C.Sub }
+    Choice mode0 (458, 266, 74, 32) { label: "播放中" }
+    Choice mode1 (537, 266, 74, 32) { label: "暂停" bg: C.Light ink: C.Brand }
+    Choice mode2 (616, 266, 74, 32) { label: "缓冲中" }
+  }
+  layer Loading {
+    scale Player player (153, 84, 144, 288) { state: "Loading" }
+    text (458, 252) "状态" { size: 13 weight: 500 color: C.Sub }
+    Choice mode0 (458, 266, 74, 32) { label: "播放中" }
+    Choice mode1 (537, 266, 74, 32) { label: "暂停" }
+    Choice mode2 (616, 266, 74, 32) { label: "缓冲中" bg: C.Light ink: C.Brand }
+  }
+  layer Pair {
+    scale Compare pair (73, 84, 304, 288)
+  }
+  layer Composition {
+    text (458, 104) "Compare" { size: 23 weight: 700 color: C.Ink }
+    text (458, 131) "760 × 720   ·   40%" { size: 13 weight: 500 color: C.Sub }
+    text (458, 176) "临时导入" { size: 13 weight: 500 color: C.Sub }
+    text (458, 201) "Player   ×   2" { size: 15 weight: 600 color: C.Ink }
+    Choice action (458, 351, 232, 32) { label: "查看组合源码" bg: C.Light ink: C.Brand }
+  }
+  layer Legend {
+    text (458, 247) "左侧     Playing   ·   原封面" { size: 14 weight: 500 color: C.Ink }
+    text (458, 274) "右侧     Disc         ·   黑胶唱片" { size: 14 weight: 500 color: C.Ink }
+    Choice detail (458, 307, 232, 32) { label: "放大封面" }
+  }
+  layer Detail {
+    scale Cover0 original (34, 134, 184, 184)
+    scale Record vinyl (232, 134, 184, 184)
+    text (458, 247) "左侧     原封面" { size: 14 weight: 500 color: C.Ink }
+    text (458, 274) "右侧     黑胶唱片" { size: 14 weight: 500 color: C.Ink }
+    Choice back (458, 307, 232, 32) { label: "查看完整播放器" }
+  }
+  layer CompareSource {
+    rect (16, 70, 680, 316) { fill: #24232e radius: 10 }
+    text (36, 100) "import { Player } from \"./shared/wave.lloom\"" { size: 14 weight: 500 color: C.Light }
+    text (36, 123) "// baseDir: apps/design/docs" { size: 14 weight: 500 color: C.Light }
+    text (36, 146) "region Compare (760, 720) {" { size: 14 weight: 500 color: C.Light }
+    text (54, 169) "layer Main {" { size: 14 weight: 500 color: C.Paper }
+    text (72, 192) "Player left (0, 0, 360, 720) { state: \"Playing\" }" { size: 14 weight: 500 color: C.Paper }
+    text (72, 215) "Player right (400, 0, 360, 720) { state: \"Disc\" }" { size: 14 weight: 500 color: C.Paper }
+    text (54, 238) "}" { size: 14 weight: 500 color: C.Paper }
+    text (36, 261) "}" { size: 14 weight: 500 color: C.Light }
+    Choice back (568, 338, 108, 32) { label: "返回预览" }
+  }
+  layer Missing {
+    text (44, 124) "无法定位 Player" { size: 20 weight: 650 color: C.Amber }
+    text (44, 162) "shared/wave.lloom 中找不到这个 Region。" { size: 14 weight: 500 color: C.Ink }
+    text (44, 193) "已保留原引用，请确认文件和名称后重试。" { size: 14 weight: 500 color: C.Sub }
+    text (458, 104) "Player" { size: 23 weight: 700 color: C.Ink }
+    text (458, 132) "Playing   ·   360 × 720" { size: 14 weight: 500 color: C.Sub }
+    Choice retry (458, 351, 232, 32) { label: "重新加载" bg: C.Light ink: C.Brand }
+  }
+
+  default state Sketch "源码 · 即时试稿" { Shell Tabs0 Sketch Local Unsaved }
+  state Source "试稿 · 完整源码" { Shell Tabs0 Source }
+  state Playing "工程 · 播放中" { Shell Tabs1 File Playing }
+  state RefPlaying "引用 · 播放中" { Shell Tabs1 Reference RefPlaying }
+  state Paused "工程 · 暂停" { Shell Tabs1 File Paused }
+  state RefPaused "引用 · 暂停" { Shell Tabs1 Reference RefPaused }
+  state Loading "工程 · 缓冲中" { Shell Tabs1 File Loading }
+  state RefLoading "引用 · 缓冲中" { Shell Tabs1 Reference RefLoading }
+  state Compare "组合 · 同一组件的两种状态" { Shell Tabs2 Pair Composition Legend }
+  state Detail "组合 · 封面对照" { Shell Tabs2 Composition Detail }
+  state CompareSource "组合源码 · 返回全图" { Shell Tabs2 CompareSource }
+  state DetailSource "组合源码 · 返回封面" { Shell Tabs2 CompareSource }
+  state Missing "异常 · 引用已失效" { Shell Tabs1 Missing }
+
+  @setState("Playing")
+  on press Tabs0.tab1 -> showPlaying0
+  @setState("Compare")
+  on press Tabs0.tab2 -> showCompare1
+  @setState("Sketch")
+  on press Tabs1.tab0 -> showSketch2
+  @setState("Compare")
+  on press Tabs1.tab2 -> showCompare3
+  @setState("Sketch")
+  on press Tabs2.tab0 -> showSketch4
+  @setState("Playing")
+  on press Tabs2.tab1 -> showPlaying5
+  @setState("Source")
+  on press Local.action -> showSource6
+  @setState("Sketch")
+  on press Source.back -> showSketch7
+  on press Playing.canvas -> inspectCover
+  @setState("Paused")
+  on press Playing.mode1 -> showPaused8
+  @setState("Loading")
+  on press Playing.mode2 -> showLoading9
+  @setState("RefPlaying")
+  on press File.action in Playing -> showRefPlaying10
+  @setState("Playing")
+  on press Reference.back in RefPlaying -> showPlaying11
+  @setState("Playing")
+  on press Paused.mode0 -> showPlaying12
+  @setState("Loading")
+  on press Paused.mode2 -> showLoading13
+  @setState("RefPaused")
+  on press File.action in Paused -> showRefPaused14
+  @setState("Paused")
+  on press Reference.back in RefPaused -> showPaused15
+  @setState("Playing")
+  on press Loading.mode0 -> showPlaying16
+  @setState("Paused")
+  on press Loading.mode1 -> showPaused17
+  @setState("RefLoading")
+  on press File.action in Loading -> showRefLoading18
+  @setState("Loading")
+  on press Reference.back in RefLoading -> showLoading19
+  @setState("Detail")
+  on press Legend.detail -> showDetail20
+  @setState("Compare")
+  on press Detail.back -> showCompare21
+  @setState("CompareSource")
+  on press Composition.action in Compare -> showCompareSource22
+  @setState("Compare")
+  on press CompareSource.back in CompareSource -> showCompare23
+  @setState("DetailSource")
+  on press Composition.action in Detail -> showDetailSource24
+  @setState("Detail")
+  on press CompareSource.back in DetailSource -> showDetail25
+  @setState("Playing")
+  on press Missing.retry -> showPlaying26
+}
+
+region Choice (94, 32) {
+  prop label = ""
+  prop bg = C.Field
+  prop ink = C.Sub
+  layer Body {
+    rect (0, 0, 100%, 32) { fill: bg radius: 8 }
+    text (50%, 21) label { size: 14 weight: 600 color: ink align: center }
+  }
+  on click -> press
+}
+
+region Now (320, 160) {
+  layer Music {
+    rect (0,0,320,160) { fill: #23222c radius: 20 }
+    circle (80,80,60) { fill: #dafe65 }
+    circle (80,80,22) { fill: #23222c }
+    circle (80,80,5) { fill: #ffffff }
+    text (160,80) "Afterglow" { size: 24 color: #ffffff }
+    text (160,106) "Nova Lane" { size: 16 color: #bfc0ca }
+  }
+}
+
+region Compare (760, 720) {
+  layer Main {
+    Player left (0, 0, 360, 720) { state: "Playing" }
+    Player right (400, 0, 360, 720) { state: "Disc" }
+  }
+}

@@ -50,7 +50,12 @@ lloom Design 把画布、手动编辑和 Agent 审阅放在同一个工作区。
 | 页面和平台全景、流程、运行、历史 | [project.lloom](docs/pages/project.lloom) | Project、Preview、History |
 | 选区、执行、提案、批注、手动编辑与异常恢复 | [design.lloom](docs/pages/design.lloom) | Design 的 Selected → Working → Review → States → Applied |
 | 紧凑桌面、授权、搜索、单文件 | [workspace.lloom](docs/pages/workspace.lloom) | Compact、Guard、Search、FileView |
-| Codex 的消息预览、工具结果、文件侧窗、独立窗口 | [codex.lloom](docs/hosts/codex.lloom) | Inline、Result、Side、Detached |
+| Codex 验收与自动化设想 | [codex-acceptance.lloom](docs/hosts/codex-acceptance.lloom) | [七项验收与设置入口](docs/guides/interaction.md#codex-验收与自动化) |
+| Codex 视觉审阅设想 | [codex-review.lloom](docs/hosts/codex-review.lloom) | [方案、提案、Git 对比和历史快照](docs/guides/interaction.md#codex-视觉审阅) |
+| Codex 桌面协作设想 | [codex-desktop.lloom](docs/hosts/codex-desktop.lloom) | [文件画廊、会话画布、选区对话和全局 Design](docs/guides/interaction.md#codex-桌面协作) |
+| Codex 对话内直接展示 Region 的设想 | [codex-inline.lloom](docs/hosts/codex-inline.lloom) | [试稿、工程引用和临时组合](docs/guides/interaction.md#会话预览) |
+| Codex 打开的本地网页设想 | [codex-browser.lloom](docs/hosts/codex-browser.lloom) | [BrowserPreview 的 11 个状态](docs/guides/interaction.md#网页预览) |
+| Codex 的插件目录、输入候选、设计对话、工具结果 | [codex.lloom](docs/hosts/codex.lloom) | Directory、DirectoryDescription、PreviewPrompt、CheckPrompt、Invocation、SkillCandidate、Conversation、Result、ResultData |
 | VS Code 工程画布 | [vscode.lloom](docs/hosts/vscode.lloom) | Overview、Platform、Flow、Design、Layers、Config |
 | VS Code 单文件画廊 | [vscode-gallery.lloom](docs/hosts/vscode-gallery.lloom) | GalleryPreview、SplitPreview |
 
@@ -59,6 +64,7 @@ lloom Design 把画布、手动编辑和 Agent 审阅放在同一个工作区。
 | Region | 走查路径 |
 | --- | --- |
 | Tour | 首页、工程全景、Agent 审阅、运行预览和紧凑桌面 |
+| AcceptanceTour | Codex 验收、画布操作与插件设置 |
 | Plugins | 查看 Codex 插槽、VS Code 工程画布、单文件画廊与窄屏预览 |
 | Navigation | 对照 Design 和 Wave 的按平台导航 |
 | Editing | 切换分组 → 对照原稿 → 检查封面图层 → 编辑实例 |
@@ -77,7 +83,7 @@ lloom Design 把画布、手动编辑和 Agent 审阅放在同一个工作区。
 | --- | --- |
 | 桌面端 | 主窗口 |
 | 网页端 | 主页面 |
-| Codex | 文件侧窗、独立窗口、消息预览、工具结果 |
+| Codex | 插件目录、输入候选、设计对话、工具结果、网页预览、四个桌面协作空间、视觉审阅和验收。宿主标签栏使用背景，选区对话模拟消息交互，[实际扩展点见 Wiki](../../docs/wiki/codex-plugin-slots.md) |
 | 编辑器 | VS Code（全景、单文件） |
 
 从 [index.lloom](docs/index.lloom) 的 Navigation.Design 查看多平台导航，Tour.Project_Platform 查看完整工作区，Tour.Settings_Platforms 查看配置。单个空间中的多个视口合成同一页画板。审阅、只读等行为在画板内切换状态。
@@ -91,7 +97,7 @@ lloom Design 把画布、手动编辑和 Agent 审阅放在同一个工作区。
 ```sh
 node apps/cli/cli.cjs check apps/design/docs/index.lloom
 node apps/cli/cli.cjs render apps/design/docs/pages/design.lloom --target Design --state Review > /tmp/design-review.svg
-node apps/cli/cli.cjs render apps/design/docs/hosts/codex.lloom --target Side --state Review > /tmp/design-side.svg
+node apps/cli/cli.cjs render apps/design/docs/hosts/codex.lloom --target Conversation --state Options > /tmp/design-options.svg
 ```
 
 新状态在所属源文件中维护。跨宿主共用的交互先定义在桌面稿，再给空间受限或权限不同的宿主补稿。搭建窗口时遵循 [lloom 语言设计原则](../../docs/language-design.md)，应用功能留在宿主层。

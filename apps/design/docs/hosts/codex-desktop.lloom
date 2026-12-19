@@ -1,0 +1,868 @@
+import { C, Mark } from "../shared/theme.lloom"
+import { Choice } from "./codex-inline.lloom"
+import { Discover, Album, Player, Queue, Library, Likes, Recent, Search, MiniPlayer, MiniQueue, Widget, Cover0, Cover1, Cover2, Cover3, Cover4, Cover5, Cover6, Cover7, Record } from "../shared/wave.lloom"
+
+// 桌面扩展示意。文件、会话和工程之间的跳转在 lloom.design.json 中绑定。
+
+@gallery("Codex")
+@entry
+@page("浏览/单文件")
+@viewport("Codex/文件画廊")
+region FileGallery "Codex · 文件画廊" {
+  layer Base {
+    rect (0, 0, 1100, 720) { fill: C.Canvas radius: 0 }
+  }
+  layer Overview {
+    text (28, 49) "全部组件" { size: 23 weight: 700 color: C.Ink }
+    text (142, 48) "共 20 个   ·   只读" { size: 14 weight: 500 color: C.Sub }
+    Choice Overview (626, 27, 144, 32) { label: "主窗口  8" bg: C.Light ink: C.Brand }
+    Choice Compact (776, 27, 144, 32) { label: "小窗与组件  3" }
+    Choice Assets (926, 27, 144, 32) { label: "内部图形  9" }
+    rect (28, 83, 250, 296) { fill: C.Paper radius: 12 }
+    scale Discover item0 (97, 97, 112, 224)
+    text (46, 360) "Discover" { size: 16 weight: 650 color: C.Ink }
+    rect (292, 83, 250, 296) { fill: C.Paper radius: 12 }
+    scale Album item1 (361, 97, 112, 224)
+    text (310, 360) "Album" { size: 16 weight: 650 color: C.Ink }
+    rect (556, 83, 250, 296) { fill: C.Paper radius: 12 }
+    scale Player item2 (625, 97, 112, 224) { state: "Playing" }
+    text (574, 360) "Player" { size: 16 weight: 650 color: C.Ink }
+    Choice states (676, 340, 116, 32) { label: "6 个状态  →" bg: C.Light ink: C.Brand }
+    rect (820, 83, 250, 296) { fill: C.Paper radius: 12 }
+    scale Queue item3 (889, 97, 112, 224)
+    text (838, 360) "Queue" { size: 16 weight: 650 color: C.Ink }
+    rect (28, 393, 250, 296) { fill: C.Paper radius: 12 }
+    scale Library item4 (97, 407, 112, 224)
+    text (46, 670) "Library" { size: 16 weight: 650 color: C.Ink }
+    rect (292, 393, 250, 296) { fill: C.Paper radius: 12 }
+    scale Likes item5 (361, 407, 112, 224)
+    text (310, 670) "Likes" { size: 16 weight: 650 color: C.Ink }
+    rect (556, 393, 250, 296) { fill: C.Paper radius: 12 }
+    scale Recent item6 (625, 407, 112, 224)
+    text (574, 670) "Recent" { size: 16 weight: 650 color: C.Ink }
+    rect (820, 393, 250, 296) { fill: C.Paper radius: 12 }
+    scale Search item7 (889, 407, 112, 224)
+    text (838, 670) "Search" { size: 16 weight: 650 color: C.Ink }
+  }
+  layer Compact {
+    text (28, 49) "全部组件" { size: 23 weight: 700 color: C.Ink }
+    text (142, 48) "共 20 个   ·   只读" { size: 14 weight: 500 color: C.Sub }
+    Choice Overview (626, 27, 144, 32) { label: "主窗口  8" }
+    Choice Compact (776, 27, 144, 32) { label: "小窗与组件  3" bg: C.Light ink: C.Brand }
+    Choice Assets (926, 27, 144, 32) { label: "内部图形  9" }
+    rect (28, 83, 338, 599) { fill: C.Paper radius: 12 }
+    scale MiniPlayer item0 (77, 200, 240, 320)
+    text (46, 663) "MiniPlayer" { size: 16 weight: 650 color: C.Ink }
+    rect (380, 83, 338, 599) { fill: C.Paper radius: 12 }
+    scale MiniQueue item1 (429, 200, 240, 320)
+    text (398, 663) "MiniQueue" { size: 16 weight: 650 color: C.Ink }
+    rect (732, 83, 338, 599) { fill: C.Paper radius: 12 }
+    scale Widget item2 (781, 240, 240, 240)
+    text (750, 663) "Widget" { size: 16 weight: 650 color: C.Ink }
+  }
+  layer Assets {
+    text (28, 49) "全部组件" { size: 23 weight: 700 color: C.Ink }
+    text (142, 48) "共 20 个   ·   只读" { size: 14 weight: 500 color: C.Sub }
+    Choice Overview (626, 27, 144, 32) { label: "主窗口  8" }
+    Choice Compact (776, 27, 144, 32) { label: "小窗与组件  3" }
+    Choice Assets (926, 27, 144, 32) { label: "内部图形  9" bg: C.Light ink: C.Brand }
+    rect (28, 83, 198, 296) { fill: C.Paper radius: 12 }
+    scale Cover0 item0 (40, 122, 174, 174)
+    text (46, 360) "Cover0" { size: 16 weight: 650 color: C.Ink }
+    rect (240, 83, 198, 296) { fill: C.Paper radius: 12 }
+    scale Cover1 item1 (252, 122, 174, 174)
+    text (258, 360) "Cover1" { size: 16 weight: 650 color: C.Ink }
+    rect (452, 83, 198, 296) { fill: C.Paper radius: 12 }
+    scale Cover2 item2 (464, 122, 174, 174)
+    text (470, 360) "Cover2" { size: 16 weight: 650 color: C.Ink }
+    rect (664, 83, 198, 296) { fill: C.Paper radius: 12 }
+    scale Cover3 item3 (676, 122, 174, 174)
+    text (682, 360) "Cover3" { size: 16 weight: 650 color: C.Ink }
+    rect (876, 83, 198, 296) { fill: C.Paper radius: 12 }
+    scale Cover4 item4 (888, 122, 174, 174)
+    text (894, 360) "Cover4" { size: 16 weight: 650 color: C.Ink }
+    rect (28, 393, 198, 296) { fill: C.Paper radius: 12 }
+    scale Cover5 item5 (40, 432, 174, 174)
+    text (46, 670) "Cover5" { size: 16 weight: 650 color: C.Ink }
+    rect (240, 393, 198, 296) { fill: C.Paper radius: 12 }
+    scale Cover6 item6 (252, 432, 174, 174)
+    text (258, 670) "Cover6" { size: 16 weight: 650 color: C.Ink }
+    rect (452, 393, 198, 296) { fill: C.Paper radius: 12 }
+    scale Cover7 item7 (464, 432, 174, 174)
+    text (470, 670) "Cover7" { size: 16 weight: 650 color: C.Ink }
+    rect (664, 393, 198, 296) { fill: C.Paper radius: 12 }
+    scale Record item8 (676, 432, 174, 174)
+    text (682, 670) "Record" { size: 16 weight: 650 color: C.Ink }
+  }
+  layer States {
+    Choice back (28, 24, 118, 32) { label: "‹  全部组件" }
+    text (164, 47) "Player" { size: 22 weight: 700 color: C.Ink }
+    text (257, 46) "360 × 720   /   6 个状态" { size: 14 weight: 500 color: C.Sub }
+    rect (28, 160, 162, 385) { fill: C.Paper radius: 12 }
+    scale Player p0 (37, 180, 144, 288) { state: "Playing" }
+    text (45, 511) "Playing" { size: 15 weight: 650 color: C.Ink }
+    rect (204, 160, 162, 385) { fill: C.Paper radius: 12 }
+    scale Player p1 (213, 180, 144, 288) { state: "Paused" }
+    text (221, 511) "Paused" { size: 15 weight: 650 color: C.Ink }
+    rect (380, 160, 162, 385) { fill: C.Paper radius: 12 }
+    scale Player p2 (389, 180, 144, 288) { state: "Loading" }
+    text (397, 511) "Loading" { size: 15 weight: 650 color: C.Ink }
+    rect (556, 160, 162, 385) { fill: C.Paper radius: 12 }
+    scale Player p3 (565, 180, 144, 288) { state: "Disc" }
+    text (573, 511) "Disc" { size: 15 weight: 650 color: C.Ink }
+    rect (732, 160, 162, 385) { fill: C.Paper radius: 12 }
+    scale Player p4 (741, 180, 144, 288) { state: "DiscPaused" }
+    text (749, 511) "DiscPaused" { size: 15 weight: 650 color: C.Ink }
+    rect (908, 160, 162, 385) { fill: C.Paper radius: 12 }
+    scale Player p5 (917, 180, 144, 288) { state: "DiscLoading" }
+    text (925, 511) "DiscLoading" { size: 15 weight: 650 color: C.Ink }
+    text (28, 598) "选择一个状态查看图层和属性。" { size: 15 weight: 500 color: C.Sub }
+  }
+  layer Pick {
+    scale Player player (224, 72, 288, 576) { state: "Playing" }
+    Choice back (24, 22, 148, 32) { label: "‹  状态对照" }
+    rect (736, 0, 364, 720) { fill: C.Paper radius: 0 }
+    text (764, 52) "Player" { size: 24 weight: 700 color: C.Ink }
+    text (764, 89) "Playing    /    360 × 720" { size: 15 weight: 500 color: C.Sub }
+    text (764, 178) "点击封面或选择图层" { size: 16 weight: 600 color: C.Ink }
+    text (784, 231) "◇    Frame" { size: 14 weight: 500 color: C.Ink }
+    text (784, 279) "◇    Content" { size: 14 weight: 500 color: C.Ink }
+    text (784, 327) "⌄    Artwork" { size: 14 weight: 500 color: C.Ink }
+    Choice cover (802, 351, 262, 32) { label: "cover    /    Cover0" bg: C.Light ink: C.Brand }
+    text (784, 429) "◇    Home" { size: 14 weight: 500 color: C.Ink }
+    rect hit (241.6, 171.2, 252.8, 252.8) { fill: #ffffff01 radius: 0 }
+  }
+  layer Inspect {
+    Choice back (24, 22, 148, 32) { label: "‹  状态对照" }
+    rect (736, 0, 364, 720) { fill: C.Paper radius: 0 }
+    text (764, 52) "Player" { size: 24 weight: 700 color: C.Ink }
+    text (764, 89) "360 × 720    /    80%" { size: 14 weight: 500 color: C.Sub }
+    rect (764, 120, 308, 1) { fill: C.Line radius: 0 }
+    text (764, 179) "图层" { size: 15 weight: 500 color: C.Sub }
+    text (780, 221) "◇    Frame" { size: 14 weight: 500 color: C.Ink }
+    text (780, 261) "◇    Content" { size: 14 weight: 500 color: C.Ink }
+    text (780, 380) "◇    Home" { size: 14 weight: 500 color: C.Ink }
+    rect (764, 405, 308, 1) { fill: C.Line radius: 0 }
+    text (764, 447) "位置                 X  22           Y  124" { size: 14 weight: 500 color: C.Ink }
+    text (764, 485) "实例                 316 × 316" { size: 14 weight: 500 color: C.Ink }
+    Choice source (764, 572, 308, 32) { label: "定位源码" }
+  }
+  layer Playing {
+    scale Player player (224, 72, 288, 576) { state: "Playing" }
+    rect (241.6, 171.2, 252.8, 252.8) { fill: none stroke: C.Brand strokeWidth: 2 }
+    rect (237.6, 167.2, 8, 8) { fill: C.Brand radius: 0 }
+    rect (237.6, 420, 8, 8) { fill: C.Brand radius: 0 }
+    rect (490.4, 167.2, 8, 8) { fill: C.Brand radius: 0 }
+    rect (490.4, 420, 8, 8) { fill: C.Brand radius: 0 }
+    text (764, 113) "Playing" { size: 14 weight: 600 color: C.Brand }
+    text (780, 301) "◇    Artwork" { size: 14 weight: 500 color: C.Ink }
+    rect (764, 314, 308, 36) { fill: C.Light radius: 6 }
+    text (804, 338) "cover     /     Cover0" { size: 15 weight: 600 color: C.Brand }
+  }
+  layer Paused {
+    scale Player player (224, 72, 288, 576) { state: "Paused" }
+    rect (241.6, 171.2, 252.8, 252.8) { fill: none stroke: C.Brand strokeWidth: 2 }
+    rect (237.6, 167.2, 8, 8) { fill: C.Brand radius: 0 }
+    rect (237.6, 420, 8, 8) { fill: C.Brand radius: 0 }
+    rect (490.4, 167.2, 8, 8) { fill: C.Brand radius: 0 }
+    rect (490.4, 420, 8, 8) { fill: C.Brand radius: 0 }
+    text (764, 113) "Paused" { size: 14 weight: 600 color: C.Brand }
+    text (780, 301) "◇    Artwork" { size: 14 weight: 500 color: C.Ink }
+    rect (764, 314, 308, 36) { fill: C.Light radius: 6 }
+    text (804, 338) "cover     /     Cover0" { size: 15 weight: 600 color: C.Brand }
+  }
+  layer Loading {
+    scale Player player (224, 72, 288, 576) { state: "Loading" }
+    rect (241.6, 171.2, 252.8, 252.8) { fill: none stroke: C.Brand strokeWidth: 2 }
+    rect (237.6, 167.2, 8, 8) { fill: C.Brand radius: 0 }
+    rect (237.6, 420, 8, 8) { fill: C.Brand radius: 0 }
+    rect (490.4, 167.2, 8, 8) { fill: C.Brand radius: 0 }
+    rect (490.4, 420, 8, 8) { fill: C.Brand radius: 0 }
+    text (764, 113) "Loading" { size: 14 weight: 600 color: C.Brand }
+    text (780, 301) "◇    Artwork" { size: 14 weight: 500 color: C.Ink }
+    rect (764, 314, 308, 36) { fill: C.Light radius: 6 }
+    text (804, 338) "cover     /     Cover0" { size: 15 weight: 600 color: C.Brand }
+  }
+  layer Disc {
+    scale Player player (224, 72, 288, 576) { state: "Disc" }
+    rect (241.6, 171.2, 252.8, 252.8) { fill: none stroke: C.Brand strokeWidth: 2 }
+    rect (237.6, 167.2, 8, 8) { fill: C.Brand radius: 0 }
+    rect (237.6, 420, 8, 8) { fill: C.Brand radius: 0 }
+    rect (490.4, 167.2, 8, 8) { fill: C.Brand radius: 0 }
+    rect (490.4, 420, 8, 8) { fill: C.Brand radius: 0 }
+    text (764, 113) "Disc" { size: 14 weight: 600 color: C.Brand }
+    text (780, 301) "◇    Vinyl" { size: 14 weight: 500 color: C.Ink }
+    rect (764, 314, 308, 36) { fill: C.Light radius: 6 }
+    text (804, 338) "disc     /     Record" { size: 15 weight: 600 color: C.Brand }
+  }
+  layer DiscPaused {
+    scale Player player (224, 72, 288, 576) { state: "DiscPaused" }
+    rect (241.6, 171.2, 252.8, 252.8) { fill: none stroke: C.Brand strokeWidth: 2 }
+    rect (237.6, 167.2, 8, 8) { fill: C.Brand radius: 0 }
+    rect (237.6, 420, 8, 8) { fill: C.Brand radius: 0 }
+    rect (490.4, 167.2, 8, 8) { fill: C.Brand radius: 0 }
+    rect (490.4, 420, 8, 8) { fill: C.Brand radius: 0 }
+    text (764, 113) "DiscPaused" { size: 14 weight: 600 color: C.Brand }
+    text (780, 301) "◇    Vinyl" { size: 14 weight: 500 color: C.Ink }
+    rect (764, 314, 308, 36) { fill: C.Light radius: 6 }
+    text (804, 338) "disc     /     Record" { size: 15 weight: 600 color: C.Brand }
+  }
+  layer DiscLoading {
+    scale Player player (224, 72, 288, 576) { state: "DiscLoading" }
+    rect (241.6, 171.2, 252.8, 252.8) { fill: none stroke: C.Brand strokeWidth: 2 }
+    rect (237.6, 167.2, 8, 8) { fill: C.Brand radius: 0 }
+    rect (237.6, 420, 8, 8) { fill: C.Brand radius: 0 }
+    rect (490.4, 167.2, 8, 8) { fill: C.Brand radius: 0 }
+    rect (490.4, 420, 8, 8) { fill: C.Brand radius: 0 }
+    text (764, 113) "DiscLoading" { size: 14 weight: 600 color: C.Brand }
+    text (780, 301) "◇    Vinyl" { size: 14 weight: 500 color: C.Ink }
+    rect (764, 314, 308, 36) { fill: C.Light radius: 6 }
+    text (804, 338) "disc     /     Record" { size: 15 weight: 600 color: C.Brand }
+  }
+  layer Open {
+    Choice thread (764, 624, 308, 32) { label: "在会话画布中打开  →" bg: C.Brand ink: C.Paper }
+  }
+  layer Source {
+    Choice back (28, 24, 218, 32) { label: "‹  返回原状态" }
+    text (272, 46) "shared/wave.lloom   /   Player   /   Artwork" { size: 16 weight: 600 color: C.Ink }
+    rect (28, 118, 1044, 530) { fill: C.Ink radius: 14 }
+    text (64, 182) "region Player (360,720) {" { size: 18 weight: 500 color: C.Paper }
+    text (92, 226) "// …" { size: 16 weight: 500 color: C.Muted }
+    rect (54, 252, 986, 54) { fill: C.Brand radius: 6 }
+    text (92, 286) "layer Artwork { scale Cover0 cover (22,124,316,316) }" { size: 18 weight: 500 color: C.Paper }
+    text (92, 351) "// …" { size: 16 weight: 500 color: C.Muted }
+    text (64, 394) "}" { size: 18 weight: 500 color: C.Paper }
+  }
+  layer VinylSource {
+    Choice back (28, 24, 218, 32) { label: "‹  返回原状态" }
+    text (272, 46) "shared/wave.lloom   /   Player   /   Vinyl" { size: 16 weight: 600 color: C.Ink }
+    rect (28, 118, 1044, 530) { fill: C.Ink radius: 14 }
+    text (64, 182) "region Player (360,720) {" { size: 18 weight: 500 color: C.Paper }
+    text (92, 226) "// …" { size: 16 weight: 500 color: C.Muted }
+    rect (54, 252, 986, 54) { fill: C.Brand radius: 6 }
+    text (92, 286) "layer Vinyl { Record disc (22,124,316,316) }" { size: 18 weight: 500 color: C.Paper }
+    text (92, 351) "// …" { size: 16 weight: 500 color: C.Muted }
+    text (64, 394) "}" { size: 18 weight: 500 color: C.Paper }
+  }
+
+  default state Overview "主窗口 · 组件总览" { Base Overview }
+  state Compact "小窗与组件 · 组件总览" { Base Compact }
+  state Assets "内部图形 · 组件总览" { Base Assets }
+  state States "Player · 状态对照" { Base States }
+  state Pick "播放中 · 选择封面" { Base Pick }
+  state Playing "Playing · 图层定位" { Base Inspect Playing Open }
+  state Paused "Paused · 图层定位" { Base Inspect Paused }
+  state Loading "Loading · 图层定位" { Base Inspect Loading }
+  state Disc "Disc · 图层定位" { Base Inspect Disc }
+  state DiscPaused "DiscPaused · 图层定位" { Base Inspect DiscPaused }
+  state DiscLoading "DiscLoading · 图层定位" { Base Inspect DiscLoading }
+  state PlayingSource "源码 · Playing" { Base Source }
+  state PausedSource "源码 · Paused" { Base Source }
+  state LoadingSource "源码 · Loading" { Base Source }
+  state DiscSource "源码 · Disc" { Base VinylSource }
+  state DiscPausedSource "源码 · DiscPaused" { Base VinylSource }
+  state DiscLoadingSource "源码 · DiscLoading" { Base VinylSource }
+
+  @setState("Compact")
+  on press Overview.Compact -> viewCompactFromOverview_Compact
+  @setState("Assets")
+  on press Overview.Assets -> viewAssetsFromOverview_Assets
+  @setState("Overview")
+  on press Compact.Overview -> viewOverviewFromCompact_Overview
+  @setState("Assets")
+  on press Compact.Assets -> viewAssetsFromCompact_Assets
+  @setState("Overview")
+  on press Assets.Overview -> viewOverviewFromAssets_Overview
+  @setState("Compact")
+  on press Assets.Compact -> viewCompactFromAssets_Compact
+  @setState("States")
+  on press Overview.states -> viewStatesFromOverview_states
+  @setState("States")
+  on click Overview.item2 -> viewStatesFromOverview_item2
+  @setState("Overview")
+  on press States.back -> viewOverviewFromStates_back
+  @setState("Playing")
+  on click Pick.hit -> viewPlayingFromPick_hit
+  @setState("Playing")
+  on press Pick.cover -> viewPlayingFromPick_cover
+  @setState("States")
+  on press Pick.back -> viewStatesFromPick_back
+  @setState("States")
+  on press Inspect.back -> viewStatesFromInspect_back
+  @setState("Pick")
+  on click States.p0 -> viewPickFromStates_p0
+  @setState("PlayingSource")
+  on press Inspect.source in Playing -> viewPlayingSourceFromPlaying
+  @setState("Paused")
+  on click States.p1 -> viewPausedFromStates_p1
+  @setState("PausedSource")
+  on press Inspect.source in Paused -> viewPausedSourceFromPaused
+  @setState("Loading")
+  on click States.p2 -> viewLoadingFromStates_p2
+  @setState("LoadingSource")
+  on press Inspect.source in Loading -> viewLoadingSourceFromLoading
+  @setState("Disc")
+  on click States.p3 -> viewDiscFromStates_p3
+  @setState("DiscSource")
+  on press Inspect.source in Disc -> viewDiscSourceFromDisc
+  @setState("DiscPaused")
+  on click States.p4 -> viewDiscPausedFromStates_p4
+  @setState("DiscPausedSource")
+  on press Inspect.source in DiscPaused -> viewDiscPausedSourceFromDiscPaused
+  @setState("DiscLoading")
+  on click States.p5 -> viewDiscLoadingFromStates_p5
+  @setState("DiscLoadingSource")
+  on press Inspect.source in DiscLoading -> viewDiscLoadingSourceFromDiscLoading
+  on press Open.thread -> openCanvas
+  @setState("Playing")
+  on press Source.back in PlayingSource -> viewPlayingFromPlayingSource
+  @setState("Paused")
+  on press Source.back in PausedSource -> viewPausedFromPausedSource
+  @setState("Loading")
+  on press Source.back in LoadingSource -> viewLoadingFromLoadingSource
+  @setState("Disc")
+  on press VinylSource.back in DiscSource -> viewDiscFromDiscSource
+  @setState("DiscPaused")
+  on press VinylSource.back in DiscPausedSource -> viewDiscPausedFromDiscPausedSource
+  @setState("DiscLoading")
+  on press VinylSource.back in DiscLoadingSource -> viewDiscLoadingFromDiscLoadingSource
+}
+
+@gallery("Codex")
+@entry
+@page("协作/播放器")
+@viewport("Codex/会话画布")
+region ThreadCanvas "Codex · 会话画布" {
+  layer Base {
+    rect (0, 0, 1100, 720) { fill: C.Canvas radius: 0 }
+  }
+  layer Rail {
+    rect (0, 0, 220, 720) { fill: C.Paper radius: 0 }
+    text (22, 44) "本次会话" { size: 14 weight: 600 color: C.Sub }
+    scale Cover0 art (22, 78, 44, 44)
+    text (78, 95) "Player" { size: 16 weight: 650 color: C.Ink }
+    text (78, 118) "文件引用" { size: 13 weight: 500 color: C.Sub }
+    scale Record draft (22, 158, 44, 44)
+    text (78, 175) "黑胶试稿" { size: 16 weight: 650 color: C.Ink }
+    text (78, 198) "仅本会话" { size: 13 weight: 500 color: C.Sub }
+    rect (20, 241, 180, 1) { fill: C.Line radius: 0 }
+    text (22, 282) "来源" { size: 14 weight: 500 color: C.Sub }
+    text (22, 311) "shared/wave.lloom" { size: 14 weight: 500 color: C.Ink }
+    text (22, 344) "基线   ·   8c21fa3" { size: 13 weight: 500 color: C.Sub }
+    Choice other (20, 658, 180, 32) { label: "切换到「歌词排版」" }
+    Choice file (20, 378, 180, 32) { label: "文件画廊" }
+    Choice verify (20, 470, 180, 32) { label: "打开验收  ↗" }
+    Choice project (20, 424, 180, 32) { label: "打开 Design  ↗" bg: C.Light ink: C.Brand }
+  }
+  layer Original {
+    rect (6, 76, 4, 48) { fill: C.Brand radius: 2 }
+    rect (796, 0, 304, 720) { fill: C.Paper radius: 0 }
+    text (820, 48) "Player" { size: 22 weight: 700 color: C.Ink }
+    text (820, 84) "Playing   ·   360 × 720" { size: 14 weight: 500 color: C.Sub }
+    rect (820, 113, 256, 1) { fill: C.Line radius: 0 }
+    text (820, 158) "选区" { size: 14 weight: 500 color: C.Sub }
+    text (820, 194) "Player.Artwork.cover" { size: 18 weight: 650 color: C.Ink }
+    text (820, 233) "Cover0   /   316 × 316" { size: 14 weight: 500 color: C.Sub }
+    text (820, 268) "X  22      Y  124" { size: 14 weight: 500 color: C.Sub }
+  }
+  layer Fit {
+    scale Player player (364, 72, 288, 576) { state: "Playing" }
+    rect (381.6, 171.2, 252.8, 252.8) { fill: none stroke: C.Brand strokeWidth: 2 }
+    rect (377.6, 167.2, 8, 8) { fill: C.Brand radius: 0 }
+    rect (377.6, 420, 8, 8) { fill: C.Brand radius: 0 }
+    rect (630.4, 167.2, 8, 8) { fill: C.Brand radius: 0 }
+    rect (630.4, 420, 8, 8) { fill: C.Brand radius: 0 }
+  }
+  layer Magnify {
+    Choice zoom (662, 25, 126, 32) { label: "放大  ·  80%" bg: C.Paper ink: C.Ink }
+  }
+  layer Zoom {
+    scale Cover0 cover (271, 123, 474, 474)
+    rect (271, 123, 474, 474) { fill: none stroke: C.Brand strokeWidth: 2 }
+    rect (267, 119, 8, 8) { fill: C.Brand radius: 0 }
+    rect (267, 593, 8, 8) { fill: C.Brand radius: 0 }
+    rect (741, 119, 8, 8) { fill: C.Brand radius: 0 }
+    rect (741, 593, 8, 8) { fill: C.Brand radius: 0 }
+    Choice fit (598, 21, 172, 32) { label: "适应画布  ·  150%" bg: C.Paper ink: C.Ink }
+  }
+  layer Note {
+    rect (820, 328, 256, 136) { fill: C.Canvas radius: 10 }
+    text (836, 361) "01    封面中心" { size: 14 weight: 650 color: C.Brand }
+    text (836, 401) "改成黑胶，保留橙色底。" { size: 14 weight: 500 color: C.Ink }
+    Choice remove (836, 419, 224, 32) { label: "移除批注" }
+    Choice send (820, 642, 256, 32) { label: "附上选区和批注  →" bg: C.Brand ink: C.Paper }
+  }
+  layer Pin {
+    circle (508, 297.6, 16) { fill: C.Brand }
+    text (504, 303) "1" { size: 14 weight: 700 color: C.Paper }
+  }
+  layer Add {
+    Choice reply (820, 642, 256, 32) { label: "添加到对话  →" bg: C.Brand ink: C.Paper }
+    Choice note (820, 590, 256, 32) { label: "在封面上批注" }
+  }
+  layer Draft {
+    rect (6, 156, 4, 48) { fill: C.Brand radius: 2 }
+    scale Player player (364, 72, 288, 576) { state: "Disc" }
+    rect (796, 0, 304, 720) { fill: C.Paper radius: 0 }
+    text (820, 47) "黑胶试稿" { size: 22 weight: 700 color: C.Ink }
+    text (820, 84) "Disc   ·   360 × 720" { size: 14 weight: 500 color: C.Sub }
+    text (820, 152) "从会话中恢复" { size: 16 weight: 600 color: C.Ink }
+    text (820, 187) "仅预览，未修改文件。" { size: 14 weight: 500 color: C.Sub }
+    Choice explore (820, 588, 256, 32) { label: "探索封面方案  →" bg: C.Brand ink: C.Paper }
+    Choice back (820, 642, 256, 32) { label: "返回原稿" bg: C.Light ink: C.Brand }
+  }
+  layer Other {
+    rect (0, 0, 1100, 720) { fill: C.Paper radius: 0 }
+    text (392, 264) "歌词排版" { size: 15 weight: 600 color: C.Brand }
+    text (392, 310) "这个会话还没有画布内容" { size: 24 weight: 700 color: C.Ink }
+    text (392, 352) "从本次对话中的设计预览打开画布。" { size: 15 weight: 500 color: C.Sub }
+    Choice back (392, 402, 280, 32) { label: "返回「播放器封面」" bg: C.Light ink: C.Brand }
+  }
+
+  default state Selected "播放中 · 选中封面" { Base Rail Fit Magnify Original Add }
+  state Zoom "取景 · 封面细节" { Base Rail Zoom Original Add }
+  state Annotated "批注 · 封面中心" { Base Rail Fit Original Pin Note }
+  state Draft "会话快照 · 黑胶试稿" { Base Rail Draft }
+  state Other "另一会话 · 独立空画布" { Base Other }
+
+  on press Draft.explore -> exploreCovers
+  on press Rail.verify -> verifyCanvas
+  on press Rail.file -> browseFile
+  on press Rail.project -> openProject
+  @setState("Other")
+  on press Rail.other -> viewOtherFromRail_other
+  on press Add.reply -> attachCover
+  @setState("Zoom")
+  on press Magnify.zoom in Selected -> viewZoomFromSelected
+  @setState("Selected")
+  on press Zoom.fit -> viewSelectedFromZoom_fit
+  @setState("Annotated")
+  on press Add.note -> viewAnnotatedFromAdd_note
+  @setState("Selected")
+  on press Note.remove -> viewSelectedFromNote_remove
+  on press Note.send -> attachNote
+  @setState("Draft")
+  on click Rail.draft -> viewDraftFromRail_draft
+  @setState("Selected")
+  on click Rail.art -> viewSelectedFromRail_art
+  @setState("Selected")
+  on press Draft.back -> viewSelectedFromDraft_back
+  @setState("Selected")
+  on press Other.back -> viewSelectedFromOther_back
+}
+
+@gallery("Codex")
+@entry
+@page("协作/选区")
+@viewport("Codex/选区对话")
+region SelectionChat "Codex · 选区对话" {
+  layer Base {
+    rect (0, 0, 1100, 720) { fill: C.Canvas radius: 0 }
+  }
+  layer Return {
+    Choice canvas (917, 18, 159, 32) { label: "返回会话画布" bg: C.Paper ink: C.Ink }
+  }
+  layer Preview {
+    text (564, 39) "Player   /   Playing    ·    80%" { size: 14 weight: 500 color: C.Sub }
+    scale Player player (692, 72, 288, 576) { state: "Playing" }
+    rect (709.6, 171.2, 252.8, 252.8) { fill: none stroke: C.Brand strokeWidth: 2 }
+    rect (705.6, 167.2, 8, 8) { fill: C.Brand radius: 0 }
+    rect (705.6, 420, 8, 8) { fill: C.Brand radius: 0 }
+    rect (958.4, 167.2, 8, 8) { fill: C.Brand radius: 0 }
+    rect (958.4, 420, 8, 8) { fill: C.Brand radius: 0 }
+  }
+  layer Chat {
+    rect (0, 0, 538, 720) { fill: C.Paper radius: 0 }
+    text (32, 50) "Codex" { size: 16 weight: 700 color: C.Ink }
+    text (32, 87) "播放中的封面已选中。想怎么改？" { size: 16 weight: 500 color: C.Ink }
+    rect (32, 112, 474, 1) { fill: C.Line radius: 0 }
+  }
+  layer Composer {
+    rect (24, 440, 490, 254) { fill: C.Canvas radius: 18 }
+    text (44, 615) "改成黑胶，保留橙色底。" { size: 16 weight: 500 color: C.Ink }
+    Choice mention (44, 643, 126, 32) { label: "@  提及设计" bg: C.Paper ink: C.Ink }
+  }
+  layer Attachment {
+    rect (40, 457, 458, 122) { fill: C.Paper radius: 12 }
+    scale Cover0 thumb (54, 477, 82, 82)
+    text (152, 486) "Player.Artwork.cover" { size: 16 weight: 650 color: C.Ink }
+    text (152, 513) "Playing   ·   360 × 720   ·   8c21fa3" { size: 13 weight: 500 color: C.Sub }
+    text (152, 539) "shared/wave.lloom" { size: 13 weight: 500 color: C.Sub }
+    text (152, 561) "Cover0     316 × 316" { size: 13 weight: 500 color: C.Sub }
+    Choice remove (424, 466, 62, 32) { label: "移除" }
+    Choice send (356, 643, 142, 32) { label: "发送选区  ↑" bg: C.Brand ink: C.Paper }
+  }
+  layer Hint {
+    text (32, 170) "将随消息发送" { size: 14 weight: 500 color: C.Sub }
+    text (32, 205) "封面缩略图、实例路径、状态、尺寸和版本。" { size: 15 weight: 500 color: C.Ink }
+    text (32, 241) "仅引用当前选区，原文件保持不变。" { size: 14 weight: 500 color: C.Sub }
+    Choice multi (32, 288, 186, 32) { label: "框选封面和曲目信息" bg: C.Light ink: C.Brand }
+  }
+  layer Multi {
+    text (564, 39) "Player   /   Playing    ·    80%" { size: 14 weight: 500 color: C.Sub }
+    scale Player player (692, 72, 288, 576) { state: "Playing" }
+    rect (709.6, 171.2, 252.8, 326.4) { fill: none stroke: C.Brand strokeWidth: 2 }
+    text (32, 176) "已框选 2 个图层" { size: 18 weight: 650 color: C.Ink }
+    text (32, 222) "Artwork    /    Content" { size: 15 weight: 500 color: C.Sub }
+    text (32, 259) "共享同一个 Playing 状态和版本。" { size: 14 weight: 500 color: C.Sub }
+    Choice single (32, 291, 180, 32) { label: "仅保留封面" }
+    rect (40, 457, 458, 122) { fill: C.Paper radius: 12 }
+    scale Cover0 thumb (54, 477, 82, 82)
+    text (152, 493) "Player   ·   两个图层" { size: 16 weight: 650 color: C.Ink }
+    text (152, 523) "Artwork   +   Content" { size: 14 weight: 500 color: C.Sub }
+    text (152, 550) "Playing   ·   360 × 720   ·   8c21fa3" { size: 13 weight: 500 color: C.Sub }
+    Choice remove (424, 466, 62, 32) { label: "移除" }
+    Choice send (356, 643, 142, 32) { label: "发送选区  ↑" bg: C.Brand ink: C.Paper }
+  }
+  layer Text {
+    text (44, 490) "已移除选区，保留消息文字。" { size: 14 weight: 500 color: C.Sub }
+    Choice restore (44, 521, 140, 32) { label: "重新附上封面" bg: C.Paper ink: C.Ink }
+    Choice send (356, 643, 142, 32) { label: "仅发文字  ↑" bg: C.Brand ink: C.Paper }
+  }
+  layer Clarify {
+    rect (185, 182, 321, 48) { fill: C.Field radius: 18 }
+    text (211, 212) "改成黑胶，保留橙色底。" { size: 16 weight: 500 color: C.Ink }
+    text (32, 290) "Codex" { size: 16 weight: 700 color: C.Ink }
+    text (32, 328) "要修改哪一个封面？请提及设计对象。" { size: 16 weight: 500 color: C.Ink }
+    Choice pick (32, 370, 168, 32) { label: "@  提及设计" bg: C.Light ink: C.Brand }
+  }
+  layer Mentions {
+    rect (24, 150, 490, 392) { fill: C.Canvas radius: 16 }
+    text (46, 190) "@  Play" { size: 20 weight: 650 color: C.Ink }
+    Choice close (426, 165, 68, 32) { label: "关闭" bg: C.Paper ink: C.Ink }
+    rect (44, 211, 450, 1) { fill: C.Line radius: 0 }
+    Choice cover (44, 229, 450, 32) { label: "Player.Artwork.cover     /     封面实例" bg: C.Light ink: C.Brand }
+    text (60, 301) "Player" { size: 16 weight: 600 color: C.Ink }
+    text (384, 301) "Region" { size: 14 weight: 500 color: C.Sub }
+    text (60, 350) "Player.Playing" { size: 16 weight: 600 color: C.Ink }
+    text (384, 350) "播放状态" { size: 14 weight: 500 color: C.Sub }
+    text (60, 399) "正在播放" { size: 16 weight: 600 color: C.Ink }
+    text (384, 399) "工程页面" { size: 14 weight: 500 color: C.Sub }
+    text (60, 448) "PlayerAccent" { size: 16 weight: 600 color: C.Ink }
+    text (384, 448) "Token" { size: 14 weight: 500 color: C.Sub }
+    text (46, 508) "Wave   /   当前工作区" { size: 14 weight: 500 color: C.Sub }
+  }
+  layer SingleMessage {
+    text (201, 218) "Player.Artwork.cover" { size: 15 weight: 650 color: C.Ink }
+  }
+  layer MultiMessage {
+    text (201, 218) "Player   /   Artwork + Content" { size: 15 weight: 650 color: C.Ink }
+  }
+  layer Reply {
+    rect (128, 177, 378, 114) { fill: C.Field radius: 16 }
+    scale Cover0 thumb (146, 193, 40, 40)
+    text (146, 266) "改成黑胶，保留橙色底。" { size: 16 weight: 500 color: C.Ink }
+    text (32, 352) "Codex" { size: 16 weight: 700 color: C.Ink }
+    text (32, 392) "封面来自 Cover0。可以给播放中单独加一层，" { size: 15 weight: 500 color: C.Ink }
+    text (32, 419) "让暂停和缓冲继续使用原封面。" { size: 15 weight: 500 color: C.Ink }
+    Choice link (32, 449, 343, 32) { label: "Player.Artwork.cover   ·   Playing  ↗" bg: C.Light ink: C.Brand }
+    Choice explore (32, 565, 218, 32) { label: "探索封面方案  →" bg: C.Brand ink: C.Paper }
+    Choice stale (32, 515, 218, 32) { label: "查看旧版引用  ·  71b0c1a" }
+    rect (24, 624, 490, 66) { fill: C.Canvas radius: 16 }
+    text (44, 664) "继续对话…" { size: 15 weight: 500 color: C.Muted }
+  }
+  layer Located {
+    rect (0, 0, 538, 720) { fill: C.Paper radius: 0 }
+    text (32, 66) "已定位到封面" { size: 25 weight: 700 color: C.Ink }
+    text (32, 115) "Wave   /   桌面端   /   主窗口   /   正在播放" { size: 15 weight: 500 color: C.Sub }
+    text (32, 169) "Player.Artwork.cover" { size: 21 weight: 650 color: C.Brand }
+    text (32, 213) "Playing    /    360 × 720    /    8c21fa3" { size: 14 weight: 500 color: C.Ink }
+    text (32, 257) "shared/wave.lloom" { size: 14 weight: 500 color: C.Ink }
+    Choice open (32, 586, 474, 32) { label: "在 Design 中打开该页面  ↗" bg: C.Brand ink: C.Paper }
+    Choice back (32, 638, 474, 32) { label: "返回对话" }
+  }
+  layer Stale {
+    rect (0, 0, 1100, 720) { fill: C.Paper radius: 0 }
+    text (165, 245) "旧版引用已失效" { size: 25 weight: 700 color: C.Amber }
+    text (165, 299) "71b0c1a   /   Player.Artwork.cover" { size: 17 weight: 650 color: C.Ink }
+    text (165, 346) "当前版本是 8c21fa3。请重新选择对象，避免定位到同名实例。" { size: 15 weight: 500 color: C.Sub }
+    Choice pick (165, 400, 186, 32) { label: "重新选择对象" bg: C.Light ink: C.Brand }
+    Choice back (366, 400, 150, 32) { label: "返回对话" }
+  }
+
+  default state Attached "预览 · 封面附件" { Base Preview Chat Hint Composer Attachment Return }
+  state Multi "框选 · 两个图层" { Base Chat Composer Multi Return }
+  state Text "移除附件 · 保留输入" { Base Preview Chat Composer Text Return }
+  state Clarify "纯文字 · 补充对象" { Base Chat Preview Clarify Return }
+  state Mentions "提及 · 搜索设计对象" { Base Preview Chat Composer Mentions Return }
+  state Keep "提及 · 保留附件" { Base Preview Chat Composer Mentions Return }
+  state KeepMulti "提及 · 保留框选" { Base Preview Chat Composer Mentions Return }
+  state Reply "回复 · 对象链接" { Base Chat Preview Reply SingleMessage Return }
+  state MultiReply "回复 · 框选图层" { Base Chat Preview Reply MultiMessage Return }
+  state Located "深链接 · 高亮原实例" { Base Preview Located Return }
+  state MultiLocated "框选回复 · 高亮封面" { Base Preview Located Return }
+  state Stale "版本过期 · 保留原引用" { Base Stale Return }
+  state MultiStale "框选回复 · 引用过期" { Base Stale Return }
+
+  on press Reply.explore -> compareCovers
+  on press Return.canvas -> returnCanvas
+  @setState("Multi")
+  on press Hint.multi -> viewMultiFromHint_multi
+  @setState("Attached")
+  on press Multi.single -> viewAttachedFromMulti_single
+  @setState("Text")
+  on press Multi.remove -> viewTextFromMulti_remove
+  @setState("MultiReply")
+  on press Multi.send -> viewMultiReplyFromMulti_send
+  @setState("Text")
+  on press Attachment.remove -> viewTextFromAttachment_remove
+  @setState("Reply")
+  on press Attachment.send -> viewReplyFromAttachment_send
+  @setState("Attached")
+  on press Text.restore -> viewAttachedFromText_restore
+  @setState("Clarify")
+  on press Text.send -> viewClarifyFromText_send
+  @setState("Mentions")
+  on press Clarify.pick -> viewMentionsFromClarify_pick
+  @setState("Mentions")
+  on press Composer.mention in Text -> viewMentionsFromText
+  @setState("Text")
+  on press Mentions.close in Mentions -> viewTextFromMentions
+  @setState("Keep")
+  on press Composer.mention in Attached -> viewKeepFromAttached
+  @setState("Attached")
+  on press Mentions.close in Keep -> viewAttachedFromKeep
+  @setState("KeepMulti")
+  on press Composer.mention in Multi -> viewKeepMultiFromMulti
+  @setState("Multi")
+  on press Mentions.close in KeepMulti -> viewMultiFromKeepMulti
+  @setState("Attached")
+  on press Mentions.cover -> viewAttachedFromMentions_cover
+  @setState("Located")
+  on press Reply.link in Reply -> viewLocatedFromReply
+  @setState("Stale")
+  on press Reply.stale in Reply -> viewStaleFromReply
+  @setState("MultiLocated")
+  on press Reply.link in MultiReply -> viewMultiLocatedFromMultiReply
+  @setState("MultiStale")
+  on press Reply.stale in MultiReply -> viewMultiStaleFromMultiReply
+  @setState("MultiReply")
+  on press Located.back in MultiLocated -> viewMultiReplyFromMultiLocated
+  @setState("Reply")
+  on press Located.back in Located -> viewReplyFromLocated
+  on press Located.open -> locateProject
+  @setState("Mentions")
+  on press Stale.pick -> viewMentionsFromStale_pick
+  @setState("MultiReply")
+  on press Stale.back in MultiStale -> viewMultiReplyFromMultiStale
+  @setState("Reply")
+  on press Stale.back in Stale -> viewReplyFromStale
+}
+
+@gallery("Codex")
+@entry
+@page("工程/正在播放")
+@viewport("Codex/全局 Design")
+region GlobalDesign "Codex · 全局 Design" {
+  layer Base {
+    rect (0, 0, 1100, 720) { fill: C.Canvas radius: 0 }
+  }
+  layer Tree {
+    rect (0, 0, 214, 720) { fill: C.Paper radius: 0 }
+    text (20, 44) "Wave" { size: 20 weight: 700 color: C.Ink }
+    text (20, 80) "lloom.design.json" { size: 13 weight: 500 color: C.Sub }
+    rect (20, 101, 174, 1) { fill: C.Line radius: 0 }
+    text (20, 142) "⌄   桌面端" { size: 15 weight: 650 color: C.Ink }
+    text (36, 187) "⌄   主窗口" { size: 15 weight: 650 color: C.Ink }
+    text (56, 230) "发现" { size: 14 weight: 500 color: C.Ink }
+    text (56, 270) "专辑" { size: 14 weight: 500 color: C.Ink }
+    text (56, 350) "播放队列" { size: 14 weight: 500 color: C.Ink }
+    text (56, 389) "其余 4 页" { size: 14 weight: 500 color: C.Sub }
+    text (20, 571) "工作区   ·   本地" { size: 14 weight: 500 color: C.Sub }
+    Choice recent (20, 600, 174, 32) { label: "最近工程" }
+    Choice thread (20, 648, 174, 32) { label: "回到会话画布" }
+  }
+  layer RunAction {
+    Choice run (963, 24, 114, 32) { label: "▷  运行流程" bg: C.Light ink: C.Brand }
+  }
+  layer MainSpace {
+    Choice player (40, 288, 154, 32) { label: "正在播放" bg: C.Light ink: C.Brand }
+    Choice mini (20, 426, 174, 32) { label: "菜单栏弹窗" }
+    Choice widget (20, 474, 174, 32) { label: "桌面小组件" }
+  }
+  layer Inspector {
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 46) "正在播放" { size: 21 weight: 700 color: C.Ink }
+    text (818, 89) "视口" { size: 14 weight: 500 color: C.Sub }
+    text (818, 128) "主窗口    /    360 × 720" { size: 16 weight: 600 color: C.Ink }
+    rect (818, 158, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 201) "图层" { size: 14 weight: 500 color: C.Sub }
+    text (835, 239) "◇    Frame" { size: 14 weight: 500 color: C.Ink }
+    text (835, 280) "◇    Content" { size: 14 weight: 500 color: C.Ink }
+    text (835, 321) "⌄    Artwork" { size: 14 weight: 500 color: C.Ink }
+    Choice cover (836, 337, 240, 32) { label: "cover    /    Cover0" bg: C.Light ink: C.Brand }
+    text (835, 406) "◇    Home" { size: 14 weight: 500 color: C.Ink }
+    rect (818, 436, 258, 1) { fill: C.Line radius: 0 }
+    text (818, 481) "属性" { size: 14 weight: 500 color: C.Sub }
+    text (818, 521) "X     22                 Y     124" { size: 14 weight: 500 color: C.Ink }
+    text (818, 560) "W   316               H     316" { size: 14 weight: 500 color: C.Ink }
+    text (818, 606) "Playing    ·    8c21fa3" { size: 14 weight: 500 color: C.Sub }
+  }
+  layer Main {
+    scale Player player (360, 72, 288, 576) { state: "Playing" }
+    rect (377.6, 171.2, 252.8, 252.8) { fill: none stroke: C.Brand strokeWidth: 2 }
+    rect (373.6, 167.2, 8, 8) { fill: C.Brand radius: 0 }
+    rect (373.6, 420, 8, 8) { fill: C.Brand radius: 0 }
+    rect (626.4, 167.2, 8, 8) { fill: C.Brand radius: 0 }
+    rect (626.4, 420, 8, 8) { fill: C.Brand radius: 0 }
+    text (234, 38) "Player   /   Playing" { size: 14 weight: 500 color: C.Sub }
+    text (728, 38) "80%" { size: 14 weight: 500 color: C.Sub }
+  }
+  layer Focus {
+    scale Cover0 cover (267, 125, 474, 474)
+    rect (267, 125, 474, 474) { fill: none stroke: C.Brand strokeWidth: 2 }
+    rect (263, 121, 8, 8) { fill: C.Brand radius: 0 }
+    rect (263, 595, 8, 8) { fill: C.Brand radius: 0 }
+    rect (737, 121, 8, 8) { fill: C.Brand radius: 0 }
+    rect (737, 595, 8, 8) { fill: C.Brand radius: 0 }
+    Choice back (400, 623, 208, 32) { label: "返回主窗口" bg: C.Paper ink: C.Ink }
+  }
+  layer Mini {
+    scale MiniPlayer art (324, 120, 360, 480)
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 51) "菜单栏弹窗" { size: 21 weight: 700 color: C.Ink }
+    text (818, 101) "MiniPlayer" { size: 16 weight: 600 color: C.Ink }
+    text (818, 147) "360 × 480    /    100%" { size: 14 weight: 500 color: C.Ink }
+    Choice back (818, 642, 258, 32) { label: "返回主窗口" bg: C.Light ink: C.Brand }
+    Choice current (20, 426, 174, 32) { label: "菜单栏弹窗" bg: C.Light ink: C.Brand }
+    Choice main (40, 288, 154, 32) { label: "正在播放" bg: C.Paper ink: C.Ink }
+    Choice widget (20, 474, 174, 32) { label: "桌面小组件" }
+  }
+  layer Widget {
+    scale Widget art (324, 180, 360, 360)
+    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
+    text (818, 51) "桌面小组件" { size: 21 weight: 700 color: C.Ink }
+    text (818, 101) "Widget" { size: 16 weight: 600 color: C.Ink }
+    text (818, 147) "360 × 360    /    100%" { size: 14 weight: 500 color: C.Ink }
+    Choice back (818, 642, 258, 32) { label: "返回主窗口" bg: C.Light ink: C.Brand }
+    Choice current (20, 474, 174, 32) { label: "桌面小组件" bg: C.Light ink: C.Brand }
+    Choice main (40, 288, 154, 32) { label: "正在播放" bg: C.Paper ink: C.Ink }
+    Choice mini (20, 426, 174, 32) { label: "菜单栏弹窗" }
+  }
+  layer Recent {
+    rect (0, 0, 1100, 720) { fill: C.Paper radius: 0 }
+    scale Mark logo (180, 108, 64, 64)
+    text (260, 152) "Design" { size: 36 weight: 700 color: C.Ink }
+    text (180, 246) "最近工程" { size: 22 weight: 700 color: C.Ink }
+    rect (180, 282, 740, 150) { fill: C.Canvas radius: 16 }
+    scale Cover0 cover (202, 305, 104, 104)
+    text (330, 343) "Wave" { size: 24 weight: 700 color: C.Ink }
+    text (330, 384) "本地工作区   /   Wave   /   lloom.design.json" { size: 15 weight: 500 color: C.Sub }
+    Choice wave (748, 340, 144, 32) { label: "继续设计  →" bg: C.Brand ink: C.Paper }
+    Choice choose (180, 477, 224, 32) { label: "选择工作区…" bg: C.Light ink: C.Brand }
+    Choice empty (422, 477, 218, 32) { label: "切换到空工作区" }
+  }
+  layer Empty {
+    rect (0, 0, 1100, 720) { fill: C.Paper radius: 0 }
+    scale Mark logo (514, 174, 72, 72)
+    text (407, 311) "工作区中没有设计工程" { size: 25 weight: 700 color: C.Ink }
+    text (371, 357) "选择包含 lloom.design.json 的目录，或打开单个文件。" { size: 15 weight: 500 color: C.Sub }
+    Choice choose (381, 409, 164, 32) { label: "选择工作区…" bg: C.Brand ink: C.Paper }
+    Choice file (557, 409, 164, 32) { label: "打开 wave.lloom" }
+    Choice back (464, 474, 172, 32) { label: "返回最近工程" }
+  }
+  layer Picker {
+    rect (0, 0, 1100, 720) { fill: C.Canvas radius: 0 }
+    rect (266, 165, 568, 390) { fill: C.Paper radius: 18 }
+    text (298, 226) "选择工作区" { size: 24 weight: 700 color: C.Ink }
+    text (298, 283) "本机   /   项目" { size: 15 weight: 500 color: C.Sub }
+    rect (298, 312, 504, 76) { fill: C.Light radius: 10 }
+    text (321, 344) "Wave" { size: 17 weight: 650 color: C.Brand }
+    text (321, 370) "lloom.design.json   ·   3 个空间" { size: 14 weight: 500 color: C.Sub }
+    Choice cancel (526, 475, 114, 32) { label: "取消" }
+    Choice open (656, 475, 146, 32) { label: "打开工程" bg: C.Brand ink: C.Paper }
+  }
+  layer Run0 {
+    rect (0, 0, 1100, 720) { fill: C.Ink radius: 0 }
+    scale Discover screen (370, 0, 360, 720)
+    text (42, 68) "Wave    /    主窗口" { size: 16 weight: 650 color: C.Paper }
+    text (42, 126) "01    发现" { size: 25 weight: 700 color: C.Paper }
+    text (42, 170) "从首页选择专辑" { size: 15 weight: 500 color: C.Light }
+    Choice next (42, 222, 208, 32) { label: "查看专辑  →" bg: C.Brand ink: C.Paper }
+    Choice exit (888, 34, 172, 32) { label: "退出运行" }
+  }
+  layer Run1 {
+    rect (0, 0, 1100, 720) { fill: C.Ink radius: 0 }
+    scale Album screen (370, 0, 360, 720)
+    text (42, 68) "Wave    /    主窗口" { size: 16 weight: 650 color: C.Paper }
+    text (42, 126) "02    专辑" { size: 25 weight: 700 color: C.Paper }
+    text (42, 170) "选择 Afterglow" { size: 15 weight: 500 color: C.Light }
+    Choice next (42, 222, 208, 32) { label: "播放歌曲  →" bg: C.Brand ink: C.Paper }
+    Choice exit (888, 34, 172, 32) { label: "退出运行" }
+  }
+  layer Run2 {
+    rect (0, 0, 1100, 720) { fill: C.Ink radius: 0 }
+    scale Player screen (370, 0, 360, 720) { state: "Playing" }
+    text (42, 68) "Wave    /    主窗口" { size: 16 weight: 650 color: C.Paper }
+    text (42, 126) "03    正在播放" { size: 25 weight: 700 color: C.Paper }
+    text (42, 170) "已到达播放器" { size: 15 weight: 500 color: C.Light }
+    Choice next (42, 222, 208, 32) { label: "重新运行  →" bg: C.Brand ink: C.Paper }
+    Choice exit (888, 34, 172, 32) { label: "退出运行" }
+  }
+
+  default state Player "深链接 · 主窗口封面" { Base Tree MainSpace Main Inspector RunAction }
+  state Focus "图层 · 检查封面" { Base Tree MainSpace Inspector Focus RunAction }
+  state Mini "空间 · 菜单栏弹窗" { Base Tree Mini RunAction }
+  state Widget "空间 · 桌面小组件" { Base Tree Widget RunAction }
+  state Recent "全局入口 · 最近工程" { Base Recent }
+  state Empty "空工作区 · 手动打开" { Base Empty }
+  state Picker "手动打开 · 工程目录" { Base Picker }
+  state Discover "运行 · 发现" { Base Run0 }
+  state Album "运行 · 专辑" { Base Run1 }
+  state RunPlayer "运行 · 正在播放" { Base Run2 }
+
+  @setState("Recent")
+  on press Tree.recent -> viewRecentFromTree_recent
+  @setState("Discover")
+  on press RunAction.run -> viewDiscoverFromRunAction_run
+  on press Tree.thread -> backToThread
+  @setState("Player")
+  on press MainSpace.player -> viewPlayerFromMainSpace_player
+  @setState("Mini")
+  on press MainSpace.mini -> viewMiniFromMainSpace_mini
+  @setState("Widget")
+  on press MainSpace.widget -> viewWidgetFromMainSpace_widget
+  @setState("Focus")
+  on press Inspector.cover in Player -> viewFocusFromPlayer
+  @setState("Player")
+  on press Focus.back -> viewPlayerFromFocus_back
+  @setState("Widget")
+  on press Mini.widget -> viewWidgetFromMini_widget
+  @setState("Player")
+  on press Mini.back -> viewPlayerFromMini_back
+  @setState("Player")
+  on press Mini.main -> viewPlayerFromMini_main
+  @setState("Mini")
+  on press Widget.mini -> viewMiniFromWidget_mini
+  @setState("Player")
+  on press Widget.back -> viewPlayerFromWidget_back
+  @setState("Player")
+  on press Widget.main -> viewPlayerFromWidget_main
+  @setState("Player")
+  on press Recent.wave -> viewPlayerFromRecent_wave
+  @setState("Picker")
+  on press Recent.choose -> viewPickerFromRecent_choose
+  @setState("Empty")
+  on press Recent.empty -> viewEmptyFromRecent_empty
+  @setState("Picker")
+  on press Empty.choose -> viewPickerFromEmpty_choose
+  on press Empty.file -> singleFile
+  @setState("Recent")
+  on press Empty.back -> viewRecentFromEmpty_back
+  @setState("Player")
+  on press Picker.open -> viewPlayerFromPicker_open
+  @setState("Recent")
+  on press Picker.cancel -> viewRecentFromPicker_cancel
+  @setState("Album")
+  on press Run0.next -> viewAlbumFromRun0_next
+  @setState("Player")
+  on press Run0.exit -> viewPlayerFromRun0_exit
+  @setState("RunPlayer")
+  on press Run1.next -> viewRunPlayerFromRun1_next
+  @setState("Player")
+  on press Run1.exit -> viewPlayerFromRun1_exit
+  @setState("Discover")
+  on press Run2.next -> viewDiscoverFromRun2_next
+  @setState("Player")
+  on press Run2.exit -> viewPlayerFromRun2_exit
+}

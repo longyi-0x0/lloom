@@ -171,45 +171,18 @@ region VSCode "VS Code · 工程画布" {
     text (41, 281) "▯   正在播放" { size: 14 weight: 650 color: App.Accent }
     text (260, 45) "‹ 全景" { size: 14 color: App.Ink }
     text (316, 45) "探索与播放 / 正在播放" { size: 14 weight: 650 color: App.Ink }
-    WorkspaceModes modes (580, 22, 220, 38) { state: "Design" }
-    scale Player player (512, 130, 360, 720) { state: "Playing" }
-    rect (1160, 0, 280, 900) { fill: App.Paper }
-    rect (1160, 0, 1, 900) { fill: App.Line }
-    Launch run (1183, 20, 235, 37)
-    rect (1183, 70, 235, 1) { fill: App.Line }
-    text (1183, 116) "正在播放" { size: 20 weight: 700 color: App.Ink }
-    text (1183, 143) "360 × 720" { size: 14 color: App.Muted }
-    text (1183, 178) "平台与空间" { size: 13 weight: 650 color: App.Ink }
-    rect (1183, 189, 235, 34) { fill: App.Paper radius: 8 stroke: App.Line }
-    text (1196, 211) "桌面端 / 主窗口" { size: 13 color: App.Ink }
-    text (1399, 211) "⌄" { size: 14 color: App.Ink }
-    text (1183, 260) "页面状态" { size: 14 weight: 650 color: App.Ink }
-    rect (1183, 274, 235, 36) { fill: App.Tint radius: 8 }
-    text (1195, 297) "播放中" { size: 14 color: App.Ink }
-    text (1195, 333) "暂停" { size: 14 color: App.Ink }
-    text (1195, 369) "缓冲中" { size: 14 color: App.Ink }
-    text (1195, 406) "对照全部状态" { size: 14 color: App.Ink }
-  }
-  layer Closed {
-    text (1303, 406) "图层" { size: 14 color: App.Ink }
+    WorkspaceModes modes (722, 18, 220, 38) { state: "Design" }
+    Launch run (1286, 19, 118, 37)
+    text (832, 93) "播放中   ·   360 × 720" { size: 13 align: center color: App.Muted }
+    scale Player player (652, 106, 360, 720) { state: "Playing" }
+    OutlineNavigator rail (224, 384, 300, 132) { state: "Player" }
+    PreviewTools tools (669, 840, 326, 44) { state: "Player" }
   }
   layer Inspection {
-    rect (1290, 383, 52, 36) { fill: App.Tint radius: 8 }
-    text (1303, 406) "图层" { size: 14 color: App.Ink }
-    rect (1183, 431, 235, 1) { fill: App.Line }
-    text (1397, 465) "×" { size: 14 color: App.Ink }
-    text (1183, 492) "Player / 播放中" { size: 14 color: App.Muted }
-    text (1183, 559) "图层" { size: 20 weight: 700 color: App.Ink }
-    text (1418, 546) "3 / 5" { size: 12 align: end color: App.Muted }
-    text (1195, 602) "›   Frame" { size: 14 color: App.Ink }
-    text (1195, 638) "›   Wait" { size: 14 color: App.Muted }
-    text (1368, 638) "未合成" { size: 12 color: App.Muted }
-    text (1195, 674) "›   Pause" { size: 14 color: App.Muted }
-    text (1368, 674) "未合成" { size: 12 color: App.Muted }
-    text (1195, 710) "›   Home" { size: 14 color: App.Ink }
-    text (1195, 746) "›   Content" { size: 14 color: App.Ink }
-    rect (1183, 760, 235, 36) { fill: App.Accent radius: 9 }
-    text (1301, 784) "打开源码" { size: 14 weight: 650 align: center color: App.Paper }
+    rect (927, 846, 60, 32) { fill: App.Tint radius: 7 }
+    text (957, 867) "图层" { size: 13 weight: 650 align: center color: App.Accent }
+    rect (1028, 490, 267, 336) { fill: App.Paper stroke: App.Line radius: 14 }
+    LayerSection layers (1044, 500, 235, 320) { state: "Open" }
   }
   layer Config {
     rect (0, 0, 1440, 900) { fill: #1a2435 opacity: 0.36 }
@@ -255,7 +228,7 @@ region VSCode "VS Code · 工程画布" {
   default state Overview "按页面" { Shell Pages Tools Overview }
   state Platform "按平台" { Shell Platforms Tools Grouped }
   state Flow "流程" { Shell Platforms Tools Flow }
-  state Design "设计" { Shell Pages Design Closed }
+  state Design "设计" { Shell Pages Design }
   state Layers "图层与源码" { Shell Pages Design Inspection }
   state Config "编辑工程配置" { Shell Pages Tools Overview Config }
 }
@@ -301,4 +274,104 @@ region WorkspaceModes (220, 38) {
   state Overview { Base Overview }
   state Design { Base Design }
   state Flow { Base Flow }
+}
+
+/// 左缘短线与页面状态顺序一致。悬停只显示目标说明，选择后切换画面，移出恢复短线。
+region OutlineNavigator "页面状态导航" (300, 132) {
+  layer Overview {
+    rect (6, 10, 16, 3) { fill: App.Accent radius: 1.5 }
+    rect (6, 32, 10, 3) { fill: #acb2c0 radius: 1.5 }
+    rect (6, 54, 10, 3) { fill: #acb2c0 radius: 1.5 }
+    rect (6, 76, 10, 3) { fill: #acb2c0 radius: 1.5 }
+    rect (6, 98, 10, 3) { fill: #acb2c0 radius: 1.5 }
+    rect (6, 120, 10, 3) { fill: #acb2c0 radius: 1.5 }
+  }
+  layer Hover {
+    rect (6, 10, 28, 3) { fill: App.Accent radius: 1.5 }
+    rect (6, 32, 40, 3) { fill: #acb2c0 radius: 1.5 }
+    rect (6, 54, 52, 3) { fill: App.Ink radius: 1.5 }
+    rect (6, 76, 40, 3) { fill: #acb2c0 radius: 1.5 }
+    rect (6, 98, 28, 3) { fill: #acb2c0 radius: 1.5 }
+    rect (6, 120, 18, 3) { fill: #acb2c0 radius: 1.5 }
+    rect (70, 20, 218, 78) { fill: #20232c opacity: 0.13 radius: 14 }
+    rect (70, 16, 218, 78) { fill: App.Paper stroke: App.Line radius: 14 }
+    text (86, 46) "流程" { size: 15 weight: 650 color: App.Ink }
+    text (272, 45) "3 / 6" { size: 12 align: end color: App.Muted }
+    text (86, 73) "查看页面之间的跳转关系" { size: 13 color: App.Muted }
+  }
+  layer Flow {
+    rect (6, 10, 10, 3) { fill: #acb2c0 radius: 1.5 }
+    rect (6, 32, 10, 3) { fill: #acb2c0 radius: 1.5 }
+    rect (6, 54, 16, 3) { fill: App.Accent radius: 1.5 }
+    rect (6, 76, 10, 3) { fill: #acb2c0 radius: 1.5 }
+    rect (6, 98, 10, 3) { fill: #acb2c0 radius: 1.5 }
+    rect (6, 120, 10, 3) { fill: #acb2c0 radius: 1.5 }
+  }
+  layer Player {
+    rect (6, 43, 16, 3) { fill: App.Accent radius: 1.5 }
+    rect (6, 65, 10, 3) { fill: #acb2c0 radius: 1.5 }
+    rect (6, 87, 10, 3) { fill: #acb2c0 radius: 1.5 }
+  }
+  default state Overview "按页面" { Overview }
+  state Hover "悬停 · 流程" { Hover }
+  state Flow "已选择 · 流程" { Flow }
+  state Player "正在播放" { Player }
+}
+
+region PreviewTools "画布工具栏" (500, 44) {
+  layer Base {
+    rect (0, 0, 100%, 44) { fill: App.Paper stroke: App.Line radius: 12 }
+    path "M135 20 l4 4 4 -4" { fill: none stroke: App.Muted strokeWidth: 1.5 }
+    rect (158, 12, 1, 20) { fill: App.Line }
+    text (end(78), 27) "对照全部状态" { size: 13 align: end color: App.Ink }
+    rect (end(66), 12, 1, 20) { fill: App.Line }
+    text (end(25), 27) "图层" { size: 13 align: end color: App.Ink }
+  }
+  layer Editor {
+    text (16, 27) "编辑器 / VS Code" { size: 13 weight: 550 color: App.Ink }
+    rect (332, 12, 1, 20) { fill: App.Line }
+  }
+  layer Host {
+    rect (169, 6, 76, 32) { fill: App.Tint radius: 7 }
+    text (207, 27) "显示宿主" { size: 13 align: center weight: 650 color: App.Accent }
+    text (284, 27) "仅看内容" { size: 13 align: center color: App.Muted }
+  }
+  layer Content {
+    rect (246, 6, 76, 32) { fill: App.Tint radius: 7 }
+    text (207, 27) "显示宿主" { size: 13 align: center color: App.Muted }
+    text (284, 27) "仅看内容" { size: 13 align: center weight: 650 color: App.Accent }
+  }
+  layer Player {
+    text (16, 27) "桌面端 / 主窗口" { size: 13 weight: 550 color: App.Ink }
+  }
+  default state Host { Base Editor Host }
+  state Content { Base Editor Content }
+  state Player { Base Player }
+}
+
+region LayerSection "图层检查" (235, 332) {
+  layer Header {
+    path "M2 25 l8 -4 8 4 -8 4 Z M2 29 l8 4 8 -4 M2 33 l8 4 8 -4" { fill: none stroke: App.Muted strokeWidth: 1.4 }
+    text (27, 34) "图层" { size: 14 weight: 650 color: App.Ink }
+  }
+  layer Expanded {
+    path "M215 24 l10 10 M225 24 l-10 10" { fill: none stroke: App.Muted strokeWidth: 1.5 }
+    text (0, 63) "Player / 播放中" { size: 13 color: App.Muted }
+    text (230, 63) "3 / 5" { size: 12 align: end color: App.Muted }
+    path "M6 89 l4 4 -4 4" { fill: none stroke: App.Muted strokeWidth: 1.4 }
+    text (25, 98) "Frame" { size: 14 color: App.Ink }
+    path "M6 125 l4 4 -4 4" { fill: none stroke: App.Muted strokeWidth: 1.4 }
+    text (25, 134) "Wait" { size: 14 color: App.Muted }
+    text (230, 134) "未合成" { size: 12 align: end color: App.Muted }
+    path "M6 161 l4 4 -4 4" { fill: none stroke: App.Muted strokeWidth: 1.4 }
+    text (25, 170) "Pause" { size: 14 color: App.Muted }
+    text (230, 170) "未合成" { size: 12 align: end color: App.Muted }
+    path "M6 197 l4 4 -4 4" { fill: none stroke: App.Muted strokeWidth: 1.4 }
+    text (25, 206) "Home" { size: 14 color: App.Ink }
+    path "M6 233 l4 4 -4 4" { fill: none stroke: App.Muted strokeWidth: 1.4 }
+    text (25, 242) "Content" { size: 14 color: App.Ink }
+    rect (0, 268, 235, 36) { fill: App.Accent radius: 9 }
+    text (117, 292) "打开源码" { size: 14 weight: 650 align: center color: App.Paper }
+  }
+  default state Open { Header Expanded }
 }

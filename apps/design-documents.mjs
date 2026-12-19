@@ -19,7 +19,7 @@ const dependencies = new Map([
   [designDocuments["vscode-gallery"].href, designFiles("shared/panel")],
   [designDocuments.application.href, shared],
   [designDocuments.design.href, [...shared, designDocuments.application, designDocuments.vscode, designDocuments["vscode-gallery"],
-    ...designFiles("shared/panel", "pages/design", "pages/start", "hosts/codex", "pages/workspace", "hosts/web")]],
+    ...designFiles("shared/panel", "pages/design", "pages/start", "hosts/codex", "hosts/codex-browser", "hosts/codex-inline", "hosts/codex-desktop", "hosts/codex-review", "hosts/codex-acceptance", "pages/workspace", "hosts/web")]],
   [designDocuments.gallery.href, [new URL("packages/ui/docs/gallery.lloom", repository), designDocuments.panel]],
 ]);
 

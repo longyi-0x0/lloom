@@ -17,7 +17,7 @@
 
 ## 按平台浏览
 
-[Navigation.Design](../index.lloom) 展示 Design 自身的四个平台。展开 Codex 可以直接定位「文件侧窗」里的「画布」和「消息预览」里的「审阅」。「编辑器」只配置了 VS Code 一个空间，直接列出「全景」和「单文件」。按空间名搜索仍能找到这两张画板。[Navigation.Wave](../index.lloom) 展示单平台、多空间的产品。
+[Navigation.Design](../index.lloom) 展示 Design 自身的四个平台。展开 Codex 可以直接定位「插件目录」里的「插件」，也可进入「文件画廊」「会话画布」「选区对话」「视觉审阅」「验收」及「全局 Design」。「设计对话」下有「迭代」和「会话预览」两页。「编辑器」只配置了 VS Code 一个空间，直接列出「全景」和「单文件」。按空间名搜索仍能找到这两张画板。[Navigation.Wave](../index.lloom) 展示单平台、多空间的产品。
 
 [Settings.Platforms](../pages/start.lloom) 管理平台、空间和视口。选择一个空间后编辑其外框和视口。Settings.Viewports 演示将主窗口划为内容区和播放栏的草稿。两块区域各有局部原点，画板总数不变。配置预览见 [ProjectConfig.Ready 和 Invalid](../../../../packages/ui/docs/editor.lloom)，路径和组合规则见[应用模型](../../../../docs/design-project.md)。
 
