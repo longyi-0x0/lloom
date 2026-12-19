@@ -275,11 +275,12 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
         const count = spaces.reduce((total, space) => total + space.boards.length, 0);
         const parent = branch(nav, "platform:" + platform, platform, count);
         for (const { path, surface, boards, matching } of matchingSpaces) {
-          if (boards.length === 1) link(parent, boards[0].page, path, surface);
-          else {
-            const space = branch(parent, "space:" + path, surface, boards.length);
-            for (const board of matching) link(space, board.page, path);
+          if (spaces.length > 1 && boards.length === 1) {
+            link(parent, boards[0].page, path, surface);
+            continue;
           }
+          const group = spaces.length === 1 ? parent : branch(parent, "space:" + path, surface, boards.length);
+          for (const board of matching) link(group, board.page, path);
         }
       }
     }
@@ -399,18 +400,25 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
     if (!index.boards.length) append(gallery, "p", "工程中没有标注 @page 的页面。");
     else if (flow) renderFlow(gallery);
     else if (grouping === "page") {
-      for (const page of pages)
-        mountGroup(gallery, pageName(page), index.boards.filter(board => board.page === page), "h2", board => cardSpace(board.space));
+      for (const page of pages) {
+        const group = append(gallery, "section");
+        append(group, "h2", pageName(page));
+        mountRow(group, index.boards.filter(board => board.page === page), board => cardSpace(board.space));
+      }
     } else {
       for (const [name, { surfaces }] of Object.entries(index.config.platforms)) {
-        if (!Object.keys(surfaces).some(surface => available.includes(name + "/" + surface))) continue;
+        const surfaceNames = Object.keys(surfaces);
+        if (!surfaceNames.some(surface => available.includes(name + "/" + surface))) continue;
         const platform = append(gallery, "section");
         platform.className = "application-platform-group";
         append(platform, "h2", name);
         const spaces = append(platform, "div");
-        for (const surface of Object.keys(surfaces)) {
+        for (const surface of surfaceNames) {
           const boards = boardsOn(name + "/" + surface);
-          if (boards.length) mountGroup(spaces, surface, boards, "h3", board => pageName(board.page));
+          if (!boards.length) continue;
+          const group = surfaceNames.length === 1 ? spaces : append(spaces, "section");
+          if (group !== spaces) append(group, "h3", surface);
+          mountRow(group, boards, board => pageName(board.page));
         }
       }
     }
@@ -437,10 +445,7 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
     mountDiagnostics(section);
   }
 
-  function mountGroup(parent: HTMLElement, label: string, boards: Artboard[], heading: "h2" | "h3",
-    cardLabel: (board: Artboard) => string) {
-    const group = append(parent, "section");
-    append(group, heading, label);
+  function mountRow(group: HTMLElement, boards: Artboard[], cardLabel: (board: Artboard) => string) {
     const row = append(group, "div");
     row.className = "application-board-row";
     for (const board of boards) mountBoardCard(row, board, cardLabel(board));

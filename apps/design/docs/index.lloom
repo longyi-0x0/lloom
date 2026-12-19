@@ -3,6 +3,7 @@ import { Login, CloudProject } from "./hosts/web.lloom"
 import { Design } from "./pages/design.lloom"
 import { Side, Detached, Inline, Result } from "./hosts/codex.lloom"
 import { VSCode } from "./hosts/vscode.lloom"
+import { GalleryPreview, SplitPreview } from "./hosts/vscode-gallery.lloom"
 import { Project, Preview, History } from "./pages/project.lloom"
 import { Home, Settings } from "./pages/start.lloom"
 import { Compact, Guard, Search, FileView } from "./pages/workspace.lloom"
@@ -85,11 +86,19 @@ region Plugins "插件插槽" (1440, 900) {
   layer Slot4 {
     VSCode screen (0, 0, 1440, 900)
   }
+  layer Slot5 {
+    GalleryPreview gallery (0, 0, 1440, 900) { state: "Overview" }
+  }
+  layer Slot6 {
+    SplitPreview gallery (520, 165, 400, 570)
+  }
   state Inline_Preview "Codex · 消息预览" { Mat Slot0 }
   state Result "Codex · 工具结果" { Mat Slot1 }
   state Side_Select "Codex · 文件侧窗" { Mat Slot2 }
   state Detached "Codex · 独立窗口" { Mat Slot3 }
-  state EditorHost "VS Code · 工程编辑器" { Mat Slot4 }
+  state EditorHost "编辑器 · 工程全景" { Mat Slot4 }
+  state EditorGallery "编辑器 · 单文件画廊" { Mat Slot5 }
+  state EditorGalleryCompact "编辑器 · 单文件窄屏" { Mat Slot6 }
 }
 
 region Editing "手动编辑" (1440, 900) {

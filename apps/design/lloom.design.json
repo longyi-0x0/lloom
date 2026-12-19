@@ -121,9 +121,9 @@
         }
       ]
     },
-    "VS Code": {
+    "编辑器": {
       "surfaces": {
-        "工程编辑器": {
+        "VS Code": {
           "width": 1488,
           "height": 976,
           "background": "./docs/hosts/frames/editor.svg",

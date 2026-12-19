@@ -1,40 +1,304 @@
-import { C, Mark } from "../shared/theme.lloom"
-import { Decision } from "../shared/shell.lloom"
-import { Pair } from "../pages/design.lloom"
-import { Project } from "../pages/project.lloom"
+import { Discover, Album, Player, Queue, Library, Likes, Recent, Search, MiniPlayer, MiniQueue, Widget } from "../shared/wave.lloom"
 
-@gallery("VS Code")
-@entry
-@page("工作区/全景")
-@viewport("VS Code/工程编辑器")
-region VSCode "VS Code · 工程编辑器" {
-  layer Workspace {
-    Project app (0, 0, 100%, 100%) { state: "Embedded" }
-  }
-  layer Review {
-    rect (0, 0, 100%, 100%) { fill: C.Ink opacity: 0.24 }
-    ReviewPanel panel (330, 140, 780, 620)
-  }
-  default state Overview "项目全景" { Workspace }
-  state Review "编辑器内审阅" { Workspace Review }
+token App = {
+  Canvas: #f5f6f9
+  Ink: #20232c
+  Muted: #687080
+  Accent: #5746df
+  Tint: #eeecff
+  Line: #e3e5eb
+  Paper: #ffffff
 }
 
-region ReviewPanel "工程内审阅" (780, 620) {
-  layer View {
-    rect (0, 0, 780, 620) { fill: C.Paper }
-    scale Mark brand1 (18, 15, 20, 20)
-    text (46, 31) "Design" { size: 15 weight: 650 color: C.Ink }
-    text (117, 31) "Wave    /    player.lloom" { size: 13 weight: 500 color: C.Sub }
-    rect (0, 50, 780, 1) { fill: C.Line }
-    rect (570, 8, 193, 34) { fill: C.Field radius: 9 }
-    text (604.1666666666666, 30) "画布" { size: 13 weight: 500 color: C.Sub align: center }
-    rect (635.3333333333334, 11, 62.333333333333336, 28) { fill: C.Paper radius: 7 stroke: C.Line }
-    text (666.5, 30) "对照" { size: 13 weight: 650 color: C.Ink align: center }
-    text (728.8333333333333, 30) "状态" { size: 13 weight: 500 color: C.Sub align: center }
-    rect (0, 51, 780, 495) { fill: C.Canvas }
-    scale Pair comparison (130, 63, 520, 462.4) { state: "Compare" }
-    text (24, 588) "定位到源码" { size: 14 weight: 600 color: C.Brand }
-    text (158, 588) "返回工程全景" { size: 14 weight: 500 color: C.Sub }
-    Decision decide (438, 562, 320, 42)
+/// lloom.design 的 Webview。VS Code 标签栏和状态栏位于视口外。
+@gallery("编辑器")
+@entry
+@page("工作区/全景")
+@viewport("编辑器/VS Code")
+region VSCode "VS Code · 工程画布" {
+  layer Shell {
+    rect (0, 0, 1440, 900) { fill: App.Canvas }
+    rect (0, 0, 223, 900) { fill: App.Paper }
+    rect (223, 0, 1, 900) { fill: App.Line }
+    rect (18, 27, 5, 10) { fill: App.Accent }
+    rect (26, 27, 5, 10) { fill: App.Accent }
+    rect (34, 27, 5, 10) { fill: App.Accent }
+    text (49, 36) "Wave" { size: 16 weight: 700 color: App.Ink }
+    rect (132, 16, 75, 32) { fill: App.Canvas radius: 16 stroke: App.Line }
+    path "M194 29 l4 4 4 -4" { fill: none stroke: App.Ink strokeWidth: 1.5 }
+    rect (16, 64, 191, 35) { fill: App.Canvas radius: 8 }
+    rect (16, 814, 191, 35) { fill: App.Canvas radius: 8 }
+    text (112, 837) "＋  新建页面" { size: 13 weight: 650 align: center color: App.Ink }
+    text (20, 871) "打开工程…" { size: 12 color: App.Muted }
+    text (89, 871) "编辑工程配置" { size: 12 color: App.Muted }
   }
+  layer Pages {
+    text (145, 36) "按页面" { size: 12 color: App.Ink }
+    text (26, 86) "搜索页面" { size: 13 color: App.Muted }
+    text (20, 140) "页面" { size: 13 weight: 650 color: App.Muted }
+    text (20, 181) "▼  探索与播放" { size: 14 weight: 650 color: App.Ink }
+    NavPage (42, 199, 135, 18) { label: "发现" }
+    NavPage (42, 233, 135, 18) { label: "专辑" }
+    NavPage (42, 267, 135, 18) { label: "正在播放" }
+    NavPage (42, 301, 135, 18) { label: "播放队列" }
+    text (20, 359) "▼  个人与搜索" { size: 14 weight: 650 color: App.Ink }
+    NavPage (42, 377, 135, 18) { label: "音乐库" }
+    NavPage (42, 411, 135, 18) { label: "收藏曲目" }
+    NavPage (42, 445, 135, 18) { label: "最近播放" }
+    NavPage (42, 479, 135, 18) { label: "搜索" }
+  }
+  layer Platforms {
+    text (145, 36) "按平台" { size: 12 color: App.Ink }
+    text (26, 86) "搜索平台、空间或页面" { size: 13 color: App.Muted }
+    text (20, 140) "平台" { size: 13 weight: 650 color: App.Muted }
+    text (20, 181) "▼  桌面端" { size: 14 weight: 650 color: App.Ink }
+    text (202, 181) "11" { size: 12 align: end color: App.Muted }
+    text (38, 231) "▼  主窗口" { size: 14 weight: 500 color: App.Ink }
+    text (202, 231) "8" { size: 12 align: end color: App.Muted }
+    text (38, 549) "▼  菜单栏弹窗" { size: 14 weight: 500 color: App.Ink }
+    text (202, 549) "2" { size: 12 align: end color: App.Muted }
+    NavPage (56, 264, 135, 18) { label: "发现" }
+    NavPage (56, 298, 135, 18) { label: "专辑" }
+    NavPage (56, 332, 135, 18) { label: "正在播放" }
+    NavPage (56, 366, 135, 18) { label: "播放队列" }
+    NavPage (56, 400, 135, 18) { label: "音乐库" }
+    NavPage (56, 434, 135, 18) { label: "收藏曲目" }
+    NavPage (56, 468, 135, 18) { label: "最近播放" }
+    NavPage (56, 502, 135, 18) { label: "搜索" }
+    NavPage (56, 582, 135, 18) { label: "正在播放" }
+    NavPage (56, 616, 135, 18) { label: "播放队列" }
+    NavPage (38, 652, 135, 18) { label: "桌面小组件" }
+    text (199, 666) "正在播放" { size: 12 align: end color: App.Muted }
+  }
+  layer Tools {
+    Launch run (1286, 19, 118, 37)
+    rect (1269, 846, 134, 36) { fill: App.Paper radius: 11 stroke: App.Line }
+    text (1282, 869) "−   33%   ＋    ⛶" { size: 14 color: App.Ink }
+  }
+  layer Overview {
+    WorkspaceModes modes (722, 18, 220, 38) { state: "Overview" }
+    text (260, 46) "Wave" { size: 24 weight: 700 color: App.Ink }
+    text (338, 42) "8 个页面 / 11 张画板" { size: 13 color: App.Muted }
+    text (263, 122) "发现" { size: 16 weight: 700 color: App.Ink }
+    text (263, 151) "主窗口" { size: 12 color: App.Muted }
+    scale Discover discover (263, 164, 120, 240)
+    text (417, 122) "专辑" { size: 16 weight: 700 color: App.Ink }
+    text (417, 151) "主窗口" { size: 12 color: App.Muted }
+    scale Album album (417, 164, 120, 240)
+    text (571, 122) "正在播放" { size: 16 weight: 700 color: App.Ink }
+    text (571, 151) "主窗口" { size: 12 color: App.Muted }
+    scale Player player (571, 164, 120, 240) { state: "Playing" }
+    text (1013, 122) "播放队列" { size: 16 weight: 700 color: App.Ink }
+    text (1013, 151) "主窗口" { size: 12 color: App.Muted }
+    scale Queue queue (1013, 164, 120, 240)
+    text (263, 470) "音乐库" { size: 16 weight: 700 color: App.Ink }
+    text (263, 499) "主窗口" { size: 12 color: App.Muted }
+    scale Library library (263, 512, 120, 240)
+    text (417, 470) "收藏曲目" { size: 16 weight: 700 color: App.Ink }
+    text (417, 499) "主窗口" { size: 12 color: App.Muted }
+    scale Likes likes (417, 512, 120, 240)
+    text (571, 470) "最近播放" { size: 16 weight: 700 color: App.Ink }
+    text (571, 499) "主窗口" { size: 12 color: App.Muted }
+    scale Recent recent (571, 512, 120, 240)
+    text (725, 470) "搜索" { size: 16 weight: 700 color: App.Ink }
+    text (725, 499) "主窗口" { size: 12 color: App.Muted }
+    scale Search search (725, 512, 120, 240)
+    text (715, 151) "菜单栏弹窗" { size: 12 color: App.Muted }
+    scale MiniPlayer miniplayer (715, 164, 120, 160)
+    text (859, 151) "桌面小组件" { size: 12 color: App.Muted }
+    scale Widget widget (859, 164, 120, 120)
+    text (1157, 151) "菜单栏弹窗" { size: 12 color: App.Muted }
+    scale MiniQueue miniqueue (1157, 164, 120, 160)
+  }
+  layer Grouped {
+    WorkspaceModes modes (722, 18, 220, 38) { state: "Overview" }
+    text (260, 46) "Wave" { size: 24 weight: 700 color: App.Ink }
+    text (338, 42) "1 个平台 / 3 个空间 / 11 张画板" { size: 13 color: App.Muted }
+    text (263, 120) "桌面端" { size: 13 weight: 650 color: App.Accent }
+    rect (318, 114, 1082, 1) { fill: App.Line }
+    text (263, 151) "主窗口" { size: 16 weight: 700 color: App.Ink }
+    text (263, 490) "菜单栏弹窗" { size: 16 weight: 700 color: App.Ink }
+    text (561, 490) "桌面小组件" { size: 16 weight: 700 color: App.Ink }
+    text (263, 180) "发现" { size: 12 color: App.Muted }
+    scale Discover discover (263, 193, 120, 240)
+    text (407, 180) "专辑" { size: 12 color: App.Muted }
+    scale Album album (407, 193, 120, 240)
+    text (551, 180) "正在播放" { size: 12 color: App.Muted }
+    scale Player player (551, 193, 120, 240) { state: "Playing" }
+    text (695, 180) "播放队列" { size: 12 color: App.Muted }
+    scale Queue queue (695, 193, 120, 240)
+    text (839, 180) "音乐库" { size: 12 color: App.Muted }
+    scale Library library (839, 193, 120, 240)
+    text (983, 180) "收藏曲目" { size: 12 color: App.Muted }
+    scale Likes likes (983, 193, 120, 240)
+    text (1127, 180) "最近播放" { size: 12 color: App.Muted }
+    scale Recent recent (1127, 193, 120, 240)
+    text (1271, 180) "搜索" { size: 12 color: App.Muted }
+    scale Search search (1271, 193, 120, 240)
+    text (263, 519) "正在播放" { size: 12 color: App.Muted }
+    scale MiniPlayer miniplayer (263, 532, 120, 160)
+    text (407, 519) "播放队列" { size: 12 color: App.Muted }
+    scale MiniQueue miniqueue (407, 532, 120, 160)
+    text (561, 519) "正在播放" { size: 12 color: App.Muted }
+    scale Widget widget (561, 532, 120, 120)
+  }
+  layer Flow {
+    WorkspaceModes modes (722, 18, 220, 38) { state: "Flow" }
+    text (260, 46) "流程" { size: 24 weight: 700 color: App.Ink }
+    rect (323, 21, 160, 34) { fill: App.Paper radius: 8 stroke: App.Line }
+    text (334, 43) "桌面端 / 主窗口      ⌄" { size: 13 color: App.Ink }
+    rect (263, 167, 151, 29) { fill: App.Tint radius: 8 }
+    text (315, 186) "起始页面" { size: 12 weight: 650 color: App.Accent }
+    path "M339 196 V230 M1151 578 V612 H842 V576 m-4 5 l4 -5 4 5" { fill: none stroke: App.Accent }
+    text (974, 630) "切换歌曲" { size: 12 color: App.Accent }
+    text (263, 253) "发现" { size: 12 color: App.Muted }
+    scale Discover discover (263, 266, 151.2, 302.4)
+    path "M415 414 h110 l-5 -5 m5 5 l-5 5" { fill: none stroke: App.Accent }
+    text (447, 405) "打开专辑" { size: 12 color: App.Accent }
+    text (526, 253) "专辑" { size: 12 color: App.Muted }
+    scale Album album (526, 266, 151.2, 302.4)
+    path "M678 414 h110 l-5 -5 m5 5 l-5 5" { fill: none stroke: App.Accent }
+    text (710, 405) "播放歌曲" { size: 12 color: App.Accent }
+    text (789, 253) "正在播放" { size: 12 color: App.Muted }
+    scale Player player (789, 266, 151.2, 302.4) { state: "Playing" }
+    path "M941 414 h110 l-5 -5 m5 5 l-5 5" { fill: none stroke: App.Accent }
+    text (973, 405) "查看队列" { size: 12 color: App.Accent }
+    text (1052, 253) "播放队列" { size: 12 color: App.Muted }
+    scale Queue queue (1052, 266, 151.2, 302.4)
+  }
+  layer Design {
+    rect (16, 259, 191, 34) { fill: App.Tint radius: 8 }
+    text (41, 281) "▯   正在播放" { size: 14 weight: 650 color: App.Accent }
+    text (260, 45) "‹ 全景" { size: 14 color: App.Ink }
+    text (316, 45) "探索与播放 / 正在播放" { size: 14 weight: 650 color: App.Ink }
+    WorkspaceModes modes (580, 22, 220, 38) { state: "Design" }
+    scale Player player (512, 130, 360, 720) { state: "Playing" }
+    rect (1160, 0, 280, 900) { fill: App.Paper }
+    rect (1160, 0, 1, 900) { fill: App.Line }
+    Launch run (1183, 20, 235, 37)
+    rect (1183, 70, 235, 1) { fill: App.Line }
+    text (1183, 116) "正在播放" { size: 20 weight: 700 color: App.Ink }
+    text (1183, 143) "360 × 720" { size: 14 color: App.Muted }
+    text (1183, 178) "平台与空间" { size: 13 weight: 650 color: App.Ink }
+    rect (1183, 189, 235, 34) { fill: App.Paper radius: 8 stroke: App.Line }
+    text (1196, 211) "桌面端 / 主窗口" { size: 13 color: App.Ink }
+    text (1399, 211) "⌄" { size: 14 color: App.Ink }
+    text (1183, 260) "页面状态" { size: 14 weight: 650 color: App.Ink }
+    rect (1183, 274, 235, 36) { fill: App.Tint radius: 8 }
+    text (1195, 297) "播放中" { size: 14 color: App.Ink }
+    text (1195, 333) "暂停" { size: 14 color: App.Ink }
+    text (1195, 369) "缓冲中" { size: 14 color: App.Ink }
+    text (1195, 406) "对照全部状态" { size: 14 color: App.Ink }
+  }
+  layer Closed {
+    text (1303, 406) "图层" { size: 14 color: App.Ink }
+  }
+  layer Inspection {
+    rect (1290, 383, 52, 36) { fill: App.Tint radius: 8 }
+    text (1303, 406) "图层" { size: 14 color: App.Ink }
+    rect (1183, 431, 235, 1) { fill: App.Line }
+    text (1397, 465) "×" { size: 14 color: App.Ink }
+    text (1183, 492) "Player / 播放中" { size: 14 color: App.Muted }
+    text (1183, 559) "图层" { size: 20 weight: 700 color: App.Ink }
+    text (1418, 546) "3 / 5" { size: 12 align: end color: App.Muted }
+    text (1195, 602) "›   Frame" { size: 14 color: App.Ink }
+    text (1195, 638) "›   Wait" { size: 14 color: App.Muted }
+    text (1368, 638) "未合成" { size: 12 color: App.Muted }
+    text (1195, 674) "›   Pause" { size: 14 color: App.Muted }
+    text (1368, 674) "未合成" { size: 12 color: App.Muted }
+    text (1195, 710) "›   Home" { size: 14 color: App.Ink }
+    text (1195, 746) "›   Content" { size: 14 color: App.Ink }
+    rect (1183, 760, 235, 36) { fill: App.Accent radius: 9 }
+    text (1301, 784) "打开源码" { size: 14 weight: 650 align: center color: App.Paper }
+  }
+  layer Config {
+    rect (0, 0, 1440, 900) { fill: #1a2435 opacity: 0.36 }
+    rect (300, 172, 840, 555) { fill: App.Paper radius: 18 }
+    text (332, 222) "工程配置" { size: 20 weight: 700 color: App.Ink }
+    text (422, 220) "lloom.design.json" { size: 14 color: App.Muted }
+    text (1084, 222) "×" { size: 20 color: App.Ink }
+    rect (300, 257, 840, 1) { fill: App.Line }
+    text (332, 293) "JSON" { size: 14 weight: 700 color: App.Ink }
+    text (818, 293) "配置预览" { size: 14 weight: 700 color: App.Ink }
+    rect (332, 308, 464, 288) { fill: App.Canvas radius: 10 stroke: App.Line }
+    text (346, 336) "{" { size: 13 color: App.Ink }
+    text (360, 356) "\"name\": \"Wave\"," { size: 13 color: App.Ink }
+    text (360, 376) "\"platforms\": {" { size: 13 color: App.Ink }
+    text (374, 396) "\"桌面端\": {" { size: 13 color: App.Ink }
+    text (388, 416) "\"surfaces\": {" { size: 13 color: App.Ink }
+    text (402, 436) "\"主窗口\": { \"width\": 360, \"height\": 720 }," { size: 13 color: App.Ink }
+    text (402, 456) "\"菜单栏弹窗\": { \"width\": 360, \"height\": 480 }," { size: 13 color: App.Ink }
+    text (402, 476) "\"桌面小组件\": { \"width\": 360, \"height\": 360 }" { size: 13 color: App.Ink }
+    text (388, 496) "}," { size: 13 color: App.Ink }
+    text (388, 516) "\"flows\": [" { size: 13 color: App.Ink }
+    text (402, 536) "{" { size: 13 color: App.Ink }
+    text (416, 556) "\"from\": { \"surface\": \"主窗口\"," { size: 13 color: App.Ink }
+    text (486, 576) "\"page\": \"探索与播放/发现\" }," { size: 13 color: App.Ink }
+    text (818, 338) "Wave" { size: 19 weight: 700 color: App.Ink }
+    text (818, 369) "1 个平台 · 3 个空间 · 11 张画板" { size: 14 color: App.Muted }
+    rect (818, 386, 290, 1) { fill: App.Line }
+    text (818, 417) "桌面端 / 主窗口" { size: 14 color: App.Ink }
+    text (1108, 417) "360 × 720" { size: 14 align: end color: App.Ink }
+    rect (818, 439, 290, 1) { fill: App.Line }
+    text (818, 470) "桌面端 / 菜单栏弹窗" { size: 14 color: App.Ink }
+    text (1108, 470) "360 × 480" { size: 14 align: end color: App.Ink }
+    rect (818, 492, 290, 1) { fill: App.Line }
+    text (818, 523) "桌面端 / 桌面小组件" { size: 14 color: App.Ink }
+    text (1108, 523) "360 × 360" { size: 14 align: end color: App.Ink }
+    text (332, 632) "配置有效，保存后更新当前画布。" { size: 14 color: #147562 }
+    rect (300, 653, 840, 1) { fill: App.Line }
+    text (966, 696) "取消" { size: 14 color: App.Ink }
+    rect (1016, 672, 92, 36) { fill: #315ce8 radius: 9 }
+    text (1062, 696) "保存并应用" { size: 14 weight: 650 align: center color: App.Paper }
+  }
+
+  default state Overview "按页面" { Shell Pages Tools Overview }
+  state Platform "按平台" { Shell Platforms Tools Grouped }
+  state Flow "流程" { Shell Platforms Tools Flow }
+  state Design "设计" { Shell Pages Design Closed }
+  state Layers "图层与源码" { Shell Pages Design Inspection }
+  state Config "编辑工程配置" { Shell Pages Tools Overview Config }
+}
+
+region NavPage (135, 18) {
+  prop label = ""
+  layer Item {
+    rect (0, 6, 4, 8) { fill: none stroke: App.Muted }
+    text (19, 14) label { size: 14 color: App.Ink }
+  }
+}
+
+region Launch (118, 37) {
+  layer Actions {
+    text (0, 23) "已保存" { size: 13 color: App.Muted }
+    rect (end(0), 0, 67, 37) { fill: App.Ink radius: 9 }
+    text (end(13), 23) "▶  运行" { size: 14 weight: 650 align: end color: App.Paper }
+  }
+}
+
+region WorkspaceModes (220, 38) {
+  layer Base {
+    rect (0.5, 0.5, 219, 37) { fill: App.Paper radius: 11 stroke: App.Line }
+  }
+  layer Overview {
+    rect (4, 4, 68, 30) { fill: App.Tint radius: 9 }
+    text (38, 24) "全景" { size: 13 weight: 650 align: center color: App.Accent }
+    text (110, 24) "设计" { size: 13 align: center color: App.Ink }
+    text (182, 24) "流程" { size: 13 align: center color: App.Ink }
+  }
+  layer Design {
+    rect (76, 4, 68, 30) { fill: App.Tint radius: 9 }
+    text (38, 24) "全景" { size: 13 align: center color: App.Ink }
+    text (110, 24) "设计" { size: 13 weight: 650 align: center color: App.Accent }
+    text (182, 24) "流程" { size: 13 align: center color: App.Ink }
+  }
+  layer Flow {
+    rect (148, 4, 68, 30) { fill: App.Tint radius: 9 }
+    text (38, 24) "全景" { size: 13 align: center color: App.Ink }
+    text (110, 24) "设计" { size: 13 align: center color: App.Ink }
+    text (182, 24) "流程" { size: 13 weight: 650 align: center color: App.Accent }
+  }
+  state Overview { Base Overview }
+  state Design { Base Design }
+  state Flow { Base Flow }
 }

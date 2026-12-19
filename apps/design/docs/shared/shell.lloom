@@ -135,7 +135,6 @@ region Window "Design 主窗口" (1440, 900) {
   state CloudOverview "云端全景" { Base Cloud Pages Overview Agent }
   state CloudDesign "云端画布" { Base Cloud Pages Active Canvas Agent }
   state SignedIn "登录后的本地画布" { Base Online Pages Active Canvas Agent }
-  state Embedded "编辑器面板" { Base Pages Overview Agent }
   state Overview "工程全景" { Base Local Pages Overview Agent }
   state Platform "平台分组" { Base Local ByPlatform Overview Agent }
   state Design "设计任务" { Base Local Pages Active Canvas Agent }
@@ -277,7 +276,7 @@ region Models "模型选择" (268, 340) {
   state Cloud "Web · 官方模型" { Menu Official Automatic Account }
 }
 
-/// 左侧平台导航。平台与空间的数字统计画板，单页空间直接显示页面名。
+/// 左侧平台导航。单空间平台直接列出页面。多空间平台保留空间名，单页空间在行尾标明页面。
 region PlatformTree "按平台浏览" (219, 411) {
   layer Base {
     rect (0, 0, 219, 411) { fill: #f0f0f5 }
@@ -330,11 +329,12 @@ region PlatformTree "按平台浏览" (219, 411) {
     text (57, 279) "工具结果" { size: 14 weight: 500 color: C.Ink }
     text (192, 279) "审阅" { size: 13 align: end color: C.Sub }
     path "M20 318 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
-    text (39, 325) "VS Code" { size: 14 weight: 650 color: C.Ink }
-    text (192, 325) "1" { size: 13 align: end color: C.Sub }
+    text (39, 325) "编辑器" { size: 14 weight: 650 color: C.Ink }
+    text (192, 325) "2" { size: 13 align: end color: C.Sub }
     rect (38, 350, 9, 12) { fill: none radius: 2 stroke: C.Sub }
-    text (57, 361) "工程编辑器" { size: 14 weight: 500 color: C.Ink }
-    text (192, 361) "全景" { size: 13 align: end color: C.Sub }
+    text (57, 361) "单文件" { size: 14 weight: 500 color: C.Ink }
+    rect (38, 384, 9, 12) { fill: none radius: 2 stroke: C.Sub }
+    text (57, 395) "全景" { size: 14 weight: 500 color: C.Ink }
   }
   default state Design "Design · 多平台" { Base DesignProject }
   state Wave "Wave · 多页面空间" { Base Music }

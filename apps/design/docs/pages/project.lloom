@@ -29,9 +29,6 @@ region Project "工程工作区" (1440, 900) {
   layer Cloud {
     Window web (0, 0, 1440, 900) { state: "CloudOverview" }
   }
-  layer Embedded {
-    Window panel (0, 0, 1440, 900) { state: "Embedded" }
-  }
   layer RemoteInput {
     Composer input (1100, 750, 320, 128) { scope: "整个工程" model: "官方 · 自动" hint: "描述想做的设计，或用 @ 引用页面…" }
   }
@@ -224,7 +221,6 @@ region Project "工程工作区" (1440, 900) {
   default state Overview "按页面分组" { Desktop Pages Idle LocalInput }
   state Grouping "切换分组" { Desktop Pages Idle LocalInput Grouping }
   state Cloud "云端工程" { Cloud Pages Idle RemoteInput }
-  state Embedded "宿主工程" { Embedded Pages Idle LocalInput }
   state Platform "按平台分组" { Spatial Idle LocalInput }
   state Changes "查看提案影响范围" { Desktop Pages Changes }
   state Flow "查看与检查流程" { Map }

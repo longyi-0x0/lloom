@@ -13,11 +13,11 @@
 - [Project](../pages/project.lloom) 的 Overview、Grouping 和 Platform 展示「按页面」与「按平台」两种分组。保留当前画板，双击进入画布。Flow 查看跳转，Run 选择起始页面和视口，Preview 预览播放流程。
 - 在 [Design](../pages/design.lloom) 的 Compare 并排查看同一视口的播放中、暂停和缓冲中。选择播放中进入 Layers，单独查看封面。返回时恢复筛选和缩放。Inspect 在完整画板上编辑实例，保留选区发起任务。
 - Review 对照原稿和唱片提案，States 检查草稿的三个状态，Diff 查看源码。确认应用后进入 Applied。版本变化进入 Conflict。
-- [VS Code](../hosts/vscode.lloom) 使用 Project.Embedded，文件写回由宿主管理。
+- VS Code 打开工程配置时进入[工程画布](../hosts/vscode.lloom)，打开单个设计文件时进入[画廊](../hosts/vscode-gallery.lloom)。
 
 ## 按平台浏览
 
-[Navigation.Design](../index.lloom) 展示 Design 自身的四个平台。展开 Codex 可以直接定位「文件侧窗」里的「画布」和「消息预览」里的「审阅」。VS Code 的工程编辑器独立列在 VS Code 下。[Navigation.Wave](../index.lloom) 展示同一套导航如何处理单平台、多页面的产品。
+[Navigation.Design](../index.lloom) 展示 Design 自身的四个平台。展开 Codex 可以直接定位「文件侧窗」里的「画布」和「消息预览」里的「审阅」。「编辑器」只配置了 VS Code 一个空间，直接列出「全景」和「单文件」。按空间名搜索仍能找到这两张画板。[Navigation.Wave](../index.lloom) 展示单平台、多空间的产品。
 
 [Settings.Platforms](../pages/start.lloom) 管理平台、空间和视口。选择一个空间后编辑其外框和视口。Settings.Viewports 演示将主窗口划为内容区和播放栏的草稿。两块区域各有局部原点，画板总数不变。配置预览见 [ProjectConfig.Ready 和 Invalid](../../../../packages/ui/docs/editor.lloom)，路径和组合规则见[应用模型](../../../../docs/design-project.md)。
 

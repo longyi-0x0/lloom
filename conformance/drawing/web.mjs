@@ -125,6 +125,7 @@ async function verifyWave(page, url) {
   assert.equal(await page.locator(".application-board").count(), 11);
   await grouping.selectOption("platform");
   assert.deepEqual(await rail.locator("summary small").allTextContents(), ["11", "8", "2"]);
+  assert.deepEqual(await page.locator(".application-platform-group h3").allTextContents(), ["主窗口", "菜单栏弹窗", "桌面小组件"]);
   const player = page.getByRole("button", { name: /设计 .*正在播放 · 桌面端 \/ 主窗口/ });
   const search = rail.getByRole("searchbox");
   await search.fill("桌面小组件");
@@ -338,7 +339,19 @@ async function verifyVSCodeWebview(page) {
   await canvas.waitFor();
   assert.equal(await canvas.locator(".application-board").count(), 9);
   await page.getByLabel("分组方式").selectOption("platform");
-  assert.deepEqual(await page.locator(".application-nav summary small").allTextContents(), ["4", "4", "4", "4", "1"]);
+  const navigation = page.locator(".application-nav");
+  assert.deepEqual(await navigation.locator("summary small").allTextContents(), ["4", "4", "1"]);
+  assert.equal(await navigation.locator("details > button").count(), 9);
+  assert.equal(await canvas.locator(".application-platform-group h3").count(), 0);
+  const filter = page.getByRole("searchbox");
+  await filter.fill("中控大屏");
+  const vehicle = navigation.getByRole("button");
+  assert.equal(await vehicle.count(), 1);
+  assert.equal(await vehicle.innerText(), "路线地图");
+  await vehicle.click();
+  assert.equal(await vehicle.getAttribute("aria-pressed"), "true");
+  assert.equal(await canvas.locator('.application-board[aria-pressed="true"]').count(), 1);
+  await filter.clear();
   await page.getByRole("button", { name: "打开工程…", exact: true }).click();
   await page.getByRole("button", { name: "编辑工程配置", exact: true }).click();
   const input = page.getByRole("textbox", { name: "工程配置 JSON" });

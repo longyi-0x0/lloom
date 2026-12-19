@@ -51,14 +51,16 @@ lloom Design 把画布、手动编辑和 Agent 审阅放在同一个工作区。
 | 选区、执行、提案、批注、手动编辑与异常恢复 | [design.lloom](docs/pages/design.lloom) | Design 的 Selected → Working → Review → States → Applied |
 | 紧凑桌面、授权、搜索、单文件 | [workspace.lloom](docs/pages/workspace.lloom) | Compact、Guard、Search、FileView |
 | Codex 的消息预览、工具结果、文件侧窗、独立窗口 | [codex.lloom](docs/hosts/codex.lloom) | Inline、Result、Side、Detached |
-| VS Code 工程编辑器 | [vscode.lloom](docs/hosts/vscode.lloom) | Overview、Review |
+| VS Code 工程画布 | [vscode.lloom](docs/hosts/vscode.lloom) | Overview、Platform、Flow、Design、Layers、Config |
+| VS Code 单文件画廊 | [vscode-gallery.lloom](docs/hosts/vscode-gallery.lloom) | GalleryPreview、SplitPreview |
 
-[走查入口](docs/index.lloom)按场景分为五个 Region。打开工程请选择本目录，保留 docs 内部相对路径。
+[走查入口](docs/index.lloom)按场景分为六个 Region。打开工程请选择本目录，保留 docs 内部相对路径。
 
 | Region | 走查路径 |
 | --- | --- |
 | Tour | 首页、工程全景、Agent 审阅、运行预览和紧凑桌面 |
-| Plugins | 按插槽查看 Codex 和 VS Code 的局部内容 |
+| Plugins | 查看 Codex 插槽、VS Code 工程画布、单文件画廊与窄屏预览 |
+| Navigation | 对照 Design 和 Wave 的按平台导航 |
 | Editing | 切换分组 → 对照原稿 → 检查封面图层 → 编辑实例 |
 | Account | 查看个人模型 → 可选登录 → 官方与个人模型并列 |
 | Browser | 强制登录 → 云端工程 → 选择模型 → 后台任务 → 审阅 → 同步 |
@@ -76,7 +78,7 @@ lloom Design 把画布、手动编辑和 Agent 审阅放在同一个工作区。
 | 桌面端 | 主窗口 |
 | 网页端 | 主页面 |
 | Codex | 文件侧窗、独立窗口、消息预览、工具结果 |
-| VS Code | 工程编辑器 |
+| 编辑器 | VS Code（全景、单文件） |
 
 从 [index.lloom](docs/index.lloom) 的 Navigation.Design 查看多平台导航，Tour.Project_Platform 查看完整工作区，Tour.Settings_Platforms 查看配置。单个空间中的多个视口合成同一页画板。审阅、只读等行为在画板内切换状态。
 
@@ -110,7 +112,7 @@ node apps/cli/cli.cjs render apps/design/docs/hosts/codex.lloom --target Side --
 
 | 操作 | 结果 |
 | --- | --- |
-| 选择「按页面」或「按平台」 | 按页面查看各空间的版本，或沿平台、空间和页面浏览画板。 |
+| 选择「按页面」或「按平台」 | 按页面查看各空间的版本，或按平台浏览画板。仅有一个空间的平台直接列出页面。 |
 | 点击左侧页面或画板 | 选中对应画板。双击画板或点「设计」进入页面设计。 |
 | 在属性栏选择平台与空间、视口或状态 | 查看页面的相应版本。切换空间和视口时优先保留同名状态。 |
 | 点击「对照全部状态」或「图层」 | 对照同一画板的状态，或检查图层并进入编辑器。 |
@@ -122,7 +124,7 @@ node apps/cli/cli.cjs render apps/design/docs/hosts/codex.lloom --target Side --
 
 工程根目录的 `lloom.design.json` 在每个平台下定义空间。页面通过 `@viewport("平台名/空间名")` 绑定整个空间或单个局部视口。使用 `viewports` 时写 `@viewport("平台名/空间名/视口名")`。每个视口使用局部坐标绘制。 [配置视口](../../docs/design-project.md#配置视口)
 
-VS Code 的项目画布入口见 [VS Code 宿主设计稿](docs/hosts/vscode.lloom)。
+浏览器可直接打开 VS Code 的[工程画布稿](index.html?document=vscode)和[单文件画廊稿](index.html?document=vscode-gallery)。画廊样例取自 [panel.lloom](../../packages/ui/docs/panel.lloom)，在工程内保留[独立副本](docs/shared/panel.lloom)。
 
 ### 单文件视图
 

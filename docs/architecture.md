@@ -22,7 +22,7 @@ UI 包附带[编辑器设计稿](../packages/ui/docs/editor.lloom)、[画廊设�
 | `apps/gallery/` | `apps/gallery-web/`，应用工作区名为 `@lonyi/lloom-gallery-web` |
 | `apps/gallery/docs/panel.lloom` | `packages/ui/docs/panel.lloom`，供 Gallery Web 设计稿和 Design Web 默认页共用 |
 
-从源码构建 VS Code 插件时，项目画布入口已迁至 `apps/design/src/project-vscode.ts`。外部插件仓库的构建脚本也需要使用这个路径。[VS Code 宿主设计稿](../apps/design/docs/hosts/vscode.lloom)复用 Design 的工程全景。
+从源码构建 VS Code 插件时，项目画布入口已迁至 `apps/design/src/project-vscode.ts`。外部插件仓库的构建脚本也需要使用这个路径。「编辑器」平台的 VS Code 空间收录[工程画布](../apps/design/docs/hosts/vscode.lloom)和[单文件画廊](../apps/design/docs/hosts/vscode-gallery.lloom)。
 
 MCP 在应用中公开 `createLloomServer()` 和 `createLocalToolRegistry()`，支持已有的自定义注册表调用方式。
 
