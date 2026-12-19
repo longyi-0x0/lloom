@@ -69,7 +69,7 @@ lloom Design 把画布、手动编辑和 Agent 审阅放在同一个工作区。
 
 ### 宿主和插槽
 
-[目标模型](../../docs/design-project.md)将页面和呈现空间分开。按页面对比同一功能的画板，按平台查看各空间里的页面。平台由产品划分，设备预设只提供几何和外观。紧凑桌面是主窗口的布局样例。
+[工程模型](../../docs/design-project.md)将页面和呈现空间分开。按页面对比同一功能的画板，按平台查看各空间里的页面。平台由产品划分，设备预设只提供几何和外观。紧凑桌面是主窗口的布局样例。
 
 | 平台 | 界面空间 |
 | --- | --- |
@@ -80,9 +80,7 @@ lloom Design 把画布、手动编辑和 Agent 审阅放在同一个工作区。
 
 从 [index.lloom](docs/index.lloom) 的 Navigation.Design 查看多平台导航，Tour.Project_Platform 查看完整工作区，Tour.Settings_Platforms 查看配置。单个空间中的多个视口合成同一页画板。审阅、只读等行为在画板内切换状态。
 
-[运行配置](lloom.design.json)和源稿自身的绑定仍使用当前解析器支持的名称。以下为现有预览操作。
-
-在 Design 打开 `apps/design/`，切换到 Surface 分组，使用「显示宿主」查看完整外框，切换「仅看内容」检查插件区域。直接渲染单个 Region 只显示局部内容。[插槽定义与交互](docs/guides/interaction.md#作为插件)
+在 Design 打开 `apps/design/`，选择「按平台」，使用「显示宿主」查看完整外框，切换「仅看内容」检查插件区域。直接渲染单个 Region 只显示局部内容。[插槽定义与交互](docs/guides/interaction.md#作为插件)
 
 ### 检查产品设计稿
 
@@ -112,17 +110,17 @@ node apps/cli/cli.cjs render apps/design/docs/hosts/codex.lloom --target Side --
 
 | 操作 | 结果 |
 | --- | --- |
-| 选择「页面」或「Surface」 | 页面模式集中展示同一页面的各个 Surface。Surface 模式集中展示同一宿主空间的页面。 |
+| 选择「按页面」或「按平台」 | 按页面查看各空间的版本，或沿平台、空间和页面浏览画板。 |
 | 点击左侧页面或画板 | 选中对应画板。双击画板或点「设计」进入页面设计。 |
-| 在属性栏选择 Surface、视口或状态 | 查看页面的相应版本。切换 Surface 和视口时优先保留同名状态。 |
+| 在属性栏选择平台与空间、视口或状态 | 查看页面的相应版本。切换空间和视口时优先保留同名状态。 |
 | 点击「对照全部状态」或「图层」 | 对照同一画板的状态，或检查图层并进入编辑器。 |
-| 点击「流程」或「运行」 | 查看 Surface 的页面跳转，或选择 Surface、起始页面和视口进行预览。 |
+| 点击「流程」或「运行」 | 查看当前平台的跳转，或选择平台与空间、起始页面和视口进行预览。 |
 | 点击「新建页面」 | 在当前会话加入页面并下载新建的 .lloom 文件。 |
 | 点击「打开工程…」或「编辑工程配置」 | 打开本地工程或修改当前配置。配置弹窗可应用或下载 JSON。 |
 
 ### 当前预览的画布尺寸
 
-工程根目录的 `lloom.design.json` 用 `surfaces` 声明宿主空间。页面通过 `@viewport("Surface 名")` 绑定整个空间或 `viewport` 指定的局部矩形。使用 `viewports` 时必须写 `@viewport("Surface 名/视口名")`。每个视口使用局部坐标绘制。下一版将统一改用[平台路径](../../docs/design-project.md#配置视口)。
+工程根目录的 `lloom.design.json` 在每个平台下定义空间。页面通过 `@viewport("平台名/空间名")` 绑定整个空间或单个局部视口。使用 `viewports` 时写 `@viewport("平台名/空间名/视口名")`。每个视口使用局部坐标绘制。 [配置视口](../../docs/design-project.md#配置视口)
 
 VS Code 的项目画布入口见 [VS Code 宿主设计稿](docs/hosts/vscode.lloom)。
 

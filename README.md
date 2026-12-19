@@ -51,7 +51,7 @@ HTML 和 SVG 也支持定位、分组和坐标变换。lloom 将**空间关系�
 
 同一页面在同一平台的同一空间中形成一张画板。工具栏和内容区可以各有一个视口，一起组成这张画板。切换设备预设可以改变尺寸，页面身份保持不变。
 
-[设计工程规范](docs/design-project.md)和 [Design 走查稿](apps/design/docs/index.lloom)已采用这套模型。三层配置尚未接入运行工具，当前可运行示例见 [Wave](examples/wave/lloom.design.json)。
+Design、CLI、MCP 和 Gallery 共用这套工程配置。可打开 [Wave](examples/wave/lloom.design.json) 或[山野行迹](examples/design-project/lloom.design.json)查看运行示例。 [设计工程规范](docs/design-project.md) · [Design 走查稿](apps/design/docs/index.lloom)
 
 ## 快速开始
 

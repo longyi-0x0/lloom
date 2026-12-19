@@ -6,7 +6,7 @@ import { Design } from "../pages/design.lloom"
 @gallery("Design")
 @entry
 @page("开始/登录")
-@viewport("网页")
+@viewport("网页端/主页面")
 region Login "登录 lloom" (1440, 900) {
   layer Base {
     rect (0, 0, 1440, 900) { fill: C.Paper }
@@ -48,7 +48,7 @@ region Login "登录 lloom" (1440, 900) {
 
 @gallery("Design")
 @page("工作区/全景")
-@viewport("网页")
+@viewport("网页端/主页面")
 region CloudProject "云端工程" (1440, 900) {
   layer Overview {
     Project board (0, 0, 1440, 900) { state: "Cloud" }
@@ -57,7 +57,7 @@ region CloudProject "云端工程" (1440, 900) {
 
 @gallery("Design")
 @page("工作区/画布")
-@viewport("网页")
+@viewport("网页端/主页面")
 region CloudCanvas "云端画布" (1440, 900) {
   layer Selected {
     Design screen (0, 0, 1440, 900) { state: "CloudSelected" model: "官方 · 自动" }

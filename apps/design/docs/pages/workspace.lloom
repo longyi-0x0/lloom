@@ -44,7 +44,7 @@ region Compact "紧凑桌面" (1100, 760) {
 
 @gallery("Design")
 @page("工程/发送确认")
-@viewport("桌面")
+@viewport("桌面端/主窗口")
 region Guard "模型访问确认" (1440, 900) {
   layer Consent {
     Window desktop (0, 0, 1440, 900) { state: "Design" }
@@ -73,7 +73,7 @@ region Guard "模型访问确认" (1440, 900) {
 
 @gallery("Design")
 @page("工作区/搜索")
-@viewport("桌面")
+@viewport("桌面端/主窗口")
 region Search "搜索与引用" (1440, 900) {
   layer Search {
     Window desktop (0, 0, 1440, 900) { state: "Design" }
@@ -105,7 +105,7 @@ region Search "搜索与引用" (1440, 900) {
 
 @gallery("Design")
 @page("工作区/单文件")
-@viewport("桌面")
+@viewport("桌面端/主窗口")
 region FileView "单文件" (1440, 900) {
   layer File {
     rect (0, 0, 1440, 900) { fill: C.Canvas }

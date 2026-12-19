@@ -1,21 +1,40 @@
 {
   "name": "山野行迹",
-  "surfaces": {
-    "桌面": "desktop",
-    "手机": "mobile",
-    "车载中控": {
-      "width": 1920,
-      "height": 720,
-      "safeArea": {
-        "left": 96,
-        "bottom": 80
+  "platforms": {
+    "桌面端": {
+      "surfaces": {
+        "主窗口": "desktop"
+      },
+      "flows": [
+        {
+          "from": { "surface": "主窗口", "page": "发现路线" },
+          "to": { "surface": "主窗口", "page": "路线详情" },
+          "event": "explore",
+          "label": "探索路线"
+        },
+        {
+          "from": { "surface": "主窗口", "page": "路线详情" },
+          "to": { "surface": "主窗口", "page": "发现路线" },
+          "label": "返回发现"
+        }
+      ]
+    },
+    "移动端": {
+      "surfaces": {
+        "主界面": "mobile"
+      }
+    },
+    "车载端": {
+      "surfaces": {
+        "中控大屏": {
+          "width": 1920,
+          "height": 720,
+          "safeArea": {
+            "left": 96,
+            "bottom": 80
+          }
+        }
       }
     }
-  },
-  "flows": {
-    "桌面": [
-      { "from": "发现路线", "event": "explore", "to": "路线详情", "label": "探索路线" },
-      { "from": "路线详情", "to": "发现路线", "label": "返回发现" }
-    ]
   }
 }

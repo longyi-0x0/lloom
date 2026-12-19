@@ -51,10 +51,10 @@ async function run(args) {
   const source = await readFile(id, "utf8");
   const { findProjectConfig } = await import("../design-project-file.mjs");
   const config = findProjectConfig(id);
-  const surfaces = config ? readDesignProject(readFileSync(config, "utf8")).surfaces : undefined;
+  const platforms = config ? readDesignProject(readFileSync(config, "utf8")).platforms : undefined;
   const documentOptions = {
     id,
-    resolveRegionSize: projectSizeResolver(surfaces),
+    resolveRegionSize: projectSizeResolver(platforms),
     resolveImport(specifier, importer) {
       if (!/^\.\.?\//.test(specifier) || !isDocumentFile(specifier))
         throw new Error("导入需要 .lloom 相对路径 " + specifier);

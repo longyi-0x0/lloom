@@ -4,7 +4,7 @@ import { action, append } from "./review.js";
 interface ConfigOptions {
   label: string;
   validMessage: string;
-  apply: (files: ProjectFiles, draft: string) => void | Promise<void>;
+  apply: (files: ProjectFiles, draft: string, directoryConfig?: string) => void | Promise<void>;
   download?: (draft: string) => void;
   openDirectory?: boolean;
   onClose?: () => void;
@@ -35,11 +35,12 @@ export function editProjectConfig(root: HTMLElement, currentFiles: ProjectFiles,
   const save = options.download && action(foot, "下载 JSON", () => options.download?.(source.value));
   const cancel = action(foot, "取消", () => dialog.close());
   let saving = false;
+  let directoryConfig: string | undefined;
   const apply = action(foot, options.label, async () => {
     saving = true;
     apply.disabled = cancel.disabled = close.disabled = source.disabled = true;
     try {
-      await options.apply(draftFiles, source.value);
+      await options.apply(draftFiles, source.value, directoryConfig);
       dialog.close();
     } catch (error) {
       status.textContent = error instanceof Error ? error.message : String(error);
@@ -58,15 +59,15 @@ export function editProjectConfig(root: HTMLElement, currentFiles: ProjectFiles,
     try {
       const draft = indexProject(draftFiles, source.value);
       append(result, "h3", draft.config.name);
-      append(result, "p", `${Object.keys(draft.config.surfaces).length} 个 Surface · ${draft.boards.length} 张画板`);
-      for (const [name, device] of Object.entries(draft.config.surfaces)) {
+      append(result, "p", `${Object.keys(draft.config.platforms).length} 个平台 · ${draft.spaces.size} 个空间 · ${draft.boards.length} 张画板`);
+      for (const { platform, surface, definition: device } of draft.spaces.values()) {
         const row = append(result, "div");
-        append(row, "span", name);
+        append(row, "span", platform + " / " + surface);
         const areas = Object.entries(device.viewports);
         const size = device.viewportMode === "single"
           ? ` / 内容区 ${areas[0][1].width} × ${areas[0][1].height}`
           : device.viewportMode === "named" ? ` / ${areas.length} 个内容区` : "";
-        append(row, "span", `${device.width} × ${device.height}${size} · ${draft.boards.filter(board => board.device === name).length} 张`);
+        append(row, "span", `${device.width} × ${device.height}${size}`);
       }
       status.textContent = draft.diagnostics[0] ?? options.validMessage;
       status.dataset.invalid = "false";
@@ -120,9 +121,10 @@ export function editProjectConfig(root: HTMLElement, currentFiles: ProjectFiles,
           sources: new Map([...entries].filter(([path]) => /\.lloom$/i.test(path))),
           overlays: new Map([...entries].filter(([path]) => /\.svg$/i.test(path))),
         };
-        source.value = entries.get(configName) ?? "";
+        directoryConfig = entries.get(configName);
+        source.value = directoryConfig ?? "";
         refresh();
-        if (!entries.has(configName)) invalid(new Error("工程目录缺少 " + configName + "。"));
+        if (directoryConfig === undefined) invalid(new Error("工程目录缺少 " + configName + "。"));
       } catch (error) { if (request === viewportRequest) invalid(error); }
     };
   }

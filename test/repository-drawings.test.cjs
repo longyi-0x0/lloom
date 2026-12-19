@@ -17,10 +17,10 @@ test("repository designs export portable drawings in every declared state", asyn
   for (const file of files) {
     const id = resolve(file);
     const project = findProjectConfig(id);
-    const surfaces = project ? readDesignProject(readFileSync(project, "utf8")).surfaces : undefined;
+    const platforms = project ? readDesignProject(readFileSync(project, "utf8")).platforms : undefined;
     const documents = readDocuments(readFileSync(id, "utf8"), {
       id,
-      resolveRegionSize: projectSizeResolver(surfaces),
+      resolveRegionSize: projectSizeResolver(platforms),
       resolveImport(specifier, importer) {
         const path = resolve(dirname(importer), specifier);
         return { id: path, source: readFileSync(path, "utf8") };

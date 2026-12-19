@@ -112,13 +112,14 @@ test("stdio exposes the local inspect, propose, preview and apply workflow", asy
     const transitions = library.events.filter(event => event.type === press && event.target === "Content.first");
     assert.deepEqual(transitions.map(event => [event.state, event.annotations.find(a => a.name === "setState").argument]),
       [["Browse", "Selected"], ["Selected", "Browse"]]);
-    const { flows } = require("../apps/design-project.cjs").readDesignProject(files.get("lloom.design.json"));
+    const { platforms } = require("../apps/design-project.cjs").readDesignProject(files.get("lloom.design.json"));
+    const { flows } = platforms["桌面端"];
     const readingPage = (await result("inspect", { file, target: "Reader" })).object;
     const pages = new Map([["书架", library], ["笔记/阅读", readingPage]]);
-    assert.equal(flows["主窗口"].length, 2);
-    for (const { from, to, event } of flows["主窗口"]) {
-      assert.ok(pages.has(to));
-      assert.ok(pages.get(from).events.some(binding => binding.alias === event));
+    assert.equal(flows.length, 2);
+    for (const { from, to, event } of flows) {
+      assert.ok(pages.has(to.page));
+      assert.ok(pages.get(from.page).events.some(binding => binding.alias === event));
     }
     assert.doesNotMatch((await result("render", { file })).markup, /打开笔记/);
     assert.match((await result("render", { file, state: "Selected" })).markup, /打开笔记/);
@@ -145,8 +146,8 @@ test("stdio exposes the local inspect, propose, preview and apply workflow", asy
   });
   const config = join(directory, "lloom.design.json");
   const projectFile = join(directory, "project.lloom");
-  const projectSource = '@page("Demo")\n@viewport("Preview")\nregion Project { layer Main { rect box (0, 0, 100%, 100%) } }';
-  const writeProjectConfig = width => writeFile(config, JSON.stringify({ name: "Demo", surfaces: { Preview: { width, height: 120 } } }));
+  const projectSource = '@page("Demo")\n@viewport("Desktop/Preview")\nregion Project { layer Main { rect box (0, 0, 100%, 100%) } }';
+  const writeProjectConfig = width => writeFile(config, JSON.stringify({ name: "Demo", platforms: { Desktop: { surfaces: { Preview: { width, height: 120 } } } } }));
   await writeFile(projectFile, projectSource);
   await writeProjectConfig(240);
   const projectCheck = await result("check", { file: projectFile });

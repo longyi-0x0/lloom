@@ -6,7 +6,7 @@ import { Project } from "../pages/project.lloom"
 @gallery("VS Code")
 @entry
 @page("工作区/全景")
-@viewport("VS Code · 工程编辑器")
+@viewport("VS Code/工程编辑器")
 region VSCode "VS Code · 工程编辑器" {
   layer Workspace {
     Project app (0, 0, 100%, 100%) { state: "Embedded" }

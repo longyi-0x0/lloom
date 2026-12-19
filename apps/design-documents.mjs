@@ -38,7 +38,7 @@ export async function loadDesignDocument(url, localSource) {
     source,
     options: {
       id: url.href,
-      resolveRegionSize: config === undefined ? undefined : projectSizeResolver(readDesignProject(config).surfaces),
+      resolveRegionSize: config === undefined ? undefined : projectSizeResolver(readDesignProject(config).platforms),
       resolveImport(specifier, importer) {
         return byId.get(new URL(specifier, importer).href);
       },

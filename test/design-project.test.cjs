@@ -4,21 +4,21 @@ const { proposePatch, readDocument, readDocuments, revision, writeDocument } = r
 const { projectSizeResolver, readDesignProject } = require("../apps/design-project.cjs");
 
 test("inherits project sizes without materializing dimensions during edits", async () => {
-  const { devices } = readDesignProject(JSON.stringify({
+  const { platforms } = readDesignProject(JSON.stringify({
     name: "Routes",
-    devices: { Phone: { preset: "mobile", height: 900, safeArea: { bottom: 22 } } },
+    platforms: { Mobile: { surfaces: { Phone: { preset: "mobile", height: 900, safeArea: { bottom: 22 } } } } },
   }));
-  assert.deepEqual(devices.Phone.safeArea, { top: 47, right: 0, bottom: 22, left: 0 });
-  assert.throws(() => readDesignProject('{"name":"Routes","devices":{"Phone":{"width":0,"height":20}}}'), /Phone 的 width/);
+  assert.deepEqual(platforms.Mobile.surfaces.Phone.safeArea, { top: 47, right: 0, bottom: 22, left: 0 });
+  assert.throws(() => readDesignProject('{"name":"Routes","platforms":{"Mobile":{"surfaces":{"Phone":{"width":0,"height":20}}}}}'), /Phone 的 width/);
 
   const source = `@page("Route")
-@device("Phone")
+@viewport("Mobile/Phone")
 region PhonePage { layer Main { rect shape (0, 0, 30, 40) } }
 region Manual (20, 10) { layer Main {} }`;
-  const options = { resolveRegionSize: projectSizeResolver(devices) };
+  const options = { resolveRegionSize: projectSizeResolver(platforms) };
   const missing = { resolveRegionSize: projectSizeResolver() };
   assert.throws(() => readDocument(source, undefined, missing), /PhonePage.*Phone.*lloom.design.json/);
-  assert.throws(() => readDocument(source.replace("@device", "@!device"), undefined, options), /需要 @page 和 @viewport/);
+  assert.throws(() => readDocument(source.replace("@viewport", "@!viewport"), undefined, options), /需要 @page 和 @viewport/);
   assert.throws(() => readDocument('region NotAPage { layer Main {} }', undefined, options), /需要 @page 和 @viewport/);
   const diagnostics = [];
   assert.deepEqual(readDocuments(source, { ...missing, onRegionSizeError: error => diagnostics.push(error) }).map(doc => doc.id), ["Manual"]);
@@ -40,18 +40,18 @@ test("uses device content dimensions in local coordinates and validates the host
     width: 1180, height: 682, background: "./devices/codex.svg",
     viewport: { x: 300, y: 56, width: 666, height: 626 },
   };
-  const parse = Side => readDesignProject(JSON.stringify({ name: "Codex", surfaces: { Side } }));
-  const { surfaces } = parse(host);
+  const parse = Side => readDesignProject(JSON.stringify({ name: "Codex", platforms: { Codex: { surfaces: { Side } } } }));
+  const { platforms } = parse(host);
   const source = `@page("Files")
-@viewport("Side")
+@viewport("Codex/Side")
 region Files { layer Main { rect background (0, 0, 100%, 100%) } }`;
-  const options = { resolveRegionSize: projectSizeResolver(surfaces) };
+  const options = { resolveRegionSize: projectSizeResolver(platforms) };
   const page = readDocument(source, "Files", options);
   assert.deepEqual([page.width, page.height], [666, 626]);
   assert.deepEqual(page.layers[0].elements[0].coords, [0, 0, 666, 626]);
   assert.match(writeDocument(page), /region Files \{/);
   assert.throws(() => readDocument(source.replace("@viewport", "@!variant"), "Files", options), /需要 @page 和 @viewport/);
-  assert.throws(() => readDesignProject('{"name":"Codex","surfaces":{},"devices":{}}'), /只能使用 surfaces 或旧版 devices/);
+  assert.throws(() => readDesignProject('{"name":"Codex","surfaces":{},"devices":{}}'), /迁移到 platforms/);
   const explicit = readDocument(source.replace("region Files", "region Files (800, 600)"), "Files", options);
   assert.deepEqual([explicit.width, explicit.height], [800, 600]);
   assert.throws(() => parse({ ...host, viewport: { ...host.viewport, y: 57 } }), /viewport 超出视窗外框/);
@@ -63,19 +63,19 @@ region Files { layer Main { rect background (0, 0, 100%, 100%) } }`;
 
 
 test("resolves a named viewport and keeps conditional annotations independent", () => {
-  const { surfaces } = readDesignProject(JSON.stringify({
+  const { platforms } = readDesignProject(JSON.stringify({
     name: "Message",
-    surfaces: { Chat: { width: 600, height: 400, viewports: {
+    platforms: { Codex: { surfaces: { Chat: { width: 600, height: 400, viewports: {
       default: { x: 200, y: 0, width: 400, height: 400 },
       actions: { x: 20, y: 300, width: 160, height: 60 },
-    } } },
+    } } } } },
   }));
-  const options = { resolveRegionSize: projectSizeResolver(surfaces) };
-  const source = `@page("Message") @viewport("Chat/actions")
+  const options = { resolveRegionSize: projectSizeResolver(platforms) };
+  const source = `@page("Message") @viewport("Codex/Chat/actions")
 region Actions { layer Main { rect button (0, 0, 100%, 100%) } }`;
   const panel = readDocument(source, "Actions", options);
   assert.deepEqual(panel.layers[0].elements[0].coords, [0, 0, 160, 60]);
-  assert.match(writeDocument(panel), /@viewport\("Chat\/actions"\)/);
+  assert.match(writeDocument(panel), /@viewport\("Codex\/Chat\/actions"\)/);
   assert.throws(() => readDocument(source.replace("Chat/actions", "Chat"), "Actions", options), /明确指定视口/);
   const main = readDocument(source.replace("Chat/actions", "Chat/default"), "Actions", options);
   assert.deepEqual([main.width, main.height], [400, 400]);
@@ -88,11 +88,10 @@ test("distinguishes full, single and explicitly named viewports, including a sol
   const frame = { width: 300, height: 200 };
   const rect = { x: 5, y: 10, width: 295, height: 190 };
   const parse = fields => readDesignProject(JSON.stringify({
-    name: "Demo", surfaces: { Chat: { ...frame, ...fields } },
-    flows: { Chat: [{ from: "A", to: "B", label: "Open" }] },
+    name: "Demo", platforms: { Codex: { surfaces: { Chat: { ...frame, ...fields } } } },
   }));
-  const size = (fields, path) => projectSizeResolver(parse(fields).surfaces)({
-    annotations: [{ name: "page", argument: "A" }, { name: "viewport", argument: path }],
+  const size = (fields, path) => projectSizeResolver(parse(fields).platforms)({
+    annotations: [{ name: "page", argument: "A" }, { name: "viewport", argument: "Codex/" + path }],
   });
   assert.deepEqual(size({}, "Chat"), { x: 0, y: 0, ...frame });
   assert.deepEqual(size({ viewport: rect }, "Chat"), rect);
@@ -111,6 +110,28 @@ test("distinguishes full, single and explicitly named viewports, including a sol
   assert.throws(() => parse({ viewports: { "a/b": rect } }), /视口名称/);
   assert.throws(() => parse({ viewports: { one: { ...rect, x: 6 } } }), /viewports.one 超出/);
   assert.throws(() => parse({ surface: "Shared" }), /不再支持/);
-  assert.throws(() => readDesignProject('{"name":"Old","windows":{}}'), /windows.*surfaces/);
-  assert.throws(() => readDesignProject('{"name":"Demo","surfaces":{},"flows":{"Missing":[]}}'), /未知 Surface/);
+  assert.throws(() => readDesignProject('{"name":"Old","windows":{}}'), /windows.*platforms/);
+  assert.throws(() => readDesignProject('{"name":"Demo","platforms":{}}'), /非空 platforms/);
+  assert.throws(() => readDesignProject('{"name":"Demo","platforms":{"Empty":{"surfaces":{}}}}'), /非空 surfaces/);
+  assert.throws(() => readDesignProject('{"name":"Demo","platforms":{"Bad/Name":{"surfaces":{"Chat":"desktop"}}}}'), /平台名/);
+  assert.throws(() => readDesignProject('{"name":"Demo","platforms":{"Bad":{"surfaces":{"Main/Chat":"desktop"}}}}'), /空间名/);
+});
+
+
+test("scopes equal surface names by platform and ignores ordinary device annotations", () => {
+  const { platforms } = readDesignProject(JSON.stringify({
+    name: "Demo",
+    platforms: {
+      Desktop: { surfaces: { Main: "desktop" } },
+      Mobile: { surfaces: { Main: "mobile" } },
+    },
+  }));
+  const resolve = projectSizeResolver(platforms);
+  const options = { resolveRegionSize: resolve };
+  const source = '@page("Demo") @viewport("Desktop/Main") region Demo { layer Main {} }';
+  assert.equal(readDocument(source, "Demo", options).width, 1280);
+  assert.equal(readDocument(source.replace("Desktop/Main", "Mobile/Main"), "Demo", options).width, 390);
+  assert.throws(() => readDocument(source.replace("Desktop/Main", "Main"), "Demo", options), /平台名\/空间名/);
+  assert.throws(() => readDocument(source.replace('@viewport("Desktop/Main")', '@device("Desktop/Main")'), "Demo", options),
+    /需要 @page 和 @viewport/);
 });

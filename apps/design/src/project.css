@@ -227,6 +227,13 @@
 .application-nav button::before { display: inline-block; margin-inline: 4px 12px; content: "▯"; color: var(--project-muted); }
 .application-nav details button { padding-inline-start: 20px; }
 .application-nav button[aria-pressed="true"] { color: var(--project-accent); font-weight: 600; }
+.application-platforms details { margin-bottom: 0; }
+.application-platforms summary { min-height: 34px; padding-block: 7px; cursor: pointer; }
+.application-platforms details > details { margin-inline-start: 18px; }
+.application-platforms details > details > summary { font-weight: 500; }
+.application-platforms details button { padding-inline-start: 16px; }
+.application-platforms .application-single-space small { float: right; margin-inline-start: 8px; font-size: 12px; }
+.application-platforms button[aria-pressed="true"] { background: var(--project-tint); }
 .application-rail footer { display: flex; flex-wrap: wrap; gap: 4px; }
 .application-rail footer button { padding: 5px 4px; color: var(--project-muted); font-size: 12px; }
 .application-rail footer .application-new-page { width: 100%; padding: 8px; background: var(--application-background); color: var(--project-ink); font-size: 13px; font-weight: 650; }
@@ -259,6 +266,11 @@
 .application-canvas { overflow: auto; margin-top: 16px; padding: 32px 3px; }
 .application-groups { display: flex; flex-wrap: wrap; align-content: start; align-items: start; gap: 48px 34px; }
 .application-groups h2 { margin: 0 0 10px; font-size: 16px; }
+.application-platform-group { flex-basis: 100%; min-width: 0; }
+.application-platform-group > h2 { display: flex; align-items: center; gap: 16px; color: var(--project-accent); font-size: 13px; }
+.application-platform-group > h2::after { flex: 1; border-top: 1px solid var(--project-line); content: ""; }
+.application-platform-group > div { display: flex; flex-wrap: wrap; align-items: start; gap: 40px 34px; }
+.application-platform-group h3 { margin: 0 0 10px; font-size: 16px; }
 .application-board-row { display: flex; align-items: start; gap: 24px; }
 .application-board-row article, .application-flow article { display: grid; gap: 9px; }
 .application-groups article > span { color: var(--project-muted); font-size: 12px; }
@@ -328,6 +340,7 @@
 .application-inspector h2 { margin: 22px 0 3px; font-size: 22px; }
 .application-inspector p { margin: 0 0 16px; color: var(--project-muted); }
 .application-inspector label, .application-dialog label { display: grid; gap: 6px; margin-bottom: 12px; font-size: 13px; font-weight: 600; }
+.application-inspector label[hidden], .application-dialog label[hidden] { display: none; }
 .application-inspector .application-states { margin-top: 22px; }
 .application-states h3 { font-size: 14px; margin: 0 0 8px; }
 .application-states button { display: block; width: 100%; text-align: start; }
@@ -362,6 +375,7 @@
 .application-runtime button:hover { background: #ffffff24; }
 .application-runtime > div { display: grid; place-items: center; min-height: 0; container-type: size; }
 .application-runtime > div .project-device-frame { width: min(calc(var(--artboard-width) * 1px), calc((100cqh - 28px) * var(--artboard-ratio)), 92cqw); }
+.application-runtime [data-runtime-area] { pointer-events: auto; }
 .application-runtime footer { display: flex; justify-content: center; padding: 8px; gap: 8px; flex-wrap: wrap; }
 .application-runtime footer button { background: #ffffff18; }
 

@@ -1,5 +1,5 @@
 import { part, readDocuments, readSourceRegions, type Document, type DocumentOptions } from "@lonyi/lloom-core";
-import { annotation, projectViewport, resolveProjectViewport, projectSizeResolver, readDesignProject, type DesignProject, type Viewport } from "../../design-project.cjs";
+import { annotation, projectViewport, resolveProjectViewport, projectSizeResolver, readDesignProject, type DesignProject, type ProjectSurface, type ProjectTransition, type Viewport } from "../../design-project.cjs";
 
 export { annotation };
 export const configName = "lloom.design.json";
@@ -24,26 +24,45 @@ export interface ArtboardContent {
 
 export interface Artboard extends ArtboardContent {
   page: string;
-  device: string;
+  space: string;
   entry: boolean;
   areas: ArtboardContent[];
+}
+
+interface ProjectSpace {
+  platform: string;
+  surface: string;
+  definition: ProjectSurface;
+}
+
+interface ArtboardTransition extends Omit<ProjectTransition, "from" | "to"> {
+  from: Artboard;
+  to: Artboard;
 }
 
 export interface ProjectIndex {
   config: DesignProject;
   boards: Artboard[];
+  spaces: Map<string, ProjectSpace>;
+  flows: Map<string, ArtboardTransition[]>;
   diagnostics: string[];
   sizes: Map<string, DocumentOptions>;
 }
 
 export function indexProject(files: ProjectFiles, source: string): ProjectIndex {
   const config = readDesignProject(source);
-  const resolveRegionSize = projectSizeResolver(config.surfaces);
+  const resolveRegionSize = projectSizeResolver(config.platforms);
   const diagnostics = new Set<string>();
-  for (const [name, device] of Object.entries(config.surfaces)) {
-    if (device.background && !projectSvg(files, device.background))
-      diagnostics.add(`「${name}」的背景 SVG 无法读取：${device.background}`);
+  const spaces = new Map<string, ProjectSpace>();
+  for (const [platform, settings] of Object.entries(config.platforms)) {
+    for (const [surface, definition] of Object.entries(settings.surfaces)) {
+      const space = platform + "/" + surface;
+      spaces.set(space, { platform, surface, definition });
+      if (definition.background && !projectSvg(files, definition.background))
+        diagnostics.add(`「${space}」的背景 SVG 无法读取：${definition.background}`);
+    }
   }
+  const boardKey = (page: string, space: string) => JSON.stringify([page, space]);
   const boards = new Map<string, Artboard>();
   const sizes = new Map<string, DocumentOptions>();
   const resolveImport: NonNullable<DocumentOptions["resolveImport"]> = (path, importer) => {
@@ -72,56 +91,63 @@ export function indexProject(files: ProjectFiles, source: string): ProjectIndex 
         let content;
         try {
           reference = projectViewport(document);
-          if (reference) content = resolveProjectViewport(config.surfaces, reference);
+          if (reference) content = resolveProjectViewport(config.platforms, reference);
         } catch (error) {
           diagnostics.add(`${at} · ${document.id} ${error instanceof Error ? error.message : String(error)}`);
           continue;
         }
-        const device = reference?.surface ?? "";
+        const space = reference ? reference.platform + "/" + reference.surface : "";
         const name = reference?.name ?? "default";
-        const binding = reference?.name ? `${device}/${name}` : device;
+        const binding = reference?.name ? `${space}/${name}` : space;
         if (content && !document.inheritedSize && (content.width !== document.width || content.height !== document.height))
           diagnostics.add(`${at} · ${document.id} 使用显式尺寸 ${document.width} × ${document.height}，视口「${binding}」为 ${content.width} × ${content.height}。移除显式尺寸即可继承。`);
-        const key = JSON.stringify([page, device]);
+        const key = boardKey(page, space);
         const previous = boards.get(key);
         const duplicate = previous?.areas.find(area => area.name === name);
         if (duplicate) {
-          diagnostics.add(`${at} · 「${page}」的${device ? `视口「${binding}」` : "通用画板"}重复，首次声明在 ${duplicate.path}:${duplicate.line}。`);
+          diagnostics.add(`${at} · 「${page}」的${space ? `视口「${binding}」` : "通用画板"}重复，首次声明在 ${duplicate.path}:${duplicate.line}。`);
           continue;
         }
         const entry = !!document.annotations?.some(item => !item.conditional && item.name === "entry");
-        const viewport = config.surfaces[device]?.viewportMode === "full" ? undefined : content;
+        const viewport = spaces.get(space)?.definition.viewportMode === "full" ? undefined : content;
         const area = { name, document, path, line, viewport };
         if (previous) {
           previous.areas.push(area);
           previous.entry ||= entry;
-        } else boards.set(key, { ...area, page, device, entry, areas: [area] });
+        } else boards.set(key, { ...area, page, space, entry, areas: [area] });
       }
     } catch (error) {
       diagnostics.add(path + " · " + (error instanceof Error ? error.message : String(error)));
     }
   }
   for (const board of boards.values()) {
-    const order = Object.keys(config.surfaces[board.device]?.viewports ?? {});
+    const order = Object.keys(spaces.get(board.space)?.definition.viewports ?? {});
     board.areas.sort((first, second) => order.indexOf(first.name) - order.indexOf(second.name));
     Object.assign(board, board.areas.find(area => area.name === "default") ?? board.areas[0]);
   }
-  const order = new Map(Object.keys(config.surfaces).map((device, index) => [device, index]));
+  const order = new Map([...spaces.keys()].map((device, index) => [device, index]));
   const pages = [...new Set([...boards.values()].map(board => board.page))];
   const result = pages.flatMap(page => [...boards.values()].filter(board => board.page === page)
-    .sort((first, second) => (order.get(first.device) ?? -1) - (order.get(second.device) ?? -1)));
-  for (const [surface, transitions] of Object.entries(config.flows)) {
-    const surfacePages = new Map(result.filter(board => board.device === surface)
-      .map(board => [board.page, board]));
-    for (const { from, to, event } of transitions) {
-      const origin = surfacePages.get(from);
-      if (!origin || !surfacePages.has(to)) {
-        diagnostics.add(`「${surface}」的跳转「${from} → ${to}」引用了未绑定到此 Surface 的页面。`);
-      } else if (event && !origin.areas.some(area => area.document.events?.some(binding =>
-        event === (binding.alias ?? (binding.target ? binding.target + "." + part(binding.type) : binding.type))))) {
-        diagnostics.add(`「${surface}」的页面「${from}」未声明流程事件「${event}」。`);
+    .sort((first, second) => (order.get(first.space) ?? -1) - (order.get(second.space) ?? -1)));
+  const flows = new Map<string, ArtboardTransition[]>();
+  for (const [platform, settings] of Object.entries(config.platforms)) {
+    const steps: ArtboardTransition[] = [];
+    flows.set(platform, steps);
+    for (const step of settings.flows) {
+      const from = boards.get(boardKey(step.from.page, platform + "/" + step.from.surface));
+      const to = boards.get(boardKey(step.to.page, platform + "/" + step.to.surface));
+      const origin = step.from.surface + " / " + step.from.page;
+      const destination = step.to.surface + " / " + step.to.page;
+      if (!from || !to) {
+        diagnostics.add(`「${platform}」的跳转「${origin} → ${destination}」引用了缺失的画板。`);
+        continue;
       }
+      if (step.event && !from.areas.some(area => area.document.events?.some(binding =>
+        step.event === (binding.alias ?? (binding.target ? binding.target + "." + part(binding.type) : binding.type))))) {
+        diagnostics.add(`「${platform} / ${origin}」未声明流程事件「${step.event}」。`);
+      }
+      steps.push({ ...step, from, to });
     }
   }
-  return { config, boards: result, diagnostics: [...diagnostics], sizes };
+  return { config, boards: result, spaces, flows, diagnostics: [...diagnostics], sizes };
 }

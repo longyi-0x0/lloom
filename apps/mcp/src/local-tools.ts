@@ -46,9 +46,9 @@ async function load(file: string, source = readFile(file)) {
       if (!resolveSize) {
         const config = findProjectConfig(file);
         const configSource = config && readFile(config);
-        const surfaces = configSource === undefined ? undefined : readDesignProject(configSource).surfaces;
+        const platforms = configSource === undefined ? undefined : readDesignProject(configSource).platforms;
         if (config !== undefined && configSource !== undefined) dependencies.set(config, configSource);
-        resolveSize = projectSizeResolver(surfaces);
+        resolveSize = projectSizeResolver(platforms);
       }
       return resolveSize(region, moduleId);
     },

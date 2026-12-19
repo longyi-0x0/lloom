@@ -5,7 +5,7 @@ import { Window } from "../shared/shell.lloom"
 @gallery("Design")
 @entry
 @page("开始/首页")
-@viewport("桌面")
+@viewport("桌面端/主窗口")
 region Home "Design 启动页" (1440, 900) {
   layer Welcome {
     scale Mark brand1 (806, 154, 60, 60)
@@ -137,7 +137,7 @@ region Home "Design 启动页" (1440, 900) {
 
 @gallery("Design")
 @page("工程/设置")
-@viewport("桌面")
+@viewport("桌面端/主窗口")
 region Settings "连接与权限" (1440, 900) {
   layer Connect {
     rect (274, 227, 174, 40) { fill: C.Light radius: 8 }

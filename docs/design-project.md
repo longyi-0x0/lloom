@@ -1,6 +1,6 @@
 # lloom 设计工程与应用模型
 
-> 本文定义下一版工程格式。当前 Design、CLI、MCP 和 Gallery 尚未实现三层路径。试用现有工具可打开[山野行迹](../examples/design-project/lloom.design.json)。切换时一次迁移清单和页面引用，新格式不兼容旧配置。
+可在 Design、CLI、MCP 和 Gallery 中打开[山野行迹](../examples/design-project/lloom.design.json)。迁移已有工程时，需同时更新工程配置、页面引用和流程端点。
 
 ## 页面与呈现空间
 

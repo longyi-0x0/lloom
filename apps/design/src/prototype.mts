@@ -1,6 +1,5 @@
 import { part, resolveEvents, type Document, type Region, type ResolvedEvent } from "@lonyi/lloom-core";
 import { compileScene, createSceneIndex, type Point, type SceneNode } from "@lonyi/lloom-scene";
-import type { ProjectTransition } from "../../design-project.cjs";
 
 interface Scope {
   id: string;
@@ -11,10 +10,6 @@ interface Scope {
 interface Delivery {
   scope: Scope;
   binding: ResolvedEvent;
-}
-
-export function eventTransition(transitions: readonly ProjectTransition[], page: string, event: string) {
-  return transitions.find(step => step.from === page && step.event === event);
 }
 
 export function createPrototype(document: Document) {

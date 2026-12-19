@@ -6,7 +6,7 @@ import { Pair } from "../pages/design.lloom"
 @gallery("Codex")
 @entry
 @page("工作区/画布")
-@viewport("Codex · 文件侧窗")
+@viewport("Codex/文件侧窗")
 region Side "Codex · 文件侧窗" {
   layer Compare {
     rect (0, 0, 666, 626) { fill: C.Paper }
@@ -115,7 +115,7 @@ region Side "Codex · 文件侧窗" {
 @gallery("Codex")
 @entry
 @page("工作区/画布")
-@viewport("Codex · 独立窗口")
+@viewport("Codex/独立窗口")
 region Detached "Codex · 独立窗口" {
   layer Main {
     rect (0, 0, 966, 626) { fill: C.Paper }
@@ -150,7 +150,7 @@ region Detached "Codex · 独立窗口" {
 @gallery("Codex")
 @entry
 @page("提案/审阅")
-@viewport("Codex · 消息预览")
+@viewport("Codex/消息预览")
 region Inline "Codex · 消息预览" {
   layer Full {
     rect (0, 0, 764, 316) { fill: C.Paper radius: 14 stroke: C.Line }
@@ -187,7 +187,7 @@ region Inline "Codex · 消息预览" {
 @gallery("Codex")
 @entry
 @page("提案/审阅")
-@viewport("Codex · 工具结果")
+@viewport("Codex/工具结果")
 region Result "Codex · 工具结果" {
   layer Art {
     rect (0, 0, 740, 210) { fill: C.Paper radius: 12 stroke: C.Line }

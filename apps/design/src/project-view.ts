@@ -1,14 +1,14 @@
 import { compileScene } from "@lonyi/lloom-scene";
 import { mountArtwork } from "./artwork.js";
 import { resolveStateId, type Layer } from "@lonyi/lloom-core";
-import { createPrototype, eventTransition } from "./prototype.mjs";
+import { createPrototype } from "./prototype.mjs";
 import type { ProjectSurface } from "../../design-project.cjs";
 import { visibleLayers } from "@lonyi/lloom-editor";
 import { indexProject, projectSvg, type Artboard, type ArtboardContent, type ProjectFiles } from "./project-data.js";
 import { action, append, isTyping, mountLayerInspection, reviewArtwork, reviewStates } from "./review.js";
 
 const hasHost = (surface?: ProjectSurface) => !!surface && (surface.viewportMode !== "full" || !!surface.background);
-const sameBoard = (first: Artboard, second: Artboard) => first.page === second.page && first.device === second.device;
+const sameBoard = (first: Artboard, second: Artboard) => first.page === second.page && first.space === second.space;
 function boardStates(board: Artboard) {
   const states = new Map<string, { id: string; name: string }>();
   for (const area of [board, ...board.areas]) {
@@ -59,25 +59,27 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
   const expanded = new Set<string>();
   let selectedBoard: Artboard | undefined;
   let running: Artboard | undefined;
-  let grouping: "page" | "surface" = "page";
+  let grouping: "page" | "platform" = "page";
   let flow = false;
-  let flowSurface = "";
+  let flowSpace = "";
   let zoom = 1 / 3;
   let navigationSearch = "";
   const collapsed = new Set<string>();
   let renderRevision = 0;
   const artwork: ReturnType<typeof mountArtwork>[] = [];
 
-  const boardKey = (board: Artboard, type: string) => JSON.stringify([board.page, board.device, type]);
+  const boardKey = (board: Artboard, type: string) => JSON.stringify([board.page, board.space, type]);
   const variants = (board: Artboard) => index.boards.filter(other => other.page === board.page);
   const focus = (key: string | undefined) => {
     if (key) view.querySelector<HTMLElement>(`[data-board-key="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
   };
   function open(board: Artboard, mode: OpenBoard["mode"], key: string) {
+    const previousState = opened?.board.page === board.page ? opened.state : undefined;
     origin = key;
     selectedBoard = board;
     flow = false;
-    opened = { board, mode, state: initialBoardState(board) };
+    const state = boardStates(board).find(item => item.id === previousState)?.id ?? initialBoardState(board);
+    opened = { board, mode, state };
     showLayers = safe = false;
     chrome = showHost;
     resetLayers();
@@ -105,7 +107,7 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
     selectedBoard = running = undefined;
     grouping = "page";
     flow = false;
-    flowSurface = "";
+    flowSpace = "";
     navigationSearch = "";
     collapsed.clear();
     opened = undefined;
@@ -163,10 +165,12 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
   }
 
   const pageName = (page: string) => page.slice(page.lastIndexOf("/") + 1) || page;
-  const surfaceOf = (board: Artboard) => board.device;
-  const surfaceName = (surface: string) => surface || "通用";
-  const surfaces = () => [...new Set(index.boards.map(surfaceOf))];
-  const boardsOn = (surface: string) => index.boards.filter(board => surfaceOf(board) === surface);
+  const spaceLabel = (space: string) => space ? space.replace("/", " / ") : "通用";
+  const cardSpace = (space: string) => Object.keys(index.config.platforms).length === 1
+    ? index.spaces.get(space)?.surface ?? "通用" : spaceLabel(space);
+  const populatedSpaces = () => [...new Set(index.boards.map(board => board.space))];
+  const flowSpaces = () => populatedSpaces().filter(Boolean);
+  const boardsOn = (space: string) => index.boards.filter(board => board.space === space);
 
   function renderApplicationShell() {
     const rail = append(view, "aside");
@@ -180,12 +184,12 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
     name.title = index.config.name;
     const picker = append(brand, "select");
     picker.setAttribute("aria-label", "分组方式");
-    for (const [value, label] of [["page", "页面"], ["surface", "Surface"]]) {
+    for (const [value, label] of [["page", "按页面"], ["platform", "按平台"]]) {
       append(picker, "option", label).value = value;
     }
     picker.value = grouping;
     picker.onchange = () => {
-      grouping = picker.value === "surface" ? "surface" : "page";
+      grouping = picker.value === "platform" ? "platform" : "page";
       navigationScroll = 0;
       rail.querySelector("nav")?.scrollTo(0, 0);
       if (!opened && !flow && selectedBoard) revealBoard(selectedBoard);
@@ -195,7 +199,7 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
     const search = append(rail, "input");
     search.type = "search";
     search.className = "application-search";
-    search.placeholder = grouping === "page" ? "搜索页面" : "搜索 Surface 或页面";
+    search.placeholder = grouping === "page" ? "搜索页面" : "搜索平台、空间或页面";
     search.setAttribute("aria-label", search.placeholder);
     search.value = navigationSearch;
     search.oninput = () => {
@@ -211,49 +215,71 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
       const query = navigationSearch.trim().toLocaleLowerCase();
       const matches = (label: string) => label.toLocaleLowerCase().includes(query);
       const current = opened?.board ?? selectedBoard;
-      function link(parent: HTMLElement, page: string, surface?: string) {
-        const board = index.boards.find(board => board.page === page && (surface === undefined || surfaceOf(board) === surface));
+      function link(parent: HTMLElement, page: string, space?: string, label = pageName(page)) {
+        const board = index.boards.find(board => board.page === page && (space === undefined || board.space === space));
         if (!board) return;
-        const active = current?.page === page && (surface === undefined || surfaceOf(current) === surface);
-        const button = action(parent, pageName(page), () => {
-          const target = current?.page === page && (surface === undefined || surfaceOf(current) === surface) ? current : board;
+        const active = current?.page === page && (space === undefined || current.space === space);
+        const button = action(parent, label, () => {
+          const selection = opened?.board ?? selectedBoard;
+          const target = selection?.page === page && (space === undefined || selection.space === space) ? selection : board;
           if (opened) open(target, "preview", boardKey(target, "preview"));
           else if (flow) {
-            flowSurface = surfaceOf(target);
+            flowSpace = target.space;
             selectedBoard = target;
             render();
           } else revealBoard(target);
           view.querySelector<HTMLElement>(`[data-navigation="${CSS.escape(button.dataset.navigation!)}"]`)?.focus({ preventScroll: true });
         });
-        button.dataset.navigation = JSON.stringify([page, surface]);
-        button.setAttribute("aria-label", pageName(page));
+        if (label !== pageName(page)) {
+          append(button, "small", pageName(page));
+          button.classList.add("application-single-space");
+        }
+        button.dataset.navigation = JSON.stringify([page, space]);
         button.setAttribute("aria-pressed", String(active));
-        button.title = page;
+        button.title = space ? `${spaceLabel(space)} · ${page}` : page;
       }
-      function branch(key: string, label: string, pages: string[], surface?: string) {
-        const details = append(nav, "details");
+
+      function branch(parent: HTMLElement, key: string, label: string, count?: number) {
+        const details = append(parent, "details");
         details.open = !!query || !collapsed.has(key);
         const summary = append(details, "summary", label);
-        if (surface !== undefined) append(summary, "small", String(pages.length));
+        if (count !== undefined) append(summary, "small", String(count));
         summary.onclick = event => {
           if (query) event.preventDefault();
           else if (details.open) collapsed.add(key);
           else collapsed.delete(key);
         };
-        for (const page of pages) link(details, page, surface);
+        return details;
       }
+
       if (grouping === "page") {
         append(nav, "h2", "页面");
         const pages = [...new Set(index.boards.map(board => board.page))].filter(matches);
         for (const [path, members] of pageGroups(pages)) {
-          if (path) branch("page:" + path, path, members);
-          else for (const page of members) link(nav, page);
+          const parent = path ? branch(nav, "page:" + path, path) : nav;
+          for (const page of members) link(parent, page);
         }
-      } else {
-        for (const surface of surfaces()) {
-          const pages = [...new Set(boardsOn(surface).map(board => board.page))]
-            .filter(page => matches(surfaceName(surface)) || matches(page));
-          if (pages.length) branch("surface:" + surface, surfaceName(surface), pages, surface);
+        return;
+      }
+
+      nav.classList.add("application-platforms");
+      append(nav, "h2", "平台");
+      for (const platform of Object.keys(index.config.platforms)) {
+        const spaces = [...index.spaces].filter(([, space]) => space.platform === platform).map(([path, { surface }]) => {
+          const boards = boardsOn(path);
+          const matching = boards.filter(board => matches(platform) || matches(surface) || matches(board.page));
+          return { path, surface, boards, matching };
+        });
+        const matchingSpaces = spaces.filter(space => space.matching.length);
+        if (!matchingSpaces.length) continue;
+        const count = spaces.reduce((total, space) => total + space.boards.length, 0);
+        const parent = branch(nav, "platform:" + platform, platform, count);
+        for (const { path, surface, boards, matching } of matchingSpaces) {
+          if (boards.length === 1) link(parent, boards[0].page, path, surface);
+          else {
+            const space = branch(parent, "space:" + path, surface, boards.length);
+            for (const board of matching) link(space, board.page, path);
+          }
         }
       }
     }
@@ -291,12 +317,13 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
         } else {
           opened = undefined;
           flow = label === "流程";
+          if (flow && selectedBoard) flowSpace = selectedBoard.space;
           render();
           view.querySelector<HTMLElement>('.application-modes [aria-pressed="true"]')?.focus();
         }
       });
       button.setAttribute("aria-pressed", String(current === label));
-      button.disabled = label === "设计" && !index.boards.length;
+      button.disabled = (label === "设计" && !index.boards.length) || (label === "流程" && !flowSpaces().length);
     }
   }
 
@@ -332,9 +359,8 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
     return boards.find(board => board.entry) ?? boards[0];
   }
 
-  function transitionsOn(surface: string) {
-    const pages = new Set(boardsOn(surface).map(board => board.page));
-    return (index.config.flows[surface] ?? []).filter(step => pages.has(step.from) && pages.has(step.to));
+  function transitionsOn(space: string) {
+    return index.flows.get(index.spaces.get(space)?.platform ?? "") ?? [];
   }
 
   function renderApplicationOverview() {
@@ -343,21 +369,24 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
     section.className = "application-workspace";
     const header = append(section, "header");
     const title = append(header, "div");
-    const available = surfaces();
-    if (!available.includes(flowSurface)) flowSurface = available[0] ?? "";
+    const available = flowSpaces();
+    if (!available.includes(flowSpace)) flowSpace = available[0] ?? "";
     const pages = [...new Set(index.boards.map(board => board.page))];
     append(title, "h1", flow ? "流程" : index.config.name);
     if (flow) {
       const select = append(title, "select");
-      select.setAttribute("aria-label", "流程 Surface");
-      for (const surface of available) append(select, "option", surfaceName(surface)).value = surface;
-      select.value = flowSurface;
+      select.setAttribute("aria-label", "流程平台与空间");
+      for (const surface of available) append(select, "option", spaceLabel(surface)).value = surface;
+      select.value = flowSpace;
       select.onchange = () => {
-        flowSurface = select.value;
+        flowSpace = select.value;
         render();
-        view.querySelector<HTMLSelectElement>('[aria-label="流程 Surface"]')?.focus();
+        view.querySelector<HTMLSelectElement>('[aria-label="流程平台与空间"]')?.focus();
       };
-    } else append(title, "span", `${pages.length} 个页面 / ${available.length} 个 Surface`);
+    } else if (grouping === "platform") {
+      const count = index.boards.filter(board => board.space).length;
+      append(title, "span", `${Object.keys(index.config.platforms).length} 个平台 / ${index.spaces.size} 个空间 / ${count} 张画板`);
+    } else append(title, "span", `${pages.length} 个页面 / ${index.boards.length} 张画板`);
     mountModes(header);
     mountRunButton(header);
 
@@ -369,17 +398,19 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
     gallery.className = "application-groups";
     if (!index.boards.length) append(gallery, "p", "工程中没有标注 @page 的页面。");
     else if (flow) renderFlow(gallery);
-    else {
-      const groups = grouping === "page" ? pages : available;
-      for (const key of groups) {
-        const group = append(gallery, "section");
-        append(group, "h2", grouping === "page" ? pageName(key) : surfaceName(key));
-        const row = append(group, "div");
-        row.className = "application-board-row";
-        const boards = grouping === "page" ? index.boards.filter(board => board.page === key) : boardsOn(key);
-        for (const board of boards) {
-          const label = grouping === "page" ? surfaceName(surfaceOf(board)) : pageName(board.page);
-          mountBoardCard(row, board, label);
+    else if (grouping === "page") {
+      for (const page of pages)
+        mountGroup(gallery, pageName(page), index.boards.filter(board => board.page === page), "h2", board => cardSpace(board.space));
+    } else {
+      for (const [name, { surfaces }] of Object.entries(index.config.platforms)) {
+        if (!Object.keys(surfaces).some(surface => available.includes(name + "/" + surface))) continue;
+        const platform = append(gallery, "section");
+        platform.className = "application-platform-group";
+        append(platform, "h2", name);
+        const spaces = append(platform, "div");
+        for (const surface of Object.keys(surfaces)) {
+          const boards = boardsOn(name + "/" + surface);
+          if (boards.length) mountGroup(spaces, surface, boards, "h3", board => pageName(board.page));
         }
       }
     }
@@ -389,7 +420,7 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
     }
     const dock = append(section, "footer");
     dock.className = "application-dock";
-    if (index.boards.some(board => hasHost(index.config.surfaces[board.device]))) {
+    if (index.boards.some(board => hasHost(index.spaces.get(board.space)?.definition))) {
       mountHostSwitch(dock, showHost, value => { showHost = value; });
     }
     const zoomControls = append(dock, "div");
@@ -406,6 +437,15 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
     mountDiagnostics(section);
   }
 
+  function mountGroup(parent: HTMLElement, label: string, boards: Artboard[], heading: "h2" | "h3",
+    cardLabel: (board: Artboard) => string) {
+    const group = append(parent, "section");
+    append(group, heading, label);
+    const row = append(group, "div");
+    row.className = "application-board-row";
+    for (const board of boards) mountBoardCard(row, board, cardLabel(board));
+  }
+
   function mountBoardCard(parent: HTMLElement, board: Artboard, label: string) {
     const item = append(parent, "article");
     append(item, "span", label);
@@ -415,45 +455,61 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
       else {
         selectedBoard = board;
         for (const button of view.querySelectorAll(".application-board")) button.setAttribute("aria-pressed", String(button === card));
+        for (const button of view.querySelectorAll<HTMLElement>("[data-navigation]")) {
+          const [page, space] = JSON.parse(button.dataset.navigation!);
+          button.setAttribute("aria-pressed", String(page === board.page && (space === null || space === board.space)));
+        }
       }
     });
     card.ondblclick = () => open(board, "preview", key);
     card.className = "application-board";
     card.dataset.boardKey = key;
     card.setAttribute("aria-pressed", String(!!selectedBoard && sameBoard(board, selectedBoard)));
-    const device = index.config.surfaces[board.device];
+    const device = index.spaces.get(board.space)?.definition;
     const size = frameSize(board, device, showHost);
     card.style.width = Math.min(size.width, size.width * (flow ? zoom * 1.26 : zoom), size.height * zoom * 2.4) + "px";
-    card.title = `设计 ${board.page} · ${surfaceName(surfaceOf(board))} · ${board.document.width} × ${board.document.height}`;
+    card.title = `设计 ${board.page} · ${spaceLabel(board.space)} · ${board.document.width} × ${board.document.height}`;
     card.setAttribute("aria-label", card.title);
     mountFrame(card, board, initialBoardState(board), device, { showHost }).frame.classList.add("application-thumbnail");
   }
 
   function renderFlow(parent: HTMLElement) {
-    const entry = defaultBoard(flowSurface);
+    const entry = defaultBoard(flowSpace);
     if (!entry) return;
-    const steps = transitionsOn(flowSurface);
+    const transitions = transitionsOn(flowSpace);
+    const reachable = new Set(boardsOn(flowSpace));
+    for (;;) {
+      const count = reachable.size;
+      for (const step of transitions) if (reachable.has(step.from)) reachable.add(step.to);
+      if (reachable.size === count) break;
+    }
+    const steps = transitions.filter(step => reachable.has(step.from));
+    const order = [...new Set([entry, ...steps.flatMap(step => [step.from, step.to])])];
     const map = append(parent, "section");
     map.className = "application-flow";
-    const pageOrder = [...new Set([entry.page, ...steps.flatMap(step => [step.from, step.to])])];
     const row = append(map, "div");
     row.className = "application-flow-row";
-    row.style.gridTemplateColumns = pageOrder.map(() => "max-content").join(" 112px ");
-    const column = (page: string) => 2 * pageOrder.indexOf(page) + 1;
-    for (const [position, page] of pageOrder.entries()) {
-      const board = boardsOn(flowSurface).find(board => board.page === page)!;
+    row.style.gridTemplateColumns = order.map(() => "max-content").join(" 112px ");
+    const column = (board: Artboard) => 2 * order.indexOf(board) + 1;
+    function edgeLabel(step: (typeof steps)[number]) {
+      return step.from.space === step.to.space ? step.label : `${step.label} · ${cardSpace(step.to.space)}`;
+    }
+    const inline = new Set<(typeof steps)[number]>();
+    for (const [position, board] of order.entries()) {
       if (position) {
-        const incoming = steps.find(step => step.from === pageOrder[position - 1] && step.to === page);
+        const incoming = steps.find(step => step.from === order[position - 1] && step.to === board);
         const edge = append(row, "div");
         if (incoming) {
+          inline.add(incoming);
           edge.className = "application-edge";
-          append(edge, "span", incoming.label);
+          append(edge, "span", edgeLabel(incoming));
         }
       }
-      mountBoardCard(row, board, pageName(page));
-      if (page === entry.page) append(row.lastElementChild as HTMLElement, "strong", "起始页面").className = "application-entry";
+      const label = board.space === flowSpace ? pageName(board.page) : `${pageName(board.page)} · ${cardSpace(board.space)}`;
+      mountBoardCard(row, board, label);
+      if (board === entry) append(row.lastElementChild as HTMLElement, "strong", "起始页面").className = "application-entry";
     }
-    const branches = steps.filter(step => pageOrder.indexOf(step.to) !== pageOrder.indexOf(step.from) + 1);
+    const branches = steps.filter(step => !inline.has(step));
     for (const [position, step] of branches.entries()) {
       if (step.from === step.to) {
         const loop = append(row, "p", `${step.label} ↻`);
@@ -469,10 +525,10 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
       edge.dataset.direction = from > to ? "back" : "forward";
       edge.style.gridColumn = `${Math.min(from, to)} / ${Math.max(from, to) + 1}`;
       edge.style.gridRow = String(position + 2);
-      edge.setAttribute("aria-label", `${pageName(step.from)} → ${pageName(step.to)}`);
-      append(edge, "span", step.label);
+      edge.setAttribute("aria-label", `${spaceLabel(step.from.space)} · ${pageName(step.from.page)} → ${spaceLabel(step.to.space)} · ${pageName(step.to.page)}`);
+      append(edge, "span", edgeLabel(step));
     }
-    if (!steps.length) append(parent, "p", "此 Surface 尚未配置页面跳转。");
+    if (!steps.length) append(parent, "p", "此空间尚未配置页面跳转。");
   }
 
   function mountDialog(title: string) {
@@ -497,15 +553,15 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
     name.maxLength = 80;
     const viewport = append(append(form, "label", "视口"), "select");
     append(viewport, "option", "通用 · 360 × 720").value = "";
-    const binding = (surface: string, name: string) =>
-      index.config.surfaces[surface]?.viewportMode === "named" ? `${surface}/${name}` : surface;
-    for (const [surface, definition] of Object.entries(index.config.surfaces)) {
+    const binding = (space: string, name: string) =>
+      index.spaces.get(space)?.definition.viewportMode === "named" ? `${space}/${name}` : space;
+    for (const [surface, { definition }] of index.spaces) {
       for (const name of Object.keys(definition.viewports)) {
         const value = binding(surface, name);
         append(viewport, "option", value).value = value;
       }
     }
-    if (selectedBoard) viewport.value = binding(selectedBoard.device, selectedBoard.name);
+    if (selectedBoard) viewport.value = binding(selectedBoard.space, selectedBoard.name);
     else viewport.selectedIndex = Math.min(1, viewport.options.length - 1);
     const status = append(form, "p");
     status.setAttribute("role", "alert");
@@ -519,7 +575,7 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
         status.textContent = "请输入有效的页面名称。";
         return;
       }
-      if (index.boards.some(board => board.page === page && board.areas.some(area => binding(board.device, area.name) === viewport.value))) {
+      if (index.boards.some(board => board.page === page && board.areas.some(area => binding(board.space, area.name) === viewport.value))) {
         status.textContent = "该视口已有同名页面。";
         return;
       }
@@ -552,49 +608,55 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
   function mountLaunch() {
     const dialog = mountDialog("运行 " + index.config.name);
     const current = flow ? undefined : (opened?.board ?? selectedBoard);
-    let selectedSurface = current ? surfaceOf(current) : (flow ? flowSurface : surfaces()[0]);
+    const spaces = flow ? flowSpaces() : populatedSpaces();
+    let selectedSpace = current?.space ?? (flow ? flowSpace : spaces[0]);
     const field = append(dialog, "fieldset");
-    append(field, "legend", "Surface");
-    for (const surface of surfaces()) {
+    append(field, "legend", "平台与空间");
+    for (const surface of spaces) {
       const row = append(field, "label");
       const radio = append(row, "input");
       radio.type = "radio";
       radio.name = "surface";
-      radio.checked = surface === selectedSurface;
-      append(row, "strong", surfaceName(surface));
+      radio.checked = surface === selectedSpace;
+      append(row, "strong", spaceLabel(surface));
       append(row, "span", pageName(defaultBoard(surface)!.page));
       radio.onchange = () => {
-        selectedSurface = surface;
+        selectedSpace = surface;
         pageOptions();
       };
     }
     const page = append(append(dialog, "label", "起始页面"), "select");
     page.setAttribute("aria-label", "起始页面");
-    const viewport = append(append(dialog, "label", "视口"), "select");
+    const viewportLabel = append(dialog, "label", "视口");
+    const viewport = append(viewportLabel, "select");
     viewport.setAttribute("aria-label", "运行视口");
+    const startBoard = () => boardsOn(selectedSpace).find(board => board.page === page.value);
     function viewportOptions() {
       viewport.replaceChildren();
-      for (const board of boardsOn(selectedSurface).filter(board => board.page === page.value)) {
-        const size = frameSize(board, index.config.surfaces[board.device], true);
-        append(viewport, "option", `${board.device || "通用"} · ${size.width} × ${size.height}`).value = board.device;
-      }
+      const board = startBoard();
+      viewportLabel.hidden = !board || board.areas.length < 2;
+      if (!board) return;
+      for (const area of board.areas)
+        append(viewport, "option", `${area.name} · ${area.document.width} × ${area.document.height}`).value = area.name;
+      viewport.value = board.name;
     }
     function pageOptions(preferred?: string) {
       page.replaceChildren();
-      for (const name of new Set(boardsOn(selectedSurface).map(board => board.page))) append(page, "option", pageName(name)).value = name;
-      page.value = preferred ?? defaultBoard(selectedSurface)!.page;
+      for (const name of new Set(boardsOn(selectedSpace).map(board => board.page))) append(page, "option", pageName(name)).value = name;
+      page.value = preferred ?? defaultBoard(selectedSpace)!.page;
       viewportOptions();
     }
     page.onchange = viewportOptions;
     pageOptions(current?.page);
-    if (current) viewport.value = current.device;
+    if (opened?.area && !flow) viewport.value = opened.area;
     const run = action(dialog, "▶  开始运行", () => {
-      const board = boardsOn(selectedSurface).find(board => board.page === page.value && board.device === viewport.value);
+      const board = startBoard();
       if (!board) return;
+      const area = viewport.value;
       dialog.close();
       running = board;
       render();
-      view.querySelector<HTMLElement>(".application-runtime [data-prototype-state]")?.focus();
+      view.querySelector<HTMLElement>(`[data-runtime-area="${CSS.escape(area)}"]`)?.focus();
     });
     run.className = "project-primary";
     dialog.showModal();
@@ -609,14 +671,12 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
       render();
       view.querySelector<HTMLElement>(".application-run")?.focus();
     });
-    const device = index.config.surfaces[board.device];
+    const device = index.spaces.get(board.space)?.definition;
     const size = frameSize(board, device, true);
-    append(toolbar, "strong", `${index.config.name} / ${surfaceName(surfaceOf(board))} · ${size.width} × ${size.height}`);
+    append(toolbar, "strong", `${index.config.name} / ${spaceLabel(board.space)} · ${size.width} × ${size.height}`);
     const canvas = append(stage, "div");
-    const steps = transitionsOn(surfaceOf(board)).filter(step => step.from === board.page);
-    function go(to: string) {
-      const destination = boardsOn(surfaceOf(board)).find(candidate => candidate.page === to);
-      if (!destination) return;
+    const steps = transitionsOn(board.space).filter(step => step.from === board);
+    function go(destination: Artboard) {
       running = destination;
       render();
       view.querySelector<HTMLElement>(".application-runtime [data-prototype-state]")?.focus();
@@ -630,13 +690,13 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
       prototype: (name, diagnostics) => {
         report.textContent = diagnostics.join(" ");
         report.hidden = !diagnostics.length;
-        const step = name && eventTransition(steps, board.page, name);
+        const step = name && steps.find(step => step.event === name);
         if (step) go(step.to);
       },
     });
     frame.setAttribute("aria-label", board.page);
     for (const step of steps.filter(step => step.event === undefined)) {
-      action(status, step.label, () => go(step.to));
+      action(status, step.to.space === board.space ? step.label : `${step.label} · ${cardSpace(step.to.space)}`, () => go(step.to));
     }
     view.onkeyup = null;
     view.onkeydown = event => { if (event.key === "Escape") back.click(); };
@@ -656,7 +716,7 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
     const area = board.areas.find(item => item.name === active.area) ?? board;
     const document = area.document;
     const localState = contentState(area, state);
-    const device = index.config.surfaces[board.device];
+    const device = index.spaces.get(board.space)?.definition;
     const states = boardStates(board);
     const surface = append(view, "section");
     surface.className = "application-detail";
@@ -680,7 +740,7 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
     append(inspector, "h2", pageName(board.page));
     append(inspector, "p", dimensions);
     const options = append(inspector, "div");
-    const surfacesForPage = [...new Set(variants(board).map(surfaceOf))];
+    const spacesForPage = variants(board).map(board => board.space);
     const choose = (other: Artboard) => {
       const targetStates = boardStates(other);
       opened = { ...active, board: other, area: undefined, state: targetStates.find(item => item.id === state)?.id ?? initialBoardState(other) };
@@ -689,17 +749,19 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
       resetLayers();
       render();
     };
-    const surfacePicker = append(append(inspector, "label", "Surface"), "select");
-    for (const value of surfacesForPage) append(surfacePicker, "option", surfaceName(value)).value = value;
-    surfacePicker.value = surfaceOf(board);
+    const surfacePicker = append(append(inspector, "label", "平台与空间"), "select");
+    for (const value of spacesForPage) append(surfacePicker, "option", spaceLabel(value)).value = value;
+    surfacePicker.value = board.space;
     surfacePicker.onchange = () => {
-      choose(variants(board).find(other => surfaceOf(other) === surfacePicker.value)!);
+      choose(variants(board).find(other => other.space === surfacePicker.value)!);
       view.querySelector<HTMLSelectElement>(".application-surface-select")?.focus();
     };
     surfacePicker.className = "application-surface-select";
-    const viewport = append(append(inspector, "label", "视口"), "select");
+    const viewportLabel = append(inspector, "label", "视口");
+    viewportLabel.hidden = board.areas.length < 2;
+    const viewport = append(viewportLabel, "select");
     for (const item of board.areas) {
-      const label = device?.viewportMode === "named" ? item.name : surfaceName(board.device);
+      const label = device?.viewportMode === "named" ? item.name : spaceLabel(board.space);
       append(viewport, "option", `${label} · ${item.document.width} × ${item.document.height}`).value = item.name;
     }
     viewport.value = area.name;
@@ -904,6 +966,7 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
       contents.set(item.name, content);
       const localState = contentState(item, state);
       if (prototype) {
+        content.dataset.runtimeArea = item.name;
         const session = createPrototype(document);
         const drawing = mountArtwork(content);
         const redraw = () => {

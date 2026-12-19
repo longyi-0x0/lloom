@@ -123,9 +123,14 @@ async function verifyWave(page, url) {
   assert.equal((await rail.boundingBox()).height, 900);
   assert.equal(await grouping.inputValue(), "page");
   assert.equal(await page.locator(".application-board").count(), 11);
-  await grouping.selectOption("surface");
-  assert.deepEqual(await rail.locator("summary small").allTextContents(), ["8", "2", "1"]);
-  const player = page.getByRole("button", { name: /设计 .*正在播放 · 主窗口/ });
+  await grouping.selectOption("platform");
+  assert.deepEqual(await rail.locator("summary small").allTextContents(), ["11", "8", "2"]);
+  const player = page.getByRole("button", { name: /设计 .*正在播放 · 桌面端 \/ 主窗口/ });
+  const search = rail.getByRole("searchbox");
+  await search.fill("桌面小组件");
+  assert.match(await rail.getByRole("navigation").innerText(), /桌面端[\s\S]*桌面小组件[\s\S]*正在播放/);
+  assert.doesNotMatch(await rail.getByRole("navigation").innerText(), /主窗口|菜单栏弹窗/);
+  await search.clear();
   await player.click();
   await grouping.selectOption("page");
   assert.equal(await player.getAttribute("aria-pressed"), "true");
@@ -136,7 +141,7 @@ async function verifyWave(page, url) {
   await page.getByRole("button", { name: "退出状态对照", exact: true }).click();
   assert.equal(await page.getByRole("button", { name: "暂停", exact: true }).getAttribute("aria-pressed"), "true");
   await page.getByRole("button", { name: "流程", exact: true }).click();
-  await page.getByLabel("流程 Surface").selectOption("菜单栏弹窗");
+  await page.getByLabel("流程平台与空间").selectOption("桌面端/菜单栏弹窗");
   assert.equal(await page.locator(".application-flow .application-board").count(), 2);
   await page.getByRole("button", { name: /运行/ }).click();
   const launch = page.getByRole("dialog");
@@ -159,21 +164,29 @@ async function createProjectFixture(path) {
   } }, 独立窗口: device(0) };
   const pages = ["组件画廊", "项目画布"].flatMap((page, i) =>
     Object.keys(surfaces).map((device, j) => `@page("文件视图/${page}")
-@viewport("${device}${device === "对话侧窗" ? "/default" : ""}")
+@viewport("Codex/${device}${device === "对话侧窗" ? "/default" : ""}")
 region Page${i}${j} {
   layer Default { rect bg (0, 0, 100%, 100%) { fill: #ffffff } }
   layer Compare { rect bg (0, 0, 100%, 100%) { fill: #e9efff } }
-  state Default { Default }
+  default state Default { Default }
   state Compare { Compare }
+  on click Default.bg -> expand
 }`));
   pages.unshift(`@page("文件视图/组件画廊")
-@viewport("对话侧窗/actions")
+@viewport("Codex/对话侧窗/actions")
 region ConfirmActions {
   layer Main { rect action (0, 0, 100%, 100%) { fill: #265cdb } }
   state Confirm "确认" { Main }
 }`);
+  const sideCanvas = { surface: "对话侧窗", page: "文件视图/组件画廊" };
+  const windowCanvas = { surface: "独立窗口", page: "文件视图/组件画廊" };
+  const flows = [
+    { from: sideCanvas, to: windowCanvas, event: "expand", label: "展开窗口" },
+    { from: windowCanvas, to: sideCanvas, label: "返回侧窗" },
+  ];
+  const config = { name: "Codex 插件", platforms: { Codex: { surfaces, flows } } };
   await Promise.all([
-    writeFile(join(path, "lloom.design.json"), JSON.stringify({ name: "Codex 插件", surfaces })),
+    writeFile(join(path, "lloom.design.json"), JSON.stringify(config)),
     writeFile(join(path, "files.lloom"), pages.join("\n\n")),
     writeFile(join(path, "host.svg"), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 682"><rect width="1180" height="682" fill="#dce2e9"/></svg>'),
   ]);
@@ -190,6 +203,7 @@ async function verifyApplicationOverview(page, url, directory, localPlugin) {
   const boards = page.locator(".application-board");
   await boards.last().waitFor();
   assert.equal(await boards.count(), localPlugin ? 6 : 4);
+  assert.equal(await page.locator(".application-run-controls span").innerText(), "已保存");
   assert.equal(await page.getByLabel("分组方式").inputValue(), "page");
   const save = async name => {
     if (process.env.LLOOM_PREVIEW_ARTIFACTS)
@@ -200,15 +214,15 @@ async function verifyApplicationOverview(page, url, directory, localPlugin) {
     await page.getByRole("button", { name: /新建页面/ }).click();
     const dialog = page.getByRole("dialog");
     assert.deepEqual(await dialog.locator("option").evaluateAll(options => options.map(option => option.value)),
-      ["", "对话侧窗/default", "对话侧窗/actions", "独立窗口"]);
+      ["", "Codex/对话侧窗/default", "Codex/对话侧窗/actions", "Codex/独立窗口"]);
     await page.keyboard.press("Escape");
   }
   await page.getByRole("button", { name: "仅看内容", exact: true }).click();
   assert.equal(await page.locator(".project-device-background").count(), 0);
   await save("application-pages-only");
   await page.getByRole("button", { name: "显示宿主", exact: true }).click();
-  await page.getByLabel("分组方式").selectOption("surface");
-  const galleryBoard = page.getByRole("button", { name: /设计 .*组件画廊 · 对话侧窗/ });
+  await page.getByLabel("分组方式").selectOption("platform");
+  const galleryBoard = page.getByRole("button", { name: /设计 .*组件画廊 · Codex \/ 对话侧窗/ });
   await galleryBoard.dblclick();
   const frame = page.locator(".application-preview .project-device-frame");
   const viewport = frame.locator(".project-device-viewport").first();
@@ -246,7 +260,7 @@ async function verifyApplicationOverview(page, url, directory, localPlugin) {
   await frame.locator("canvas:visible").first().waitFor();
   await save("application-content");
   await page.locator('[data-thumbnail="Compare"]').click();
-  await page.locator(".application-surface-select").selectOption("独立窗口");
+  await page.locator(".application-surface-select").selectOption("Codex/独立窗口");
   assert.equal(await page.locator('[data-thumbnail="Compare"]').getAttribute("aria-pressed"), "true");
   await page.getByRole("button", { name: "对照全部状态", exact: true }).click();
   assert.equal(await page.locator(".project-preview[data-mode=compare] .project-device-frame").count(), localPlugin ? 5 : 2);
@@ -256,7 +270,7 @@ async function verifyApplicationOverview(page, url, directory, localPlugin) {
   await page.getByRole("button", { name: "编辑工程配置", exact: true }).click();
   const input = page.getByRole("textbox", { name: "工程配置 JSON" });
   const config = JSON.parse(await input.inputValue());
-  const side = config.surfaces["对话侧窗"];
+  const side = config.platforms.Codex.surfaces["对话侧窗"];
   const rect = side.viewport ?? side.viewports.default;
   rect.x = 301;
   rect.width = 900;
@@ -264,26 +278,42 @@ async function verifyApplicationOverview(page, url, directory, localPlugin) {
   assert.equal(await page.getByRole("button", { name: "应用到画布", exact: true }).isDisabled(), true);
   if (localPlugin) {
     await page.getByRole("button", { name: "取消", exact: true }).click();
-    await page.getByRole("button", { name: /设计 对话\/消息内预览 · Codex 对话页/ }).dblclick();
+    await page.getByRole("button", { name: /设计 对话\/消息内预览 · Codex \/ 消息预览/ }).dblclick();
     await page.getByText("内容区 764 × 316 · X 48 · Y 98", { exact: true }).waitFor();
     await viewport.locator("[data-renderer=canvas]").waitFor();
     await save("application-conversation");
     await page.getByRole("button", { name: "‹ 全景", exact: true }).click();
-    await page.getByRole("button", { name: /设计 对话\/工具结果预览 · Codex 工具结果/ }).dblclick();
+    await page.getByRole("button", { name: /设计 对话\/工具结果预览 · Codex \/ 工具结果/ }).dblclick();
     await page.getByText("内容区 740 × 210 · X 60 · Y 229", { exact: true }).waitFor();
     await viewport.locator("[data-renderer=canvas]").waitFor();
     await save("application-tool-result");
   } else {
     await page.getByRole("button", { name: "取消", exact: true }).click();
+    await page.getByRole("button", { name: "流程", exact: true }).click();
+    await page.getByLabel("流程平台与空间").selectOption("Codex/对话侧窗");
+    assert.equal(await page.locator(".application-flow .application-board").count(), 2);
+    await page.getByText("展开窗口 · 独立窗口", { exact: true }).waitFor();
+    await page.getByRole("button", { name: /运行/ }).click();
+    const launch = page.getByRole("dialog");
+    await launch.getByLabel("运行视口").selectOption("actions");
+    await launch.getByRole("button", { name: /开始运行/ }).click();
+    const runtime = page.locator(".application-runtime");
+    assert.equal(await runtime.locator('[data-runtime-area="actions"]').evaluate(area => area === document.activeElement), true);
+    await runtime.locator('[data-runtime-area="default"]').click();
+    await runtime.getByText(/Codex \/ 独立窗口/).waitFor();
+    await runtime.getByRole("button", { name: "返回侧窗 · 对话侧窗" }).click();
+    await runtime.getByText(/Codex \/ 对话侧窗/).waitFor();
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "全景", exact: true }).click();
     await page.getByRole("button", { name: /新建页面/ }).click();
     const dialog = page.getByRole("dialog");
     await dialog.getByLabel("页面名称").fill("工具条");
-    await dialog.getByLabel("视口").selectOption("对话侧窗/actions");
+    await dialog.getByLabel("视口").selectOption("Codex/对话侧窗/actions");
     const download = page.waitForEvent("download");
     await dialog.getByRole("button", { name: "创建页面" }).click();
     const source = await readFile(await (await download).path(), "utf8");
-    assert.ok(source.includes('@viewport("对话侧窗/actions")'));
-    await page.getByRole("button", { name: /设计 工具条 · 对话侧窗 · 264 × 48/ }).waitFor();
+    assert.ok(source.includes('@viewport("Codex/对话侧窗/actions")'));
+    await page.getByRole("button", { name: /设计 工具条 · Codex \/ 对话侧窗 · 264 × 48/ }).waitFor();
   }
 }
 
@@ -307,8 +337,8 @@ async function verifyVSCodeWebview(page) {
   const canvas = page.getByLabel("应用画布", { exact: true });
   await canvas.waitFor();
   assert.equal(await canvas.locator(".application-board").count(), 9);
-  await page.getByLabel("分组方式").selectOption("surface");
-  assert.deepEqual(await page.locator(".application-nav summary small").allTextContents(), ["4", "4", "1"]);
+  await page.getByLabel("分组方式").selectOption("platform");
+  assert.deepEqual(await page.locator(".application-nav summary small").allTextContents(), ["4", "4", "4", "4", "1"]);
   await page.getByRole("button", { name: "打开工程…", exact: true }).click();
   await page.getByRole("button", { name: "编辑工程配置", exact: true }).click();
   const input = page.getByRole("textbox", { name: "工程配置 JSON" });

@@ -1,4 +1,4 @@
-import { annotation, projectViewport } from "../../design-project.cjs";
+import { annotation } from "../../design-project.cjs";
 import { compileScene } from "@lonyi/lloom-scene";
 import { mountArtwork } from "./artwork.js";
 import { EditorSession, visibleLayers } from "@lonyi/lloom-editor";
@@ -385,13 +385,7 @@ export class LloomEditor {
       const devices = make(make(group, "label", "视窗内容区"), "select");
       devices.setAttribute("aria-label", "视窗内容区");
       for (const variant of variants) {
-        let label = "通用";
-        try {
-          const viewport = projectViewport(variant);
-          if (viewport) label = viewport.name === undefined ? viewport.surface : `${viewport.surface}/${viewport.name}`;
-        } catch {
-          label = variant.id;
-        }
+        const label = annotation(variant, "viewport") ?? "通用";
         option(devices, label, variant.id);
       }
       devices.value = document.id;

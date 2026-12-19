@@ -12,7 +12,7 @@ const { outputFiles: [bundle] } = buildSync({
 });
 const compiled = { exports: exportsObject };
 new Function("module", "exports", "require", bundle.text)(compiled, exportsObject, require);
-const { createPrototype, eventTransition } = compiled.exports;
+const { createPrototype } = compiled.exports;
 
 test("prototype changes only the clicked instance and routes its declared output to a page", () => {
   const doc = readDocument(`region Page (160, 60) {
@@ -47,19 +47,24 @@ test("prototype changes only the clicked instance and routes its declared output
   assert.deepEqual(instanceStates(), ["Off", "Off"]);
 });
 
-test("routes only matching named transitions and accepts legacy manual transitions", () => {
+test("scopes flow endpoints and trigger uniqueness to a platform, surface and page", () => {
+  const start = { surface: "Side", page: "Files/Canvas" };
+  const next = { surface: "Window", page: "Files/Canvas" };
+  const help = { surface: "Side", page: "Help" };
   const steps = [
-    { from: "Start", to: "Next", label: "Continue", event: "open" },
-    { from: "Start", to: "Help", label: "Show help" },
-    { from: "Next", to: "Start", label: "Restart", event: "open" },
+    { from: start, to: next, label: "Continue", event: "open" },
+    { from: start, to: help, label: "Show help" },
+    { from: next, to: start, label: "Return", event: "open" },
   ];
-  const project = items => readDesignProject(JSON.stringify({ name: "Demo", surfaces: { Desktop: "desktop" }, flows: { Desktop: items } }));
-  assert.deepEqual(project(steps).flows.Desktop, steps);
-  assert.equal(eventTransition(steps, "Start", "open").to, "Next");
-  assert.equal(eventTransition(steps, "Next", "open").to, "Start");
-  assert.equal(eventTransition(steps, "Start", "Show help"), undefined);
-  assert.throws(() => project([...steps, { ...steps[0], to: "Help" }]), /重复绑定/);
+  const project = flows => readDesignProject(JSON.stringify({ name: "Demo", platforms: {
+    Codex: { surfaces: { Side: "desktop", Window: "desktop" }, flows },
+    Web: { surfaces: { Browser: "desktop" } },
+  } }));
+  assert.deepEqual(project(steps).platforms.Codex.flows, steps);
+  assert.throws(() => project([...steps, { ...steps[0], to: help }]), /重复绑定/);
   assert.throws(() => project([{ ...steps[0], event: "" }]), /非空字符串/);
+  assert.throws(() => project([{ ...steps[0], to: { ...help, surface: "Browser" } }]), /未知空间/);
+  assert.throws(() => project([{ ...steps[0], to: { ...help, page: "Help/" } }]), /完整 page 路径/);
 });
 
 test("reports invalid application state independently of Core parsing", () => {

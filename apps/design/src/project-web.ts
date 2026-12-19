@@ -42,9 +42,9 @@ export async function startProject(root: HTMLElement, fileControls: HTMLElement)
         label: "应用到画布",
         validMessage: "配置有效，应用后仅更新当前画布。",
         download: draft => download(draft, configName, "application/json"),
-        apply(nextFiles, draft) {
+        apply(nextFiles, draft, directoryConfig) {
           files = nextFiles;
-          modified = draft !== activeConfig;
+          modified = directoryConfig === undefined ? modified || draft !== activeConfig : draft !== directoryConfig;
           activeConfig = draft;
           apply(files, draft);
         },

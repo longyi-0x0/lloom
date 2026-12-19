@@ -1,7 +1,7 @@
 import type { Annotation, RegionSizeResolver } from "@lonyi/lloom-core";
 
 export interface Viewport { x: number; y: number; width: number; height: number }
-export interface ViewportReference { surface: string; name?: string }
+export interface ViewportReference { platform: string; surface: string; name?: string }
 
 export interface ProjectSurface {
   width: number;
@@ -15,18 +15,17 @@ export interface ProjectSurface {
   viewportMode: "full" | "single" | "named";
 }
 
-export interface ProjectTransition { from: string; to: string; label: string; event?: string }
+export interface ProjectEndpoint { surface: string; page: string }
+export interface ProjectTransition { from: ProjectEndpoint; to: ProjectEndpoint; label: string; event?: string }
+export interface ProjectPlatform { surfaces: Record<string, ProjectSurface>; flows: ProjectTransition[] }
 
 export interface DesignProject {
   name: string;
-  surfaces: Record<string, ProjectSurface>;
-  /** Legacy alias for the normalized surface definitions. */
-  devices: DesignProject["surfaces"];
-  flows: Record<string, ProjectTransition[]>;
+  platforms: Record<string, ProjectPlatform>;
 }
 
 export function annotation(region: { annotations?: readonly Annotation[] }, name: string): string | undefined;
 export function projectViewport(region: { annotations?: readonly Annotation[] }): ViewportReference | undefined;
-export function resolveProjectViewport(surfaces: DesignProject["surfaces"], reference: ViewportReference): Viewport;
+export function resolveProjectViewport(platforms: DesignProject["platforms"], reference: ViewportReference): Viewport;
 export function readDesignProject(source: string): DesignProject;
-export function projectSizeResolver(surfaces?: DesignProject["surfaces"]): RegionSizeResolver;
+export function projectSizeResolver(platforms?: DesignProject["platforms"]): RegionSizeResolver;

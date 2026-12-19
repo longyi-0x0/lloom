@@ -1,6 +1,6 @@
 @entry
 @page("探索与播放/发现")
-@viewport("主窗口")
+@viewport("桌面端/主窗口")
 region Discover (360,720) {
   layer Content {
     scale Cover0 art22_112 (22,112,316,316)
@@ -24,7 +24,7 @@ region Discover (360,720) {
 }
 
 @page("探索与播放/专辑")
-@viewport("主窗口")
+@viewport("桌面端/主窗口")
 region Album (360,720) {
   layer Content {
     scale Cover0 art62_106 (62,106,236,236)
@@ -58,7 +58,7 @@ region Album (360,720) {
 }
 
 @page("探索与播放/正在播放")
-@viewport("主窗口")
+@viewport("桌面端/主窗口")
 region Player (360,720) {
   layer Content {
     scale Cover0 art22_124 (22,124,316,316)
@@ -99,7 +99,7 @@ region Player (360,720) {
 }
 
 @page("探索与播放/播放队列")
-@viewport("主窗口")
+@viewport("桌面端/主窗口")
 region Queue (360,720) {
   layer Content {
     rect (20,116,320,86) { fill: #19191e radius: 10 }
@@ -145,7 +145,7 @@ region Queue (360,720) {
 }
 
 @page("个人与搜索/音乐库")
-@viewport("主窗口")
+@viewport("桌面端/主窗口")
 region Library (360,720) {
   layer Content {
     scale Cover2 art22_126 (22,126,150,150)
@@ -178,7 +178,7 @@ region Library (360,720) {
 }
 
 @page("个人与搜索/收藏曲目")
-@viewport("主窗口")
+@viewport("桌面端/主窗口")
 region Likes (360,720) {
   layer Content {
     rect (22,113,316,106) { fill: #dafe65 radius: 10 }
@@ -221,7 +221,7 @@ region Likes (360,720) {
 }
 
 @page("个人与搜索/最近播放")
-@viewport("主窗口")
+@viewport("桌面端/主窗口")
 region Recent (360,720) {
   layer Content {
     text (22,134) "今天" { size: 17 weight: 600 color: #687080 }
@@ -268,7 +268,7 @@ region Recent (360,720) {
 }
 
 @page("个人与搜索/搜索")
-@viewport("主窗口")
+@viewport("桌面端/主窗口")
 region Search (360,720) {
   layer Content {
     rect (22,110,316,52) { fill: #f5f6f9 radius: 26 }
@@ -309,7 +309,7 @@ region Search (360,720) {
 
 @entry
 @page("探索与播放/正在播放")
-@viewport("菜单栏弹窗")
+@viewport("桌面端/菜单栏弹窗")
 region MiniPlayer (360,480) {
   layer Content {
     rect (0,0,360,480) { fill: #1b1b24 radius: 16 }
@@ -323,7 +323,7 @@ region MiniPlayer (360,480) {
 }
 
 @page("探索与播放/播放队列")
-@viewport("菜单栏弹窗")
+@viewport("桌面端/菜单栏弹窗")
 region MiniQueue (360,480) {
   layer Content {
     rect (0,0,360,480) { fill: #ffffff radius: 9 }
@@ -348,7 +348,7 @@ region MiniQueue (360,480) {
 
 @entry
 @page("探索与播放/正在播放")
-@viewport("桌面小组件")
+@viewport("桌面端/桌面小组件")
 region Widget (360,360) {
   layer Content {
     rect (0,0,360,360) { fill: #1b1b24 radius: 16 }
