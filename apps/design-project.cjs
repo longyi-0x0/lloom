@@ -8,6 +8,7 @@ const presets = new Map([
 const object = value => value !== null && typeof value === "object" && !Array.isArray(value);
 
 const validName = name => typeof name === "string" && !!name && name.trim() === name && !name.includes("/");
+const projectSpacePath = (platform, surface) => surface ? platform + "/" + surface : platform;
 
 function readDesignProject(source) {
   let config;
@@ -21,18 +22,25 @@ function readDesignProject(source) {
   for (const key of ["surfaces", "windows", "devices", "flows"]) {
     if (Object.hasOwn(config, key)) throw new Error("顶层 " + key + " 已停用，请迁移到 platforms。");
   }
+  if (Object.hasOwn(config, "surface")) throw new Error("surface 需要定义在 platforms 下的某个平台内。");
   if (!object(config.platforms) || !Object.keys(config.platforms).length)
     throw new Error("工程配置需要非空 platforms 对象。");
   const platforms = Object.create(null);
   for (const [name, settings] of Object.entries(config.platforms)) {
     if (!validName(name)) throw new Error("平台名不能为空、带有首尾空格或包含 /。");
-    if (!object(settings) || !object(settings.surfaces) || !Object.keys(settings.surfaces).length)
-      throw new Error(name + " 需要非空 surfaces 对象。");
+    if (!object(settings))
+      throw new Error(name + " 需要包含 surface 或 surfaces 的平台对象。");
     const surfaces = Object.create(null);
-    for (const [surface, input] of Object.entries(settings.surfaces)) {
-      if (!validName(surface)) throw new Error(name + " 的空间名不能为空、带有首尾空格或包含 /。");
-      surfaces[surface] = readSurface(name + " / " + surface, input);
-    }
+    if (Object.hasOwn(settings, "surfaces")) {
+      if (!object(settings.surfaces) || !Object.keys(settings.surfaces).length)
+        throw new Error(name + " 需要非空 surfaces 对象。");
+      for (const [surface, input] of Object.entries(settings.surfaces)) {
+        if (!validName(surface)) throw new Error(name + " 的空间名不能为空、带有首尾空格或包含 /。");
+        surfaces[surface] = readSurface(name + " / " + surface, input);
+      }
+    } else if (Object.hasOwn(settings, "surface")) {
+      surfaces[""] = readSurface(name + " 的 surface", settings.surface);
+    } else throw new Error(name + " 需要 surface 或非空 surfaces 对象。");
     platforms[name] = { surfaces, flows: readFlows(name, surfaces, settings) };
   }
   return { name: config.name.trim(), platforms };
@@ -42,7 +50,7 @@ function readSurface(name, input) {
   const settings = typeof input === "string" ? { preset: input } : input;
   if (!object(settings)) throw new Error(name + " 需要预设名称或视窗对象。");
   if (Object.hasOwn(settings, "surface"))
-    throw new Error(name + " 不再支持 surface 分组，请直接在 surfaces 下定义宿主空间。");
+    throw new Error(name + " 不再支持嵌套 surface 分组，请在平台下定义宿主空间。");
   const preset = settings.preset === undefined ? {} : presets.get(settings.preset);
   if (!preset) throw new Error(name + " 的视窗预设不存在：" + settings.preset);
   function number(key, value, positive = false) {
@@ -102,9 +110,17 @@ function readSurface(name, input) {
 function readFlows(platform, surfaces, settings) {
   if (!Object.hasOwn(settings, "flows")) return [];
   if (!Array.isArray(settings.flows)) throw new Error(platform + " 的 flows 需要数组。");
+  const unnamed = Object.hasOwn(surfaces, "");
   function endpoint(value) {
     if (!object(value) || typeof value.page !== "string" ||
-      value.page.split("/").some(part => !part || part.trim() !== part) || !validName(value.surface))
+      value.page.split("/").some(part => !part || part.trim() !== part))
+      throw new Error(platform + " 的流程端点需要完整 page 路径。");
+    if (unnamed) {
+      if (Object.hasOwn(value, "surface"))
+        throw new Error(platform + " 使用未命名空间，流程端点请省略 surface。");
+      return { surface: "", page: value.page };
+    }
+    if (!validName(value.surface))
       throw new Error(platform + " 的流程端点需要 surface 和完整 page 路径。");
     if (!Object.hasOwn(surfaces, value.surface))
       throw new Error(platform + " 的流程引用了未知空间「" + value.surface + "」。");
@@ -122,7 +138,7 @@ function readFlows(platform, surfaces, settings) {
       throw new Error(platform + " 的流程 event 需要非空字符串。");
     const key = JSON.stringify([from.surface, from.page, event]);
     if (triggers.has(key))
-      throw new Error(platform + " 的流程重复绑定「" + from.surface + " / " + from.page + "」的事件「" + event + "」。");
+      throw new Error(platform + " 的流程重复绑定「" + (from.surface ? from.surface + " / " : "") + from.page + "」的事件「" + event + "」。");
     triggers.add(key);
     return { from, to, label, event };
   });
@@ -133,19 +149,28 @@ function annotation(region, name) {
   return typeof value === "string" ? value.trim() : undefined;
 }
 
-function projectViewport(region) {
+function projectViewport(region, platforms) {
   const note = region.annotations?.find(item => !item.conditional && item.name === "viewport");
   if (!note) return;
   const parts = typeof note.argument === "string" ? note.argument.split("/") : [];
-  if (parts.length < 2 || parts.length > 3 || !parts.every(validName))
-    throw new Error('@viewport 需要 "平台名/空间名" 或 "平台名/空间名/视口名"。');
-  return { platform: parts[0], surface: parts[1], name: parts[2] };
+  if (!parts.length || parts.length > 3 || !parts.every(validName))
+    throw new Error('@viewport 需要有效的平台名、空间名和视口名，按配置用 / 分隔。');
+  const [platform, second, third] = parts;
+  const surfaces = platforms?.[platform]?.surfaces;
+  if (surfaces && Object.hasOwn(surfaces, "")) {
+    if (third !== undefined)
+      throw new Error(`平台「${platform}」使用未命名空间，请用 @viewport("${platform}") 或 @viewport("${platform}/视口名")。`);
+    return { platform, surface: "", name: second };
+  }
+  if (surfaces && second === undefined)
+    throw new Error(`平台「${platform}」使用具名空间，请用 @viewport("平台名/空间名") 或 @viewport("平台名/空间名/视口名")。`);
+  return { platform, surface: second ?? "", name: third };
 }
 
 function resolveProjectViewport(platforms, reference) {
   const { platform, surface, name } = reference;
-  const path = platform + "/" + surface;
-  const definition = platforms?.[platform]?.surfaces[surface];
+  const path = projectSpacePath(platform, surface);
+  const definition = platforms?.[platform]?.surfaces?.[surface];
   if (!definition)
     throw new Error(`引用的空间「${path}」缺少有效尺寸，请检查 lloom.design.json 的 platforms。`);
   if (definition.viewportMode === "named" && name === undefined)
@@ -159,11 +184,11 @@ function resolveProjectViewport(platforms, reference) {
 
 function projectSizeResolver(platforms) {
   return region => {
-    const reference = projectViewport(region);
+    const reference = projectViewport(region, platforms);
     if (!annotation(region, "page") || !reference)
       throw new Error("省略尺寸需要 @page 和 @viewport");
     return resolveProjectViewport(platforms, reference);
   };
 }
 
-module.exports = { annotation, projectViewport, resolveProjectViewport, projectSizeResolver, readDesignProject };
+module.exports = { annotation, projectSpacePath, projectViewport, resolveProjectViewport, projectSizeResolver, readDesignProject };

@@ -122,7 +122,7 @@ node apps/cli/cli.cjs render apps/design/docs/hosts/codex.lloom --target Side --
 
 ### 当前预览的画布尺寸
 
-工程根目录的 `lloom.design.json` 在每个平台下定义空间。页面通过 `@viewport("平台名/空间名")` 绑定整个空间或单个局部视口。使用 `viewports` 时写 `@viewport("平台名/空间名/视口名")`。每个视口使用局部坐标绘制。 [配置视口](../../docs/design-project.md#配置视口)
+工程根目录的 `lloom.design.json` 在每个平台下定义空间。平台使用 `surface` 时，页面写 `@viewport("平台名")`。平台使用 `surfaces` 时，页面写 `@viewport("平台名/空间名")`。使用 `viewports` 时，在路径末尾加上 `/视口名`。每个视口使用局部坐标绘制。 [配置视口](../../docs/design-project.md#配置视口)
 
 浏览器可直接打开 VS Code 的[工程画布稿](index.html?document=vscode)和[单文件画廊稿](index.html?document=vscode-gallery)。画廊样例取自 [panel.lloom](../../packages/ui/docs/panel.lloom)，在工程内保留[独立副本](docs/shared/panel.lloom)。
 

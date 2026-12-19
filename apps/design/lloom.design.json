@@ -2,81 +2,77 @@
   "name": "Design",
   "platforms": {
     "桌面端": {
-      "surfaces": {
-        "主窗口": { "width": 1440, "height": 900 }
-      },
+      "surface": { "width": 1440, "height": 900 },
       "flows": [
         {
-          "from": { "surface": "主窗口", "page": "开始/首页" },
-          "to": { "surface": "主窗口", "page": "工作区/全景" },
+          "from": { "page": "开始/首页" },
+          "to": { "page": "工作区/全景" },
           "event": "openWave",
           "label": "打开 Wave"
         },
         {
-          "from": { "surface": "主窗口", "page": "开始/首页" },
-          "to": { "surface": "主窗口", "page": "工程/设置" },
+          "from": { "page": "开始/首页" },
+          "to": { "page": "工程/设置" },
           "label": "连接模型"
         },
         {
-          "from": { "surface": "主窗口", "page": "工作区/全景" },
-          "to": { "surface": "主窗口", "page": "工作区/画布" },
+          "from": { "page": "工作区/全景" },
+          "to": { "page": "工作区/画布" },
           "label": "选择正在播放"
         },
         {
-          "from": { "surface": "主窗口", "page": "工作区/全景" },
-          "to": { "surface": "主窗口", "page": "工作区/运行" },
+          "from": { "page": "工作区/全景" },
+          "to": { "page": "工作区/运行" },
           "label": "运行工程"
         },
         {
-          "from": { "surface": "主窗口", "page": "工作区/画布" },
-          "to": { "surface": "主窗口", "page": "工作区/全景" },
+          "from": { "page": "工作区/画布" },
+          "to": { "page": "工作区/全景" },
           "label": "查看工程"
         },
         {
-          "from": { "surface": "主窗口", "page": "工作区/画布" },
-          "to": { "surface": "主窗口", "page": "工程/版本" },
+          "from": { "page": "工作区/画布" },
+          "to": { "page": "工程/版本" },
           "label": "查看版本记录"
         },
         {
-          "from": { "surface": "主窗口", "page": "工程/版本" },
-          "to": { "surface": "主窗口", "page": "工作区/画布" },
+          "from": { "page": "工程/版本" },
+          "to": { "page": "工作区/画布" },
           "label": "返回画布"
         },
         {
-          "from": { "surface": "主窗口", "page": "工程/设置" },
-          "to": { "surface": "主窗口", "page": "开始/首页" },
+          "from": { "page": "工程/设置" },
+          "to": { "page": "开始/首页" },
           "label": "完成"
         },
         {
-          "from": { "surface": "主窗口", "page": "工作区/运行" },
-          "to": { "surface": "主窗口", "page": "工作区/全景" },
+          "from": { "page": "工作区/运行" },
+          "to": { "page": "工作区/全景" },
           "label": "退出运行"
         }
       ]
     },
     "网页端": {
-      "surfaces": {
-        "主页面": { "width": 1440, "height": 900 }
-      },
+      "surface": { "width": 1440, "height": 900 },
       "flows": [
         {
-          "from": { "surface": "主页面", "page": "开始/登录" },
-          "to": { "surface": "主页面", "page": "工作区/全景" },
+          "from": { "page": "开始/登录" },
+          "to": { "page": "工作区/全景" },
           "label": "登录并打开 Wave"
         },
         {
-          "from": { "surface": "主页面", "page": "工作区/全景" },
-          "to": { "surface": "主页面", "page": "工作区/画布" },
+          "from": { "page": "工作区/全景" },
+          "to": { "page": "工作区/画布" },
           "label": "选择正在播放"
         },
         {
-          "from": { "surface": "主页面", "page": "工作区/画布" },
-          "to": { "surface": "主页面", "page": "工作区/全景" },
+          "from": { "page": "工作区/画布" },
+          "to": { "page": "工作区/全景" },
           "label": "查看云端工程"
         },
         {
-          "from": { "surface": "主页面", "page": "工作区/全景" },
-          "to": { "surface": "主页面", "page": "开始/登录" },
+          "from": { "page": "工作区/全景" },
+          "to": { "page": "开始/登录" },
           "label": "退出登录"
         }
       ]
@@ -122,13 +118,11 @@
       ]
     },
     "编辑器": {
-      "surfaces": {
-        "VS Code": {
-          "width": 1488,
-          "height": 976,
-          "background": "./docs/hosts/frames/editor.svg",
-          "viewport": { "x": 48, "y": 52, "width": 1440, "height": 900 }
-        }
+      "surface": {
+        "width": 1488,
+        "height": 976,
+        "background": "./docs/hosts/frames/editor.svg",
+        "viewport": { "x": 48, "y": 52, "width": 1440, "height": 900 }
       }
     }
   }

@@ -110,6 +110,10 @@ const outlineRow = object({
   via: string,
 }, ["target"]);
 
+const diagnosticRows = { type: "array", items: object({
+  target, warning: string, code: string, severity: { enum: ["warning"] }, box: rectangle,
+}, ["target", "warning"]) };
+
 export const toolDefinitions = {
   guide: {
     name: "lloom.guide",
@@ -137,9 +141,7 @@ export const toolDefinitions = {
     inputSchema: object({ file, proposalId, target, ...layoutSize }, []),
     outputSchema: object({
       revision: string,
-      rows: { type: "array", items: object({
-        target, warning: string, code: string, severity: { enum: ["warning"] }, box: rectangle,
-      }, ["target", "warning"]) },
+      rows: diagnosticRows,
     }, ["revision", "rows"]),
   },
   outline: {
@@ -208,6 +210,24 @@ export const toolDefinitions = {
         }, ["id", "name", "layers", "addedLayers", "removedLayers", "reordered"]) },
       }, ["target", "total", "offset", "nextOffset", "baseline", "panels"]),
     }, ["width", "height"]),
+  },
+  renderSource: {
+    name: "lloom.render_source",
+    annotations: localReadOnly,
+    description: "Render a self-contained lloom source string without reading or writing a design file. Regions must declare their sizes.",
+    inputSchema: object({
+      source,
+      target: { ...target, description: "Region path. Defaults to the first Region." },
+      state,
+      ...layoutSize,
+      viewport,
+      format: { enum: ["svg", "png"] },
+    }, ["source"]),
+    outputSchema: object({
+      markup: string, width: number, height: number,
+      target, state: { type: ["string", "null"] },
+      diagnostics: diagnosticRows,
+    }, ["width", "height", "target", "state", "diagnostics"]),
   },
   gallery: {
     name: "lloom.gallery",

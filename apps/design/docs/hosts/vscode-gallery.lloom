@@ -16,7 +16,7 @@ token Workbench = {
 
 @gallery("编辑器")
 @page("工作区/单文件")
-@viewport("编辑器/VS Code")
+@viewport("编辑器")
 region GalleryPreview "VS Code · 单文件画廊" {
   layer Canvas {
     rect editor (0, 0, 100%, 100%) { fill: Workbench.Editor }

@@ -90,6 +90,8 @@ npx -y @lonyi/lloom-cli render trend.lloom --state Summary > summary.svg
 
 ## 接入 AI
 
+可以安装独立的 Codex 插件，在对话中获得 lloom 设计工作流。[lloom for Codex](https://github.com/longyi-0x0/lloom-codex)
+
 通过 [MCP 服务](apps/mcp/README.md)，AI 可以读取本地设计稿、定位对象、提出修改并渲染草稿。使用 Codex CLI 时，运行以下命令注册服务。
 
 ```sh

@@ -5,16 +5,16 @@
 ## 选择画板和状态
 
 - **页面**用 `@page("完整路径")` 收集。同一页面在不同 Surface 复用路径。配置里无需列出 pages。用 `@entry` 标注 Surface 的起始页。
-- **平台**包含一个或多个界面空间（Surface），例如主窗口、菜单栏弹窗或插件侧窗。页面路径、平台和空间共同标识一张画板。仅宽度不同且布局相同时，可共用自适应子 Region。内容或导航变化时分别设计。
-- **视口**决定内容在 Surface 内的位置。整面使用时省略视口配置。只有一块局部区域时用 `"viewport": {"x":20,"y":40,"width":320,"height":480}`，两种情况均写 `@viewport("Codex/侧窗")`。多块用 `"viewports": {"正文":{...},"操作区":{...}}`，分别写 `@viewport("Codex/侧窗/正文")` 和 `@viewport("Codex/侧窗/操作区")`。具名时始终写全名。矩形须在外框内，内容从各自的 (0,0) 开始。同页同 Surface 的各视口合成一张画板，按配置顺序绘制。
+- **平台**用 `surface` 定义一个未命名的界面空间，或用 `surfaces` 定义主窗口、菜单栏弹窗或插件侧窗等具名空间。两者同时出现时只读取 `surfaces`。页面路径、平台和空间共同标识一张画板。仅宽度不同且布局相同时，可共用自适应子 Region。内容或导航变化时分别设计。
+- **视口**决定内容在 Surface 内的位置。整面使用时省略视口配置。只有一块局部区域时用 `"viewport": {"x":20,"y":40,"width":320,"height":480}`。两种情况下，`surface` 写 `@viewport("桌面端")`，`surfaces` 写 `@viewport("Codex/侧窗")`。具名视口用 `viewports`，引用时追加 `/视口名`。矩形须在外框内，内容从各自的 (0,0) 开始。同页同 Surface 的各视口合成一张画板，按配置顺序绘制。
 - **状态**表达同一画面的变化，如抽屉展开、选中或弹窗。Design 对照画板时各视口优先匹配同名状态，找不到时依次使用自己的默认状态、首个状态，无状态则合成普通层。运行时每个视口和组件实例各自维护状态。
-- 同时有 `@page` 和 `@viewport` 时可省略尺寸，继承配置中对应的视口。用平台名和空间名引用，预设值如 `mobile` 只用于配置。显式宽高优先。独立组件和无视口的页面自行声明宽高。`@gallery` 仅用于画廊收录。
+- 同时有 `@page` 和 `@viewport` 时可省略尺寸，继承配置中对应的视口。预设值如 `mobile` 只用于配置。显式宽高优先。独立组件和无视口的页面自行声明宽高。`@gallery` 仅用于画廊收录。
 
 ## 让 Design 运行交互
 
 - 用 `@entry` 选起始页，用 `default state` 选 Region 初态。没有显式状态和默认状态时，带 `in` 的绑定不会自动启用。
 - 将一个 `@setState("Selected")` 写在对应的 `on` 上方，参数指向声明该绑定的 Region 内的状态 ID。子组件发出 `press`，父级接收时附带注解，即可只切换当前父实例。进入其他页面或退出运行后，本页运行状态结束。
-- 跨页时让子组件的事件逐层传到页面根 Region。在平台下配置 `flows`。每项包含 `from`、`to` 和 `label`，两端都用 `surface` 和完整 `page` 路径指定本平台的画板。`event` 匹配出发页根 Region 的对外事件名。同一 Surface 的同一出发页每个事件只绑定一次。省略 `event` 时，运行预览保留底部跳转按钮。
+- 跨页时让子组件的事件逐层传到页面根 Region。在平台下配置 `flows`。每项包含 `from`、`to` 和 `label`，两个端点都填写完整的 `page` 路径。平台使用 `surfaces` 时，端点还要填写 `surface` 空间名。`event` 匹配出发页根 Region 的对外事件名。同一 Surface 的同一出发页每个事件只绑定一次。省略 `event` 时，运行预览保留底部跳转按钮。
 - Design 运行预览接收 `click`、`pointerEnter`、`pointerLeave` 和画板聚焦后的 `keydown`、`keyup`。自定义事件名需由组件或宿主发出。
 
 ## 可直接保存的三文件工程
@@ -28,17 +28,17 @@
   "name": "读书笔记",
   "platforms": {
     "桌面端": {
-      "surfaces": { "主窗口": { "width": 480, "height": 280 } },
+      "surface": { "width": 480, "height": 280 },
       "flows": [
         {
-          "from": { "surface": "主窗口", "page": "书架" },
-          "to": { "surface": "主窗口", "page": "笔记/阅读" },
+          "from": { "page": "书架" },
+          "to": { "page": "笔记/阅读" },
           "event": "openNote",
           "label": "打开笔记"
         },
         {
-          "from": { "surface": "主窗口", "page": "笔记/阅读" },
-          "to": { "surface": "主窗口", "page": "书架" },
+          "from": { "page": "笔记/阅读" },
+          "to": { "page": "书架" },
           "event": "back",
           "label": "返回书架"
         }
@@ -70,7 +70,7 @@ import { Note, Ink } from "./components/Note.lloom"
 
 @entry
 @page("书架")
-@viewport("桌面端/主窗口")
+@viewport("桌面端")
 @gallery("页面")
 region Library {
   layer Content {
@@ -94,7 +94,7 @@ region Library {
 }
 
 @page("笔记/阅读")
-@viewport("桌面端/主窗口")
+@viewport("桌面端")
 @gallery("页面")
 region Reader {
   layer Body {

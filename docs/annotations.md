@@ -57,7 +57,7 @@ const doc = readDocument(source, "Note", {
 
 `@page`、`@viewport` 和 `@entry` 用于按分组组织应用页面、区分同一页面的多个视口版本，以及指定项目的默认入口页面。
 
-下文的单文件示例显式声明尺寸。[设计工程](design-project.md)中，完整空间和单个局部视口都写 `@viewport("平台名/空间名")`，具名视口写 `@viewport("平台名/空间名/视口名")`。绑定视口的页面可由工程提供尺寸。
+下文的单文件示例显式声明尺寸。[设计工程](design-project.md)可以为绑定视口的页面提供尺寸。平台使用 `surface` 时写 `@viewport("平台名")`，使用 `surfaces` 时写 `@viewport("平台名/空间名")`。绑定具名视口时，在路径末尾加上 `/视口名`。
 
 ### 从一个页面开始
 

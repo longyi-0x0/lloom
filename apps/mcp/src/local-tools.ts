@@ -3,7 +3,7 @@ import { readFileSync, realpathSync, statSync } from "node:fs";
 import { mkdtemp, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import {
-  check, icons, inspect, locate, outline, part, proposePatch, query, read, readDocument, revision,
+  check, icons, inspect, locate, outline, part, proposePatch, query, read, readDocument, resolveStateId, revision,
   type Document, type DocumentOptions, type PatchInput, type Rectangle,
 } from "@lonyi/lloom-core";
 import { renderPlan, type RenderOptions } from "@lonyi/lloom-renderer-svg";
@@ -21,6 +21,12 @@ const diagnosticCodes = new Map([
   ["超出画布", "out-of-bounds"],
   ["非等比缩放", "non-uniform-scale"],
 ]);
+
+function diagnostics(document: Document, target: string | undefined, size: Pick<RenderOptions, "width" | "height">) {
+  return check(document, target, size).map(row => ({
+    ...row, code: diagnosticCodes.get(row.warning) ?? "layout-warning", severity: "warning",
+  }));
+}
 
 function readFile(file: string) {
   const info = statSync(file);
@@ -165,10 +171,7 @@ export function createLocalToolRegistry() {
   registry.register(toolDefinitions.check, async input => {
     const { document, revision } = await preview(input);
     const { target, width, height } = input as RenderOptions;
-    const rows = check(document, target, { width, height }).map(row => ({
-      ...row, code: diagnosticCodes.get(row.warning) ?? "layout-warning", severity: "warning",
-    }));
-    return { revision, rows };
+    return { revision, rows: diagnostics(document, target, { width, height }) };
   });
   registry.register(toolDefinitions.render, async (input): Promise<ToolObject> => {
     const { document } = await preview(input);
@@ -178,6 +181,31 @@ export function createLocalToolRegistry() {
     const { target, state, viewport, width: layoutWidth, height: layoutHeight } = input as RenderOptions;
     const { markup, width, height } = renderPlan(document, { target, state, viewport, width: layoutWidth, height: layoutHeight });
     return { markup, width, height };
+  });
+  registry.register(toolDefinitions.renderSource, (input): ToolObject => {
+    const source = input.source as string;
+    if (Buffer.byteLength(source, "utf8") > maxBytes) throw new Error("Source exceeds 8 MiB.");
+    const document = readDocument(source, undefined, {
+      resolveImport(specifier) {
+        throw new Error(`Source preview cannot resolve ${specifier}. Use self-contained source or render a workspace file.`);
+      },
+    });
+    const options = input as RenderOptions;
+    const { r, l } = locate(document, options.target ?? part(document.id));
+    if (l) throw new Error("Source preview requires a Region target.");
+    const target = part(r.id);
+    const state = resolveStateId(r, options.state);
+    const { markup, width, height } = renderPlan(document, {
+      target, state, viewport: options.viewport, width: options.width, height: options.height,
+    });
+    // Core check uses the default state. Select the preview state on a copy.
+    const checked: Document = options.state === undefined ? document : {
+      ...document,
+      regions: document.regions.map(region => region === r ? {
+        ...region, states: region.states.map(item => ({ ...item, default: item.id === state ? true : undefined })),
+      } : region),
+    };
+    return { markup, width, height, target, state: state ?? null, diagnostics: diagnostics(checked, target, options) };
   });
   registry.register(toolDefinitions.gallery, async input => {
     const { document, source } = await preview(input);

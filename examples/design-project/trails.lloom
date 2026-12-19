@@ -1,6 +1,6 @@
 @entry
 @page("发现路线")
-@viewport("桌面端/主窗口")
+@viewport("桌面端")
 region HikeHome {
   layer Discover {
     rect paper (0, 0, 1280, 800) { fill: #fffcf4 }
@@ -24,7 +24,7 @@ region HikeHome {
 }
 
 @page("发现路线")
-@viewport("移动端/主界面")
+@viewport("移动端")
 region PocketHome {
   layer Discover {
     rect paper (0, 0, 390, 844) { fill: #fffcf4 }
@@ -44,7 +44,7 @@ region PocketHome {
 }
 
 @page("路线详情")
-@viewport("桌面端/主窗口")
+@viewport("桌面端")
 region HikeRoute {
   layer Body "路线内容" {
     rect paper (0, 0, 1280, 800) { fill: #fffcf4 }
@@ -85,7 +85,7 @@ region HikeRoute {
 }
 
 @page("路线详情")
-@viewport("移动端/主界面")
+@viewport("移动端")
 region PocketRoute {
   layer Body "路线内容" {
     rect paper (0, 0, 390, 844) { fill: #fffcf4 }
@@ -118,7 +118,7 @@ region PocketRoute {
 }
 
 @page("我的足迹")
-@viewport("桌面端/主窗口")
+@viewport("桌面端")
 region HikeLog {
   layer Activity {
     rect paper (0, 0, 1280, 800) { fill: #fffcf4 }
@@ -139,7 +139,7 @@ region HikeLog {
 }
 
 @page("我的足迹")
-@viewport("移动端/主界面")
+@viewport("移动端")
 region PocketLog {
   layer Log {
     rect paper (0, 0, 390, 844) { fill: #fffcf4 }
@@ -157,7 +157,7 @@ region PocketLog {
 }
 
 @page("路线地图")
-@viewport("桌面端/主窗口")
+@viewport("桌面端")
 region HikeMap {
   layer Map {
     rect paper (0, 0, 1280, 800) { fill: #fffcf4 }
@@ -176,7 +176,7 @@ region HikeMap {
 }
 
 @page("路线地图")
-@viewport("移动端/主界面")
+@viewport("移动端")
 region PocketMap {
   layer Map {
     rect paper (0, 0, 390, 844) { fill: #fffcf4 }

@@ -1,5 +1,5 @@
 import { part, readDocuments, readSourceRegions, type Document, type DocumentOptions } from "@lonyi/lloom-core";
-import { annotation, projectViewport, resolveProjectViewport, projectSizeResolver, readDesignProject, type DesignProject, type ProjectSurface, type ProjectTransition, type Viewport } from "../../design-project.cjs";
+import { annotation, projectSpacePath, projectViewport, resolveProjectViewport, projectSizeResolver, readDesignProject, type DesignProject, type ProjectSurface, type ProjectTransition, type Viewport } from "../../design-project.cjs";
 
 export { annotation };
 export const configName = "lloom.design.json";
@@ -56,7 +56,7 @@ export function indexProject(files: ProjectFiles, source: string): ProjectIndex 
   const spaces = new Map<string, ProjectSpace>();
   for (const [platform, settings] of Object.entries(config.platforms)) {
     for (const [surface, definition] of Object.entries(settings.surfaces)) {
-      const space = platform + "/" + surface;
+      const space = projectSpacePath(platform, surface);
       spaces.set(space, { platform, surface, definition });
       if (definition.background && !projectSvg(files, definition.background))
         diagnostics.add(`「${space}」的背景 SVG 无法读取：${definition.background}`);
@@ -90,13 +90,13 @@ export function indexProject(files: ProjectFiles, source: string): ProjectIndex 
         let reference;
         let content;
         try {
-          reference = projectViewport(document);
+          reference = projectViewport(document, config.platforms);
           if (reference) content = resolveProjectViewport(config.platforms, reference);
         } catch (error) {
           diagnostics.add(`${at} · ${document.id} ${error instanceof Error ? error.message : String(error)}`);
           continue;
         }
-        const space = reference ? reference.platform + "/" + reference.surface : "";
+        const space = reference ? projectSpacePath(reference.platform, reference.surface) : "";
         const name = reference?.name ?? "default";
         const binding = reference?.name ? `${space}/${name}` : space;
         if (content && !document.inheritedSize && (content.width !== document.width || content.height !== document.height))
@@ -134,10 +134,10 @@ export function indexProject(files: ProjectFiles, source: string): ProjectIndex 
     const steps: ArtboardTransition[] = [];
     flows.set(platform, steps);
     for (const step of settings.flows) {
-      const from = boards.get(boardKey(step.from.page, platform + "/" + step.from.surface));
-      const to = boards.get(boardKey(step.to.page, platform + "/" + step.to.surface));
-      const origin = step.from.surface + " / " + step.from.page;
-      const destination = step.to.surface + " / " + step.to.page;
+      const from = boards.get(boardKey(step.from.page, projectSpacePath(platform, step.from.surface)));
+      const to = boards.get(boardKey(step.to.page, projectSpacePath(platform, step.to.surface)));
+      const origin = step.from.surface ? step.from.surface + " / " + step.from.page : step.from.page;
+      const destination = step.to.surface ? step.to.surface + " / " + step.to.page : step.to.page;
       if (!from || !to) {
         diagnostics.add(`「${platform}」的跳转「${origin} → ${destination}」引用了缺失的画板。`);
         continue;

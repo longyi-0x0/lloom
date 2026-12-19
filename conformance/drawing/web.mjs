@@ -26,6 +26,7 @@ export async function verifyEditor(browser) {
   try {
     const url = `http://127.0.0.1:${server.address().port}/apps/design/`;
     await verifyWave(page, url);
+    await verifySingleSurface(page, url);
     await page.goto(url + "?example=trails");
     await page.getByRole("button", { name: /设计 发现路线 · 桌面/ }).dblclick();
     const preview = page.locator(".project-device-frame[data-renderer=canvas]");
@@ -111,6 +112,37 @@ export async function verifyEditor(browser) {
     await page.close();
     await new Promise(resolve => server.close(resolve));
   }
+}
+
+async function verifySingleSurface(page, url) {
+  await page.goto(url + "?example=trails");
+  await page.getByLabel("分组方式").selectOption("platform");
+  const desktop = page.locator(".application-platform-group").filter({
+    has: page.getByRole("heading", { name: "桌面端", exact: true }),
+  });
+  assert.equal(await desktop.locator(".application-board").count(), 4);
+
+  const dialog = page.getByRole("dialog");
+  await page.getByRole("button", { name: "编辑工程配置", exact: true }).click();
+  assert.equal(await dialog.getByText("桌面端", { exact: true }).count(), 1);
+  await dialog.getByRole("button", { name: "取消", exact: true }).click();
+
+  await page.getByRole("button", { name: /新建页面/ }).click();
+  await dialog.getByLabel("页面名称").fill("新桌面页面");
+  await dialog.getByLabel("视口").selectOption("桌面端");
+  const download = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: "创建页面", exact: true }).click();
+  assert.match(await readFile(await (await download).path(), "utf8"), /@viewport\("桌面端"\)/);
+  await desktop.getByRole("button", { name: /设计 新桌面页面 · 桌面端/ }).waitFor();
+
+  await page.getByRole("button", { name: "流程", exact: true }).click();
+  await page.getByLabel("流程平台与空间").selectOption("桌面端");
+  await page.getByRole("button", { name: /运行/ }).click();
+  await dialog.getByLabel("起始页面").selectOption("路线详情");
+  await dialog.getByRole("button", { name: /开始运行/ }).click();
+  const runtime = page.locator(".application-runtime");
+  await runtime.getByRole("button", { name: "返回发现", exact: true }).click();
+  await runtime.locator('[aria-label="发现路线"]').waitFor();
 }
 
 async function verifyWave(page, url) {

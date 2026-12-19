@@ -14,7 +14,7 @@ token App = {
 @gallery("编辑器")
 @entry
 @page("工作区/全景")
-@viewport("编辑器/VS Code")
+@viewport("编辑器")
 region VSCode "VS Code · 工程画布" {
   layer Shell {
     rect (0, 0, 1440, 900) { fill: App.Canvas }

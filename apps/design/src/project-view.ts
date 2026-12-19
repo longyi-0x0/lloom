@@ -2,7 +2,7 @@ import { compileScene } from "@lonyi/lloom-scene";
 import { mountArtwork } from "./artwork.js";
 import { resolveStateId, type Layer } from "@lonyi/lloom-core";
 import { createPrototype } from "./prototype.mjs";
-import type { ProjectSurface } from "../../design-project.cjs";
+import { projectSpacePath, type ProjectSurface } from "../../design-project.cjs";
 import { visibleLayers } from "@lonyi/lloom-editor";
 import { indexProject, projectSvg, type Artboard, type ArtboardContent, type ProjectFiles } from "./project-data.js";
 import { action, append, isTyping, mountLayerInspection, reviewArtwork, reviewStates } from "./review.js";
@@ -167,7 +167,7 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
   const pageName = (page: string) => page.slice(page.lastIndexOf("/") + 1) || page;
   const spaceLabel = (space: string) => space ? space.replace("/", " / ") : "通用";
   const cardSpace = (space: string) => Object.keys(index.config.platforms).length === 1
-    ? index.spaces.get(space)?.surface ?? "通用" : spaceLabel(space);
+    ? index.spaces.get(space)?.surface || spaceLabel(space) : spaceLabel(space);
   const populatedSpaces = () => [...new Set(index.boards.map(board => board.space))];
   const flowSpaces = () => populatedSpaces().filter(Boolean);
   const boardsOn = (space: string) => index.boards.filter(board => board.space === space);
@@ -408,13 +408,13 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
     } else {
       for (const [name, { surfaces }] of Object.entries(index.config.platforms)) {
         const surfaceNames = Object.keys(surfaces);
-        if (!surfaceNames.some(surface => available.includes(name + "/" + surface))) continue;
+        if (!surfaceNames.some(surface => available.includes(projectSpacePath(name, surface)))) continue;
         const platform = append(gallery, "section");
         platform.className = "application-platform-group";
         append(platform, "h2", name);
         const spaces = append(platform, "div");
         for (const surface of surfaceNames) {
-          const boards = boardsOn(name + "/" + surface);
+          const boards = boardsOn(projectSpacePath(name, surface));
           if (!boards.length) continue;
           const group = surfaceNames.length === 1 ? spaces : append(spaces, "section");
           if (group !== spaces) append(group, "h3", surface);

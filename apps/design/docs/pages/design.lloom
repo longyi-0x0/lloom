@@ -4,7 +4,7 @@ import { Player, Cover0, Record } from "../shared/wave.lloom"
 
 @gallery("Design")
 @page("工作区/画布")
-@viewport("桌面端/主窗口")
+@viewport("桌面端")
 region Design "设计任务" (1440, 900) {
   prop model = "DeepSeek"
   layer Pick {

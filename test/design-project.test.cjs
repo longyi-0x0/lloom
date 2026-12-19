@@ -131,7 +131,64 @@ test("scopes equal surface names by platform and ignores ordinary device annotat
   const source = '@page("Demo") @viewport("Desktop/Main") region Demo { layer Main {} }';
   assert.equal(readDocument(source, "Demo", options).width, 1280);
   assert.equal(readDocument(source.replace("Desktop/Main", "Mobile/Main"), "Demo", options).width, 390);
-  assert.throws(() => readDocument(source.replace("Desktop/Main", "Main"), "Demo", options), /平台名\/空间名/);
+  assert.throws(() => readDocument(source.replace("Desktop/Main", "Desktop"), "Demo", options), /平台名\/空间名/);
+  assert.throws(() => readDocument(source.replace("Desktop/Main", "Main"), "Demo", options), /空间「Main」缺少有效尺寸/);
   assert.throws(() => readDocument(source.replace('@viewport("Desktop/Main")', '@device("Desktop/Main")'), "Demo", options),
     /需要 @page 和 @viewport/);
+});
+
+test("supports a single unnamed surface and gives surfaces precedence", () => {
+  const single = readDesignProject(JSON.stringify({
+    name: "Single",
+    platforms: { Web: { surface: { preset: "desktop", width: 900 }, flows: [
+      { from: { page: "Home" }, to: { page: "Settings" }, label: "设置" },
+    ] } },
+  }));
+  assert.deepEqual(Object.keys(single.platforms.Web.surfaces), [""]);
+  assert.equal(single.platforms.Web.surfaces[""].width, 900);
+  assert.deepEqual(single.platforms.Web.flows[0].from, { surface: "", page: "Home" });
+  const resolve = projectSizeResolver(single.platforms);
+  const options = { resolveRegionSize: resolve };
+  const source = '@page("Home") @viewport("Web") region Home { layer Main {} }';
+  assert.equal(readDocument(source, "Home", options).width, 900);
+  assert.throws(() => readDocument(source.replace('"Web"', '"Web/default"'), "Home", options), /未命名视口/);
+  assert.throws(() => readDesignProject(JSON.stringify({
+    name: "Invalid endpoint",
+    platforms: { Web: { surface: "desktop", flows: [
+      { from: { surface: "Main", page: "Home" }, to: { page: "Settings" }, label: "设置" },
+    ] } },
+  })), /流程端点请省略 surface/);
+
+  const preferred = readDesignProject(JSON.stringify({
+    name: "Preferred",
+    platforms: { Web: { surface: null, surfaces: { Main: "desktop" } } },
+  }));
+  assert.deepEqual(Object.keys(preferred.platforms.Web.surfaces), ["Main"]);
+  assert.equal(preferred.platforms.Web.surfaces.Main.width, 1280);
+  assert.throws(() => readDocument(source, "Home", { resolveRegionSize: projectSizeResolver(preferred.platforms) }), /使用具名空间/);
+  for (const surfaces of [{}, null])
+    assert.throws(() => readDesignProject(JSON.stringify({
+      name: "Invalid",
+      platforms: { Web: { surface: "mobile", surfaces } },
+    })), /非空 surfaces/);
+});
+
+test("uses the platform path for local and named viewports in an unnamed surface", () => {
+  const viewport = { x: 5, y: 10, width: 320, height: 600 };
+  const { platforms } = readDesignProject(JSON.stringify({
+    name: "Single",
+    platforms: {
+      Phone: { surface: { preset: "mobile", viewport } },
+      Web: { surface: { preset: "desktop", viewports: { default: viewport } } },
+    },
+  }));
+  const options = { resolveRegionSize: projectSizeResolver(platforms) };
+  const source = '@page("Home") @viewport("Web/default") region Home { layer Main { rect body (0, 0, 100%, 100%) } }';
+  const read = path => readDocument(source.replace("Web/default", path), "Home", options);
+  assert.deepEqual(read("Phone").layers[0].elements[0].coords, [0, 0, 320, 600]);
+  assert.deepEqual(read("Web/default").layers[0].elements[0].coords, [0, 0, 320, 600]);
+  assert.match(writeDocument(read("Web/default")), /@viewport\("Web\/default"\)\s+region Home \{/);
+  assert.throws(() => read("Web"), /明确指定视口/);
+  assert.throws(() => read("Web/missing"), /未声明视口/);
+  assert.throws(() => read("Web/Surface/default"), /使用未命名空间/);
 });

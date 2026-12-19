@@ -17,6 +17,7 @@ export interface ProjectSurface {
 
 export interface ProjectEndpoint { surface: string; page: string }
 export interface ProjectTransition { from: ProjectEndpoint; to: ProjectEndpoint; label: string; event?: string }
+/** The empty surface key represents an unnamed space. */
 export interface ProjectPlatform { surfaces: Record<string, ProjectSurface>; flows: ProjectTransition[] }
 
 export interface DesignProject {
@@ -25,7 +26,8 @@ export interface DesignProject {
 }
 
 export function annotation(region: { annotations?: readonly Annotation[] }, name: string): string | undefined;
-export function projectViewport(region: { annotations?: readonly Annotation[] }): ViewportReference | undefined;
+export function projectSpacePath(platform: string, surface: string): string;
+export function projectViewport(region: { annotations?: readonly Annotation[] }, platforms?: DesignProject["platforms"]): ViewportReference | undefined;
 export function resolveProjectViewport(platforms: DesignProject["platforms"], reference: ViewportReference): Viewport;
 export function readDesignProject(source: string): DesignProject;
 export function projectSizeResolver(platforms?: DesignProject["platforms"]): RegionSizeResolver;

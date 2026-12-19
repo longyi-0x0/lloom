@@ -62,7 +62,7 @@ export function editProjectConfig(root: HTMLElement, currentFiles: ProjectFiles,
       append(result, "p", `${Object.keys(draft.config.platforms).length} 个平台 · ${draft.spaces.size} 个空间 · ${draft.boards.length} 张画板`);
       for (const { platform, surface, definition: device } of draft.spaces.values()) {
         const row = append(result, "div");
-        append(row, "span", platform + " / " + surface);
+        append(row, "span", surface ? platform + " / " + surface : platform);
         const areas = Object.entries(device.viewports);
         const size = device.viewportMode === "single"
           ? ` / 内容区 ${areas[0][1].width} × ${areas[0][1].height}`

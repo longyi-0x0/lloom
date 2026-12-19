@@ -4,7 +4,7 @@ import { Discover, Album, Player, MiniPlayer, Widget, Queue, MiniQueue, Library,
 
 @gallery("Design")
 @page("工作区/全景")
-@viewport("桌面端/主窗口")
+@viewport("桌面端")
 region Project "工程工作区" (1440, 900) {
   layer Idle {
     text (1100, 96) "新建任务" { size: 18 weight: 650 color: C.Ink }
@@ -229,7 +229,7 @@ region Project "工程工作区" (1440, 900) {
 
 @gallery("Design")
 @page("工作区/运行")
-@viewport("桌面端/主窗口")
+@viewport("桌面端")
 region Preview "运行预览" (1440, 900) {
   layer Page0 {
     Discover screen (540, 80, 360, 720)
@@ -269,7 +269,7 @@ region Preview "运行预览" (1440, 900) {
 
 @gallery("Design")
 @page("工程/版本")
-@viewport("桌面端/主窗口")
+@viewport("桌面端")
 region History "历史版本" (1440, 900) {
   layer History {
     Window desktop (0, 0, 1440, 900) { state: "Design" }

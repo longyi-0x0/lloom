@@ -72,11 +72,33 @@ test("stdio exposes the local inspect, propose, preview and apply workflow", asy
   assert.equal(client.getServerVersion().version, serverPackage.version);
   assert.deepEqual(client.getServerCapabilities().tools, {});
   const { tools } = await client.listTools();
-  assert.equal(tools.length, 13);
+  assert.equal(tools.length, 14);
+  assert.equal(tools.find(tool => tool.name === "lloom.render_source").annotations.readOnlyHint, true);
   assert.equal(tools.find(tool => tool.name === "lloom.render").annotations.readOnlyHint, true);
   assert.equal(tools.find(tool => tool.name === "lloom.apply").annotations.destructiveHint, true);
   assert.match(client.getInstructions(), /lloom\.guide/);
   assert.match(client.getInstructions(), /editable \.lloom file link by default/);
+  await t.test("renders self-contained source with state-specific diagnostics and no file", async () => {
+    const source = `region Inline (120, 80) {
+      layer Main { rect (0, 0, 120, 80) { fill: #fff } }
+      layer Detail { rect overflow (115, 0, 10, 10) { fill: #f00 } }
+      default state Initial { Main }
+      state Expanded { Main Detail }
+    }`;
+    const preview = await result("render_source", { source });
+    assert.deepEqual([preview.target, preview.state, preview.width, preview.height], ["Inline", "Initial", 120, 80]);
+    assert.match(preview.markup, /^<svg /);
+    assert.deepEqual(preview.diagnostics, []);
+    const expanded = await call("render_source", { source, state: "Expanded", format: "png" });
+    assert.ok(!expanded.isError, JSON.stringify(expanded.content));
+    assert.equal(expanded.structuredContent.state, "Expanded");
+    assert.equal(expanded.structuredContent.diagnostics[0].code, "out-of-bounds");
+    assert.equal(expanded.content[1].mimeType, "image/png");
+    assert.deepEqual((await result("render_source", { source, state: "Expanded", width: 130 })).diagnostics, []);
+    const imported = await call("render_source", { source: 'import { Tile } from "./component.lloom"\n' + source });
+    assert.ok(imported.isError);
+    assert.match(imported.content[0].text, /Source preview cannot resolve \.\/component\.lloom/);
+  });
   const guide = await result("guide", {});
   assert.equal(guide.repository, "https://github.com/longyi-0x0/lloom");
   assert.ok(guide.steps.some(step => step.includes("default design deliverable") && step.includes("VS Code")));
