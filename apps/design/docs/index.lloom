@@ -1,8 +1,11 @@
-import { Design } from "./design.lloom"
-import { Side, Detached, Inline, Result, EditorHost } from "./plugins.lloom"
-import { Project, Preview, History } from "./project.lloom"
-import { Home, Settings } from "./start.lloom"
-import { Compact, Guard, Search, FileView } from "./workspace.lloom"
+import { PlatformTree } from "./shared/shell.lloom"
+import { Login, CloudProject } from "./hosts/web.lloom"
+import { Design } from "./pages/design.lloom"
+import { Side, Detached, Inline, Result } from "./hosts/codex.lloom"
+import { VSCode } from "./hosts/vscode.lloom"
+import { Project, Preview, History } from "./pages/project.lloom"
+import { Home, Settings } from "./pages/start.lloom"
+import { Compact, Guard, Search, FileView } from "./pages/workspace.lloom"
 
 /// 从一次审阅开始。切换状态浏览桌面与插件，不把演示外框计入宿主视口。
 region Tour "Design · 产品走查" (1440, 900) {
@@ -14,6 +17,15 @@ region Tour "Design · 产品走查" (1440, 900) {
   }
   layer Project_Overview {
     Project screen (0, 0, 1440, 900) { state: "Overview" }
+  }
+  layer Project_Platform {
+    Project screen (0, 0, 1440, 900) { state: "Platform" }
+  }
+  layer Settings_Viewports {
+    Settings screen (0, 0, 1440, 900) { state: "Viewports" }
+  }
+  layer Settings_Platforms {
+    Settings screen (0, 0, 1440, 900) { state: "Platforms" }
   }
   layer Guard {
     Guard screen (0, 0, 1440, 900)
@@ -35,48 +47,119 @@ region Tour "Design · 产品走查" (1440, 900) {
   }
   layer Compact {
     rect mat (0, 0, 1440, 900) { fill: #ebebf0 }
-    text caption (720, 47) "紧凑窗口    /    1100 × 760" { size: 15 weight: 600 align: center color: #535465 }
+    text caption (720, 47) "桌面紧凑布局    /    1100 × 760" { size: 15 weight: 600 align: center color: #535465 }
     Compact screen (170, 70, 1100, 760)
-  }
-  layer Side_Select {
-    rect mat (0, 0, 1440, 900) { fill: #ebebf0 }
-    text caption (720, 114) "对话侧窗    /    666 × 626" { size: 15 weight: 600 align: center color: #535465 }
-    Side screen (387, 137, 666, 626) { state: "Select" }
-  }
-  layer Detached {
-    rect mat (0, 0, 1440, 900) { fill: #ebebf0 }
-    text caption (720, 114) "插件窗口    /    966 × 626" { size: 15 weight: 600 align: center color: #535465 }
-    Detached screen (237, 137, 966, 626)
-  }
-  layer Inline_Preview {
-    rect mat (0, 0, 1440, 900) { fill: #ebebf0 }
-    text caption (720, 269) "对话消息    /    764 × 316" { size: 15 weight: 600 align: center color: #535465 }
-    Inline screen (338, 292, 764, 316) { state: "Preview" }
-  }
-  layer Result {
-    rect mat (0, 0, 1440, 900) { fill: #ebebf0 }
-    text caption (720, 322) "工具结果    /    740 × 210" { size: 15 weight: 600 align: center color: #535465 }
-    Result screen (350, 345, 740, 210)
-  }
-  layer EditorHost {
-    rect mat (0, 0, 1440, 900) { fill: #ebebf0 }
-    text caption (720, 117) "编辑器面板    /    780 × 620" { size: 15 weight: 600 align: center color: #535465 }
-    EditorHost screen (330, 140, 780, 620)
   }
 
   state Design_Review "桌面 · 审阅唱片提案" { Design_Review }
   state Home_Welcome "桌面 · 首页" { Home_Welcome }
   state Project_Overview "桌面 · 按页面分组" { Project_Overview }
+  state Project_Platform "桌面 · 按平台分组" { Project_Platform }
+  state Settings_Viewports "桌面 · 具名视口草稿" { Settings_Viewports }
+  state Settings_Platforms "桌面 · 平台与空间" { Settings_Platforms }
   state Guard "桌面 · 模型访问确认" { Guard }
   state History "桌面 · 历史版本" { History }
   state Preview_Discover "桌面 · 发现" { Preview_Discover }
   state Search "桌面 · 搜索与引用" { Search }
   state FileView "桌面 · 单文件" { FileView }
   state Settings_Model "桌面 · 连接模型" { Settings_Model }
-  state Compact "紧凑窗口 · 紧凑桌面" { Compact }
-  state Side_Select "对话侧窗 · 引用选区" { Side_Select }
-  state Detached "插件窗口 · 插件独立窗口" { Detached }
-  state Inline_Preview "对话消息 · 在消息内预览" { Inline_Preview }
-  state Result "工具结果 · 工具结果" { Result }
-  state EditorHost "编辑器面板 · 编辑器嵌入面板" { EditorHost }
+  state Compact "桌面 · 紧凑布局" { Compact }
+}
+
+region Plugins "插件插槽" (1440, 900) {
+  layer Mat {
+    rect (0, 0, 1440, 900) { fill: #ebebf0 }
+  }
+  layer Slot0 {
+    Inline screen (338, 292, 764, 316)
+  }
+  layer Slot1 {
+    Result screen (350, 345, 740, 210)
+  }
+  layer Slot2 {
+    Side screen (387, 137, 666, 626) { state: "Select" }
+  }
+  layer Slot3 {
+    Detached screen (237, 137, 966, 626)
+  }
+  layer Slot4 {
+    VSCode screen (0, 0, 1440, 900)
+  }
+  state Inline_Preview "Codex · 消息预览" { Mat Slot0 }
+  state Result "Codex · 工具结果" { Mat Slot1 }
+  state Side_Select "Codex · 文件侧窗" { Mat Slot2 }
+  state Detached "Codex · 独立窗口" { Mat Slot3 }
+  state EditorHost "VS Code · 工程编辑器" { Mat Slot4 }
+}
+
+region Editing "手动编辑" (1440, 900) {
+  layer Group {
+    Project screen (0, 0, 1440, 900) { state: "Grouping" }
+  }
+  layer Compare {
+    Design screen (0, 0, 1440, 900) { state: "Compare" }
+  }
+  layer Layers {
+    Design screen (0, 0, 1440, 900) { state: "Layers" }
+  }
+  layer Inspect {
+    Design screen (0, 0, 1440, 900) { state: "Inspect" }
+  }
+  state Group "桌面 · 切换分组" { Group }
+  state Compare "画布 · 对照原稿" { Compare }
+  state Layers "画布 · 检查封面" { Layers }
+  state Inspect "画布 · 编辑实例" { Inspect }
+}
+
+region Account "桌面账号" (1440, 900) {
+  layer LocalModels {
+    Design screen (0, 0, 1440, 900) { state: "PersonalModels" }
+  }
+  layer SignIn {
+    Login screen (0, 0, 1440, 900) { state: "Desktop" }
+  }
+  layer SignedModels {
+    Design screen (0, 0, 1440, 900) { state: "SignedModels" }
+  }
+  state LocalModels "桌面 · 个人模型" { LocalModels }
+  state SignIn "桌面 · 可选登录" { SignIn }
+  state SignedModels "桌面 · 登录后的模型" { SignedModels }
+}
+
+region Browser "Web 工作区" (1440, 900) {
+  layer WebLogin {
+    Login screen (0, 0, 1440, 900) { state: "Web" }
+  }
+  layer WebProject {
+    CloudProject screen (0, 0, 1440, 900)
+  }
+  layer WebSelected {
+    Design screen (0, 0, 1440, 900) { state: "CloudSelected" model: "官方 · 自动" }
+  }
+  layer WebModels {
+    Design screen (0, 0, 1440, 900) { state: "CloudModels" model: "官方 · 自动" }
+  }
+  layer WebWorking {
+    Design screen (0, 0, 1440, 900) { state: "CloudWorking" model: "官方 · 自动" }
+  }
+  layer WebReview {
+    Design screen (0, 0, 1440, 900) { state: "CloudReview" model: "官方 · 自动" }
+  }
+  layer WebApplied {
+    Design screen (0, 0, 1440, 900) { state: "CloudApplied" model: "官方 · 自动" }
+  }
+  state WebLogin "Web · 登录" { WebLogin }
+  state WebProject "Web · 工程全景" { WebProject }
+  state WebSelected "Web · 选择封面" { WebSelected }
+  state WebModels "Web · 官方模型" { WebModels }
+  state WebWorking "Web · 云端执行" { WebWorking }
+  state WebReview "Web · 审阅草稿" { WebReview }
+  state WebApplied "Web · 已同步" { WebApplied }
+}
+
+region Navigation "应用导航 · 平台" (219, 411) {
+  layer Multiple { PlatformTree tree (0, 0, 219, 411) { state: "Design" } }
+  layer Single { PlatformTree tree (0, 0, 219, 411) { state: "Wave" } }
+  default state Design "Design · 多平台" { Multiple }
+  state Wave "Wave · 单平台" { Single }
 }

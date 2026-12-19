@@ -1,6 +1,6 @@
-import { C, Mark } from "./theme.lloom"
-import { Window, Composer, StageTools } from "./shell.lloom"
-import { Discover, Album, Player, MiniPlayer, Widget, Queue, MiniQueue, Library, Likes, Recent, Search, Record } from "./wave.lloom"
+import { C, Mark } from "../shared/theme.lloom"
+import { Window, Composer, StageTools } from "../shared/shell.lloom"
+import { Discover, Album, Player, MiniPlayer, Widget, Queue, MiniQueue, Library, Likes, Recent, Search, Record } from "../shared/wave.lloom"
 
 @gallery("Design")
 @page("工作区/全景")
@@ -22,15 +22,34 @@ region Project "工程工作区" (1440, 900) {
     text (1100, 475) "找出共用同一封面的页面" { size: 14 weight: 500 color: C.Ink }
     icon (1396, 460, 18, 18) { name: "arrow" color: C.Sub strokeWidth: 1.7 }
     rect (1100, 495, 320, 1) { fill: C.Line }
+  }
+  layer LocalInput {
     Composer input (1100, 750, 320, 128) { scope: "整个工程" hint: "描述想做的设计，或用 @ 引用页面…" }
+  }
+  layer Cloud {
+    Window web (0, 0, 1440, 900) { state: "CloudOverview" }
+  }
+  layer Embedded {
+    Window panel (0, 0, 1440, 900) { state: "Embedded" }
+  }
+  layer RemoteInput {
+    Composer input (1100, 750, 320, 128) { scope: "整个工程" model: "官方 · 自动" hint: "描述想做的设计，或用 @ 引用页面…" }
+  }
+  layer Grouping {
+    rect (11, 236, 196, 92) { fill: C.Ink radius: 10 opacity: 0.08 }
+    rect (11, 232, 196, 92) { fill: C.Paper radius: 10 stroke: C.Line }
+    rect (17, 238, 184, 38) { fill: C.Light radius: 7 }
+    text (30, 262) "按页面" { size: 14 weight: 600 color: C.Brand }
+    icon (171, 248, 17, 17) { name: "check" color: C.Brand }
+    text (30, 303) "按平台" { size: 14 color: C.Ink }
   }
   layer Pages {
     text (252, 111) "Wave" { size: 23 weight: 700 color: C.Ink }
-    text (252, 141) "8 个页面    /    11 张画板" { size: 14 weight: 500 color: C.Sub }
+    text (252, 141) "8 个页面    /    桌面端    /    11 张画板" { size: 14 weight: 500 color: C.Sub }
     rect (832, 87, 213, 34) { fill: C.Field radius: 9 }
     rect (835, 90, 103.5, 28) { fill: C.Paper radius: 7 stroke: C.Line }
     text (886.75, 109) "按页面" { size: 13 weight: 650 color: C.Ink align: center }
-    text (990.25, 109) "按 Surface" { size: 13 weight: 500 color: C.Sub align: center }
+    text (990.25, 109) "按平台" { size: 13 weight: 500 color: C.Sub align: center }
     text (255, 194) "发现" { size: 15 weight: 650 color: C.Ink }
     text (377, 194) "专辑" { size: 15 weight: 650 color: C.Ink }
     text (499, 194) "正在播放" { size: 15 weight: 650 color: C.Ink }
@@ -78,13 +97,15 @@ region Project "工程工作区" (1440, 900) {
     Window desktop (0, 0, 1440, 900) { state: "Overview" }
   }
   layer Spatial {
-    Window desktop (0, 0, 1440, 900) { state: "Surface" }
+    Window desktop (0, 0, 1440, 900) { state: "Platform" }
     text (252, 111) "Wave" { size: 23 weight: 700 color: C.Ink }
-    text (252, 141) "3 个 Surface    /    11 张画板" { size: 14 weight: 500 color: C.Sub }
+    text (252, 141) "1 个平台    /    3 个空间    /    11 张画板" { size: 14 weight: 500 color: C.Sub }
     rect (832, 87, 213, 34) { fill: C.Field radius: 9 }
     text (886.75, 109) "按页面" { size: 13 weight: 500 color: C.Sub align: center }
     rect (938.5, 90, 103.5, 28) { fill: C.Paper radius: 7 stroke: C.Line }
-    text (990.25, 109) "按 Surface" { size: 13 weight: 650 color: C.Ink align: center }
+    text (990.25, 109) "按平台" { size: 13 weight: 650 color: C.Ink align: center }
+    text (252, 175) "桌面端" { size: 13 weight: 650 color: C.Brand }
+    rect (307, 170, 737, 1) { fill: C.Line }
     text (252, 206) "主窗口" { size: 16 weight: 650 color: C.Ink }
     text (252, 245) "发现" { size: 12 weight: 550 color: C.Sub }
     rect (251, 257, 89, 176) { fill: C.Line radius: 3 }
@@ -140,9 +161,9 @@ region Project "工程工作区" (1440, 900) {
   layer Map {
     Window desktop (0, 0, 1440, 900) { state: "Flow" }
     text (252, 111) "播放流程" { size: 23 weight: 700 color: C.Ink }
-    text (252, 141) "主窗口    /    4 个页面" { size: 14 weight: 500 color: C.Sub }
+    text (252, 141) "桌面端 / 主窗口    ·    4 个页面" { size: 14 weight: 500 color: C.Sub }
     rect (892, 84, 150, 36) { fill: C.Paper radius: 8 stroke: C.Line }
-    text (967, 107) "主窗口" { size: 14 weight: 600 color: C.Ink align: center }
+    text (957, 107) "桌面端 / 主窗口" { size: 14 weight: 600 color: C.Ink align: center }
     path "M1014 100 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
     text (250, 310) "发现" { size: 12 weight: 550 color: C.Sub }
     rect (249, 322, 128, 254) { fill: C.Line radius: 3 }
@@ -185,9 +206,9 @@ region Project "工程工作区" (1440, 900) {
     rect (492, 218, 456, 464) { fill: C.Paper radius: 18 }
     text (524, 271) "运行 Wave" { size: 21 weight: 700 color: C.Ink }
     icon (892, 249, 22, 22) { name: "close" color: C.Sub strokeWidth: 1.7 }
-    text (524, 319) "所在空间" { size: 13 weight: 500 color: C.Sub }
+    text (524, 319) "平台与空间" { size: 13 weight: 500 color: C.Sub }
     rect (524, 332, 392, 40) { fill: C.Field radius: 7 }
-    text (539, 358) "主窗口    360 × 720" { size: 14 weight: 500 color: C.Ink }
+    text (539, 358) "桌面端 / 主窗口    ·    360 × 720" { size: 14 weight: 500 color: C.Ink }
     path "M889 350 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
     text (524, 407) "起始页" { size: 13 weight: 500 color: C.Sub }
     rect (524, 420, 392, 40) { fill: C.Field radius: 7 }
@@ -200,8 +221,11 @@ region Project "工程工作区" (1440, 900) {
     rect (524, 600, 392, 44) { fill: C.Brand radius: 8 }
     text (720, 627) "开始运行" { size: 14 weight: 600 color: C.Paper align: center }
   }
-  default state Overview "按页面分组" { Desktop Pages Idle }
-  state Surface "按空间分组" { Spatial Idle }
+  default state Overview "按页面分组" { Desktop Pages Idle LocalInput }
+  state Grouping "切换分组" { Desktop Pages Idle LocalInput Grouping }
+  state Cloud "云端工程" { Cloud Pages Idle RemoteInput }
+  state Embedded "宿主工程" { Embedded Pages Idle LocalInput }
+  state Platform "按平台分组" { Spatial Idle LocalInput }
   state Changes "查看提案影响范围" { Desktop Pages Changes }
   state Flow "查看与检查流程" { Map }
   state Run "选择起始页" { Map Launch }
@@ -222,7 +246,7 @@ region Preview "运行预览" (1440, 900) {
     circle (42, 26, 6) { fill: #ffbe35 }
     circle (62, 26, 6) { fill: #29c841 }
     text (112, 32) "返回工作区" { size: 14 weight: 600 color: C.Paper }
-    text (720, 33) "Wave    /    主窗口    ·    360 × 720" { size: 14 weight: 500 color: C.Paper align: center }
+    text (720, 33) "Wave    /    桌面端 / 主窗口    ·    360 × 720" { size: 14 weight: 500 color: C.Paper align: center }
     text (1303, 32) "重新开始" { size: 14 weight: 500 color: C.Paper }
     icon (1394, 16, 20, 20) { name: "close" color: C.Paper strokeWidth: 1.7 }
   }
@@ -254,7 +278,7 @@ region History "历史版本" (1440, 900) {
   layer History {
     Window desktop (0, 0, 1440, 900) { state: "Design" }
     text (252, 111) "历史版本" { size: 23 weight: 700 color: C.Ink }
-    text (252, 141) "正在播放    /    主窗口" { size: 14 weight: 500 color: C.Sub }
+    text (252, 141) "正在播放    /    桌面端 / 主窗口" { size: 14 weight: 500 color: C.Sub }
     text (280, 181) "保存前" { size: 14 weight: 600 color: C.Sub }
     text (673, 181) "当前版本" { size: 14 weight: 650 color: C.Brand }
     scale Player before (280, 202, 304, 608) { state: "Playing" }

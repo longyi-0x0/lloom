@@ -2,11 +2,11 @@
 
 [普通注解](syntax/region.md#注解)写在 `region`、`token`、`layer`、`portal`、`state` 或 [`on`](syntax/events.md) 声明之前。支持无参数、单个字符串或单个 JSON 对象。Core 按原顺序保留注解，SVG 渲染忽略普通注解。
 
-宿主解释注解的应用含义。按[语言设计原则](language-design.md)，`@page`、`@viewport` 和 `@gallery` 都是应用元数据。在[设计工程](design-project.md#宿主解析画布尺寸)中，Design Web 和 CLI 根据页面与视窗注解查询宽高，通过 `resolveRegionSize` 提供给 Core。
+宿主解释注解的应用含义。按[语言设计原则](language-design.md)，`@page`、`@viewport` 和 `@gallery` 都是应用元数据。在[设计工程](design-project.md#宿主解析画布尺寸)中，Design Web 和 CLI 根据页面与视口注解查询宽高，通过 `resolveRegionSize` 提供给 Core。
 
 `readDocument` 将注解保存在对应对象的可选 `annotations` 字段中。普通图层和浮层都位于 `region.layers`。仓库中的应用约定包括以下用途。
 
-- **应用页面索引**（`@page`、`@viewport`、`@entry`）：用于 Design 视角下的多页面、多视窗版本组织。
+- **应用页面索引**（`@page`、`@viewport`、`@entry`）：用于 Design 视角下的多页面、多视口版本组织。
 - **组件画廊**（`@gallery`）：用于 [Gallery](../apps/gallery-web/README.md) 扫描与目录分组。
 - **实现绑定**（`@implementation`、`@args`）：见 [Gallery 协议草案](gallery/protocol.md)。基础画廊在目录中保留这些数据，运行组件由语言宿主负责。
 
@@ -55,9 +55,9 @@ const doc = readDocument(source, "Note", {
 
 ## 应用页面注解（`@page`、`@viewport`、`@entry`）
 
-`@page`、`@viewport` 和 `@entry` 用于按分组组织应用页面、区分同一页面的多个视窗版本，以及指定项目的默认入口页面。
+`@page`、`@viewport` 和 `@entry` 用于按分组组织应用页面、区分同一页面的多个视口版本，以及指定项目的默认入口页面。
 
-下文的单文件示例显式声明尺寸。[设计工程](design-project.md)内的 `@viewport` 引用 `lloom.design.json` 中的 `surfaces` 条目。省略视口配置或使用 `viewport` 时写 `@viewport("Surface 名")`。使用 `viewports` 时必须写 `@viewport("Surface 名/视口名")`。绑定视口的页面可以省略尺寸。
+下文的单文件示例显式声明尺寸。[下一版设计工程](design-project.md)中，完整空间和单个局部视口都写 `@viewport("平台名/空间名")`，具名视口写 `@viewport("平台名/空间名/视口名")`。绑定视口的页面可由工程提供尺寸。当前工具尚未解析三层配置。
 
 ### 从一个页面开始
 
@@ -74,7 +74,7 @@ region Home "首页" (1200, 744) {
 
 - `@page("商城/首页")`：将 Region 登记为页面。以 `/` 分隔路径（路径段不能为空），最后一段为页面名称，前面的各段为可嵌套分组。根目录页面可写为 `@page("首页")`。
 - `@entry`：无参数，标记应用项目默认打开的入口页面。移除后页面仍在目录中。
-- `@viewport("mobile")`：接受一个非空字符串，绑定到当前 Region 的视窗内容区（如 `"desktop"`、`"mobile"`、`"tablet"` 或 `"车载中控"`）。未声明时视为通用画布。
+- `@viewport("移动端/主界面")` 将当前 Region 绑定到移动端的主界面。未声明时视为通用画布。
 
 每种注解在同一个 Region 上最多写一次，多条连续书写时顺序不影响索引结果。
 
@@ -84,20 +84,20 @@ region Home "首页" (1200, 744) {
 
 | 场景 | 建议行为 |
 | --- | --- |
-| 项目只有一个入口页面 | 默认打开该页面 |
-| 项目有页面，未指定入口 | 展示页面目录，供用户选择 |
-| 多个不同页面声明入口 | 列出冲突的页面与源码位置，保留目录浏览，不按扫描顺序任选其一 |
+| 当前空间只有一个入口页面 | 默认打开该页面 |
+| 当前空间有页面，未指定入口 | 展示页面目录，供用户选择 |
+| 同一空间的多个不同页面声明入口 | 列出冲突的页面与源码位置，保留目录浏览，不按扫描顺序任选其一 |
 | `@entry` 所在 Region 没有 `@page` | 提示补充页面路径或移除入口标记 |
 | 旧文件没有任何注解 | 继续使用原有单文件编辑和渲染方式 |
 
-### 同一页面的多个视窗版本
+### 同一页面的多个视口版本
 
-当多个 Region 共享同一条 `@page` 路径时，目录中只显示一个页面条目，同一 Surface 可分别绑定多个视口。`@entry` 标记写在任意一个版本上即可。
+当多个 Region 共享同一条 `@page` 路径时，目录中只显示一个页面条目，同一平台的同一空间可分别绑定多个视口。工程运行时按空间确定入口，同一画板只需在一个视口上标记 `@entry`。
 
 ```lloom
 @entry
 @page("账户/登录")
-@viewport("desktop")
+@viewport("桌面端/主窗口")
 region LoginDesktop "桌面登录" (1440, 900) {
   layer Form {
     text title (560, 280) "登录" { size: 28 }
@@ -110,7 +110,7 @@ region LoginDesktop "桌面登录" (1440, 900) {
 }
 
 @page("账户/登录")
-@viewport("mobile")
+@viewport("移动端/主界面")
 region LoginMobile "移动登录" (390, 844) {
   layer Form {
     text title (24, 112) "登录" { size: 24 }
@@ -123,15 +123,15 @@ region LoginMobile "移动登录" (390, 844) {
 }
 ```
 
-| 视窗 | 默认 | 登录失败 |
+| 视口 | 默认 | 登录失败 |
 | --- | --- | --- |
-| `desktop` | `LoginDesktop.Default` | `LoginDesktop.Error` |
-| `mobile` | `LoginMobile.Default` | `LoginMobile.Error` |
+| `桌面端/主窗口` | `LoginDesktop.Default` | `LoginDesktop.Error` |
+| `移动端/主界面` | `LoginMobile.Default` | `LoginMobile.Error` |
 
 - 同一 `@page` 路径下的 `@viewport` 名称应唯一（通用版本也只能有一个），冲突时索引会报告两处定义位置。
-- 当前单文件模式下，画布尺寸直接取自 Region，视窗标签本身不触发自动缩放或布局。
-- 切换视窗时建议按 State ID 保留状态选择；目标版本缺少该 ID 时回退到首个状态并提示。
-- 单文件检查可能提示未被引用的视窗版本「入口未引用」，而在应用视角中每个已登记页面版本都可独立打开，无需在桌面版中嵌入移动版。
+- 当前单文件模式下，画布尺寸直接取自 Region，视口标签本身不触发自动缩放或布局。
+- 切换视口时建议按 State ID 保留状态选择；目标版本缺少该 ID 时回退到首个状态并提示。
+- 单文件检查可能提示未被引用的视口版本「入口未引用」，而在应用视角中每个已登记页面版本都可独立打开，无需在桌面版中嵌入移动版。
 
 ### App 自行读取注解
 

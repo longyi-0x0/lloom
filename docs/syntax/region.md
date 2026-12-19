@@ -6,7 +6,7 @@
 
 `region Button "按钮" (120, 36)` 声明宽 120、高 36 的独立画布。引用时使用 ID `Button`。显示名称可省略，默认使用 ID。文件中的第一个 Region 是入口。
 
-独立使用时请显式声明宽高。如果宿主能提供默认画布尺寸，可以省略整个宽高元组，例如 `region Button { layer Main {} }`。读取文档时，Core 通过 [`resolveRegionSize`](../../packages/core/README.md#宿主提供画布尺寸) 取得宽高。语言层面无需特定注解。[设计工程](../design-project.md#宿主解析画布尺寸)通过 `@viewport` 在 `surfaces` 中查找页面绑定的视口，由该视口提供宽高。
+独立使用时请显式声明宽高。如果宿主能提供默认画布尺寸，可以省略整个宽高元组，例如 `region Button { layer Main {} }`。读取文档时，Core 通过 [`resolveRegionSize`](../../packages/core/README.md#宿主提供画布尺寸) 取得宽高。语言层面无需特定注解。[设计工程](../design-project.md#宿主解析画布尺寸)通过 `@viewport` 查找页面绑定的视口，由该视口提供宽高。
 
 `prop label = "确认"` 声明实例可覆盖的局部参数。参数写在尺寸范围、栅格、图层和浮层之前，`state` 是保留参数名。默认值可以来自 [Token](tokens.md)。
 

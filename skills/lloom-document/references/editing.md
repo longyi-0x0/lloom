@@ -4,7 +4,7 @@
 
 从选区或截图确认文件、页面、Surface、视口、状态、条件、实际尺寸和要保持不变的内容。只取与任务有关的上下文。MCP 用 `outline` 获取目标和版本，大文件可先用 `depth: 0` 看 Region 清单，再按目标展开。`query` 可按类型、名称、状态或局部矩形缩小范围。`inspect` 的 `sourceOffset: 0` 可读取局部 DSL，按 `nextOffset` 继续。改写时以原文件为准。
 
-以仓库 `apps/design-web/docs/application.lloom` 中主窗口播放页的封面为例，分别检查三个目标。
+以仓库 `examples/wave/application.lloom` 中主窗口播放页的封面为例，分别检查三个目标。
 
 | inspect 目标 | 怎样使用结果 |
 | --- | --- |

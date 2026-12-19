@@ -1,5 +1,6 @@
-// Wave 是各宿主共用的样例。移除工程注解以免把歌曲页面收录为 Design 自身的页面。
-// 原始画面来自 apps/design-web/docs/application.lloom。Player 的 Disc 系列仅用来展示提案。
+@entry
+@page("探索与播放/发现")
+@viewport("主窗口")
 region Discover (360,720) {
   layer Content {
     scale Cover0 art22_112 (22,112,316,316)
@@ -22,6 +23,8 @@ region Discover (360,720) {
   }
 }
 
+@page("探索与播放/专辑")
+@viewport("主窗口")
 region Album (360,720) {
   layer Content {
     scale Cover0 art62_106 (62,106,236,236)
@@ -54,9 +57,11 @@ region Album (360,720) {
   }
 }
 
+@page("探索与播放/正在播放")
+@viewport("主窗口")
 region Player (360,720) {
   layer Content {
-
+    scale Cover0 art22_124 (22,124,316,316)
     text (22,491) "Afterglow" { size: 30 weight: 700 color: #ffffff }
     text (22,520) "Nova Lane" { size: 17 weight: 500 color: #bfc0ca }
     text (307,498) "♥" { size: 26 weight: 500 color: #dafe65 }
@@ -88,16 +93,13 @@ region Player (360,720) {
     text (22,84) "正在播放" { size: 29 weight: 750 color: #ffffff }
     text (307,78) "•••" { size: 16 weight: 500 color: #ffffff }
   }
-  layer Artwork { scale Cover0 cover (22,124,316,316) }
-  layer Vinyl { Record disc (22,124,316,316) }
-  state Playing "播放中" { Frame Content Artwork Home }
-  state Paused "暂停" { Frame Content Artwork Home Pause }
-  state Loading "缓冲中" { Frame Content Artwork Home Wait }
-  state Disc { Frame Content Vinyl Home }
-  state DiscPaused { Frame Content Vinyl Home Pause }
-  state DiscLoading { Frame Content Vinyl Home Wait }
+  default state Playing "播放中" { Frame Content Home }
+  state Paused "暂停" { Frame Content Home Pause }
+  state Loading "缓冲中" { Frame Content Home Wait }
 }
 
+@page("探索与播放/播放队列")
+@viewport("主窗口")
 region Queue (360,720) {
   layer Content {
     rect (20,116,320,86) { fill: #19191e radius: 10 }
@@ -142,6 +144,8 @@ region Queue (360,720) {
   }
 }
 
+@page("个人与搜索/音乐库")
+@viewport("主窗口")
 region Library (360,720) {
   layer Content {
     scale Cover2 art22_126 (22,126,150,150)
@@ -173,6 +177,8 @@ region Library (360,720) {
   }
 }
 
+@page("个人与搜索/收藏曲目")
+@viewport("主窗口")
 region Likes (360,720) {
   layer Content {
     rect (22,113,316,106) { fill: #dafe65 radius: 10 }
@@ -214,6 +220,8 @@ region Likes (360,720) {
   }
 }
 
+@page("个人与搜索/最近播放")
+@viewport("主窗口")
 region Recent (360,720) {
   layer Content {
     text (22,134) "今天" { size: 17 weight: 600 color: #687080 }
@@ -259,6 +267,8 @@ region Recent (360,720) {
   }
 }
 
+@page("个人与搜索/搜索")
+@viewport("主窗口")
 region Search (360,720) {
   layer Content {
     rect (22,110,316,52) { fill: #f5f6f9 radius: 26 }
@@ -297,6 +307,9 @@ region Search (360,720) {
   }
 }
 
+@entry
+@page("探索与播放/正在播放")
+@viewport("菜单栏弹窗")
 region MiniPlayer (360,480) {
   layer Content {
     rect (0,0,360,480) { fill: #1b1b24 radius: 16 }
@@ -309,6 +322,8 @@ region MiniPlayer (360,480) {
   }
 }
 
+@page("探索与播放/播放队列")
+@viewport("菜单栏弹窗")
 region MiniQueue (360,480) {
   layer Content {
     rect (0,0,360,480) { fill: #ffffff radius: 9 }
@@ -331,6 +346,9 @@ region MiniQueue (360,480) {
   }
 }
 
+@entry
+@page("探索与播放/正在播放")
+@viewport("桌面小组件")
 region Widget (360,360) {
   layer Content {
     rect (0,0,360,360) { fill: #1b1b24 radius: 16 }
@@ -444,49 +462,5 @@ region Cover7 (300,300) {
     path "M0 0 L150 150 L300 0 V300 L150 150 L0 300 Z" { fill: #19191e stroke: #19191e strokeWidth: 1 }
     circle (150,150,59) { fill: #ff653d }
     text (17,285) "W / 08" { size: 13 weight: 700 color: #ffffff }
-  }
-}
-
-region Record "Afterglow · 黑胶封面" (316, 316) {
-  layer Vinyl {
-    rect (0, 0, 316, 316) { fill: #ff663d radius: 5 }
-    circle (158, 162, 143) { fill: #cd402b }
-    circle (158, 158, 143) { fill: #101017 }
-    circle (158, 158, 138) { fill: none stroke: #41404a strokeWidth: 1 }
-    circle (158, 158, 135.1) { fill: none stroke: #292934 strokeWidth: 1 }
-    circle (158, 158, 132.2) { fill: none stroke: #292934 strokeWidth: 1 }
-    circle (158, 158, 129.3) { fill: none stroke: #292934 strokeWidth: 1 }
-    circle (158, 158, 126.4) { fill: none stroke: #292934 strokeWidth: 1 }
-    circle (158, 158, 123.5) { fill: none stroke: #41404a strokeWidth: 1 }
-    circle (158, 158, 120.6) { fill: none stroke: #292934 strokeWidth: 1 }
-    circle (158, 158, 117.7) { fill: none stroke: #292934 strokeWidth: 1 }
-    circle (158, 158, 114.8) { fill: none stroke: #292934 strokeWidth: 1 }
-    circle (158, 158, 111.9) { fill: none stroke: #292934 strokeWidth: 1 }
-    circle (158, 158, 109) { fill: none stroke: #41404a strokeWidth: 1 }
-    circle (158, 158, 106.1) { fill: none stroke: #292934 strokeWidth: 1 }
-    circle (158, 158, 103.2) { fill: none stroke: #292934 strokeWidth: 1 }
-    circle (158, 158, 100.30000000000001) { fill: none stroke: #292934 strokeWidth: 1 }
-    circle (158, 158, 97.4) { fill: none stroke: #292934 strokeWidth: 1 }
-    circle (158, 158, 94.5) { fill: none stroke: #41404a strokeWidth: 1 }
-    circle (158, 158, 91.6) { fill: none stroke: #292934 strokeWidth: 1 }
-    circle (158, 158, 88.7) { fill: none stroke: #292934 strokeWidth: 1 }
-    circle (158, 158, 85.80000000000001) { fill: none stroke: #292934 strokeWidth: 1 }
-    circle (158, 158, 82.9) { fill: none stroke: #292934 strokeWidth: 1 }
-    circle (158, 158, 80) { fill: none stroke: #41404a strokeWidth: 1 }
-    circle (158, 158, 77.1) { fill: none stroke: #292934 strokeWidth: 1 }
-    circle (158, 158, 74.2) { fill: none stroke: #292934 strokeWidth: 1 }
-    circle (158, 158, 71.3) { fill: none stroke: #292934 strokeWidth: 1 }
-    circle (158, 158, 68.4) { fill: none stroke: #292934 strokeWidth: 1 }
-    path "M158 158 L45 80 Q76 36 131 23 Z M158 158 L271 236 Q240 280 185 293 Z" { fill: #cbc9e9 opacity: 0.13 }
-    path "M158 158 L111 30 L120 27 Z M158 158 L205 286 L196 289 Z" { fill: #ddddee opacity: 0.12 }
-    circle (158, 158, 59) { fill: #ff663d }
-    circle (158, 158, 52) { fill: none stroke: #17171e strokeWidth: 5 }
-    circle (158, 163, 42) { fill: none stroke: #17171e strokeWidth: 5 }
-    circle (158, 168, 32) { fill: none stroke: #17171e strokeWidth: 5 }
-    circle (158, 173, 22) { fill: none stroke: #17171e strokeWidth: 5 }
-    circle (158, 158, 7) { fill: #15151a }
-    circle (158, 158, 3) { fill: #ffffff }
-    text (12, 23) "A" { size: 13 weight: 750 color: #19191e }
-    text (265, 302) "33 RPM" { size: 11 weight: 700 color: #19191e }
   }
 }

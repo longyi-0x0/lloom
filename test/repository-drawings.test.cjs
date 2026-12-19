@@ -10,7 +10,7 @@ const { projectSizeResolver, readDesignProject } = require("../apps/design-proje
 test("repository designs export portable drawings in every declared state", async () => {
   const { findProjectConfig } = await import("../apps/design-project-file.mjs");
   const files = globSync([
-    "apps/*/docs/*.lloom", "packages/*/docs/*.lloom", "docs/**/*.lloom",
+    "apps/*/docs/**/*.lloom", "packages/*/docs/*.lloom", "docs/**/*.lloom",
     "examples/**/*.lloom", "conformance/**/*.lloom", "conformance/**/*.lloom.txt",
   ]).sort();
   assert.ok(files.length >= 20);

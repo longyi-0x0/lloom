@@ -67,7 +67,7 @@ importers:
         specifier: 0.25.12
         version: 0.25.12
 
-  apps/design-web:
+  apps/design:
     dependencies:
       '@lonyi/lloom-core':
         specifier: workspace:*

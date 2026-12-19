@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1488" height="976" viewBox="0 0 1488 976" font-family="system-ui, sans-serif" font-size="14" fill="#25262a">
+  <rect width="1488" height="976" fill="#202126"/>
+  <rect x="48" y="9" width="242" height="43" fill="#303239"/>
+  <path d="M48 9H290" stroke="#6299f4" stroke-width="2"/>
+  <g fill="#e1e2e5">
+    <text x="66" y="35">{}　lloom.design.json　　 ×</text>
+    <text x="324" y="35" fill="#a6a8b1">player.lloom</text>
+    <text x="1464" y="35" text-anchor="end">Wave — Visual Studio Code</text>
+    <text x="65" y="969" font-size="13">Wave　　 lloom Design</text>
+    <text x="1464" y="969" font-size="12" text-anchor="end">UTF-8　　 JSON</text>
+  </g>
+  <path d="M15 64h14v19H15z M20 64v-5h14v20h-5 M21 111a8 8 0 1 0 1 0 M27 125l7 7 M14 162h8v8h-8z M26 162h8v8h-8z M14 174h8v8h-8z M26 174h8v8h-8z" stroke="#b4b6bf" fill="none" stroke-width="1.6"/>
+</svg>

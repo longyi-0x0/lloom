@@ -1,284 +1,5 @@
-region Application (1440,900) {
-  layer Canvas {
-    rect (0,0,1440,900) { fill: #f5f6f9 radius: 0 }
-    rect (0,0,224,900) { fill: #ffffff radius: 0 }
-    rect (223,0,1,900) { fill: #e3e5eb radius: 0 }
-    rect (20,23,5,15) { fill: #5746df radius: 2 }
-    rect (27,18,5,20) { fill: #5746df radius: 2 }
-    rect (34,23,5,15) { fill: #5746df radius: 2 }
-    text (54,34) "Wave" { size: 18 weight: 700 color: #20232c }
-    rect (707,21,250,38) { fill: #ffffff radius: 12 stroke: #e3e5eb }
-    rect (710,24,80,32) { fill: #eeecff radius: 9 }
-    text (750,45) "全景" { size: 13 weight: 600 color: #5746df align: center }
-    text (832,45) "设计" { size: 13 weight: 600 color: #687080 align: center }
-    text (914,45) "流程" { size: 13 weight: 600 color: #687080 align: center }
-    text (1230,45) "已保存" { size: 13 weight: 500 color: #687080 }
-    rect (1304,23,98,34) { fill: #20232c radius: 8 }
-    text (1353,45) "▶   运行" { size: 13 weight: 600 color: #ffffff align: center }
-    rect (16,76,191,34) { fill: #f5f6f9 radius: 7 }
-    circle (34,92,7) { fill: #687080 }
-    circle (34,92,5) { fill: #f5f6f9 }
-    path "M39 97 l5 5" { fill: none stroke: #687080 strokeWidth: 1.6 }
-    text (266,48) "Wave" { size: 25 weight: 700 color: #20232c }
-    text (358,45) "8 个页面   /   3 个 Surface" { size: 13 weight: 500 color: #687080 }
-  }
-  layer PageTree {
-    rect (119,13,89,30) { fill: #f5f6f9 radius: 15 stroke: #e3e5eb }
-    text (156,33) "页面" { size: 13 weight: 600 color: #414857 align: center }
-    path "M189 26 l4 4 l4 -4" { fill: none stroke: #687080 strokeWidth: 1.5 }
-    text (55,98) "搜索页面" { size: 13 weight: 500 color: #687080 }
-    text (20,155) "页面" { size: 13 weight: 650 color: #687080 }
-    text (184,156) "+" { size: 18 weight: 500 color: #687080 }
-    text (21,194) "⌄   探索与播放" { size: 14 weight: 650 color: #20232c }
-    rect (44,219,10,13) { fill: none radius: 2 stroke: #687080 }
-    text (66,230) "发现" { size: 14 weight: 500 color: #20232c }
-    rect (44,255,10,13) { fill: none radius: 2 stroke: #687080 }
-    text (66,266) "专辑" { size: 14 weight: 500 color: #20232c }
-    rect (44,291,10,13) { fill: none radius: 2 stroke: #687080 }
-    text (66,302) "正在播放" { size: 14 weight: 500 color: #20232c }
-    rect (44,327,10,13) { fill: none radius: 2 stroke: #687080 }
-    text (66,338) "播放队列" { size: 14 weight: 500 color: #20232c }
-    text (21,386) "⌄   个人与搜索" { size: 14 weight: 650 color: #20232c }
-    rect (44,411,10,13) { fill: none radius: 2 stroke: #687080 }
-    text (66,422) "音乐库" { size: 14 weight: 500 color: #20232c }
-    rect (44,447,10,13) { fill: none radius: 2 stroke: #687080 }
-    text (66,458) "收藏曲目" { size: 14 weight: 500 color: #20232c }
-    rect (44,483,10,13) { fill: none radius: 2 stroke: #687080 }
-    text (66,494) "最近播放" { size: 14 weight: 500 color: #20232c }
-    rect (44,519,10,13) { fill: none radius: 2 stroke: #687080 }
-    text (66,530) "搜索" { size: 14 weight: 500 color: #20232c }
-    rect (16,846,190,32) { fill: #f5f6f9 radius: 8 }
-    text (111,867) "＋  新建页面" { size: 13 weight: 600 color: #20232c align: center }
-  }
-  layer SurfaceTree {
-    rect (119,13,89,30) { fill: #f5f6f9 radius: 15 stroke: #e3e5eb }
-    text (156,33) "Surface" { size: 13 weight: 600 color: #414857 align: center }
-    path "M189 26 l4 4 l4 -4" { fill: none stroke: #687080 strokeWidth: 1.5 }
-    text (55,98) "搜索 Surface 或页面" { size: 13 weight: 500 color: #687080 }
-    path "M21 144 l5 5 l5 -5" { fill: none stroke: #687080 strokeWidth: 1.5 }
-    text (42,151) "主窗口" { size: 14 weight: 650 color: #20232c }
-    text (192,151) "8" { size: 12 weight: 500 color: #687080 align: center }
-    rect (44,176,10,13) { fill: none radius: 2 stroke: #687080 }
-    text (66,187) "发现" { size: 14 weight: 500 color: #20232c }
-    rect (44,212,10,13) { fill: none radius: 2 stroke: #687080 }
-    text (66,223) "专辑" { size: 14 weight: 500 color: #20232c }
-    rect (44,248,10,13) { fill: none radius: 2 stroke: #687080 }
-    text (66,259) "正在播放" { size: 14 weight: 500 color: #20232c }
-    rect (44,284,10,13) { fill: none radius: 2 stroke: #687080 }
-    text (66,295) "播放队列" { size: 14 weight: 500 color: #20232c }
-    rect (44,320,10,13) { fill: none radius: 2 stroke: #687080 }
-    text (66,331) "音乐库" { size: 14 weight: 500 color: #20232c }
-    rect (44,356,10,13) { fill: none radius: 2 stroke: #687080 }
-    text (66,367) "收藏曲目" { size: 14 weight: 500 color: #20232c }
-    rect (44,392,10,13) { fill: none radius: 2 stroke: #687080 }
-    text (66,403) "最近播放" { size: 14 weight: 500 color: #20232c }
-    rect (44,428,10,13) { fill: none radius: 2 stroke: #687080 }
-    text (66,439) "搜索" { size: 14 weight: 500 color: #20232c }
-    path "M21 484 l5 5 l5 -5" { fill: none stroke: #687080 strokeWidth: 1.5 }
-    text (42,491) "菜单栏弹窗" { size: 14 weight: 650 color: #20232c }
-    text (192,491) "2" { size: 12 weight: 500 color: #687080 align: center }
-    rect (44,516,10,13) { fill: none radius: 2 stroke: #687080 }
-    text (66,527) "正在播放" { size: 14 weight: 500 color: #20232c }
-    rect (44,552,10,13) { fill: none radius: 2 stroke: #687080 }
-    text (66,563) "播放队列" { size: 14 weight: 500 color: #20232c }
-    path "M21 608 l5 5 l5 -5" { fill: none stroke: #687080 strokeWidth: 1.5 }
-    text (42,615) "桌面小组件" { size: 14 weight: 650 color: #20232c }
-    text (192,615) "1" { size: 12 weight: 500 color: #687080 align: center }
-    rect (44,640,10,13) { fill: none radius: 2 stroke: #687080 }
-    text (66,651) "正在播放" { size: 14 weight: 500 color: #20232c }
-  }
-  portal GroupMenu (0,0,224,160) {
-    rect (119,13,89,30) { fill: #eeecff radius: 15 stroke: #d4cffc }
-    text (156,33) "页面" { size: 13 weight: 600 color: #5746df align: center }
-    path "M189 30 l4 -4 l4 4" { fill: none stroke: #5746df strokeWidth: 1.5 }
-    rect (68,52,140,86) { fill: #20232c opacity: 0.07 radius: 12 }
-    rect (68,49,140,86) { fill: #ffffff radius: 12 stroke: #e3e5eb }
-    rect (74,55,128,36) { fill: #eeecff radius: 7 }
-    text (86,78) "页面" { size: 14 weight: 600 color: #5746df }
-    path "M178 73 l4 4 l8 -9" { fill: none stroke: #5746df strokeWidth: 1.7 }
-    text (86,115) "Surface" { size: 14 weight: 500 color: #20232c }
-  }
-  layer ByPage {
-    text (268,131) "发现" { size: 16 weight: 600 color: #20232c }
-    text (268,157) "主窗口" { size: 12 weight: 500 color: #687080 }
-    rect (267,168,122,242) { fill: #e3e5eb radius: 3 }
-    scale Discover DiscoverBoard (268,169,120,240)
-    text (436,131) "专辑" { size: 16 weight: 600 color: #20232c }
-    text (436,157) "主窗口" { size: 12 weight: 500 color: #687080 }
-    rect (435,168,122,242) { fill: #e3e5eb radius: 3 }
-    scale Album AlbumBoard (436,169,120,240)
-    text (604,131) "正在播放" { size: 16 weight: 600 color: #20232c }
-    text (604,157) "主窗口" { size: 12 weight: 500 color: #687080 }
-    rect (603,168,122,242) { fill: #e3e5eb radius: 3 }
-    scale Player PlayerBoard (604,169,120,240)
-    text (748,157) "菜单栏弹窗" { size: 12 weight: 500 color: #687080 }
-    rect (747,168,122,162) { fill: #e3e5eb radius: 3 }
-    scale MiniPlayer MiniPlayerBoard (748,169,120,160)
-    text (892,157) "桌面小组件" { size: 12 weight: 500 color: #687080 }
-    rect (891,168,122,122) { fill: #e3e5eb radius: 3 }
-    scale Widget WidgetBoard (892,169,120,120)
-    text (1060,131) "播放队列" { size: 16 weight: 600 color: #20232c }
-    text (1060,157) "主窗口" { size: 12 weight: 500 color: #687080 }
-    rect (1059,168,122,242) { fill: #e3e5eb radius: 3 }
-    scale Queue QueueBoard (1060,169,120,240)
-    text (1204,157) "菜单栏弹窗" { size: 12 weight: 500 color: #687080 }
-    rect (1203,168,122,162) { fill: #e3e5eb radius: 3 }
-    scale MiniQueue MiniQueueBoard (1204,169,120,160)
-    text (268,477) "音乐库" { size: 16 weight: 600 color: #20232c }
-    text (268,503) "主窗口" { size: 12 weight: 500 color: #687080 }
-    rect (267,514,122,242) { fill: #e3e5eb radius: 3 }
-    scale Library LibraryBoard (268,515,120,240)
-    text (436,477) "收藏曲目" { size: 16 weight: 600 color: #20232c }
-    text (436,503) "主窗口" { size: 12 weight: 500 color: #687080 }
-    rect (435,514,122,242) { fill: #e3e5eb radius: 3 }
-    scale Likes LikesBoard (436,515,120,240)
-    text (604,477) "最近播放" { size: 16 weight: 600 color: #20232c }
-    text (604,503) "主窗口" { size: 12 weight: 500 color: #687080 }
-    rect (603,514,122,242) { fill: #e3e5eb radius: 3 }
-    scale Recent RecentBoard (604,515,120,240)
-    text (772,477) "搜索" { size: 16 weight: 600 color: #20232c }
-    text (772,503) "主窗口" { size: 12 weight: 500 color: #687080 }
-    rect (771,514,122,242) { fill: #e3e5eb radius: 3 }
-    scale Search SearchBoard (772,515,120,240)
-    rect (1254,846,148,36) { fill: #ffffff radius: 9 stroke: #e3e5eb }
-    text (1328,869) "−     33%     ＋    ⛶" { size: 14 weight: 500 color: #20232c align: center }
-  }
-  layer BySurface {
-    text (268,131) "主窗口" { size: 16 weight: 600 color: #20232c }
-    text (268,157) "发现" { size: 12 weight: 500 color: #687080 }
-    rect (267,168,122,242) { fill: #e3e5eb radius: 3 }
-    scale Discover DiscoverBoard (268,169,120,240)
-    text (412,157) "专辑" { size: 12 weight: 500 color: #687080 }
-    rect (411,168,122,242) { fill: #e3e5eb radius: 3 }
-    scale Album AlbumBoard (412,169,120,240)
-    text (556,157) "正在播放" { size: 12 weight: 500 color: #687080 }
-    rect (555,168,122,242) { fill: #e3e5eb radius: 3 }
-    scale Player PlayerBoard (556,169,120,240)
-    text (700,157) "播放队列" { size: 12 weight: 500 color: #687080 }
-    rect (699,168,122,242) { fill: #e3e5eb radius: 3 }
-    scale Queue QueueBoard (700,169,120,240)
-    text (844,157) "音乐库" { size: 12 weight: 500 color: #687080 }
-    rect (843,168,122,242) { fill: #e3e5eb radius: 3 }
-    scale Library LibraryBoard (844,169,120,240)
-    text (988,157) "收藏曲目" { size: 12 weight: 500 color: #687080 }
-    rect (987,168,122,242) { fill: #e3e5eb radius: 3 }
-    scale Likes LikesBoard (988,169,120,240)
-    text (1132,157) "最近播放" { size: 12 weight: 500 color: #687080 }
-    rect (1131,168,122,242) { fill: #e3e5eb radius: 3 }
-    scale Recent RecentBoard (1132,169,120,240)
-    text (1276,157) "搜索" { size: 12 weight: 500 color: #687080 }
-    rect (1275,168,122,242) { fill: #e3e5eb radius: 3 }
-    scale Search SearchBoard (1276,169,120,240)
-    text (268,477) "菜单栏弹窗" { size: 16 weight: 600 color: #20232c }
-    text (268,503) "正在播放" { size: 12 weight: 500 color: #687080 }
-    rect (267,514,122,162) { fill: #e3e5eb radius: 3 }
-    scale MiniPlayer MiniPlayerBoard (268,515,120,160)
-    text (412,503) "播放队列" { size: 12 weight: 500 color: #687080 }
-    rect (411,514,122,162) { fill: #e3e5eb radius: 3 }
-    scale MiniQueue MiniQueueBoard (412,515,120,160)
-    text (600,477) "桌面小组件" { size: 16 weight: 600 color: #20232c }
-    text (600,503) "正在播放" { size: 12 weight: 500 color: #687080 }
-    rect (599,514,122,122) { fill: #e3e5eb radius: 3 }
-    scale Widget WidgetBoard (600,515,120,120)
-    rect (1254,846,148,36) { fill: #ffffff radius: 9 stroke: #e3e5eb }
-    text (1328,869) "−     33%     ＋    ⛶" { size: 14 weight: 500 color: #20232c align: center }
-  }
-  layer Preview {
-    rect (0,0,1440,900) { fill: #20232c radius: 0 }
-    text (32,39) "‹   返回设计" { size: 14 weight: 500 color: #ffffff }
-    text (720,39) "Wave    /    主窗口     ·     360 × 720" { size: 14 weight: 500 color: #ffffff align: center }
-    Discover home (540,90,360,720)
-  }
-  layer Map {
-    rect (0,0,1440,900) { fill: #f5f6f9 radius: 0 }
-    rect (0,0,224,900) { fill: #ffffff radius: 0 }
-    rect (223,0,1,900) { fill: #e3e5eb radius: 0 }
-    rect (20,23,5,15) { fill: #5746df radius: 2 }
-    rect (27,18,5,20) { fill: #5746df radius: 2 }
-    rect (34,23,5,15) { fill: #5746df radius: 2 }
-    text (54,34) "Wave" { size: 18 weight: 700 color: #20232c }
-    rect (707,21,250,38) { fill: #ffffff radius: 12 stroke: #e3e5eb }
-    text (750,45) "全景" { size: 13 weight: 600 color: #687080 align: center }
-    text (832,45) "设计" { size: 13 weight: 600 color: #687080 align: center }
-    rect (874,24,80,32) { fill: #eeecff radius: 9 }
-    text (914,45) "流程" { size: 13 weight: 600 color: #5746df align: center }
-    text (1230,45) "已保存" { size: 13 weight: 500 color: #687080 }
-    rect (1304,23,98,34) { fill: #20232c radius: 8 }
-    text (1353,45) "▶   运行" { size: 13 weight: 600 color: #ffffff align: center }
-    rect (16,76,191,34) { fill: #f5f6f9 radius: 7 }
-    circle (34,92,7) { fill: #687080 }
-    circle (34,92,5) { fill: #f5f6f9 }
-    path "M39 97 l5 5" { fill: none stroke: #687080 strokeWidth: 1.6 }
-    text (268,48) "播放流程" { size: 24 weight: 700 color: #20232c }
-    rect (394,24,148,32) { fill: #ffffff radius: 8 }
-    text (468,45) "主窗口   ⌄" { size: 13 weight: 600 color: #20232c align: center }
-    text (310,306) "发现" { size: 13 weight: 600 color: #5746df }
-    rect (309,317,154,306) { fill: #e3e5eb radius: 2 }
-    scale Discover DiscoverPage (310,318,152,304)
-    rect (310,200,152,32) { fill: #eeecff radius: 8 }
-    text (386,221) "起始页面" { size: 13 weight: 600 color: #5746df align: center }
-    path "M386 232 v60 m-5 -6 l5 6 l5 -6" { fill: none stroke: #5746df strokeWidth: 1.6 }
-    path "M462 470 h138 m-6 -5 l6 5 l-6 5" { fill: none stroke: #5746df strokeWidth: 1.6 }
-    text (531,455) "打开专辑" { size: 13 weight: 500 color: #5746df align: center }
-    text (602,306) "专辑" { size: 13 weight: 600 color: #5746df }
-    rect (601,317,154,306) { fill: #e3e5eb radius: 2 }
-    scale Album AlbumPage (602,318,152,304)
-    path "M754 470 h138 m-6 -5 l6 5 l-6 5" { fill: none stroke: #5746df strokeWidth: 1.6 }
-    text (823,455) "播放歌曲" { size: 13 weight: 500 color: #5746df align: center }
-    text (894,306) "正在播放" { size: 13 weight: 600 color: #5746df }
-    rect (893,317,154,306) { fill: #e3e5eb radius: 2 }
-    scale Player PlayerPage (894,318,152,304)
-    path "M1046 470 h138 m-6 -5 l6 5 l-6 5" { fill: none stroke: #5746df strokeWidth: 1.6 }
-    text (1115,455) "查看队列" { size: 13 weight: 500 color: #5746df align: center }
-    text (1186,306) "播放队列" { size: 13 weight: 600 color: #20232c }
-    rect (1185,317,154,306) { fill: #e3e5eb radius: 2 }
-    scale Queue QueuePage (1186,318,152,304)
-    path "M1262 622 v80 H970 v-78 m-5 6 l5 -6 l5 6" { fill: none stroke: #5746df strokeWidth: 1.6 }
-    text (1116,728) "切换歌曲" { size: 13 weight: 500 color: #5746df align: center }
-    rect (1254,846,148,36) { fill: #ffffff radius: 9 stroke: #e3e5eb }
-    text (1328,869) "−     42%     ＋    ⛶" { size: 14 weight: 500 color: #20232c align: center }
-  }
-  portal Launch (0, 0, 1440, 900) {
-    rect (0,0,1440,900) { fill: #18182c opacity: 0.26 }
-    rect (506,208,428,484) { fill: #ffffff radius: 16 }
-    text (538,260) "运行 Wave" { size: 22 weight: 700 color: #20232c }
-    text (881,259) "×" { size: 22 weight: 500 color: #687080 }
-    text (538,304) "Surface" { size: 13 weight: 500 color: #687080 }
-    rect (538,320,364,46) { fill: #eeecff radius: 8 }
-    circle (561,343,8) { fill: #5746df }
-    circle (561,343,3) { fill: #ffffff }
-    text (582,349) "主窗口" { size: 14 weight: 500 color: #20232c }
-    text (774,349) "发现" { size: 13 weight: 500 color: #687080 }
-    rect (538,370,364,46) { fill: #ffffff radius: 8 }
-    circle (561,393,8) { fill: #e3e5eb }
-    circle (561,393,6) { fill: #ffffff }
-    text (582,399) "菜单栏弹窗" { size: 14 weight: 500 color: #20232c }
-    text (774,399) "正在播放" { size: 13 weight: 500 color: #687080 }
-    rect (538,420,364,46) { fill: #ffffff radius: 8 }
-    circle (561,443,8) { fill: #e3e5eb }
-    circle (561,443,6) { fill: #ffffff }
-    text (582,449) "桌面小组件" { size: 14 weight: 500 color: #20232c }
-    text (774,449) "正在播放" { size: 13 weight: 500 color: #687080 }
-    text (538,499) "起始页面" { size: 14 weight: 500 color: #20232c }
-    text (774,499) "发现          ⌄" { size: 13 weight: 500 color: #687080 }
-    text (538,548) "视口" { size: 13 weight: 500 color: #687080 }
-    rect (538,562,364,42) { fill: #ffffff radius: 8 stroke: #e3e5eb }
-    text (555,589) "手机     360 × 720" { size: 14 weight: 500 color: #20232c }
-    text (872,588) "⌄" { size: 14 weight: 500 color: #20232c }
-    rect (538,630,364,32) { fill: #5746df radius: 8 }
-    text (720,651) "▶   开始运行" { size: 13 weight: 600 color: #ffffff align: center }
-  }
-  state Overview "按页面" { Canvas PageTree ByPage }
-  state Surface "按 Surface" { Canvas SurfaceTree BySurface }
-  state Grouping "切换分组" { Canvas PageTree ByPage GroupMenu }
-  state Flow { Map PageTree }
-  state Run { Canvas PageTree ByPage Launch }
-  state Preview { Preview }
-}
-
-@entry
-@page("探索与播放/发现")
-@viewport("主窗口")
+// Wave 是各宿主共用的样例。移除工程注解以免把歌曲页面收录为 Design 自身的页面。
+// 原始画面来自 examples/wave/application.lloom。Player 的 Disc 系列仅用来展示提案。
 region Discover (360,720) {
   layer Content {
     scale Cover0 art22_112 (22,112,316,316)
@@ -301,8 +22,6 @@ region Discover (360,720) {
   }
 }
 
-@page("探索与播放/专辑")
-@viewport("主窗口")
 region Album (360,720) {
   layer Content {
     scale Cover0 art62_106 (62,106,236,236)
@@ -335,11 +54,9 @@ region Album (360,720) {
   }
 }
 
-@page("探索与播放/正在播放")
-@viewport("主窗口")
 region Player (360,720) {
   layer Content {
-    scale Cover0 art22_124 (22,124,316,316)
+
     text (22,491) "Afterglow" { size: 30 weight: 700 color: #ffffff }
     text (22,520) "Nova Lane" { size: 17 weight: 500 color: #bfc0ca }
     text (307,498) "♥" { size: 26 weight: 500 color: #dafe65 }
@@ -371,13 +88,16 @@ region Player (360,720) {
     text (22,84) "正在播放" { size: 29 weight: 750 color: #ffffff }
     text (307,78) "•••" { size: 16 weight: 500 color: #ffffff }
   }
-  default state Playing "播放中" { Frame Content Home }
-  state Paused "暂停" { Frame Content Home Pause }
-  state Loading "缓冲中" { Frame Content Home Wait }
+  layer Artwork { scale Cover0 cover (22,124,316,316) }
+  layer Vinyl { Record disc (22,124,316,316) }
+  state Playing "播放中" { Frame Content Artwork Home }
+  state Paused "暂停" { Frame Content Artwork Home Pause }
+  state Loading "缓冲中" { Frame Content Artwork Home Wait }
+  state Disc { Frame Content Vinyl Home }
+  state DiscPaused { Frame Content Vinyl Home Pause }
+  state DiscLoading { Frame Content Vinyl Home Wait }
 }
 
-@page("探索与播放/播放队列")
-@viewport("主窗口")
 region Queue (360,720) {
   layer Content {
     rect (20,116,320,86) { fill: #19191e radius: 10 }
@@ -422,8 +142,6 @@ region Queue (360,720) {
   }
 }
 
-@page("个人与搜索/音乐库")
-@viewport("主窗口")
 region Library (360,720) {
   layer Content {
     scale Cover2 art22_126 (22,126,150,150)
@@ -455,8 +173,6 @@ region Library (360,720) {
   }
 }
 
-@page("个人与搜索/收藏曲目")
-@viewport("主窗口")
 region Likes (360,720) {
   layer Content {
     rect (22,113,316,106) { fill: #dafe65 radius: 10 }
@@ -498,8 +214,6 @@ region Likes (360,720) {
   }
 }
 
-@page("个人与搜索/最近播放")
-@viewport("主窗口")
 region Recent (360,720) {
   layer Content {
     text (22,134) "今天" { size: 17 weight: 600 color: #687080 }
@@ -545,8 +259,6 @@ region Recent (360,720) {
   }
 }
 
-@page("个人与搜索/搜索")
-@viewport("主窗口")
 region Search (360,720) {
   layer Content {
     rect (22,110,316,52) { fill: #f5f6f9 radius: 26 }
@@ -585,9 +297,6 @@ region Search (360,720) {
   }
 }
 
-@entry
-@page("探索与播放/正在播放")
-@viewport("菜单栏弹窗")
 region MiniPlayer (360,480) {
   layer Content {
     rect (0,0,360,480) { fill: #1b1b24 radius: 16 }
@@ -600,8 +309,6 @@ region MiniPlayer (360,480) {
   }
 }
 
-@page("探索与播放/播放队列")
-@viewport("菜单栏弹窗")
 region MiniQueue (360,480) {
   layer Content {
     rect (0,0,360,480) { fill: #ffffff radius: 9 }
@@ -624,9 +331,6 @@ region MiniQueue (360,480) {
   }
 }
 
-@entry
-@page("探索与播放/正在播放")
-@viewport("桌面小组件")
 region Widget (360,360) {
   layer Content {
     rect (0,0,360,360) { fill: #1b1b24 radius: 16 }
@@ -740,5 +444,49 @@ region Cover7 (300,300) {
     path "M0 0 L150 150 L300 0 V300 L150 150 L0 300 Z" { fill: #19191e stroke: #19191e strokeWidth: 1 }
     circle (150,150,59) { fill: #ff653d }
     text (17,285) "W / 08" { size: 13 weight: 700 color: #ffffff }
+  }
+}
+
+region Record "Afterglow · 黑胶封面" (316, 316) {
+  layer Vinyl {
+    rect (0, 0, 316, 316) { fill: #ff663d radius: 5 }
+    circle (158, 162, 143) { fill: #cd402b }
+    circle (158, 158, 143) { fill: #101017 }
+    circle (158, 158, 138) { fill: none stroke: #41404a strokeWidth: 1 }
+    circle (158, 158, 135.1) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 132.2) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 129.3) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 126.4) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 123.5) { fill: none stroke: #41404a strokeWidth: 1 }
+    circle (158, 158, 120.6) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 117.7) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 114.8) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 111.9) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 109) { fill: none stroke: #41404a strokeWidth: 1 }
+    circle (158, 158, 106.1) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 103.2) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 100.30000000000001) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 97.4) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 94.5) { fill: none stroke: #41404a strokeWidth: 1 }
+    circle (158, 158, 91.6) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 88.7) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 85.80000000000001) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 82.9) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 80) { fill: none stroke: #41404a strokeWidth: 1 }
+    circle (158, 158, 77.1) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 74.2) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 71.3) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 68.4) { fill: none stroke: #292934 strokeWidth: 1 }
+    path "M158 158 L45 80 Q76 36 131 23 Z M158 158 L271 236 Q240 280 185 293 Z" { fill: #cbc9e9 opacity: 0.13 }
+    path "M158 158 L111 30 L120 27 Z M158 158 L205 286 L196 289 Z" { fill: #ddddee opacity: 0.12 }
+    circle (158, 158, 59) { fill: #ff663d }
+    circle (158, 158, 52) { fill: none stroke: #17171e strokeWidth: 5 }
+    circle (158, 163, 42) { fill: none stroke: #17171e strokeWidth: 5 }
+    circle (158, 168, 32) { fill: none stroke: #17171e strokeWidth: 5 }
+    circle (158, 173, 22) { fill: none stroke: #17171e strokeWidth: 5 }
+    circle (158, 158, 7) { fill: #15151a }
+    circle (158, 158, 3) { fill: #ffffff }
+    text (12, 23) "A" { size: 13 weight: 750 color: #19191e }
+    text (265, 302) "33 RPM" { size: 11 weight: 700 color: #19191e }
   }
 }

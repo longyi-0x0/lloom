@@ -3,7 +3,7 @@ const { createRequire } = require("node:module");
 const { resolve } = require("node:path");
 const { test } = require("node:test");
 
-const requireFromDesign = createRequire(resolve(__dirname, "../apps/design-web/package.json"));
+const requireFromDesign = createRequire(resolve(__dirname, "../apps/design/package.json"));
 const { EditorSession } = requireFromDesign("@lonyi/lloom-editor");
 
 const source = `region Screen (20, 20) {

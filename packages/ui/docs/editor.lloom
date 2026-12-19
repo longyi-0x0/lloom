@@ -9,7 +9,7 @@ token Studio = {
   Tint: #e9efff
 }
 
-/// 项目画布按页面分区。同一页面的各视窗画板采用相同比例。
+/// 项目画布按页面分区。同一页面的各平台画板采用相同比例。
 region Design (1440, 900) {
   layer Surface {
     rect bg (0, 0, 1440, 900) { fill: Studio.Canvas }
@@ -77,43 +77,43 @@ region Design (1440, 900) {
     text entry (188, 122) "入口" { size: 12 color: Studio.Blue weight: 600 align: center }
     rect shadowHikeHome (55, 144, 309.2, 195) { fill: #d3dae4 radius: 3 }
     scale HikeHome viewHikeHome (56, 144, 307.2, 192)
-    text dHikeHome (56, 359) "桌面" { size: 13 color: Studio.Ink weight: 550 }
-    text sHikeHome (94, 359) "1280 × 800" { size: 12 color: Studio.Quiet }
+    text dHikeHome (56, 359) "桌面端" { size: 13 color: Studio.Ink weight: 550 }
+    text sHikeHome (108, 359) "1280 × 800" { size: 12 color: Studio.Quiet }
     rect shadowPocketHome (380.2, 144, 95.6, 205.56) { fill: #d3dae4 radius: 3 }
     scale PocketHome viewPocketHome (381.2, 144, 93.6, 202.56)
-    text dPocketHome (381.2, 369.56) "手机" { size: 13 color: Studio.Ink weight: 550 }
+    text dPocketHome (381.2, 369.56) "移动端" { size: 13 color: Studio.Ink weight: 550 }
     text nRoute (510.6, 123) "02" { size: 13 color: Studio.Quiet weight: 650 }
     text tRoute (539.6, 123) "路线详情" { size: 18 color: Studio.Text weight: 700 }
     rect shadowHikeRoute (509.6, 144, 309.2, 195) { fill: #d3dae4 radius: 3 }
     scale HikeRoute viewHikeRoute (510.6, 144, 307.2, 192) { state: "Default" }
-    text dHikeRoute (510.6, 359) "桌面" { size: 13 color: Studio.Ink weight: 550 }
-    text sHikeRoute (548.6, 359) "1280 × 800" { size: 12 color: Studio.Quiet }
+    text dHikeRoute (510.6, 359) "桌面端" { size: 13 color: Studio.Ink weight: 550 }
+    text sHikeRoute (562.6, 359) "1280 × 800" { size: 12 color: Studio.Quiet }
     text statesHikeRoute (817.8, 359) "2 个状态" { size: 12 color: Studio.Blue weight: 600 align: end }
     rect shadowPocketRoute (834.8, 144, 95.6, 205.56) { fill: #d3dae4 radius: 3 }
     scale PocketRoute viewPocketRoute (835.8, 144, 93.6, 202.56) { state: "Default" }
-    text dPocketRoute (835.8, 369.56) "手机" { size: 13 color: Studio.Ink weight: 550 }
+    text dPocketRoute (835.8, 369.56) "移动端" { size: 13 color: Studio.Ink weight: 550 }
     text statesPocketRoute (929.4, 369.56) "2 状态" { size: 12 color: Studio.Blue weight: 600 align: end }
     text nLog (965.2, 123) "03" { size: 13 color: Studio.Quiet weight: 650 }
     text tLog (994.2, 123) "我的足迹" { size: 18 color: Studio.Text weight: 700 }
     rect shadowHikeLog (964.2, 144, 309.2, 195) { fill: #d3dae4 radius: 3 }
     scale HikeLog viewHikeLog (965.2, 144, 307.2, 192)
-    text dHikeLog (965.2, 359) "桌面" { size: 13 color: Studio.Ink weight: 550 }
-    text sHikeLog (1003.2, 359) "1280 × 800" { size: 12 color: Studio.Quiet }
+    text dHikeLog (965.2, 359) "桌面端" { size: 13 color: Studio.Ink weight: 550 }
+    text sHikeLog (1017.2, 359) "1280 × 800" { size: 12 color: Studio.Quiet }
     rect shadowPocketLog (1289.4, 144, 95.6, 205.56) { fill: #d3dae4 radius: 3 }
     scale PocketLog viewPocketLog (1290.4, 144, 93.6, 202.56)
-    text dPocketLog (1290.4, 369.56) "手机" { size: 13 color: Studio.Ink weight: 550 }
+    text dPocketLog (1290.4, 369.56) "移动端" { size: 13 color: Studio.Ink weight: 550 }
     text nMap (56, 429) "04" { size: 13 color: Studio.Quiet weight: 650 }
     text tMap (85, 429) "路线地图" { size: 18 color: Studio.Text weight: 700 }
     rect shadowHikeMap (55, 450, 462.8, 291) { fill: #d3dae4 radius: 3 }
     scale HikeMap viewHikeMap (56, 450, 460.8, 288)
-    text dHikeMap (56, 761) "桌面" { size: 13 color: Studio.Ink weight: 550 }
-    text sHikeMap (94, 761) "1280 × 800" { size: 12 color: Studio.Quiet }
+    text dHikeMap (56, 761) "桌面端" { size: 13 color: Studio.Ink weight: 550 }
+    text sHikeMap (108, 761) "1280 × 800" { size: 12 color: Studio.Quiet }
     rect shadowPocketMap (533.8, 450, 142.4, 306.84) { fill: #d3dae4 radius: 3 }
     scale PocketMap viewPocketMap (534.8, 450, 140.4, 303.84)
-    text dPocketMap (534.8, 776.84) "手机" { size: 13 color: Studio.Ink weight: 550 }
+    text dPocketMap (534.8, 776.84) "移动端" { size: 13 color: Studio.Ink weight: 550 }
     rect shadowCarMap (692.2, 450, 693.2, 262.2) { fill: #d3dae4 radius: 3 }
     scale CarMap viewCarMap (693.2, 450, 691.2, 259.2)
-    text dCarMap (693.2, 732.2) "车载中控" { size: 13 color: Studio.Ink weight: 550 }
+    text dCarMap (693.2, 732.2) "车载端" { size: 13 color: Studio.Ink weight: 550 }
     text sCarMap (757.2, 732.2) "1920 × 720" { size: 12 color: Studio.Quiet }
   }
   layer Phones {
@@ -123,40 +123,40 @@ region Design (1440, 900) {
     text entry (218, 151) "入口" { size: 12 color: Studio.Blue weight: 600 align: center }
     rect shadowPocketHome (85, 173, 290.6, 627.56) { fill: #d3dae4 radius: 3 }
     scale PocketHome viewPocketHome (86, 173, 288.6, 624.56)
-    text dPocketHome (86, 820.56) "手机" { size: 13 color: Studio.Ink weight: 550 }
-    text sPocketHome (124, 820.56) "390 × 844" { size: 12 color: Studio.Quiet }
+    text dPocketHome (86, 820.56) "移动端" { size: 13 color: Studio.Ink weight: 550 }
+    text sPocketHome (138, 820.56) "390 × 844" { size: 12 color: Studio.Quiet }
     text nRoute (412, 152) "02" { size: 13 color: Studio.Quiet weight: 650 }
     text tRoute (441, 152) "路线详情" { size: 18 color: Studio.Text weight: 700 }
     rect shadowPocketRoute (411, 173, 290.6, 627.56) { fill: #d3dae4 radius: 3 }
     scale PocketRoute viewPocketRoute (412, 173, 288.6, 624.56) { state: "Default" }
-    text dPocketRoute (412, 820.56) "手机" { size: 13 color: Studio.Ink weight: 550 }
-    text sPocketRoute (450, 820.56) "390 × 844" { size: 12 color: Studio.Quiet }
+    text dPocketRoute (412, 820.56) "移动端" { size: 13 color: Studio.Ink weight: 550 }
+    text sPocketRoute (464, 820.56) "390 × 844" { size: 12 color: Studio.Quiet }
     text statesPocketRoute (700.6, 820.56) "2 个状态" { size: 12 color: Studio.Blue weight: 600 align: end }
     text nLog (738, 152) "03" { size: 13 color: Studio.Quiet weight: 650 }
     text tLog (767, 152) "我的足迹" { size: 18 color: Studio.Text weight: 700 }
     rect shadowPocketLog (737, 173, 290.6, 627.56) { fill: #d3dae4 radius: 3 }
     scale PocketLog viewPocketLog (738, 173, 288.6, 624.56)
-    text dPocketLog (738, 820.56) "手机" { size: 13 color: Studio.Ink weight: 550 }
-    text sPocketLog (776, 820.56) "390 × 844" { size: 12 color: Studio.Quiet }
+    text dPocketLog (738, 820.56) "移动端" { size: 13 color: Studio.Ink weight: 550 }
+    text sPocketLog (790, 820.56) "390 × 844" { size: 12 color: Studio.Quiet }
     text nMap (1064, 152) "04" { size: 13 color: Studio.Quiet weight: 650 }
     text tMap (1093, 152) "路线地图" { size: 18 color: Studio.Text weight: 700 }
     rect shadowPocketMap (1063, 173, 290.6, 627.56) { fill: #d3dae4 radius: 3 }
     scale PocketMap viewPocketMap (1064, 173, 288.6, 624.56)
-    text dPocketMap (1064, 820.56) "手机" { size: 13 color: Studio.Ink weight: 550 }
-    text sPocketMap (1102, 820.56) "390 × 844" { size: 12 color: Studio.Quiet }
+    text dPocketMap (1064, 820.56) "移动端" { size: 13 color: Studio.Ink weight: 550 }
+    text sPocketMap (1116, 820.56) "390 × 844" { size: 12 color: Studio.Quiet }
   }
   layer Route {
     text nRoute (84.75, 136) "02" { size: 13 color: Studio.Quiet weight: 650 }
     text tRoute (113.75, 136) "路线详情" { size: 18 color: Studio.Text weight: 700 }
     rect shadowHikeRoute (83.75, 157, 962, 603) { fill: #d3dae4 radius: 3 }
     scale HikeRoute viewHikeRoute (84.75, 157, 960, 600) { state: "Default" }
-    text dHikeRoute (84.75, 780) "桌面" { size: 13 color: Studio.Ink weight: 550 }
-    text sHikeRoute (122.75, 780) "1280 × 800" { size: 12 color: Studio.Quiet }
+    text dHikeRoute (84.75, 780) "桌面端" { size: 13 color: Studio.Ink weight: 550 }
+    text sHikeRoute (136.75, 780) "1280 × 800" { size: 12 color: Studio.Quiet }
     text statesHikeRoute (1044.75, 780) "2 个状态" { size: 12 color: Studio.Blue weight: 600 align: end }
     rect shadowPocketRoute (1061.75, 157, 294.5, 636) { fill: #d3dae4 radius: 3 }
     scale PocketRoute viewPocketRoute (1062.75, 157, 292.5, 633) { state: "Default" }
-    text dPocketRoute (1062.75, 813) "手机" { size: 13 color: Studio.Ink weight: 550 }
-    text sPocketRoute (1100.75, 813) "390 × 844" { size: 12 color: Studio.Quiet }
+    text dPocketRoute (1062.75, 813) "移动端" { size: 13 color: Studio.Ink weight: 550 }
+    text sPocketRoute (1114.75, 813) "390 × 844" { size: 12 color: Studio.Quiet }
     text statesPocketRoute (1355.25, 813) "2 个状态" { size: 12 color: Studio.Blue weight: 600 align: end }
   }
   layer Car {
@@ -164,7 +164,7 @@ region Design (1440, 900) {
     text tMap (96.2, 189) "路线地图" { size: 18 color: Studio.Text weight: 700 }
     rect shadowCarMap (66.2, 210, 1307.6, 492.6) { fill: #d3dae4 radius: 3 }
     scale CarMap viewCarMap (67.2, 210, 1305.6, 489.6)
-    text dCarMap (67.2, 722.6) "车载中控" { size: 13 color: Studio.Ink weight: 550 }
+    text dCarMap (67.2, 722.6) "车载端" { size: 13 color: Studio.Ink weight: 550 }
     text sCarMap (131.2, 722.6) "1920 × 720" { size: 12 color: Studio.Quiet }
   }
   layer Picker {
@@ -205,7 +205,7 @@ region Design (1440, 900) {
   layer Safe {
     scale PhoneChrome frame (558.15, 90, 323.7, 700.52) { state: "Both" }
     rect active (1108, 16, 158, 36) { fill: Studio.Tint radius: 9 }
-    text frameOn (1120, 39) "视窗外观" { size: 14 color: Studio.Blue }
+    text frameOn (1120, 39) "空间外观" { size: 14 color: Studio.Blue }
     text safeOn (1212, 39) "安全区" { size: 14 color: Studio.Blue }
     text top (904, 134) "47" { size: 13 color: Studio.Blue }
     text bottom (904, 767) "34" { size: 13 color: Studio.Blue }
@@ -233,10 +233,10 @@ region Design (1440, 900) {
   state Filter "筛选页面" { Surface Boards All Picker }
   state Config "读取与编辑工程配置" { Surface Boards All Shade Config }
   state Invalid "配置错误" { Surface Boards All Shade Error }
-  state Compare "同视窗状态对照" { Surface Compare }
+  state Compare "同画板状态对照" { Surface Compare }
   state Preview "手机预览" { Surface Preview Default }
   state Saved "已收藏" { Surface Preview Favorite }
-  state SafeArea "视窗外观与安全区" { Surface Preview Default Safe }
+  state SafeArea "空间外观与安全区" { Surface Preview Default Safe }
   state Layers "查看图层" { Surface Preview Favorite Inspector }
 }
 
@@ -268,13 +268,13 @@ region ProjectBar (1440, 68) {
   }
   layer Names {
     path tiles "M522 27 h6 v6 h-6z M531 27 h6 v6 h-6z M522 36 h6 v6 h-6z M531 36 h6 v6 h-6z" { fill: none stroke: Studio.Ink strokeWidth: 1.4 }
-    text all (546, 39) "全部视窗" { size: 14 weight: 600 color: Studio.Ink }
+    text all (546, 39) "全部平台" { size: 14 weight: 600 color: Studio.Ink }
     path desktop "M643 27 h17 v12 h-17z M651.5 39 v3 M647 42 h9" { fill: none stroke: Studio.Ink strokeWidth: 1.5 }
-    text desk (668, 39) "桌面" { size: 14 weight: 550 color: Studio.Ink }
+    text desk (668, 39) "桌面端" { size: 14 weight: 550 color: Studio.Ink }
     rect phone (740, 25, 11, 18) { fill: none stroke: Studio.Ink strokeWidth: 1.5 radius: 2 }
-    text pocket (760, 39) "手机" { size: 14 weight: 550 color: Studio.Ink }
+    text pocket (760, 39) "移动端" { size: 14 weight: 550 color: Studio.Ink }
     path auto "M829 39 v-6 l4 -6 h11 l4 6 v6z M829 33 h19 M831 39 v3 M846 39 v3 M832 36 h3 M842 36 h3" { fill: none stroke: Studio.Ink strokeWidth: 1.5 }
-    text vehicle (856, 39) "车载中控" { size: 14 weight: 550 color: Studio.Ink }
+    text vehicle (856, 39) "车载端" { size: 14 weight: 550 color: Studio.Ink }
   }
   state All { Base All Names }
   state Phone { Base Phone Names }
@@ -334,13 +334,13 @@ region ProjectConfig (840, 572) {
     rect code (32, 136, 454, 290) { fill: #f6f8fb stroke: Studio.Line radius: 10 }
     text start (50, 166) "{" { size: 15 color: Studio.Ink }
     text name (68, 190) "\"name\": \"山野行迹\"," { size: 15 color: Studio.Ink }
-    text list (68, 214) "\"surfaces\": {" { size: 15 color: Studio.Ink }
-    text desktop (86, 238) "\"桌面\": \"desktop\"," { size: 15 color: Studio.Ink }
-    text mobile (86, 262) "\"手机\": \"mobile\"," { size: 15 color: Studio.Ink }
-    text custom (86, 286) "\"车载中控\": {" { size: 15 color: Studio.Ink }
+    text list (68, 214) "\"platforms\": {" { size: 15 color: Studio.Ink }
+    text desktop (86, 238) "\"桌面端\": { \"surfaces\": { \"主窗口\": \"desktop\" } }," { size: 15 color: Studio.Ink }
+    text mobile (86, 262) "\"移动端\": { \"surfaces\": { \"主界面\": \"mobile\" } }," { size: 15 color: Studio.Ink }
+    text custom (86, 286) "\"车载端\": { \"surfaces\": { \"中控大屏\": {" { size: 15 color: Studio.Ink }
     text height (104, 334) "\"height\": 720" { size: 15 color: Studio.Ink }
-    text endCar (86, 358) "}" { size: 15 color: Studio.Ink }
-    text endDevices (68, 382) "}" { size: 15 color: Studio.Ink }
+    text endCar (86, 358) "} } }" { size: 15 color: Studio.Ink }
+    text endPlatforms (68, 382) "}" { size: 15 color: Studio.Ink }
     text end (50, 406) "}" { size: 15 color: Studio.Ink }
     text result (520, 119) "配置预览" { size: 14 color: Studio.Text weight: 700 }
     text cancel (620, 537) "取消" { size: 14 color: Studio.Ink align: center }
@@ -350,13 +350,13 @@ region ProjectConfig (840, 572) {
     text width (104, 310) "\"width\": 1920," { size: 15 color: Studio.Ink }
     text status (32, 458) "配置有效，应用后仅更新当前画布。" { size: 13 color: #197556 }
     text project (520, 170) "山野行迹" { size: 19 color: Studio.Text weight: 650 }
-    text count (520, 204) "3 个 Surface   ·   9 张画板" { size: 13 color: Studio.Quiet }
+    text count (520, 204) "3 个平台   ·   3 个空间   ·   9 张画板" { size: 13 color: Studio.Quiet }
     path rules "M520 227 H808 M520 290 H808 M520 353 H808 M520 416 H808" { stroke: Studio.Line fill: none }
-    text desk (520, 264) "桌面" { size: 15 color: Studio.Text }
+    text desk (520, 264) "桌面端 / 主窗口" { size: 15 color: Studio.Text }
     text deskSize (808, 264) "1280 × 800" { size: 14 color: Studio.Quiet align: end }
-    text phone (520, 327) "手机" { size: 15 color: Studio.Text }
+    text phone (520, 327) "移动端 / 主界面" { size: 15 color: Studio.Text }
     text phoneSize (808, 327) "390 × 844" { size: 14 color: Studio.Quiet align: end }
-    text car (520, 390) "车载中控" { size: 15 color: Studio.Text }
+    text car (520, 390) "车载端 / 中控大屏" { size: 15 color: Studio.Text }
     text carSize (808, 390) "1920 × 720" { size: 14 color: Studio.Quiet align: end }
     rect button (684, 510, 124, 42) { fill: Studio.Blue radius: 10 }
     text apply (746, 537) "应用到画布" { size: 14 color: Studio.Paper align: center weight: 650 }
@@ -365,7 +365,7 @@ region ProjectConfig (840, 572) {
     rect disabled (22, 513, 126, 39) { fill: #e3e7ee radius: 8 }
     text export (32, 537) "下载 JSON" { size: 14 color: Studio.Quiet weight: 600 }
     text width (104, 310) "\"width\": 0," { size: 15 color: #bc3b35 }
-    text warning (32, 458) "车载中控的 width 必须大于 0。" { size: 13 color: #bc3b35 }
+    text warning (32, 458) "车载端 / 中控大屏的 width 必须大于 0。" { size: 13 color: #bc3b35 }
     text wait (520, 171) "修正配置后可查看预览" { size: 14 color: Studio.Quiet }
     rect button (684, 510, 124, 42) { fill: #e3e7ee radius: 10 }
     text apply (746, 537) "应用到画布" { size: 14 color: Studio.Quiet align: center weight: 650 }
@@ -383,17 +383,17 @@ region DeviceHeader (1440, 68) {
     text back (56, 39) back { size: 14 color: Studio.Ink }
     path slash "M138 23 l-5 22" { fill: none stroke: Studio.Line strokeWidth: 1.6 }
     text page (158, 40) "路线详情" { size: 16 weight: 650 color: Studio.Text }
-    text size (246, 39) "手机    390 × 844" { size: 14 color: Studio.Quiet }
+    text size (246, 39) "移动端 / 主界面    390 × 844" { size: 14 color: Studio.Quiet }
     text mode (720, 40) title { size: 16 weight: 650 color: Studio.Text align: center }
-    text frame (1120, 39) "视窗外观" { size: 14 color: Studio.Ink }
+    text frame (1120, 39) "空间外观" { size: 14 color: Studio.Ink }
     text safe (1212, 39) "安全区" { size: 14 color: Studio.Ink }
   }
   layer Focus {
     text layers (1388, 39) "图层" { size: 14 color: Studio.Ink align: end }
-    text compare (1320, 39) "对照" { size: 14 color: Studio.Blue weight: 600 align: end }
+    text compare (1296, 39) "对照" { size: 14 color: Studio.Blue weight: 600 align: end }
   }
   layer Compare {
-    text device (1388, 39) "切到桌面" { size: 14 color: Studio.Blue align: end }
+    text device (1388, 39) "切到桌面端" { size: 14 color: Studio.Blue align: end }
   }
   state Preview { Bar Focus }
   state Compare { Bar Compare }

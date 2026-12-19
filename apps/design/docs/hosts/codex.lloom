@@ -1,13 +1,13 @@
-import { C, Mark } from "./theme.lloom"
-import { Player, Record, Cover0 } from "./wave.lloom"
-import { Decision, Composer } from "./shell.lloom"
-import { Pair } from "./design.lloom"
+import { C, Mark } from "../shared/theme.lloom"
+import { Player, Record, Cover0 } from "../shared/wave.lloom"
+import { Decision, Composer } from "../shared/shell.lloom"
+import { Pair } from "../pages/design.lloom"
 
-@gallery("对话侧窗")
+@gallery("Codex")
 @entry
 @page("工作区/画布")
-@viewport("对话侧窗")
-region Side "对话侧窗" (666, 626) {
+@viewport("Codex · 文件侧窗")
+region Side "Codex · 文件侧窗" {
   layer Compare {
     rect (0, 0, 666, 626) { fill: C.Paper }
     scale Mark brand1 (18, 15, 20, 20)
@@ -112,11 +112,11 @@ region Side "对话侧窗" (666, 626) {
   state ReadOnly "只读宿主" { ReadOnly }
 }
 
-@gallery("插件窗口")
+@gallery("Codex")
 @entry
 @page("工作区/画布")
-@viewport("插件窗口")
-region Detached "插件独立窗口" (966, 626) {
+@viewport("Codex · 独立窗口")
+region Detached "Codex · 独立窗口" {
   layer Main {
     rect (0, 0, 966, 626) { fill: C.Paper }
     scale Mark brand1 (18, 15, 20, 20)
@@ -147,11 +147,11 @@ region Detached "插件独立窗口" (966, 626) {
   }
 }
 
-@gallery("对话消息")
+@gallery("Codex")
 @entry
-@page("提案/唱片版")
-@viewport("对话消息")
-region Inline "对话内预览" (764, 316) {
+@page("提案/审阅")
+@viewport("Codex · 消息预览")
+region Inline "Codex · 消息预览" {
   layer Full {
     rect (0, 0, 764, 316) { fill: C.Paper radius: 14 stroke: C.Line }
     rect (0, 0, 358, 316) { fill: C.Canvas radius: 14 }
@@ -184,11 +184,11 @@ region Inline "对话内预览" (764, 316) {
   state Source "查看修改片段" { Code }
 }
 
-@gallery("工具结果")
+@gallery("Codex")
 @entry
-@page("提案/唱片版")
-@viewport("工具结果")
-region Result "工具结果" (740, 210) {
+@page("提案/审阅")
+@viewport("Codex · 工具结果")
+region Result "Codex · 工具结果" {
   layer Art {
     rect (0, 0, 740, 210) { fill: C.Paper radius: 12 stroke: C.Line }
     scale Cover0 before (17, 25, 160, 160)
@@ -197,31 +197,6 @@ region Result "工具结果" (740, 210) {
     text (405, 54) "正在播放   /   唱片版" { size: 18 weight: 650 color: C.Ink }
     text (405, 91) "仅封面变化，3 个状态已检查。" { size: 14 weight: 500 color: C.Sub }
     text (405, 123) "player.lloom   ·   草稿未写入" { size: 13 weight: 500 color: C.Sub }
-    rect (405, 147, 142, 36) { fill: C.Brand radius: 8 }
-    text (476, 170) "打开对照" { size: 14 weight: 600 color: C.Paper align: center }
-  }
-}
-
-@gallery("编辑器面板")
-@entry
-@page("工作区/画布")
-@viewport("编辑器面板")
-region EditorHost "编辑器嵌入面板" (780, 620) {
-  layer View {
-    rect (0, 0, 780, 620) { fill: C.Paper }
-    scale Mark brand1 (18, 15, 20, 20)
-    text (46, 31) "Design" { size: 15 weight: 650 color: C.Ink }
-    text (117, 31) "Wave    /    player.lloom" { size: 13 weight: 500 color: C.Sub }
-    rect (0, 50, 780, 1) { fill: C.Line }
-    rect (570, 8, 193, 34) { fill: C.Field radius: 9 }
-    text (604.1666666666666, 30) "画布" { size: 13 weight: 500 color: C.Sub align: center }
-    rect (635.3333333333334, 11, 62.333333333333336, 28) { fill: C.Paper radius: 7 stroke: C.Line }
-    text (666.5, 30) "对照" { size: 13 weight: 650 color: C.Ink align: center }
-    text (728.8333333333333, 30) "状态" { size: 13 weight: 500 color: C.Sub align: center }
-    rect (0, 51, 780, 495) { fill: C.Canvas }
-    scale Pair comparison (130, 63, 520, 462.4) { state: "Compare" }
-    text (24, 588) "定位到源码" { size: 14 weight: 600 color: C.Brand }
-    text (158, 588) "回到宿主会话" { size: 14 weight: 500 color: C.Sub }
-    Decision decide (438, 562, 320, 42)
+    text (405, 170) "Player   /   Disc    ·    360 × 720" { size: 13 color: C.Sub }
   }
 }

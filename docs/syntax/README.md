@@ -58,4 +58,4 @@ node apps/cli/cli.cjs render buttons.lloom > buttons.svg
 node apps/cli/cli.cjs render buttons.lloom --width 360 > buttons-wide.svg
 ```
 
-参见[完整示例目录](../../examples/README.md)和[编辑器自身设计稿](../../apps/design-web/docs/lloom.lloom)。
+参见[完整示例目录](../../examples/README.md)和[编辑器自身设计稿](../../apps/design/docs/index.lloom)。

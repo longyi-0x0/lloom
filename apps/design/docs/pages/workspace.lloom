@@ -1,12 +1,9 @@
-import { C, Mark } from "./theme.lloom"
-import { Window, Composer, Decision } from "./shell.lloom"
+import { C, Mark } from "../shared/theme.lloom"
+import { Window, Composer, Decision } from "../shared/shell.lloom"
 import { Pair } from "./design.lloom"
-import { Player, Cover0, Record } from "./wave.lloom"
+import { Player, Cover0, Record } from "../shared/wave.lloom"
 
-@gallery("紧凑窗口")
-@entry
-@page("工作区/画布")
-@viewport("紧凑窗口")
+@gallery("Design")
 region Compact "紧凑桌面" (1100, 760) {
   layer Review {
     rect (0, 0, 1100, 760) { fill: C.Canvas }

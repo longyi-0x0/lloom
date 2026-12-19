@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="556" viewBox="0 0 860 556" font-family="system-ui, sans-serif" font-size="14" fill="#25262a">
+  <rect width="860" height="556" fill="#fff"/>
+  <text x="24" y="29" font-size="15" font-weight="600">Codex　 /　 Wave 封面设计</text>
+  <rect x="472" y="46" width="340" height="36" rx="18" fill="#f2f2f4"/>
+  <text x="493" y="69">检查一下唱片版在三个播放状态中的效果</text>
+  <rect x="48" y="111" width="764" height="344" rx="14" stroke="#e1e2e6" fill="#fafafb"/>
+  <text x="66" y="141" font-weight="600">lloom.render</text>
+  <text x="793" y="141" text-anchor="end" fill="#147562">检查完成</text>
+  <path d="M60 157H800" stroke="#e1e2e6"/>
+  <text x="66" y="186" font-weight="600">Wave　 /　 player.lloom</text>
+  <text x="66" y="211" fill="#656675">播放中、暂停、缓冲中　 ·　 仅预览草稿</text>
+  <rect x="48" y="480" width="764" height="52" rx="18" stroke="#dedfe3" fill="#fff"/>
+  <text x="68" y="511" fill="#777881">＋　 继续对话…</text>
+  <circle cx="784" cy="506" r="15" fill="#292a2e"/>
+  <text x="784" y="511" text-anchor="middle" fill="#fff">↑</text>
+</svg>

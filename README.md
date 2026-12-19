@@ -35,6 +35,24 @@ HTML 和 SVG 也支持定位、分组和坐标变换。lloom 将**空间关系�
 
 仓库提供[原生 SVG 渲染器](packages/renderer-svg/README.md)。开发者也可以读取同一份[设计模型](packages/core/README.md)，用 HTML、Canvas 或其他技术实现界面。
 
+## 核心应用模型
+
+**一个应用有一组页面，可以面向多个平台。页面描述用户能做什么，平台、界面空间和视口描述这些功能在哪里出现。**
+
+以音乐应用的「正在播放」为例。按页面看，可以并排比较桌面端的主窗口、菜单栏弹窗和车载端的中控大屏。按平台看，可以展开桌面端，逐个查看主窗口和弹窗里有哪些页面。两种视图共享同一组页面。
+
+**Platform → Surface → Viewport**
+
+| 呈现层级 | 设计时要决定什么 | 示例 |
+| --- | --- | --- |
+| Platform 平台 | 为哪个端设计？由产品决定划分粒度 | 移动端、车载端、Codex |
+| Surface 界面空间 | 在这个端以什么形式出现？ | Codex 的文件侧窗或独立窗口 |
+| Viewport 视口 | 在这个空间的哪一块区域绘制？ | 文件侧窗中留给应用的内容区 |
+
+同一页面在同一平台的同一空间中形成一张画板。工具栏和内容区可以各有一个视口，一起组成这张画板。切换设备预设可以改变尺寸，页面身份保持不变。
+
+[设计工程规范](docs/design-project.md)和 [Design 走查稿](apps/design/docs/index.lloom)已采用这套模型。三层配置尚未接入运行工具，当前可运行示例见 [Wave](examples/wave/lloom.design.json)。
+
 ## 快速开始
 
 只需 Node.js 22 或更新版本，就能渲染一张精简版趋势图。将下面的内容保存为 UTF-8 文本 `trend.lloom`。
@@ -98,18 +116,18 @@ pnpm run build
 python -m http.server 4173 --bind 127.0.0.1
 ```
 
-- 在 **[Design 单文件编辑器](http://127.0.0.1:4173/apps/design-web/?document=panel)** 中打开 `trend.lloom`，切换状态、编辑对象并下载设计稿。也可以打开[示例工程](http://127.0.0.1:4173/apps/design-web/)或[编辑器自身的设计稿](http://127.0.0.1:4173/apps/design-web/?document=design)。
+- 在 **[Design 单文件编辑器](http://127.0.0.1:4173/apps/design/?document=panel)** 中打开 `trend.lloom`，切换状态、编辑对象并下载设计稿。也可以打开[示例工程](http://127.0.0.1:4173/apps/design/)或[编辑器自身的设计稿](http://127.0.0.1:4173/apps/design/?document=design)。
 - 在 **[Gallery 组件画廊](http://127.0.0.1:4173/apps/gallery-web/)** 中点「打开目录」，选择 `packages/ui/docs/`，进入「数据展示 → 图表 → 构建趋势」对照首页的两种状态。也可以选择 `trend.lloom` 所在目录，画廊会收录带有 `@gallery` 注解的 Region。
 
 ## 文档导航
 
 | 想做什么 | 从这里开始 |
 | --- | --- |
-| 查看 Design 独立设计 Agent 方案 | [桌面与插件设计稿](apps/design/README.md) · [交互](apps/design/docs/interaction.md) · [Tauri 架构](apps/design/docs/architecture.md) |
+| 了解 Design 的桌面与 Web 方案 | [账号、模型与工程存储](apps/design/README.md#桌面与-web-的产品设计) · [交互](apps/design/docs/guides/interaction.md) · [Tauri 架构](apps/design/docs/guides/architecture.md) |
 | 理解语言设计 | [语言设计原则](docs/language-design.md) · [响应式坐标](docs/responsive-coordinates.md) · [本周活动示例](examples/07-responsive.lloom) · [周末放映示例](examples/08-schedule.lloom) |
 | 学习空间布局 | [按钮状态](examples/02-buttons.lloom) · [阅读卡片与编组](examples/03-reading-card.lloom) · [城市选择器与浮层](examples/05-selector.lloom) · [跨文件组合](examples/06-trip.lloom) |
-| 组织设计项目 | [核心语法](docs/syntax/README.md) · [设计变量](docs/syntax/tokens.md) · [注解与应用约定](docs/annotations.md) · [设计工程与视窗](docs/design-project.md) |
-| 编辑与分享设计稿 | [Design](apps/design-web/README.md) · [Gallery 与离线 HTML 导出](apps/gallery-web/README.md) · [命令行与局部补丁](apps/cli/README.md) |
+| 组织设计项目 | [核心语法](docs/syntax/README.md) · [设计变量](docs/syntax/tokens.md) · [注解与应用约定](docs/annotations.md) · [应用模型与设计工程](docs/design-project.md) |
+| 编辑与分享设计稿 | [Design](apps/design/README.md#运行浏览器编辑器) · [Gallery 与离线 HTML 导出](apps/gallery-web/README.md) · [命令行与局部补丁](apps/cli/README.md) |
 | 在应用中嵌入 lloom | [核心模型](packages/core/README.md) · [场景图](packages/scene/README.md) · [绘制协议](spec/drawing/v1/README.md) · [Canvas 渲染器](packages/renderer-canvas/README.md) · [SVG 渲染器](packages/renderer-svg/README.md) · [预览与画廊组件](packages/ui/README.md) · [编辑会话](packages/editor/README.md) |
 | 扩展工具与宿主 | [MCP](apps/mcp/README.md) · [工具注册表](packages/tools/README.md) · [宿主接口](packages/extension-api/README.md) · [画廊视图插槽](docs/ui/slots.md) |
 

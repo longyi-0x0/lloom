@@ -1,7 +1,7 @@
 import { compileScene } from "@lonyi/lloom-scene";
 import { mountArtwork } from "./artwork.js";
 import { resolveStateId, type Layer } from "@lonyi/lloom-core";
-import { createPrototype, eventTransition } from "../../design/src/prototype.mjs";
+import { createPrototype, eventTransition } from "./prototype.mjs";
 import type { ProjectSurface } from "../../design-project.cjs";
 import { visibleLayers } from "@lonyi/lloom-editor";
 import { indexProject, projectSvg, type Artboard, type ArtboardContent, type ProjectFiles } from "./project-data.js";

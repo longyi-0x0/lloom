@@ -15,6 +15,8 @@
 | [09 播放控制](09-events.lloom) | [原生事件与别名](../docs/syntax/events.md) | 用 `resolveEvents` 比较 `Playing` 和 `Paused` 时同一按钮提供的事件名。 |
 | [发布面板](../packages/ui/docs/panel.lloom) | 复用图表、按钮和指标卡片 | 比较 `Full`、`DashboardOnly` 和 `BackgroundOnly` 三种状态。 |
 
+[Wave](wave/application.lloom) 是 Design 默认打开的音乐工程。选择 `examples/wave/` 目录可加载[工程配置](wave/lloom.design.json)，按页面或 Surface 浏览 11 张画板。详见[工作区说明](../apps/design/docs/guides/application.md)。
+
 ## 检查与渲染
 
 需要 Node.js 22 或更新版本。在仓库根目录运行 `pnpm install --frozen-lockfile` 和 `pnpm run build` 后，执行以下命令。将文件路径换成表中任一入口即可查看其他示例。

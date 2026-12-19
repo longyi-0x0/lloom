@@ -21,8 +21,8 @@ function download(source: string, name: string, type: string) {
 
 export async function startProject(root: HTMLElement, fileControls: HTMLElement) {
   const trails = new URLSearchParams(location.search).get("example") === "trails";
-  const example = new URL(trails ? "../../examples/design-project/" : "./", document.baseURI);
-  const path = trails ? "trails.lloom" : "docs/application.lloom";
+  const example = new URL(trails ? "../../examples/design-project/" : "../../examples/wave/", document.baseURI);
+  const path = trails ? "trails.lloom" : "application.lloom";
   const [config, artwork] = await Promise.all([configName, path].map(name => fetchText(new URL(name, example))));
   let files: ProjectFiles = { sources: new Map([[path, artwork]]), overlays: new Map() };
   let activeConfig = config;

@@ -1,0 +1,40 @@
+import { C, Mark } from "../shared/theme.lloom"
+import { Decision } from "../shared/shell.lloom"
+import { Pair } from "../pages/design.lloom"
+import { Project } from "../pages/project.lloom"
+
+@gallery("VS Code")
+@entry
+@page("工作区/全景")
+@viewport("VS Code · 工程编辑器")
+region VSCode "VS Code · 工程编辑器" {
+  layer Workspace {
+    Project app (0, 0, 100%, 100%) { state: "Embedded" }
+  }
+  layer Review {
+    rect (0, 0, 100%, 100%) { fill: C.Ink opacity: 0.24 }
+    ReviewPanel panel (330, 140, 780, 620)
+  }
+  default state Overview "项目全景" { Workspace }
+  state Review "编辑器内审阅" { Workspace Review }
+}
+
+region ReviewPanel "工程内审阅" (780, 620) {
+  layer View {
+    rect (0, 0, 780, 620) { fill: C.Paper }
+    scale Mark brand1 (18, 15, 20, 20)
+    text (46, 31) "Design" { size: 15 weight: 650 color: C.Ink }
+    text (117, 31) "Wave    /    player.lloom" { size: 13 weight: 500 color: C.Sub }
+    rect (0, 50, 780, 1) { fill: C.Line }
+    rect (570, 8, 193, 34) { fill: C.Field radius: 9 }
+    text (604.1666666666666, 30) "画布" { size: 13 weight: 500 color: C.Sub align: center }
+    rect (635.3333333333334, 11, 62.333333333333336, 28) { fill: C.Paper radius: 7 stroke: C.Line }
+    text (666.5, 30) "对照" { size: 13 weight: 650 color: C.Ink align: center }
+    text (728.8333333333333, 30) "状态" { size: 13 weight: 500 color: C.Sub align: center }
+    rect (0, 51, 780, 495) { fill: C.Canvas }
+    scale Pair comparison (130, 63, 520, 462.4) { state: "Compare" }
+    text (24, 588) "定位到源码" { size: 14 weight: 600 color: C.Brand }
+    text (158, 588) "返回工程全景" { size: 14 weight: 500 color: C.Sub }
+    Decision decide (438, 562, 320, 42)
+  }
+}

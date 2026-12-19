@@ -11,7 +11,7 @@
 | packages/ui 的 gallery-catalog 与 gallery | 项目导入解析、组件目录、分组树、搜索、组件卡片、状态对照、详情预览与源码页签、诊断页 | 文件系统、浏览器历史与宿主主题 |
 | apps/gallery-web | 项目选择和重扫、目录遍历、文件读取、浏览器导航、离线入口 | VS Code 消息和活动文档 |
 | vscode | 当前文件的 Region 和状态选择器、紧凑工具栏、预览区、可折叠诊断、跳到源码、主题适配 | Web 目录树、URL 和浏览器文件选择器 |
-| apps/design-web | 文件栏、工作区、状态目录、图层树、编辑画布、检查器、引用图和源码对话框 | 只读画廊的导航和目录模型 |
+| apps/design | 文件栏、工作区、状态目录、图层树、编辑画布、检查器、引用图和源码对话框 | 只读画廊的导航和目录模型 |
 
 Web 和离线 HTML 继续共用 Gallery 布局。两个预览宿主自行提供容器尺寸、按钮、文案、空状态和切换策略。例如 VS Code 可以跨状态保留分层偏好，Web 详情页可在切换时回到合成图。无分层数据时都显示合成图。切换或卸载前销毁旧舞台。
 
@@ -41,4 +41,4 @@ Web 和离线 HTML 继续共用 Gallery 布局。两个预览宿主自行提供�
 
 ## 来源与维护
 
-审阅基线为 longyi-0x0/lloom 的 f9d9252（packages/ui/src、apps/gallery-web/src、apps/design-web/src）和 longyi-0x0/lloom-vscode 的 82933f7 加本地未提交改动（.lib/lloom-plugin/vscode/src）。两处 LICENSE 均为 MIT。沿用 packages/ui/README.md 和 apps/design-web/README.md 中的上游归属记录。共享实现以主仓库为准，插件通过 npm 版本与锁文件同步，保留独立的宿主适配和回归用例。
+审阅基线为 longyi-0x0/lloom 的 f9d9252（packages/ui/src、apps/gallery-web/src、apps/design-web/src）和 longyi-0x0/lloom-vscode 的 82933f7 加本地未提交改动（.lib/lloom-plugin/vscode/src）。两处 LICENSE 均为 MIT。沿用 packages/ui/README.md 和 apps/design/README.md 中的上游归属记录。共享实现以主仓库为准，插件通过 npm 版本与锁文件同步，保留独立的宿主适配和回归用例。

@@ -1,11 +1,12 @@
-import { C, Mark } from "./theme.lloom"
-import { Window, Context, Composer, StageTools, Decision, StatusSteps } from "./shell.lloom"
-import { Player, Cover0, Record } from "./wave.lloom"
+import { C, Mark } from "../shared/theme.lloom"
+import { Window, Context, Composer, StageTools, Decision, StatusSteps, Models } from "../shared/shell.lloom"
+import { Player, Cover0, Record } from "../shared/wave.lloom"
 
 @gallery("Design")
 @page("工作区/画布")
 @viewport("桌面")
 region Design "设计任务" (1440, 900) {
+  prop model = "DeepSeek"
   layer Pick {
     text (1100, 95) "新建任务" { size: 18 weight: 650 color: C.Ink }
     circle (1399, 89, 1.55) { fill: C.Sub }
@@ -37,6 +38,8 @@ region Design "设计任务" (1440, 900) {
     icon (1114, 835, 20, 20) { name: "add" color: C.Sub strokeWidth: 1.7 }
     text (1151, 850) "设计" { size: 13 weight: 500 color: C.Ink }
     path "M1187 843 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    text (1243, 849) model { size: 13 weight: 600 color: C.Sub align: center }
+    path "M1286 843 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
     rect (1310, 826, 94, 36) { fill: C.Brand radius: 8 }
     text (1357, 849) "生成草稿" { size: 14 weight: 600 color: C.Paper align: center }
   }
@@ -70,13 +73,33 @@ region Design "设计任务" (1440, 900) {
     scale Mark brand1 (1100, 263, 21, 21)
     text (1130, 280) "Design" { size: 15 weight: 650 color: C.Ink }
   }
+  layer SignedIn {
+    Window desktop (0, 0, 1440, 900) { state: "SignedIn" }
+  }
+  layer Cloud {
+    Window web (0, 0, 1440, 900) { state: "CloudDesign" }
+  }
+  layer PersonalMenu {
+    Models picker (1136, 476, 268, 340) { state: "Personal" }
+  }
+  layer SignedMenu {
+    Models picker (1136, 476, 268, 340) { state: "SignedIn" }
+  }
+  layer CloudMenu {
+    Models picker (1136, 476, 268, 340) { state: "Cloud" }
+  }
+  layer BackgroundTask {
+    text (1100, 580) "任务正在云端运行" { size: 15 weight: 650 color: C.Ink }
+    text (1100, 610) "关闭页面后仍会继续。重新打开 Wave，" { size: 14 color: C.Sub }
+    text (1100, 636) "可在「最近任务」中查看草稿。" { size: 14 color: C.Sub }
+  }
   layer Working {
     text (1100, 318) "我会只替换这处封面，检查三个状态。" { size: 14 weight: 500 color: C.Ink }
     StatusSteps steps (1100, 349, 320, 120) { state: "Checking" }
     rect (1100, 493, 106, 36) { fill: C.Paper radius: 8 stroke: C.Line }
     text (1153, 516) "停止任务" { size: 14 weight: 600 color: C.Ink align: center }
     text (1100, 720) "原稿未修改" { size: 13 weight: 500 color: C.Sub }
-    Composer input (1100, 750, 320, 128) { scope: "当前任务" hint: "补充要求…" }
+    Composer input (1100, 750, 320, 128) { model: model scope: "当前任务" hint: "补充要求…" }
   }
   layer Ask {
     text (1100, 316) "封面在多个页面复用。你想把新样式" { size: 14 weight: 500 color: C.Ink }
@@ -85,7 +108,7 @@ region Design "设计任务" (1440, 900) {
     text (1260, 406) "仅主窗口的播放页" { size: 14 weight: 600 color: C.Paper align: center }
     rect (1100, 434, 320, 42) { fill: C.Field radius: 8 }
     text (1260, 460) "同步三个播放页" { size: 14 weight: 600 color: C.Ink align: center }
-    Composer input (1100, 750, 320, 128) { scope: "等待你的选择" hint: "也可以直接描述范围…" }
+    Composer input (1100, 750, 320, 128) { model: model scope: "等待你的选择" hint: "也可以直接描述范围…" }
   }
   layer Unscoped {
     text (1100, 95) "探索唱片封面" { size: 18 weight: 650 color: C.Ink }
@@ -139,10 +162,10 @@ region Design "设计任务" (1440, 900) {
     text (1100, 614) "主窗口   /   正在播放" { size: 14 weight: 500 color: C.Sub }
     text (1346, 614) "3 个状态" { size: 13 weight: 500 color: C.Sub }
     Decision decision (1100, 664, 320, 42)
-    Composer input (1100, 750, 320, 128) { scope: "唱片版 · 草稿" hint: "告诉 Design 还要怎么改…" }
+    Composer input (1100, 750, 320, 128) { model: model scope: "唱片版 · 草稿" hint: "告诉 Design 还要怎么改…" }
   }
   layer AllStates {
-    text (248, 92) "唱片版    /    主窗口" { size: 16 weight: 650 color: C.Ink }
+    text (248, 92) "唱片版    /    桌面端 / 主窗口" { size: 16 weight: 650 color: C.Ink }
     rect (947, 70, 112, 32) { fill: C.Paper radius: 8 stroke: C.Line }
     text (1003, 91) "返回对照" { size: 13 weight: 600 color: C.Ink align: center }
     text (246, 203) "播放中" { size: 14 weight: 650 color: C.Ink }
@@ -152,6 +175,55 @@ region Design "设计任务" (1440, 900) {
     text (798, 203) "缓冲中" { size: 14 weight: 650 color: C.Ink }
     scale Player art2 (798, 222, 256, 512) { state: "DiscLoading" }
     StageTools tools (220, 847, 860, 52) { zoom: "71%" }
+  }
+  layer Compare {
+    text (248, 92) "正在播放    /    桌面端 / 主窗口" { size: 16 weight: 650 color: C.Ink }
+    rect (947, 70, 112, 32) { fill: C.Paper radius: 8 stroke: C.Line }
+    text (1003, 91) "退出对照" { size: 13 weight: 600 color: C.Ink align: center }
+    text (246, 203) "播放中" { size: 14 weight: 650 color: C.Ink }
+    scale Player art0 (246, 222, 256, 512) { state: "Playing" }
+    text (522, 203) "暂停" { size: 14 weight: 650 color: C.Ink }
+    scale Player art1 (522, 222, 256, 512) { state: "Paused" }
+    text (798, 203) "缓冲中" { size: 14 weight: 650 color: C.Ink }
+    scale Player art2 (798, 222, 256, 512) { state: "Loading" }
+    StageTools tools (220, 847, 860, 52) { zoom: "71%" }
+  }
+  layer Artboards {
+    text (1100, 98) "正在播放" { size: 19 weight: 650 color: C.Ink }
+    text (1100, 129) "探索与播放   /   Player" { size: 13 color: C.Sub }
+    rect (1100, 154, 320, 1) { fill: C.Line }
+    text (1100, 193) "桌面端" { size: 15 weight: 650 color: C.Ink }
+    path "M1160 186 l4 4 l4 -4" { stroke: C.Sub fill: none strokeWidth: 1.5 }
+    text (1410, 193) "3 个空间" { size: 13 align: end color: C.Sub }
+    rect (1100, 211, 320, 44) { fill: C.Light radius: 8 }
+    text (1116, 238) "主窗口" { size: 14 weight: 650 color: C.Brand }
+    text (1350, 238) "360 × 720" { size: 13 align: center color: C.Brand }
+    text (1116, 286) "菜单栏弹窗" { size: 14 color: C.Ink }
+    text (1350, 286) "360 × 480" { size: 13 align: center color: C.Sub }
+    text (1116, 334) "桌面小组件" { size: 14 color: C.Ink }
+    text (1350, 334) "360 × 360" { size: 13 align: center color: C.Sub }
+    rect (1100, 371, 320, 1) { fill: C.Line }
+    text (1100, 410) "视口" { size: 15 weight: 650 color: C.Ink }
+    rect (1100, 429, 320, 40) { fill: C.Field radius: 8 }
+    text (1116, 454) "整个窗口" { size: 14 color: C.Ink }
+    text (1404, 454) "360 × 720" { size: 13 align: end color: C.Sub }
+    text (1100, 522) "状态" { size: 15 weight: 650 color: C.Ink }
+    text (1387, 522) "3 / 3" { size: 13 align: center color: C.Sub }
+    text (1138, 566) "播放中" { size: 14 color: C.Ink }
+    text (1138, 607) "暂停" { size: 14 color: C.Ink }
+    text (1138, 648) "缓冲中" { size: 14 color: C.Ink }
+    icon (1105, 552, 18, 18) { name: "check" color: C.Brand }
+    icon (1105, 593, 18, 18) { name: "check" color: C.Brand }
+    icon (1105, 634, 18, 18) { name: "check" color: C.Brand }
+    rect (1100, 816, 320, 44) { fill: C.Brand radius: 9 }
+    text (1260, 844) "检查播放中的图层" { size: 14 weight: 600 align: center color: C.Paper }
+  }
+  layer Isolated {
+    text (248, 92) "正在播放    /    封面" { size: 16 weight: 650 color: C.Ink }
+    text (1002, 92) "返回对照" { size: 14 color: C.Brand align: center }
+    rect (470, 115, 360, 720) { fill: C.Paper stroke: C.Line }
+    scale Cover0 only (492, 239, 316, 316)
+    text (650, 819) "仅显示选中图层" { size: 14 color: C.Sub align: center }
   }
   layer Diff {
     text (247, 95) "player.lloom    /    正在播放" { size: 16 weight: 650 color: C.Ink }
@@ -186,7 +258,7 @@ region Design "设计任务" (1440, 900) {
     text (1175, 506) "查看历史版本" { size: 14 weight: 600 color: C.Ink align: center }
     rect (1260, 483, 160, 36) { fill: C.Paper radius: 8 stroke: C.Line }
     text (1340, 506) "撤销本次修改" { size: 14 weight: 600 color: C.Ink align: center }
-    Composer input (1100, 750, 320, 128) { scope: "正在播放 · 主窗口" hint: "继续修改…" }
+    Composer input (1100, 750, 320, 128) { model: model scope: "正在播放 · 主窗口" hint: "继续修改…" }
   }
   layer Conflict {
     text (1100, 330) "文件已在外部修改" { size: 17 weight: 650 color: C.Amber }
@@ -196,7 +268,7 @@ region Design "设计任务" (1440, 900) {
     text (1199, 467) "基于新版重新生成" { size: 14 weight: 600 color: C.Paper align: center }
     rect (1308, 443, 112, 38) { fill: C.Field radius: 8 }
     text (1364, 467) "查看新版" { size: 14 weight: 600 color: C.Ink align: center }
-    Composer input (1100, 750, 320, 128) { scope: "未写入工程" hint: "继续修改…" }
+    Composer input (1100, 750, 320, 128) { model: model scope: "未写入工程" hint: "继续修改…" }
   }
   layer Error {
     text (1100, 330) "检查未通过" { size: 17 weight: 650 color: C.Amber }
@@ -206,7 +278,7 @@ region Design "设计任务" (1440, 900) {
     text (1199, 467) "让 Design 修复" { size: 14 weight: 600 color: C.Paper align: center }
     rect (1308, 443, 112, 38) { fill: C.Field radius: 8 }
     text (1364, 467) "查看位置" { size: 14 weight: 600 color: C.Ink align: center }
-    Composer input (1100, 750, 320, 128) { scope: "未写入工程" hint: "继续修改…" }
+    Composer input (1100, 750, 320, 128) { model: model scope: "未写入工程" hint: "继续修改…" }
   }
   layer Stopped {
     text (1100, 330) "任务已停止" { size: 17 weight: 650 color: C.Sub }
@@ -216,7 +288,7 @@ region Design "设计任务" (1440, 900) {
     text (1199, 467) "继续任务" { size: 14 weight: 600 color: C.Paper align: center }
     rect (1308, 443, 112, 38) { fill: C.Field radius: 8 }
     text (1364, 467) "放弃草稿" { size: 14 weight: 600 color: C.Ink align: center }
-    Composer input (1100, 750, 320, 128) { scope: "未写入工程" hint: "继续修改…" }
+    Composer input (1100, 750, 320, 128) { model: model scope: "未写入工程" hint: "继续修改…" }
   }
   layer Offline {
     text (1100, 330) "模型连接中断" { size: 17 weight: 650 color: C.Amber }
@@ -226,7 +298,7 @@ region Design "设计任务" (1440, 900) {
     text (1199, 467) "重试" { size: 14 weight: 600 color: C.Paper align: center }
     rect (1308, 443, 112, 38) { fill: C.Field radius: 8 }
     text (1364, 467) "连接设置" { size: 14 weight: 600 color: C.Ink align: center }
-    Composer input (1100, 750, 320, 128) { scope: "未写入工程" hint: "继续修改…" }
+    Composer input (1100, 750, 320, 128) { model: model scope: "未写入工程" hint: "继续修改…" }
   }
   layer Editor {
     Window desktop (0, 0, 1440, 900) { state: "Inspect" }
@@ -239,6 +311,8 @@ region Design "设计任务" (1440, 900) {
     text (1100, 127) "Player   /   Artwork   /   cover" { size: 13 weight: 500 color: C.Sub }
     rect (1100, 154, 320, 1) { fill: C.Line }
     text (1100, 192) "位置和尺寸" { size: 15 weight: 650 color: C.Ink }
+    path "M1160 186 l4 4 l4 -4" { stroke: C.Sub fill: none strokeWidth: 1.5 }
+    text (1410, 193) "3 个空间" { size: 13 align: end color: C.Sub }
     rect (1100, 211, 155, 38) { fill: C.Field radius: 7 }
     text (1114, 236) "X      22" { size: 14 weight: 500 color: C.Ink }
     rect (1265, 211, 155, 38) { fill: C.Field radius: 7 }
@@ -284,6 +358,15 @@ region Design "设计任务" (1440, 900) {
     text (650, 873) "选择      矩形      文字      完成" { size: 13 weight: 600 color: C.Paper align: center }
   }
   default state Selected "选择对象并提出要求" { Frame Original Selected Pick }
+  state PersonalModels "桌面 · 我的模型" { Frame Original Selected Pick PersonalMenu }
+  state SignedModels "桌面 · 官方与我的模型" { SignedIn Original Selected Pick SignedMenu }
+  state CloudSelected "Web · 新建任务" { Cloud Original Selected Pick }
+  state CloudModels "Web · 官方模型" { Cloud Original Selected Pick CloudMenu }
+  state CloudWorking "Web · 后台任务" { Cloud Original Selected Thread Working BackgroundTask }
+  state CloudReview "Web · 审阅草稿" { Cloud Pair Thread Review }
+  state CloudApplied "Web · 已同步" { Cloud Draft Thread Applied }
+  state Compare "原稿 · 状态对照" { Editor Compare Artboards }
+  state Layers "原稿 · 单层检查" { Editor Isolated Selected Properties }
   state Working "Agent 生成并检查" { Frame Original Selected Thread Working }
   state Clarify "范围不清时追问" { Frame Original Unscoped Ask }
   state Feedback "在草稿上标注" { Frame Draft Thread Pin }

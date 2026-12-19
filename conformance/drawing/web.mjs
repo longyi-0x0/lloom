@@ -24,7 +24,7 @@ export async function verifyEditor(browser) {
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
   const page = await browser.newPage();
   try {
-    const url = `http://127.0.0.1:${server.address().port}/apps/design-web/`;
+    const url = `http://127.0.0.1:${server.address().port}/apps/design/`;
     await verifyWave(page, url);
     await page.goto(url + "?example=trails");
     await page.getByRole("button", { name: /设计 发现路线 · 桌面/ }).dblclick();
@@ -288,7 +288,7 @@ async function verifyApplicationOverview(page, url, directory, localPlugin) {
 }
 
 async function verifyVSCodeWebview(page) {
-  const bundle = await build({ entryPoints: ["apps/design-web/src/project-vscode.ts"], outdir: "out",
+  const bundle = await build({ entryPoints: ["apps/design/src/project-vscode.ts"], outdir: "out",
     bundle: true, format: "iife", write: false });
   await page.goto("about:blank");
   await page.setContent('<main></main><div class="project-message"><span id="project-status"></span><button id="open-config"></button></div><div class="design-project project-config-host"></div>');

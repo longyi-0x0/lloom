@@ -1,14 +1,14 @@
 {
-  "name": "@lonyi/lloom-design-web",
+  "name": "@lonyi/lloom-design",
   "version": "0.3.0",
   "private": true,
-  "description": "Standalone browser editor for lloom documents",
+  "description": "Shared lloom Design workspace and browser editor",
   "license": "MIT",
   "type": "module",
   "repository": {
     "type": "git",
     "url": "https://github.com/longyi-0x0/lloom.git",
-    "directory": "apps/design-web"
+    "directory": "apps/design"
   },
   "dependencies": {
     "@lonyi/lloom-ui": "workspace:*",
