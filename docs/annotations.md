@@ -2,11 +2,11 @@
 
 [普通注解](syntax/region.md#注解)写在 `region`、`token`、`layer`、`portal` 或 `state` 声明之前。支持无参数、单个字符串或单个 JSON 对象。Core 按原顺序保留注解，SVG 渲染忽略普通注解。
 
-宿主解释注解的应用含义。按[语言设计原则](language-design.md)，`@page`、`@device` 和 `@gallery` 都是应用元数据。在[设计工程](design-project.md#宿主解析画布尺寸)中，Design Web 和 CLI 根据页面与设备注解查询宽高，通过 `resolveRegionSize` 提供给 Core。
+宿主解释注解的应用含义。按[语言设计原则](language-design.md)，`@page`、`@viewport` 和 `@gallery` 都是应用元数据。在[设计工程](design-project.md#宿主解析画布尺寸)中，Design Web 和 CLI 根据页面与视窗注解查询宽高，通过 `resolveRegionSize` 提供给 Core。
 
 `readDocument` 将注解保存在对应对象的可选 `annotations` 字段中。普通图层和浮层都位于 `region.layers`。仓库中的应用约定包括以下用途。
 
-- **应用页面索引**（`@page`、`@device`、`@entry`）：用于 Design 视角下的多页面、多设备版本组织。
+- **应用页面索引**（`@page`、`@viewport`、`@entry`）：用于 Design 视角下的多页面、多视窗版本组织。
 - **组件画廊**（`@gallery`）：用于 [Gallery](../apps/gallery-web/README.md) 扫描与目录分组。
 - **实现绑定**（`@implementation`、`@args`）：见 [Gallery 协议草案](gallery/protocol.md)。基础画廊在目录中保留这些数据，运行组件由语言宿主负责。
 
@@ -24,13 +24,13 @@
 @!corners("直角") token Radius = 0
 
 @page("便笺")
-@!device("桌面")
+@!variant("桌面")
 region Note (640, 320) {
   layer Base { rect paper (0, 0, 640, 320) { fill: Color.paper radius: Radius } }
 }
 
 @page("便笺")
-@!device("手机")
+@!variant("手机")
 region Note (320, 440) {
   layer Base { rect paper (0, 0, 320, 440) { fill: Color.paper radius: Radius } }
 }
@@ -38,13 +38,13 @@ region Note (320, 440) {
 
 在同一模块内，注解名定义条件空间，参数定义互斥选项。每个选项必须提供相同的标识符集合和声明种类，顺序可以不同。例如给晨光添加 `token Shadow` 后，夜色也必须声明 `token Shadow`。如果希望阴影独立切换，给两份 Shadow 声明使用单独的 `@!shadow`。同一选项内、不同条件空间之间、与普通声明或导入之间的重名仍会报错。
 
-上例中的两个 `Note` 只有一个参与绑定。当前单文件模式下，普通 `@device` 用于下文的页面索引，要求同一模块中的 Region 使用不同标识符。两种写法可以按用途选择。
+上例中的两个 `Note` 只有一个参与绑定。普通 `@viewport` 用于页面索引，要求同一模块中的 Region 使用不同标识符。`@!variant` 由条件选择决定绑定到哪个声明。
 
-Design 从当前文件和导入中按名称收集选项，每个名称生成一个下拉框。上例中的 `theme`、`corners`、`device` 可独立切换。默认使用首次出现的选项，跨模块共享同名选择，某模块没有该选项时使用模块内的首项。切换只改变预览，下载保留所有声明。编辑器预览时还会按模块检查各选项的 Token 字段、嵌套结构和叶子类型是否一致，具体值可以不同。
+Design 从当前文件和导入中按名称收集选项，每个名称生成一个下拉框。上例中的 `theme`、`corners`、`window` 可独立切换。默认使用首次出现的选项，跨模块共享同名选择，某模块没有该选项时使用模块内的首项。切换只改变预览，下载保留所有声明。编辑器预览时还会按模块检查各选项的 Token 字段、嵌套结构和叶子类型是否一致，具体值可以不同。
 
 ```js
 const doc = readDocument(source, "Note", {
-  conditions: { theme: "夜色", corners: "直角", device: "手机" }
+  conditions: { theme: "夜色", corners: "直角", window: "手机" }
 })
 // doc.conditions 中每项包含 name、values、selected
 ```
@@ -53,11 +53,11 @@ const doc = readDocument(source, "Note", {
 
 ---
 
-## 应用页面注解（`@page`、`@device`、`@entry`）
+## 应用页面注解（`@page`、`@viewport`、`@entry`）
 
-`@page`、`@device` 和 `@entry` 用于按分组组织应用页面、区分同一页面的多个设备版本，以及指定项目的默认入口页面。
+`@page`、`@viewport` 和 `@entry` 用于按分组组织应用页面、区分同一页面的多个视窗版本，以及指定项目的默认入口页面。
 
-下文的单文件示例显式声明尺寸。[设计工程](design-project.md)内的 `@device` 引用 `lloom.design.json` 的 `devices` 键，设备页面可以省略尺寸。
+下文的单文件示例显式声明尺寸。[设计工程](design-project.md)内的 `@viewport` 引用 `lloom.design.json` 的 `windows` 键，视窗页面可以省略尺寸。
 
 ### 从一个页面开始
 
@@ -74,7 +74,7 @@ region Home "首页" (1200, 744) {
 
 - `@page("商城/首页")`：将 Region 登记为页面。以 `/` 分隔路径（路径段不能为空），最后一段为页面名称，前面的各段为可嵌套分组。根目录页面可写为 `@page("首页")`。
 - `@entry`：无参数，标记应用项目默认打开的入口页面。移除后页面仍在目录中。
-- `@device("mobile")`：接受一个非空字符串，标识当前 Region 所属的设备版本（如 `"desktop"`、`"mobile"`、`"tablet"` 或 `"车载中控"`）。未声明时视为通用画布。
+- `@viewport("mobile")`：接受一个非空字符串，绑定到当前 Region 的视窗内容区（如 `"desktop"`、`"mobile"`、`"tablet"` 或 `"车载中控"`）。未声明时视为通用画布。
 
 每种注解在同一个 Region 上最多写一次，多条连续书写时顺序不影响索引结果。
 
@@ -90,14 +90,14 @@ region Home "首页" (1200, 744) {
 | `@entry` 所在 Region 没有 `@page` | 提示补充页面路径或移除入口标记 |
 | 旧文件没有任何注解 | 继续使用原有单文件编辑和渲染方式 |
 
-### 同一页面的多个设备版本
+### 同一页面的多个视窗版本
 
-当多个 Region 共享同一条 `@page` 路径时，目录中只显示一个页面条目，由编辑器单独切换设备版本。`@entry` 标记写在任意一个版本上即可。
+当多个 Region 共享同一条 `@page` 路径时，目录中只显示一个页面条目，同一视窗可分别绑定多个内容区。`@entry` 标记写在任意一个版本上即可。
 
 ```lloom
 @entry
 @page("账户/登录")
-@device("desktop")
+@viewport("desktop")
 region LoginDesktop "桌面登录" (1440, 900) {
   layer Form {
     text title (560, 280) "登录" { size: 28 }
@@ -110,7 +110,7 @@ region LoginDesktop "桌面登录" (1440, 900) {
 }
 
 @page("账户/登录")
-@device("mobile")
+@viewport("mobile")
 region LoginMobile "移动登录" (390, 844) {
   layer Form {
     text title (24, 112) "登录" { size: 24 }
@@ -123,19 +123,19 @@ region LoginMobile "移动登录" (390, 844) {
 }
 ```
 
-| 设备 | 默认 | 登录失败 |
+| 视窗 | 默认 | 登录失败 |
 | --- | --- | --- |
 | `desktop` | `LoginDesktop.Default` | `LoginDesktop.Error` |
 | `mobile` | `LoginMobile.Default` | `LoginMobile.Error` |
 
-- 同一 `@page` 路径下的 `@device` 名称应唯一（通用版本也只能有一个），冲突时索引会报告两处定义位置。
-- 当前单文件模式下，画布尺寸直接取自 Region，设备标签本身不触发自动缩放或布局。
-- 切换设备时建议按 State ID 保留状态选择；目标版本缺少该 ID 时回退到首个状态并提示。
-- 单文件检查可能提示未被引用的设备版本「入口未引用」，而在应用视角中每个已登记页面版本都可独立打开，无需在桌面版中嵌入移动版。
+- 同一 `@page` 路径下的 `@viewport` 名称应唯一（通用版本也只能有一个），冲突时索引会报告两处定义位置。
+- 当前单文件模式下，画布尺寸直接取自 Region，视窗标签本身不触发自动缩放或布局。
+- 切换视窗时建议按 State ID 保留状态选择；目标版本缺少该 ID 时回退到首个状态并提示。
+- 单文件检查可能提示未被引用的视窗版本「入口未引用」，而在应用视角中每个已登记页面版本都可独立打开，无需在桌面版中嵌入移动版。
 
 ### App 自行读取注解
 
-应用负责解释 `@page`、`@device`、`@entry` 和 `@gallery`。普通注解的 `Annotation.argument` 为 `string | JsonObject | undefined`，需要读取字符串的宿主可用 `typeof argument === "string"` 检查。条件注解带有 `conditional: true`。
+应用负责解释 `@page`、`@viewport`、`@entry` 和 `@gallery`。普通注解的 `Annotation.argument` 为 `string | JsonObject | undefined`，需要读取字符串的宿主可用 `typeof argument === "string"` 检查。条件注解带有 `conditional: true`。
 
 ---
 

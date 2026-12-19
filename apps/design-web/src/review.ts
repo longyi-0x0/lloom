@@ -82,6 +82,7 @@ export function mountLayerInspection(
 export function mountStateStrip(
   parent: HTMLElement, document: Document, states: ReturnType<typeof reviewStates>, current: string,
   select: (id: string, focus: boolean) => void,
+  thumbnail: (button: HTMLButtonElement, id: string) => void = (button, id) => reviewArtwork(button, document, id),
 ) {
   const strip = append(parent, "nav");
   strip.className = "review-strip";
@@ -99,7 +100,7 @@ export function mountStateStrip(
     const button = action(strip, "", () => select(id, true));
     button.dataset.thumbnail = id;
     button.setAttribute("aria-pressed", String(id === current));
-    reviewArtwork(button, document, id);
+    thumbnail(button, id);
     append(button, "span", name);
   }
   if (states.length > 1) arrow("下一个状态", "›", 1);

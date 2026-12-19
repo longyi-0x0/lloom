@@ -9,7 +9,7 @@ token Studio = {
   Tint: #e9efff
 }
 
-/// 项目画布按页面分区。同一页面的各设备画板采用相同比例。
+/// 项目画布按页面分区。同一页面的各视窗画板采用相同比例。
 region Design (1440, 900) {
   layer Surface {
     rect bg (0, 0, 1440, 900) { fill: Studio.Canvas }
@@ -205,7 +205,7 @@ region Design (1440, 900) {
   layer Safe {
     scale PhoneChrome frame (558.15, 90, 323.7, 700.52) { state: "Both" }
     rect active (1108, 16, 158, 36) { fill: Studio.Tint radius: 9 }
-    text frameOn (1120, 39) "设备外观" { size: 14 color: Studio.Blue }
+    text frameOn (1120, 39) "视窗外观" { size: 14 color: Studio.Blue }
     text safeOn (1212, 39) "安全区" { size: 14 color: Studio.Blue }
     text top (904, 134) "47" { size: 13 color: Studio.Blue }
     text bottom (904, 767) "34" { size: 13 color: Studio.Blue }
@@ -233,10 +233,10 @@ region Design (1440, 900) {
   state Filter "筛选页面" { Surface Boards All Picker }
   state Config "读取与编辑工程配置" { Surface Boards All Shade Config }
   state Invalid "配置错误" { Surface Boards All Shade Error }
-  state Compare "同设备状态对照" { Surface Compare }
+  state Compare "同视窗状态对照" { Surface Compare }
   state Preview "手机预览" { Surface Preview Default }
   state Saved "已收藏" { Surface Preview Favorite }
-  state SafeArea "设备外观与安全区" { Surface Preview Default Safe }
+  state SafeArea "视窗外观与安全区" { Surface Preview Default Safe }
   state Layers "查看图层" { Surface Preview Favorite Inspector }
 }
 
@@ -268,7 +268,7 @@ region ProjectBar (1440, 68) {
   }
   layer Names {
     path tiles "M522 27 h6 v6 h-6z M531 27 h6 v6 h-6z M522 36 h6 v6 h-6z M531 36 h6 v6 h-6z" { fill: none stroke: Studio.Ink strokeWidth: 1.4 }
-    text all (546, 39) "全部设备" { size: 14 weight: 600 color: Studio.Ink }
+    text all (546, 39) "全部视窗" { size: 14 weight: 600 color: Studio.Ink }
     path desktop "M643 27 h17 v12 h-17z M651.5 39 v3 M647 42 h9" { fill: none stroke: Studio.Ink strokeWidth: 1.5 }
     text desk (668, 39) "桌面" { size: 14 weight: 550 color: Studio.Ink }
     rect phone (740, 25, 11, 18) { fill: none stroke: Studio.Ink strokeWidth: 1.5 radius: 2 }
@@ -350,7 +350,7 @@ region ProjectConfig (840, 572) {
     text width (104, 310) "\"width\": 1920," { size: 15 color: Studio.Ink }
     text status (32, 458) "配置有效，应用后仅更新当前画布。" { size: 13 color: #197556 }
     text project (520, 170) "山野行迹" { size: 19 color: Studio.Text weight: 650 }
-    text count (520, 204) "3 台设备   ·   9 张画板" { size: 13 color: Studio.Quiet }
+    text count (520, 204) "3 个视窗   ·   9 张画板" { size: 13 color: Studio.Quiet }
     path rules "M520 227 H808 M520 290 H808 M520 353 H808 M520 416 H808" { stroke: Studio.Line fill: none }
     text desk (520, 264) "桌面" { size: 15 color: Studio.Text }
     text deskSize (808, 264) "1280 × 800" { size: 14 color: Studio.Quiet align: end }
@@ -385,7 +385,7 @@ region DeviceHeader (1440, 68) {
     text page (158, 40) "路线详情" { size: 16 weight: 650 color: Studio.Text }
     text size (246, 39) "手机    390 × 844" { size: 14 color: Studio.Quiet }
     text mode (720, 40) title { size: 16 weight: 650 color: Studio.Text align: center }
-    text frame (1120, 39) "设备外观" { size: 14 color: Studio.Ink }
+    text frame (1120, 39) "视窗外观" { size: 14 color: Studio.Ink }
     text safe (1212, 39) "安全区" { size: 14 color: Studio.Ink }
   }
   layer Focus {
@@ -451,7 +451,7 @@ region CarMap (1920, 720) {
   }
 }
 
-/// 示例项目「山野」的路线封面。各设备共用插画，页面单独排版。
+/// 示例项目「山野」的路线封面。各视窗共用插画，页面单独排版。
 region Ridge (360, 240) {
   layer Peaks {
     rect sky (0, 0, 360, 240) { fill: #ffc68a }
@@ -975,10 +975,10 @@ region ModeSwitch (50, 58) {
 }
 
 region Toolbar (1200, 56) {
-  layer Conditions "设备与两个独立条件" {
+  layer Conditions "视窗与两个独立条件" {
     rect bar (547, 12, 371, 42) { fill: #242d3b stroke: Ink.Line radius: 21 }
     path split "M661 15 V51 M783 15 V51" { fill: none stroke: Ink.Line }
-    text device (563, 38) "设备" { size: 12 color: Ink.Muted }
+    text device (563, 38) "视窗" { size: 12 color: Ink.Muted }
     text version (599, 38) "桌面" { size: 13 color: Ink.Main }
     text theme (674, 38) "theme" { size: 12 color: Ink.Muted }
     text palette (721, 38) "晨光" { size: 13 color: Ink.Main }
@@ -1348,7 +1348,7 @@ region ReviewStrip (480, 116) {
   state PhoneIsolated { Navigation Phone Second }
 }
 
-/// 对照时固定设备，勾选状态只改变预览范围。换设备重选全部状态。
+/// 对照时固定视窗，勾选状态只改变预览范围。换视窗重选全部状态。
 /// 点击卡片进入图层检查。左右键切换缩略图，Esc 恢复入口卡片的焦点和滚动位置。
 region Review (1200, 736) {
   layer NavStart {

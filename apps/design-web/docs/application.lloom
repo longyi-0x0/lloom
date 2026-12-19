@@ -26,7 +26,7 @@ region Application (1440, 900) {
     text gallery (50, 256) "组件画廊" { size: 14 color: Ink.Main }
     text design (50, 294) "项目画布" { size: 14 color: Ink.Main }
     path rule "M22 327 H194" { stroke: Ink.Line }
-    text devices (24, 366) "设备" { size: 13 color: Ink.Muted }
+    text devices (24, 366) "视窗" { size: 13 color: Ink.Muted }
     text wide (46, 448) "独立窗口" { size: 14 color: Ink.Main }
     rect window (24, 437, 14, 11) { radius: 2 fill: none stroke: Ink.Muted }
     text open (24, 868) "打开工程…" { size: 14 color: Ink.Accent }
@@ -37,7 +37,7 @@ region Application (1440, 900) {
     text all (50, 115) "应用总览" { size: 15 weight: 600 color: Ink.Accent }
     text device (24, 408) "◫   对话侧窗" { size: 14 color: Ink.Main }
     text title (248, 119) "应用总览" { size: 26 weight: 700 color: Ink.Main }
-    text stats (378, 118) "2 个页面    /    2 种设备    /    4 张画板" { size: 14 color: Ink.Muted }
+    text stats (378, 118) "2 个页面    /    2 个视窗    /    4 张画板" { size: 14 color: Ink.Muted }
     text first (402, 172) "对话侧窗" { size: 16 weight: 600 color: Ink.Main }
     text firstSize (490, 172) "666 × 626" { size: 14 color: Ink.Muted }
     text second (922, 172) "独立窗口" { size: 16 weight: 600 color: Ink.Main }
@@ -83,10 +83,25 @@ region Application (1440, 900) {
     text size (495, 178) "组件画廊    /    666 × 626    ·    原点 (0, 0)" { size: 14 color: Ink.Muted }
     Gallery content (495, 192, 666, 626)
   }
+  layer MultiViewport {
+    Toggle mode (1198, 89, 210, 40) { state: "Host" }
+    text info (235, 239) "宿主 1180 × 682" { size: 14 color: Ink.Muted }
+    text areas (382, 239) "default · actions" { size: 14 weight: 600 color: Ink.Accent }
+    scale Host preview (235, 252, 864, 499.6) { state: "Guide" }
+    rect actions (248, 662, 193.3, 35.1) { fill: Ink.Paper stroke: Ink.Accent strokeWidth: 2 }
+    text actionsName (253, 676) "actions" { size: 11 weight: 600 color: Ink.Accent }
+    text action (258, 690) "发布确认" { size: 14 weight: 600 color: Ink.Main }
+    rect drawer (1120, 145, 320, 755) { fill: Ink.Paper stroke: Ink.Line }
+    text content (1144, 219) "内容区" { size: 14 color: Ink.Main }
+    rect select (1203, 197, 148, 32) { fill: Ink.Desk stroke: Ink.Line radius: 7 }
+    text selection (1215, 219) "actions   ⌄" { size: 14 color: Ink.Main }
+    text layerName (1144, 282) "›  操作" { size: 14 color: Ink.Main }
+  }
   state Overview "应用总览" { Base Matrix Frames }
   state PagesOnly "应用总览 · 仅看内容" { Base Matrix Pages }
   state Device "对话侧窗 · 查看宿主" { Base Focus Context }
   state Content "对话侧窗 · 仅看内容" { Base Focus Isolated }
+  state MultiViewport "对话侧窗 · 多个内容区" { Base Focus MultiViewport }
 }
 
 region Toggle (210, 40) {
@@ -113,7 +128,7 @@ region Host (1180, 682) {
   layer Chat {
     text thread (24, 34) "发布面板设计" { size: 15 weight: 600 }
     rect bubble (34, 84, 240, 40) { fill: #f8f8fa radius: 14 }
-    text request (51, 109) "看看不同设备上的发布页面" { size: 14 }
+    text request (51, 109) "看看不同视窗上的发布页面" { size: 14 }
     text reply (24, 156) "右侧可以对照桌面和手机尺寸。" { size: 15 }
     rect composer (18, 616, 264, 48) { radius: 17 fill: none stroke: Ink.Line }
     text input (34, 646) "继续对话…" { size: 14 color: Ink.Muted }
@@ -195,7 +210,7 @@ region Project (666, 626) {
     rect bg (0, 0, 100%, 100%) { fill: Ink.Desk }
     rect header (0, 0, 100%, 62) { fill: Ink.Paper }
     text title (26, 38) "发布工具" { size: 18 weight: 700 }
-    text devices (end(25), 38) "全部设备      桌面      手机" { size: 15 color: Ink.Accent align: end }
+    text devices (end(25), 38) "全部视窗      桌面      手机" { size: 15 color: Ink.Accent align: end }
     text page (32, 126) "发布确认" { size: 18 weight: 600 }
     text desktop (32, 172) "桌面" { size: 14 color: Ink.Muted }
     scale Panel desktopView (32, 188, 408, 230)

@@ -1,6 +1,6 @@
 @entry
 @page("发现路线")
-@device("桌面")
+@viewport("桌面")
 region HikeHome {
   layer Discover {
     rect paper (0, 0, 1280, 800) { fill: #fffcf4 }
@@ -23,7 +23,7 @@ region HikeHome {
 }
 
 @page("发现路线")
-@device("手机")
+@viewport("手机")
 region PocketHome {
   layer Discover {
     rect paper (0, 0, 390, 844) { fill: #fffcf4 }
@@ -43,7 +43,7 @@ region PocketHome {
 }
 
 @page("路线详情")
-@device("桌面")
+@viewport("桌面")
 region HikeRoute {
   layer Body "路线内容" {
     rect paper (0, 0, 1280, 800) { fill: #fffcf4 }
@@ -78,7 +78,7 @@ region HikeRoute {
 }
 
 @page("路线详情")
-@device("手机")
+@viewport("手机")
 region PocketRoute {
   layer Body "路线内容" {
     rect paper (0, 0, 390, 844) { fill: #fffcf4 }
@@ -111,7 +111,7 @@ region PocketRoute {
 }
 
 @page("我的足迹")
-@device("桌面")
+@viewport("桌面")
 region HikeLog {
   layer Activity {
     rect paper (0, 0, 1280, 800) { fill: #fffcf4 }
@@ -132,7 +132,7 @@ region HikeLog {
 }
 
 @page("我的足迹")
-@device("手机")
+@viewport("手机")
 region PocketLog {
   layer Log {
     rect paper (0, 0, 390, 844) { fill: #fffcf4 }
@@ -150,7 +150,7 @@ region PocketLog {
 }
 
 @page("路线地图")
-@device("桌面")
+@viewport("桌面")
 region HikeMap {
   layer Map {
     rect paper (0, 0, 1280, 800) { fill: #fffcf4 }
@@ -169,7 +169,7 @@ region HikeMap {
 }
 
 @page("路线地图")
-@device("手机")
+@viewport("手机")
 region PocketMap {
   layer Map {
     rect paper (0, 0, 390, 844) { fill: #fffcf4 }
@@ -187,7 +187,7 @@ region PocketMap {
 }
 
 @page("路线地图")
-@device("车载中控")
+@viewport("车载中控")
 region CarMap {
   layer Navigation {
     rect panel (0, 0, 1920, 720) { fill: #193633 }
@@ -202,7 +202,7 @@ region CarMap {
   }
 }
 
-/// 示例项目「山野」的路线封面。各设备共用插画，页面单独排版。
+/// 示例项目「山野」的路线封面。各视窗共用插画，页面单独排版。
 region Ridge (360, 240) {
   layer Peaks {
     rect sky (0, 0, 360, 240) { fill: #ffc68a }

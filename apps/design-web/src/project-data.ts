@@ -1,5 +1,5 @@
 import { readDocuments, readSourceRegions, type Document, type DocumentOptions } from "@lonyi/lloom-core";
-import { annotation, projectSizeResolver, readDesignProject, type DesignProject } from "../../design-project.cjs";
+import { annotation, projectViewport, resolveProjectViewport, projectSizeResolver, readDesignProject, type DesignProject, type Viewport } from "../../design-project.cjs";
 
 export { annotation };
 export const configName = "lloom.design.json";
@@ -14,13 +14,19 @@ export interface ProjectFiles {
   overlays: Map<string, string>;
 }
 
-export interface Artboard {
+export interface ArtboardContent {
+  name: string;
+  document: Document;
+  path: string;
+  line: number;
+  viewport?: Viewport;
+}
+
+export interface Artboard extends ArtboardContent {
   page: string;
   device: string;
   entry: boolean;
-  path: string;
-  line: number;
-  document: Document;
+  areas: ArtboardContent[];
 }
 
 export interface ProjectIndex {
@@ -32,9 +38,9 @@ export interface ProjectIndex {
 
 export function indexProject(files: ProjectFiles, source: string): ProjectIndex {
   const config = readDesignProject(source);
-  const resolveRegionSize = projectSizeResolver(config.devices);
+  const resolveRegionSize = projectSizeResolver(config.windows);
   const diagnostics = new Set<string>();
-  for (const [name, device] of Object.entries(config.devices)) {
+  for (const [name, device] of Object.entries(config.windows)) {
     if (device.background && !projectSvg(files, device.background))
       diagnostics.add(`「${name}」的背景 SVG 无法读取：${device.background}`);
   }
@@ -62,29 +68,44 @@ export function indexProject(files: ProjectFiles, source: string): ProjectIndex 
           document.annotations?.some(active => active.name === note.name && active.argument === note.argument && active.conditional === note.conditional)));
         const line = source.slice(0, origin?.range[0] ?? 0).split("\n").length;
         const at = path + ":" + line;
-        const device = annotation(document, "device") ?? "";
-        const preset = config.devices[device];
-        if (device && !preset) {
-          diagnostics.add(`${at} · ${document.id} 引用未声明的设备「${device}」。`);
+        let reference;
+        let content;
+        try {
+          reference = projectViewport(document);
+          if (reference) content = resolveProjectViewport(config.windows, reference);
+        } catch (error) {
+          diagnostics.add(`${at} · ${document.id} ${error instanceof Error ? error.message : String(error)}`);
           continue;
         }
-        const content = preset?.viewport ?? preset;
+        const device = reference?.window ?? "";
+        const name = reference?.name ?? "default";
         if (content && !document.inheritedSize)
-          diagnostics.add(`${at} · ${document.id} 使用显式尺寸 ${document.width} × ${document.height}，设备「${device}」的内容区为 ${content.width} × ${content.height}。移除显式尺寸即可继承。`);
+          diagnostics.add(`${at} · ${document.id} 使用显式尺寸 ${document.width} × ${document.height}，内容区「${device}/${name}」为 ${content.width} × ${content.height}。移除显式尺寸即可继承。`);
         const key = JSON.stringify([page, device]);
         const previous = boards.get(key);
-        if (previous) {
-          diagnostics.add(`${at} · 「${page}」的${device || "通用"}画板重复，首次声明在 ${previous.path}。`);
+        const duplicate = previous?.areas.find(area => area.name === name);
+        if (duplicate) {
+          diagnostics.add(`${at} · 「${page}」的${device ? `内容区「${device}/${name}」` : "通用画板"}重复，首次声明在 ${duplicate.path}:${duplicate.line}。`);
           continue;
         }
         const entry = !!document.annotations?.some(item => !item.conditional && item.name === "entry");
-        boards.set(key, { page, device, document, entry, path, line });
+        const viewport = config.windows[device]?.viewports ? content : undefined;
+        const area = { name, document, path, line, viewport };
+        if (previous) {
+          previous.areas.push(area);
+          previous.entry ||= entry;
+        } else boards.set(key, { ...area, page, device, entry, areas: [area] });
       }
     } catch (error) {
       diagnostics.add(path + " · " + (error instanceof Error ? error.message : String(error)));
     }
   }
-  const order = new Map(Object.keys(config.devices).map((device, index) => [device, index]));
+  for (const board of boards.values()) {
+    const order = Object.keys(config.windows[board.device]?.viewports ?? {});
+    board.areas.sort((first, second) => order.indexOf(first.name) - order.indexOf(second.name));
+    Object.assign(board, board.areas.find(area => area.name === "default") ?? board.areas[0]);
+  }
+  const order = new Map(Object.keys(config.windows).map((device, index) => [device, index]));
   const pages = [...new Set([...boards.values()].map(board => board.page))];
   const result = pages.flatMap(page => [...boards.values()].filter(board => board.page === page)
     .sort((first, second) => (order.get(first.device) ?? -1) - (order.get(second.device) ?? -1)));

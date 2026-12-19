@@ -50,10 +50,10 @@ region lloom (1440, 900) {
   state Filter "筛选页面" { Filter }
   state Config "读取与编辑工程配置" { Config }
   state Invalid "配置错误" { Invalid }
-  state Compare "同设备状态对照" { Compare }
+  state Compare "同视窗状态对照" { Compare }
   state Preview "手机预览" { Preview }
   state Saved "已收藏" { Saved }
-  state SafeArea "设备外观与安全区" { SafeArea }
+  state SafeArea "视窗外观与安全区" { SafeArea }
   state Layers "查看图层" { Layers }
 }
 
@@ -123,7 +123,7 @@ region DocumentBar (240, 44) {
 }
 
 @page("单文件/状态对照")
-@device("desktop")
+@viewport("desktop")
 region DesktopPage (1200, 736) {
   layer TrailFile {
     DocumentBar file (12, 12, 240, 44) { filename: "variants.lloom" }
@@ -159,7 +159,7 @@ region DesktopPage (1200, 736) {
 }
 
 @page("单文件/状态对照")
-@device("mobile")
+@viewport("mobile")
 region PhonePage (1200, 736) {
   layer TrailFile {
     DocumentBar file (12, 12, 240, 44) { filename: "variants.lloom" }

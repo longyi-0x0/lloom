@@ -10,7 +10,7 @@ lloom <check|outline|render|propose> <file> [--target path] [--state id] [--widt
 
 从源码仓库运行时可使用 `node apps/cli/cli.cjs ...`。CLI 接受 `.lloom` 文件，并从磁盘自动解析指向 `.lloom` 文件的相对路径具名导入。
 
-CLI 从输入文件所在目录向上查找最近的 `lloom.design.json`。当 Region 省略宽高时，CLI 根据 `@page` 和 `@device` 取得工程设备尺寸。
+CLI 从输入文件所在目录向上查找最近的 `lloom.design.json`。当 Region 省略宽高时，CLI 根据 `@page` 和 `@viewport` 取得工程视窗尺寸。
 
 ## 命令说明
 

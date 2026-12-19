@@ -115,18 +115,28 @@ export async function verifyEditor(browser) {
 async function createProjectFixture(path) {
   const device = x => ({ width: 1180, height: 682, background: "./host.svg",
     viewport: { x, y: 56, width: 966 - x, height: 626 } });
-  const devices = { 对话侧窗: device(300), 独立窗口: device(0) };
+  const side = device(300);
+  const windows = { 对话侧窗: { ...side, viewport: {
+    default: side.viewport,
+    actions: { x: 18, y: 560, width: 264, height: 48 },
+  } }, 独立窗口: device(0) };
   const pages = ["组件画廊", "项目画布"].flatMap((page, i) =>
-    Object.keys(devices).map((device, j) => `@page("文件视图/${page}")
-@device("${device}")
+    Object.keys(windows).map((device, j) => `@page("文件视图/${page}")
+@viewport("${device}")
 region Page${i}${j} {
   layer Default { rect bg (0, 0, 100%, 100%) { fill: #ffffff } }
   layer Compare { rect bg (0, 0, 100%, 100%) { fill: #e9efff } }
   state Default { Default }
   state Compare { Compare }
 }`));
+  pages.unshift(`@page("文件视图/组件画廊")
+@viewport("对话侧窗/actions")
+region ConfirmActions {
+  layer Main { rect action (0, 0, 100%, 100%) { fill: #265cdb } }
+  state Confirm "确认" { Main }
+}`);
   await Promise.all([
-    writeFile(join(path, "lloom.design.json"), JSON.stringify({ name: "Codex 插件", devices })),
+    writeFile(join(path, "lloom.design.json"), JSON.stringify({ name: "Codex 插件", windows })),
     writeFile(join(path, "files.lloom"), pages.join("\n\n")),
     writeFile(join(path, "host.svg"), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 682"><rect width="1180" height="682" fill="#dce2e9"/></svg>'),
   ]);
@@ -142,8 +152,8 @@ async function verifyApplicationOverview(page, url, directory, localPlugin) {
   await page.getByRole("button", { name: "应用到画布", exact: true }).click();
   const boards = page.locator(".application-board");
   await boards.last().waitFor();
-  assert.equal(await boards.count(), localPlugin ? 5 : 4);
-  assert.equal(await page.locator(".application-matrix thead th").count(), localPlugin ? 4 : 3);
+  assert.equal(await boards.count(), localPlugin ? 6 : 4);
+  assert.equal(await page.locator(".application-matrix thead th").count(), localPlugin ? 5 : 3);
   const save = async name => {
     if (process.env.LLOOM_PREVIEW_ARTIFACTS)
       await page.screenshot({ path: resolve(process.env.LLOOM_PREVIEW_ARTIFACTS, name + ".png") });
@@ -159,7 +169,7 @@ async function verifyApplicationOverview(page, url, directory, localPlugin) {
   assert.equal(await boards.count(), 1);
   await boards.first().click();
   const frame = page.locator(".application-preview .project-device-frame");
-  const viewport = frame.locator(".project-device-viewport");
+  const viewport = frame.locator(".project-device-viewport").first();
   await viewport.locator("[data-renderer=canvas]").waitFor();
   const [host, content] = await Promise.all([frame.boundingBox(), viewport.boundingBox()]);
   const scale = host.width / 1180;
@@ -167,9 +177,27 @@ async function verifyApplicationOverview(page, url, directory, localPlugin) {
     [content.x - host.x, 300], [content.y - host.y, 56], [content.width, 666], [content.height, 626],
   ]) assert.ok(Math.abs(actual - expected * scale) < 1);
   await save("application-device");
+  if (!localPlugin) {
+    const auxiliary = frame.locator('[data-viewport="actions"]');
+    await auxiliary.locator("[data-renderer=canvas]").waitFor();
+    const box = await auxiliary.boundingBox();
+    for (const [actual, expected] of [
+      [box.x - host.x, 18], [box.y - host.y, 560], [box.width, 264], [box.height, 48],
+    ]) assert.ok(Math.abs(actual - expected * scale) < 1);
+    await page.locator('[data-thumbnail="Confirm"]').click();
+    await page.getByRole("button", { name: "图层", exact: true }).click();
+    await page.getByLabel("内容区", { exact: true }).selectOption("actions");
+    await page.getByText("ConfirmActions / 确认", { exact: true }).waitFor();
+    await save("application-multiple-viewports");
+    await page.getByRole("button", { name: "关闭图层", exact: true }).click();
+  }
   await page.getByRole("button", { name: "仅看内容", exact: true }).click();
-  await page.getByText("内容区 666 × 626 · 原点 (0, 0)", { exact: true }).waitFor();
-  await frame.locator("canvas:visible").waitFor();
+  if (localPlugin) await page.getByText("内容区 666 × 626 · 原点 (0, 0)", { exact: true }).waitFor();
+  else {
+    await frame.locator('[data-viewport="actions"]').waitFor();
+    assert.equal(await frame.locator(".project-device-background").count(), 0);
+  }
+  await frame.locator("canvas:visible").first().waitFor();
   await save("application-content");
   await page.locator('[data-thumbnail="Compare"]').click();
   await page.getByRole("button", { name: "切到独立窗口", exact: true }).click();
@@ -182,8 +210,8 @@ async function verifyApplicationOverview(page, url, directory, localPlugin) {
   await page.getByRole("button", { name: "编辑工程配置", exact: true }).click();
   const input = page.getByRole("textbox", { name: "工程配置 JSON" });
   const config = JSON.parse(await input.inputValue());
-  config.devices["对话侧窗"].viewport.x = 301;
-  config.devices["对话侧窗"].viewport.width = 900;
+  config.windows["对话侧窗"].viewport.x = 301;
+  config.windows["对话侧窗"].viewport.width = 900;
   await input.fill(JSON.stringify(config));
   assert.equal(await page.getByRole("button", { name: "应用到画布", exact: true }).isDisabled(), true);
   if (localPlugin) {
@@ -193,6 +221,11 @@ async function verifyApplicationOverview(page, url, directory, localPlugin) {
     await page.getByText("内容区 764 × 316 · X 48 · Y 98", { exact: true }).waitFor();
     await viewport.locator("[data-renderer=canvas]").waitFor();
     await save("application-conversation");
+    await nav.getByRole("button", { name: "应用总览", exact: true }).click();
+    await page.getByRole("button", { name: /预览 对话\/工具结果预览 · Codex 工具结果/ }).click();
+    await page.getByText("内容区 740 × 210 · X 60 · Y 229", { exact: true }).waitFor();
+    await viewport.locator("[data-renderer=canvas]").waitFor();
+    await save("application-tool-result");
   }
 }
 
@@ -213,7 +246,7 @@ async function verifyVSCodeWebview(page) {
     window.testProjectSources = [["trails.lloom", source]];
     window.postMessage({ type: "project", config, sources: window.testProjectSources, overlays: [] });
   }, { config, source });
-  const matrix = page.getByRole("table", { name: "页面与设备" });
+  const matrix = page.getByRole("table", { name: "页面与视窗" });
   await matrix.waitFor();
   assert.equal(await matrix.locator(".application-board").count(), 9);
   await page.getByRole("button", { name: "打开工程…", exact: true }).click();

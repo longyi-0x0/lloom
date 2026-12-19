@@ -1,3 +1,4 @@
+import { annotation, projectViewport } from "../../design-project.cjs";
 import { compileScene } from "@lonyi/lloom-scene";
 import { mountArtwork } from "./artwork.js";
 import { EditorSession, visibleLayers } from "@lonyi/lloom-editor";
@@ -377,27 +378,32 @@ export class LloomEditor {
   private mountCanvasPicker(toolbar: HTMLElement, document: Document) {
     const group = make(toolbar, "div");
     group.className = "local-fd-picker";
-    const annotation = (region: Document["regions"][number], name: string) => {
-      const value = region.annotations?.find(item => !item.conditional && item.name === name)?.argument;
-      return typeof value === "string" ? value : undefined;
-    };
     const page = annotation(document, "page");
     const variants = page ? document.regions.filter(region => annotation(region, "page") === page) : [document];
     const conditions = document.conditions ?? [];
-    if (variants.length > 1 || !conditions.some(item => item.name === "device")) {
-      const devices = make(make(group, "label", "设备"), "select");
-      devices.setAttribute("aria-label", "设备");
-      for (const variant of variants) option(devices, annotation(variant, "device") ?? "通用", variant.id);
+    if (page) {
+      const devices = make(make(group, "label", "视窗内容区"), "select");
+      devices.setAttribute("aria-label", "视窗内容区");
+      for (const variant of variants) {
+        let label = "通用";
+        try {
+          const viewport = projectViewport(variant);
+          if (viewport) label = viewport.name === "default" ? viewport.window : `${viewport.window}/${viewport.name}`;
+        } catch {
+          label = variant.id;
+        }
+        option(devices, label, variant.id);
+      }
       devices.value = document.id;
       devices.disabled = variants.length < 2;
-      devices.title = devices.disabled ? "当前画布只有一个设备版本" : "切换设备版本";
+      devices.title = devices.disabled ? "当前画布只有一个视窗版本" : "切换视窗版本";
       devices.onchange = () => {
         const previous = this.state;
         const target = this.session.switchVariant(devices.value);
         const keep = previous.stateId === "" || target.states.some(item => item.id === previous.stateId);
         this.state = { mode: previous.mode, compare: previous.compare, stateId: keep ? previous.stateId : undefined };
         this.render(this.board?.viewport());
-        this.content.querySelector<HTMLElement>('select[aria-label="设备"]')?.focus();
+        this.content.querySelector<HTMLElement>('select[aria-label="视窗内容区"]')?.focus();
       };
     }
     for (const { name, values, selected } of conditions) {

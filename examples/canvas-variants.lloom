@@ -9,7 +9,7 @@ token Radius = 20
 token Radius = 0
 
 @page("山间漫步")
-@device("桌面")
+@viewport("桌面")
 region Trail (640, 320) {
   layer Content "路线信息" {
     Landscape view (24, 24, 272, 272)
@@ -24,7 +24,7 @@ region Trail (640, 320) {
 }
 
 @page("山间漫步")
-@device("手机")
+@viewport("手机")
 region TrailPhone (320, 440) {
   layer Content "路线信息" {
     Landscape view (24, 24, 272, 272)

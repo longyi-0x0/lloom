@@ -1,6 +1,6 @@
 {
   "name": "山野行迹",
-  "devices": {
+  "windows": {
     "桌面": "desktop",
     "手机": "mobile",
     "车载中控": {

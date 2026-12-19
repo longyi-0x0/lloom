@@ -1,21 +1,28 @@
 import type { Annotation, RegionSizeResolver } from "@lonyi/lloom-core";
 
-export interface ProjectDevice {
+export interface Viewport { x: number; y: number; width: number; height: number }
+export interface ViewportReference { window: string; name: string }
+
+export interface ProjectWindow {
   width: number;
   height: number;
   safeArea: { top: number; right: number; bottom: number; left: number };
   radius: number;
   overlay?: string;
   background?: string;
-  viewport?: { x: number; y: number; width: number; height: number };
+  viewports?: Record<string, Viewport>;
   chrome?: "phone";
 }
 
 export interface DesignProject {
   name: string;
-  devices: Record<string, ProjectDevice>;
+  windows: Record<string, ProjectWindow>;
+  /** Legacy alias for the normalized window definitions. */
+  devices: DesignProject["windows"];
 }
 
 export function annotation(region: { annotations?: readonly Annotation[] }, name: string): string | undefined;
+export function projectViewport(region: { annotations?: readonly Annotation[] }): ViewportReference | undefined;
+export function resolveProjectViewport(windows: DesignProject["windows"], reference: ViewportReference): Viewport;
 export function readDesignProject(source: string): DesignProject;
-export function projectSizeResolver(devices?: DesignProject["devices"]): RegionSizeResolver;
+export function projectSizeResolver(windows?: DesignProject["windows"]): RegionSizeResolver;

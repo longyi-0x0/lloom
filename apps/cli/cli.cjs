@@ -51,7 +51,7 @@ async function run(args) {
   const source = await readFile(id, "utf8");
   const { findProjectConfig } = await import("../design-project-file.mjs");
   const config = findProjectConfig(id);
-  const devices = config ? readDesignProject(readFileSync(config, "utf8")).devices : undefined;
+  const devices = config ? readDesignProject(readFileSync(config, "utf8")).windows : undefined;
   const documentOptions = {
     id,
     resolveRegionSize: projectSizeResolver(devices),

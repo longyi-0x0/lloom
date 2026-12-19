@@ -85,8 +85,8 @@ test("stdio exposes the local inspect, propose, preview and apply workflow", asy
   assert.deepEqual((await result("check", { file: starterFile })).rows, []);
   const config = join(directory, "lloom.design.json");
   const projectFile = join(directory, "project.lloom");
-  const projectSource = '@page("Demo")\n@device("Preview")\nregion Project { layer Main { rect box (0, 0, 100%, 100%) } }';
-  const writeProjectConfig = width => writeFile(config, JSON.stringify({ name: "Demo", devices: { Preview: { width, height: 120 } } }));
+  const projectSource = '@page("Demo")\n@viewport("Preview")\nregion Project { layer Main { rect box (0, 0, 100%, 100%) } }';
+  const writeProjectConfig = width => writeFile(config, JSON.stringify({ name: "Demo", windows: { Preview: { width, height: 120 } } }));
   await writeFile(projectFile, projectSource);
   await writeProjectConfig(240);
   const projectCheck = await result("check", { file: projectFile });

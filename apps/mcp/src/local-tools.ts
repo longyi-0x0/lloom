@@ -47,7 +47,7 @@ async function load(file: string, source = readFile(file)) {
       if (!resolveSize) {
         const config = findProjectConfig(file);
         const configSource = config && readFile(config);
-        const devices = configSource === undefined ? undefined : readDesignProject(configSource).devices;
+        const devices = configSource === undefined ? undefined : readDesignProject(configSource).windows;
         if (config !== undefined && configSource !== undefined) dependencies.set(config, configSource);
         resolveSize = projectSizeResolver(devices);
       }

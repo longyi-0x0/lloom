@@ -374,3 +374,23 @@
   .application-detail .project-preview-header { grid-template-columns: minmax(0, 1fr); padding-inline: 8px; }
   .application-detail .project-preview-header > div:last-child { justify-self: start; }
 }
+
+.project-preview .review-strip .project-state-thumbnail {
+  width: min(38px, calc(44px * var(--artboard-ratio)));
+  box-shadow: none;
+}
+.project-preview .review-strip .project-state-thumbnail img { width: 100%; height: 100%; object-fit: fill; }
+.project-viewport-guide span {
+  display: inline-block;
+  padding: 1px 5px;
+  background: var(--project-accent);
+  color: white;
+  font-size: 11px;
+}
+.project-layer-drawer > label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 2px 12px;
+}
+.project-layer-drawer > label select { min-width: 0; font: inherit; }

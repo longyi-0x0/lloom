@@ -1,5 +1,5 @@
 import { LloomEditor } from "./editor.js";
-import { configName, type Artboard, type ProjectFiles } from "./project-data.js";
+import { configName, type ArtboardContent, type ProjectFiles } from "./project-data.js";
 import { editProjectConfig } from "./project-config.js";
 import { mountProject } from "./project-view.js";
 import { append } from "./review.js";
@@ -47,7 +47,7 @@ export async function startProject(root: HTMLElement, fileControls: HTMLElement)
     }),
   });
 
-  function editBoard(board: Artboard, state: string, layer: string) {
+  function editBoard(board: ArtboardContent, state: string, layer: string) {
     const { view } = project;
     const path = board.path;
     const source = files.sources.get(path)!;

@@ -56,7 +56,7 @@ region Card (320, 112) {
 
 Region 可以显式声明宽高，也可以省略宽高，由宿主通过 [`resolveRegionSize`](../packages/core/README.md#宿主提供画布尺寸) 提供默认尺寸。Core 校验宽高并据此布局，写回时保留省略形式。宿主可以按文件和 Region ID 查找尺寸，整个过程无需注解。
 
-[设计工程](design-project.md#宿主解析画布尺寸)是这一机制的一个用例。Design Web 和 CLI 解释 `@page`、`@device`，从工程配置取得宽高。`@!device` 走通用的条件绑定机制。
+[设计工程](design-project.md#宿主解析画布尺寸)是这一机制的一个用例。Design Web 和 CLI 解释 `@page`、`@viewport`，从工程配置取得宽高。`@!variant` 走通用的条件绑定机制。
 
 ## 工具检查约束，设计师判断画面
 

@@ -11,7 +11,7 @@ export function scanDesignProject(files, diagnostics) {
   for (const { path, source } of files) {
     if (path.split("/").at(-1) !== configName) continue;
     try {
-      configs.set(path, { resolve: projectSizeResolver(readDesignProject(source).devices) });
+      configs.set(path, { resolve: projectSizeResolver(readDesignProject(source).windows) });
     } catch (error) {
       configs.set(path, { error });
       errors.push({ path, message: error.message });
