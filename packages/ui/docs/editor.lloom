@@ -334,7 +334,7 @@ region ProjectConfig (840, 572) {
     rect code (32, 136, 454, 290) { fill: #f6f8fb stroke: Studio.Line radius: 10 }
     text start (50, 166) "{" { size: 15 color: Studio.Ink }
     text name (68, 190) "\"name\": \"山野行迹\"," { size: 15 color: Studio.Ink }
-    text list (68, 214) "\"devices\": {" { size: 15 color: Studio.Ink }
+    text list (68, 214) "\"surfaces\": {" { size: 15 color: Studio.Ink }
     text desktop (86, 238) "\"桌面\": \"desktop\"," { size: 15 color: Studio.Ink }
     text mobile (86, 262) "\"手机\": \"mobile\"," { size: 15 color: Studio.Ink }
     text custom (86, 286) "\"车载中控\": {" { size: 15 color: Studio.Ink }
@@ -350,7 +350,7 @@ region ProjectConfig (840, 572) {
     text width (104, 310) "\"width\": 1920," { size: 15 color: Studio.Ink }
     text status (32, 458) "配置有效，应用后仅更新当前画布。" { size: 13 color: #197556 }
     text project (520, 170) "山野行迹" { size: 19 color: Studio.Text weight: 650 }
-    text count (520, 204) "3 个视窗   ·   9 张画板" { size: 13 color: Studio.Quiet }
+    text count (520, 204) "3 个 Surface   ·   9 张画板" { size: 13 color: Studio.Quiet }
     path rules "M520 227 H808 M520 290 H808 M520 353 H808 M520 416 H808" { stroke: Studio.Line fill: none }
     text desk (520, 264) "桌面" { size: 15 color: Studio.Text }
     text deskSize (808, 264) "1280 × 800" { size: 14 color: Studio.Quiet align: end }

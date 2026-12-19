@@ -1,6 +1,6 @@
 {
   "name": "Wave",
-  "windows": {
+  "surfaces": {
     "主窗口": { "width": 360, "height": 720 },
     "菜单栏弹窗": { "width": 360, "height": 480 },
     "桌面小组件": { "width": 360, "height": 360 }

@@ -57,7 +57,7 @@ const doc = readDocument(source, "Note", {
 
 `@page`、`@viewport` 和 `@entry` 用于按分组组织应用页面、区分同一页面的多个视窗版本，以及指定项目的默认入口页面。
 
-下文的单文件示例显式声明尺寸。[设计工程](design-project.md)内的 `@viewport` 引用 `lloom.design.json` 的 `windows` 键，视窗页面可以省略尺寸。
+下文的单文件示例显式声明尺寸。[设计工程](design-project.md)内的 `@viewport` 引用 `lloom.design.json` 中的 `surfaces` 条目。省略视口配置或使用 `viewport` 时写 `@viewport("Surface 名")`。使用 `viewports` 时必须写 `@viewport("Surface 名/视口名")`。绑定视口的页面可以省略尺寸。
 
 ### 从一个页面开始
 
@@ -92,7 +92,7 @@ region Home "首页" (1200, 744) {
 
 ### 同一页面的多个视窗版本
 
-当多个 Region 共享同一条 `@page` 路径时，目录中只显示一个页面条目，同一视窗可分别绑定多个内容区。`@entry` 标记写在任意一个版本上即可。
+当多个 Region 共享同一条 `@page` 路径时，目录中只显示一个页面条目，同一 Surface 可分别绑定多个视口。`@entry` 标记写在任意一个版本上即可。
 
 ```lloom
 @entry

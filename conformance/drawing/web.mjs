@@ -152,14 +152,14 @@ async function verifyWave(page, url) {
 async function createProjectFixture(path) {
   const device = x => ({ width: 1180, height: 682, background: "./host.svg",
     viewport: { x, y: 56, width: 966 - x, height: 626 } });
-  const side = device(300);
-  const windows = { 对话侧窗: { ...side, viewport: {
-    default: side.viewport,
+  const { viewport, ...side } = device(300);
+  const surfaces = { 对话侧窗: { ...side, viewports: {
+    default: viewport,
     actions: { x: 18, y: 560, width: 264, height: 48 },
   } }, 独立窗口: device(0) };
   const pages = ["组件画廊", "项目画布"].flatMap((page, i) =>
-    Object.keys(windows).map((device, j) => `@page("文件视图/${page}")
-@viewport("${device}")
+    Object.keys(surfaces).map((device, j) => `@page("文件视图/${page}")
+@viewport("${device}${device === "对话侧窗" ? "/default" : ""}")
 region Page${i}${j} {
   layer Default { rect bg (0, 0, 100%, 100%) { fill: #ffffff } }
   layer Compare { rect bg (0, 0, 100%, 100%) { fill: #e9efff } }
@@ -173,7 +173,7 @@ region ConfirmActions {
   state Confirm "确认" { Main }
 }`);
   await Promise.all([
-    writeFile(join(path, "lloom.design.json"), JSON.stringify({ name: "Codex 插件", windows })),
+    writeFile(join(path, "lloom.design.json"), JSON.stringify({ name: "Codex 插件", surfaces })),
     writeFile(join(path, "files.lloom"), pages.join("\n\n")),
     writeFile(join(path, "host.svg"), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 682"><rect width="1180" height="682" fill="#dce2e9"/></svg>'),
   ]);
@@ -196,6 +196,13 @@ async function verifyApplicationOverview(page, url, directory, localPlugin) {
       await page.screenshot({ path: resolve(process.env.LLOOM_PREVIEW_ARTIFACTS, name + ".png") });
   };
   await save("application-overview");
+  if (!localPlugin) {
+    await page.getByRole("button", { name: /新建页面/ }).click();
+    const dialog = page.getByRole("dialog");
+    assert.deepEqual(await dialog.locator("option").evaluateAll(options => options.map(option => option.value)),
+      ["", "对话侧窗/default", "对话侧窗/actions", "独立窗口"]);
+    await page.keyboard.press("Escape");
+  }
   await page.getByRole("button", { name: "仅看内容", exact: true }).click();
   assert.equal(await page.locator(".project-device-background").count(), 0);
   await save("application-pages-only");
@@ -213,6 +220,10 @@ async function verifyApplicationOverview(page, url, directory, localPlugin) {
   ]) assert.ok(Math.abs(actual - expected * scale) < 1);
   await save("application-device");
   if (!localPlugin) {
+    const picker = page.locator(".application-viewport-select");
+    await picker.selectOption("actions");
+    assert.equal(await picker.inputValue(), "actions");
+    await picker.selectOption("default");
     const auxiliary = frame.locator('[data-viewport="actions"]');
     await auxiliary.locator("[data-renderer=canvas]").waitFor();
     const box = await auxiliary.boundingBox();
@@ -245,8 +256,10 @@ async function verifyApplicationOverview(page, url, directory, localPlugin) {
   await page.getByRole("button", { name: "编辑工程配置", exact: true }).click();
   const input = page.getByRole("textbox", { name: "工程配置 JSON" });
   const config = JSON.parse(await input.inputValue());
-  config.windows["对话侧窗"].viewport.x = 301;
-  config.windows["对话侧窗"].viewport.width = 900;
+  const side = config.surfaces["对话侧窗"];
+  const rect = side.viewport ?? side.viewports.default;
+  rect.x = 301;
+  rect.width = 900;
   await input.fill(JSON.stringify(config));
   assert.equal(await page.getByRole("button", { name: "应用到画布", exact: true }).isDisabled(), true);
   if (localPlugin) {
@@ -255,10 +268,22 @@ async function verifyApplicationOverview(page, url, directory, localPlugin) {
     await page.getByText("内容区 764 × 316 · X 48 · Y 98", { exact: true }).waitFor();
     await viewport.locator("[data-renderer=canvas]").waitFor();
     await save("application-conversation");
+    await page.getByRole("button", { name: "‹ 全景", exact: true }).click();
     await page.getByRole("button", { name: /设计 对话\/工具结果预览 · Codex 工具结果/ }).dblclick();
     await page.getByText("内容区 740 × 210 · X 60 · Y 229", { exact: true }).waitFor();
     await viewport.locator("[data-renderer=canvas]").waitFor();
     await save("application-tool-result");
+  } else {
+    await page.getByRole("button", { name: "取消", exact: true }).click();
+    await page.getByRole("button", { name: /新建页面/ }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("页面名称").fill("工具条");
+    await dialog.getByLabel("视口").selectOption("对话侧窗/actions");
+    const download = page.waitForEvent("download");
+    await dialog.getByRole("button", { name: "创建页面" }).click();
+    const source = await readFile(await (await download).path(), "utf8");
+    assert.ok(source.includes('@viewport("对话侧窗/actions")'));
+    await page.getByRole("button", { name: /设计 工具条 · 对话侧窗 · 264 × 48/ }).waitFor();
   }
 }
 

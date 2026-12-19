@@ -388,7 +388,7 @@ export class LloomEditor {
         let label = "通用";
         try {
           const viewport = projectViewport(variant);
-          if (viewport) label = viewport.name === "default" ? viewport.window : `${viewport.window}/${viewport.name}`;
+          if (viewport) label = viewport.name === undefined ? viewport.surface : `${viewport.surface}/${viewport.name}`;
         } catch {
           label = variant.id;
         }

@@ -24,9 +24,9 @@ lloom 的独立浏览器编辑器负责选择与读取本地文件、管理未�
 | 点击「新建页面」 | 在当前会话加入页面并下载新建的 .lloom 文件。 |
 | 点击「打开工程…」或「编辑工程配置」 | 打开本地工程或修改当前配置。配置弹窗可应用或下载 JSON。 |
 
-### 工程视窗与画布尺寸
+### Surface 与画布尺寸
 
-工程根目录的 `lloom.design.json` 集中声明视窗。视窗可提供 SVG 背景和多个内容区。页面通过 `@viewport("视窗名/内容区名")` 获取内容区宽高，使用局部坐标绘制。省略区域名时引用默认内容区。详见[设计工程与视窗](../../docs/design-project.md)。
+工程根目录的 `lloom.design.json` 用 `surfaces` 声明宿主空间。页面通过 `@viewport("Surface 名")` 绑定整个空间或 `viewport` 指定的局部矩形。使用 `viewports` 时必须写 `@viewport("Surface 名/视口名")`。每个视口使用局部坐标绘制。详见[设计工程与视口](../../docs/design-project.md)。
 
 VS Code 的项目画布入口见 [VS Code 宿主设计稿](docs/vscode.lloom)。
 

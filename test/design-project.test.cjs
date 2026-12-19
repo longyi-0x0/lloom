@@ -40,18 +40,18 @@ test("uses device content dimensions in local coordinates and validates the host
     width: 1180, height: 682, background: "./devices/codex.svg",
     viewport: { x: 300, y: 56, width: 666, height: 626 },
   };
-  const parse = Side => readDesignProject(JSON.stringify({ name: "Codex", windows: { Side } }));
-  const { windows } = parse(host);
+  const parse = Side => readDesignProject(JSON.stringify({ name: "Codex", surfaces: { Side } }));
+  const { surfaces } = parse(host);
   const source = `@page("Files")
 @viewport("Side")
 region Files { layer Main { rect background (0, 0, 100%, 100%) } }`;
-  const options = { resolveRegionSize: projectSizeResolver(windows) };
+  const options = { resolveRegionSize: projectSizeResolver(surfaces) };
   const page = readDocument(source, "Files", options);
   assert.deepEqual([page.width, page.height], [666, 626]);
   assert.deepEqual(page.layers[0].elements[0].coords, [0, 0, 666, 626]);
   assert.match(writeDocument(page), /region Files \{/);
   assert.throws(() => readDocument(source.replace("@viewport", "@!variant"), "Files", options), /需要 @page 和 @viewport/);
-  assert.throws(() => readDesignProject('{"name":"Codex","windows":{},"devices":{}}'), /只能使用 windows 或旧版 devices/);
+  assert.throws(() => readDesignProject('{"name":"Codex","surfaces":{},"devices":{}}'), /只能使用 surfaces 或旧版 devices/);
   const explicit = readDocument(source.replace("region Files", "region Files (800, 600)"), "Files", options);
   assert.deepEqual([explicit.width, explicit.height], [800, 600]);
   assert.throws(() => parse({ ...host, viewport: { ...host.viewport, y: 57 } }), /viewport 超出视窗外框/);
@@ -63,22 +63,54 @@ region Files { layer Main { rect background (0, 0, 100%, 100%) } }`;
 
 
 test("resolves a named viewport and keeps conditional annotations independent", () => {
-  const { windows } = readDesignProject(JSON.stringify({
+  const { surfaces } = readDesignProject(JSON.stringify({
     name: "Message",
-    windows: { Chat: { width: 600, height: 400, viewport: {
+    surfaces: { Chat: { width: 600, height: 400, viewports: {
       default: { x: 200, y: 0, width: 400, height: 400 },
       actions: { x: 20, y: 300, width: 160, height: 60 },
     } } },
   }));
-  const options = { resolveRegionSize: projectSizeResolver(windows) };
+  const options = { resolveRegionSize: projectSizeResolver(surfaces) };
   const source = `@page("Message") @viewport("Chat/actions")
 region Actions { layer Main { rect button (0, 0, 100%, 100%) } }`;
   const panel = readDocument(source, "Actions", options);
   assert.deepEqual(panel.layers[0].elements[0].coords, [0, 0, 160, 60]);
   assert.match(writeDocument(panel), /@viewport\("Chat\/actions"\)/);
-  const main = readDocument(source.replace("Chat/actions", "Chat"), "Actions", options);
+  assert.throws(() => readDocument(source.replace("Chat/actions", "Chat"), "Actions", options), /明确指定视口/);
+  const main = readDocument(source.replace("Chat/actions", "Chat/default"), "Actions", options);
   assert.deepEqual([main.width, main.height], [400, 400]);
-  assert.throws(() => readDocument(source.replace("actions", "missing"), "Actions", options), /未声明内容区「missing」/);
+  assert.throws(() => readDocument(source.replace("actions", "missing"), "Actions", options), /未声明视口「missing」/);
   assert.throws(() => readDocument(source.replace("Chat/actions", "Chat/a/b"), "Actions", options), /@viewport 需要/);
   assert.throws(() => readDocument(source.replace("@viewport", "@!viewport"), "Actions", options), /需要 @page 和 @viewport/);
+});
+
+test("distinguishes full, single and explicitly named viewports, including a sole default", () => {
+  const frame = { width: 300, height: 200 };
+  const rect = { x: 5, y: 10, width: 295, height: 190 };
+  const parse = fields => readDesignProject(JSON.stringify({
+    name: "Demo", surfaces: { Chat: { ...frame, ...fields } },
+    flows: { Chat: [{ from: "A", to: "B", label: "Open" }] },
+  }));
+  const size = (fields, path) => projectSizeResolver(parse(fields).surfaces)({
+    annotations: [{ name: "page", argument: "A" }, { name: "viewport", argument: path }],
+  });
+  assert.deepEqual(size({}, "Chat"), { x: 0, y: 0, ...frame });
+  assert.deepEqual(size({ viewport: rect }, "Chat"), rect);
+  for (const fields of [{}, { viewport: rect }])
+    assert.throws(() => size(fields, "Chat/default"), /未命名视口/);
+  for (const name of ["default", "工具栏 2", "width", "__proto__"]) {
+    const fields = { viewports: { [name]: rect } };
+    assert.deepEqual(size(fields, "Chat/" + name), rect);
+    assert.throws(() => size(fields, "Chat"), /明确指定视口/);
+    assert.throws(() => size(fields, "Chat/toString"), /未声明视口/);
+  }
+  assert.throws(() => parse({ viewport: rect, viewports: { one: rect } }), /不能同时使用/);
+  assert.throws(() => parse({ viewport: { one: rect } }), /viewport.x/);
+  assert.throws(() => parse({ viewports: rect }), /需要矩形对象/);
+  assert.throws(() => parse({ viewports: {} }), /非空对象/);
+  assert.throws(() => parse({ viewports: { "a/b": rect } }), /视口名称/);
+  assert.throws(() => parse({ viewports: { one: { ...rect, x: 6 } } }), /viewports.one 超出/);
+  assert.throws(() => parse({ surface: "Shared" }), /不再支持/);
+  assert.throws(() => readDesignProject('{"name":"Old","windows":{}}'), /windows.*surfaces/);
+  assert.throws(() => readDesignProject('{"name":"Demo","surfaces":{},"flows":{"Missing":[]}}'), /未知 Surface/);
 });

@@ -38,9 +38,9 @@ export interface ProjectIndex {
 
 export function indexProject(files: ProjectFiles, source: string): ProjectIndex {
   const config = readDesignProject(source);
-  const resolveRegionSize = projectSizeResolver(config.windows);
+  const resolveRegionSize = projectSizeResolver(config.surfaces);
   const diagnostics = new Set<string>();
-  for (const [name, device] of Object.entries(config.windows)) {
+  for (const [name, device] of Object.entries(config.surfaces)) {
     if (device.background && !projectSvg(files, device.background))
       diagnostics.add(`「${name}」的背景 SVG 无法读取：${device.background}`);
   }
@@ -72,24 +72,25 @@ export function indexProject(files: ProjectFiles, source: string): ProjectIndex 
         let content;
         try {
           reference = projectViewport(document);
-          if (reference) content = resolveProjectViewport(config.windows, reference);
+          if (reference) content = resolveProjectViewport(config.surfaces, reference);
         } catch (error) {
           diagnostics.add(`${at} · ${document.id} ${error instanceof Error ? error.message : String(error)}`);
           continue;
         }
-        const device = reference?.window ?? "";
+        const device = reference?.surface ?? "";
         const name = reference?.name ?? "default";
+        const binding = reference?.name ? `${device}/${name}` : device;
         if (content && !document.inheritedSize && (content.width !== document.width || content.height !== document.height))
-          diagnostics.add(`${at} · ${document.id} 使用显式尺寸 ${document.width} × ${document.height}，内容区「${device}/${name}」为 ${content.width} × ${content.height}。移除显式尺寸即可继承。`);
+          diagnostics.add(`${at} · ${document.id} 使用显式尺寸 ${document.width} × ${document.height}，视口「${binding}」为 ${content.width} × ${content.height}。移除显式尺寸即可继承。`);
         const key = JSON.stringify([page, device]);
         const previous = boards.get(key);
         const duplicate = previous?.areas.find(area => area.name === name);
         if (duplicate) {
-          diagnostics.add(`${at} · 「${page}」的${device ? `内容区「${device}/${name}」` : "通用画板"}重复，首次声明在 ${duplicate.path}:${duplicate.line}。`);
+          diagnostics.add(`${at} · 「${page}」的${device ? `视口「${binding}」` : "通用画板"}重复，首次声明在 ${duplicate.path}:${duplicate.line}。`);
           continue;
         }
         const entry = !!document.annotations?.some(item => !item.conditional && item.name === "entry");
-        const viewport = config.windows[device]?.viewports ? content : undefined;
+        const viewport = config.surfaces[device]?.viewportMode === "full" ? undefined : content;
         const area = { name, document, path, line, viewport };
         if (previous) {
           previous.areas.push(area);
@@ -101,16 +102,16 @@ export function indexProject(files: ProjectFiles, source: string): ProjectIndex 
     }
   }
   for (const board of boards.values()) {
-    const order = Object.keys(config.windows[board.device]?.viewports ?? {});
+    const order = Object.keys(config.surfaces[board.device]?.viewports ?? {});
     board.areas.sort((first, second) => order.indexOf(first.name) - order.indexOf(second.name));
     Object.assign(board, board.areas.find(area => area.name === "default") ?? board.areas[0]);
   }
-  const order = new Map(Object.keys(config.windows).map((device, index) => [device, index]));
+  const order = new Map(Object.keys(config.surfaces).map((device, index) => [device, index]));
   const pages = [...new Set([...boards.values()].map(board => board.page))];
   const result = pages.flatMap(page => [...boards.values()].filter(board => board.page === page)
     .sort((first, second) => (order.get(first.device) ?? -1) - (order.get(second.device) ?? -1)));
   for (const [surface, transitions] of Object.entries(config.flows)) {
-    const surfacePages = new Set(result.filter(board => (config.windows[board.device]?.surface ?? board.device) === surface)
+    const surfacePages = new Set(result.filter(board => board.device === surface)
       .map(board => board.page));
     for (const { from, to } of transitions) {
       if (!surfacePages.has(from) || !surfacePages.has(to))

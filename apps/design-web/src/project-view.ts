@@ -1,11 +1,12 @@
 import { compileScene } from "@lonyi/lloom-scene";
 import { mountArtwork } from "./artwork.js";
 import type { Layer } from "@lonyi/lloom-core";
-import type { ProjectWindow } from "../../design-project.cjs";
+import type { ProjectSurface } from "../../design-project.cjs";
 import { visibleLayers } from "@lonyi/lloom-editor";
 import { indexProject, projectSvg, type Artboard, type ArtboardContent, type ProjectFiles } from "./project-data.js";
 import { action, append, isTyping, mountLayerInspection, reviewArtwork, reviewStates } from "./review.js";
 
+const hasHost = (surface?: ProjectSurface) => !!surface && (surface.viewportMode !== "full" || !!surface.background);
 const sameBoard = (first: Artboard, second: Artboard) => first.page === second.page && first.device === second.device;
 function boardStates(board: Artboard) {
   const states = new Map<string, { id: string; name: string }>();
@@ -157,7 +158,7 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
   }
 
   const pageName = (page: string) => page.slice(page.lastIndexOf("/") + 1) || page;
-  const surfaceOf = (board: Artboard) => index.config.windows[board.device]?.surface ?? board.device;
+  const surfaceOf = (board: Artboard) => board.device;
   const surfaceName = (surface: string) => surface || "通用";
   const surfaces = () => [...new Set(index.boards.map(surfaceOf))];
   const boardsOn = (surface: string) => index.boards.filter(board => surfaceOf(board) === surface);
@@ -373,8 +374,7 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
         const boards = grouping === "page" ? index.boards.filter(board => board.page === key) : boardsOn(key);
         for (const board of boards) {
           const label = grouping === "page" ? surfaceName(surfaceOf(board)) : pageName(board.page);
-          const hasVariants = boards.some(other => other !== board && other.page === board.page && surfaceOf(other) === surfaceOf(board));
-          mountBoardCard(row, board, hasVariants ? `${label} · ${board.device}` : label);
+          mountBoardCard(row, board, label);
         }
       }
     }
@@ -384,7 +384,7 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
     }
     const dock = append(section, "footer");
     dock.className = "application-dock";
-    if (index.boards.some(board => index.config.windows[board.device]?.viewports || index.config.windows[board.device]?.background)) {
+    if (index.boards.some(board => hasHost(index.config.surfaces[board.device]))) {
       mountHostSwitch(dock, showHost, value => { showHost = value; });
     }
     const zoomControls = append(dock, "div");
@@ -416,7 +416,7 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
     card.className = "application-board";
     card.dataset.boardKey = key;
     card.setAttribute("aria-pressed", String(!!selectedBoard && sameBoard(board, selectedBoard)));
-    const device = index.config.windows[board.device];
+    const device = index.config.surfaces[board.device];
     const size = frameSize(board, device, showHost);
     card.style.width = Math.min(size.width, size.width * (flow ? zoom * 1.26 : zoom), size.height * zoom * 2.4) + "px";
     card.title = `设计 ${board.page} · ${surfaceName(surfaceOf(board))} · ${board.document.width} × ${board.document.height}`;
@@ -492,8 +492,15 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
     name.maxLength = 80;
     const viewport = append(append(form, "label", "视口"), "select");
     append(viewport, "option", "通用 · 360 × 720").value = "";
-    for (const window of Object.keys(index.config.windows)) append(viewport, "option", window).value = window;
-    if (selectedBoard) viewport.value = selectedBoard.device;
+    const binding = (surface: string, name: string) =>
+      index.config.surfaces[surface]?.viewportMode === "named" ? `${surface}/${name}` : surface;
+    for (const [surface, definition] of Object.entries(index.config.surfaces)) {
+      for (const name of Object.keys(definition.viewports)) {
+        const value = binding(surface, name);
+        append(viewport, "option", value).value = value;
+      }
+    }
+    if (selectedBoard) viewport.value = binding(selectedBoard.device, selectedBoard.name);
     else viewport.selectedIndex = Math.min(1, viewport.options.length - 1);
     const status = append(form, "p");
     status.setAttribute("role", "alert");
@@ -507,18 +514,18 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
         status.textContent = "请输入有效的页面名称。";
         return;
       }
-      if (index.boards.some(board => board.page === page && board.device === viewport.value)) {
+      if (index.boards.some(board => board.page === page && board.areas.some(area => binding(board.device, area.name) === viewport.value))) {
         status.textContent = "该视口已有同名页面。";
         return;
       }
       const stem = page + (viewport.value ? "-" + viewport.value.replace(/[\u0000-\u001f/\\:*?"<>|]/g, "-") : "");
       let path = stem + ".lloom";
       for (let suffix = 2; files.sources.has(path); suffix++) path = stem + "-" + suffix + ".lloom";
-      const window = viewport.value;
+      const reference = viewport.value;
       const source = [
         "@page(" + JSON.stringify(page) + ")",
-        ...(window ? ["@viewport(" + JSON.stringify(window) + ")"] : []),
-        "region Page" + (window ? "" : " (360,720)") + " {",
+        ...(reference ? ["@viewport(" + JSON.stringify(reference) + ")"] : []),
+        "region Page" + (reference ? "" : " (360,720)") + " {",
         "  layer Content {",
         "    rect (0,0,100%,100%) { fill: #ffffff }",
         "  }",
@@ -563,7 +570,7 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
     function viewportOptions() {
       viewport.replaceChildren();
       for (const board of boardsOn(selectedSurface).filter(board => board.page === page.value)) {
-        const size = frameSize(board, index.config.windows[board.device], true);
+        const size = frameSize(board, index.config.surfaces[board.device], true);
         append(viewport, "option", `${board.device || "通用"} · ${size.width} × ${size.height}`).value = board.device;
       }
     }
@@ -597,7 +604,7 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
       render();
       view.querySelector<HTMLElement>(".application-run")?.focus();
     });
-    const device = index.config.windows[board.device];
+    const device = index.config.surfaces[board.device];
     const size = frameSize(board, device, true);
     append(toolbar, "strong", `${index.config.name} / ${surfaceName(surfaceOf(board))} · ${size.width} × ${size.height}`);
     const canvas = append(stage, "div");
@@ -629,7 +636,7 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
     const area = board.areas.find(item => item.name === active.area) ?? board;
     const document = area.document;
     const localState = contentState(area, state);
-    const device = index.config.windows[board.device];
+    const device = index.config.surfaces[board.device];
     const states = boardStates(board);
     const surface = append(view, "section");
     surface.className = "application-detail";
@@ -671,16 +678,19 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
     };
     surfacePicker.className = "application-surface-select";
     const viewport = append(append(inspector, "label", "视口"), "select");
-    const viewports = variants(board).filter(other => surfaceOf(other) === surfaceOf(board));
-    for (const other of viewports)
-      append(viewport, "option", `${other.device || "通用"} · ${other.document.width} × ${other.document.height}`).value = other.device;
-    viewport.value = board.device;
+    for (const item of board.areas) {
+      const label = device?.viewportMode === "named" ? item.name : surfaceName(board.device);
+      append(viewport, "option", `${label} · ${item.document.width} × ${item.document.height}`).value = item.name;
+    }
+    viewport.value = area.name;
     viewport.onchange = () => {
-      choose(viewports.find(other => other.device === viewport.value)!);
+      opened = { ...active, area: viewport.value };
+      resetLayers();
+      render();
       view.querySelector<HTMLSelectElement>(".application-viewport-select")?.focus();
     };
     viewport.className = "application-viewport-select";
-    if (device?.viewports || device?.background) mountHostSwitch(options, chrome, value => { chrome = value; });
+    if (hasHost(device)) mountHostSwitch(options, chrome, value => { chrome = value; });
 
     const guides = action(options, "安全区", () => { safe = !safe; render(); view.querySelector<HTMLElement>(".project-safe-toggle")?.focus(); });
     guides.className = "project-safe-toggle";
@@ -730,7 +740,7 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
     } else {
       const preview = append(frames, "div");
       preview.className = "application-preview";
-      if (area.viewport || device?.viewports || device?.background) {
+      if (area.viewport || hasHost(device)) {
         const viewport = area.viewport;
         const label = append(preview, "div");
         label.className = "application-frame-label";
@@ -825,8 +835,8 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
     };
   }
 
-  function frameSize(board: Artboard, device: ProjectWindow | undefined, showHost: boolean) {
-    if (showHost && device && (device.viewports || device.background)) return { ...device, x: 0, y: 0 };
+  function frameSize(board: Artboard, device: ProjectSurface | undefined, showHost: boolean) {
+    if (showHost && device && hasHost(device)) return { ...device, x: 0, y: 0 };
     if (board.areas.length === 1) return { width: board.document.width, height: board.document.height, x: 0, y: 0 };
     const rectangles = board.areas.map(area => area.viewport!);
     const x = Math.min(...rectangles.map(rect => rect.x));
@@ -836,7 +846,7 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
     return { width, height, x, y };
   }
 
-  function mountFrame(parent: HTMLElement, board: Artboard, state: string, device: ProjectWindow | undefined,
+  function mountFrame(parent: HTMLElement, board: Artboard, state: string, device: ProjectSurface | undefined,
     { showHost, live = false, guides = false }: { showHost: boolean; live?: boolean; guides?: boolean }) {
     const bounds = frameSize(board, device, showHost);
     const { width, height } = bounds;

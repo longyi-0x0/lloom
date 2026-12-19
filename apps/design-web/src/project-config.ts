@@ -58,14 +58,14 @@ export function editProjectConfig(root: HTMLElement, currentFiles: ProjectFiles,
     try {
       const draft = indexProject(draftFiles, source.value);
       append(result, "h3", draft.config.name);
-      append(result, "p", `${Object.keys(draft.config.windows).length} 个视窗 · ${draft.boards.length} 张画板`);
-      for (const [name, device] of Object.entries(draft.config.windows)) {
+      append(result, "p", `${Object.keys(draft.config.surfaces).length} 个 Surface · ${draft.boards.length} 张画板`);
+      for (const [name, device] of Object.entries(draft.config.surfaces)) {
         const row = append(result, "div");
         append(row, "span", name);
-        const areas = Object.entries(device.viewports ?? {});
-        const size = areas.length === 1 && areas[0][0] === "default"
+        const areas = Object.entries(device.viewports);
+        const size = device.viewportMode === "single"
           ? ` / 内容区 ${areas[0][1].width} × ${areas[0][1].height}`
-          : areas.length ? ` / ${areas.length} 个内容区` : "";
+          : device.viewportMode === "named" ? ` / ${areas.length} 个内容区` : "";
         append(row, "span", `${device.width} × ${device.height}${size} · ${draft.boards.filter(board => board.device === name).length} 张`);
       }
       status.textContent = draft.diagnostics[0] ?? options.validMessage;

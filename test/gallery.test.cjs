@@ -30,7 +30,7 @@ test("bundles the web gallery and layer stack into offline HTML", t => {
     mkdirSync(dirname(destination), { recursive: true });
     copyFileSync(resolve(repo, path), destination);
   }
-  writeFileSync(resolve(project, "lloom.design.json"), JSON.stringify({ name: "Demo", windows: { Preview: "mobile" } }));
+  writeFileSync(resolve(project, "lloom.design.json"), JSON.stringify({ name: "Demo", surfaces: { Preview: "mobile" } }));
   writeFileSync(resolve(project, "responsive.lloom"), `@gallery
 @page("Demo")
 @viewport("Preview")
