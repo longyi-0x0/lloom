@@ -13,6 +13,7 @@ const license = new URL("../LICENSE", import.meta.url);
 const banner = { js: "/*! lloom\n" + (await readFile(license, "utf8")).trimEnd() + "\n*/" };
 const settings = {
   bundle: true,
+  loader: { ".md": "text" },
   packages: "external",
   platform: "neutral",
   target: "es2022",

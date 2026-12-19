@@ -1,3 +1,4 @@
+import { resolveStateLayers } from "@lonyi/lloom-core";
 import { compileScene, defaultLayers, unionBounds } from "@lonyi/lloom-scene";
 
 const NAMESPACE = "http://www.w3.org/2000/svg";
@@ -106,7 +107,7 @@ function stackedFrames(region, selections, options = {}) {
   return { bounds, markups };
 }
 
-function stackedMarkup(region, layers = defaultLayers(region), prefix = "fd", options = {}) {
+function stackedMarkup(region, layers = resolveStateLayers(region) ?? defaultLayers(region), prefix = "fd", options = {}) {
   return stackedFrames(region, [layers], { ...options, prefix }).markups[0];
 }
 

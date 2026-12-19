@@ -1,4 +1,4 @@
-import { address, mergeEditedVisible, proposePatch, readDocument, resolveStateLayers, revision, writeDocument } from "@lonyi/lloom-core";
+import { address, mergeEditedVisible, proposePatch, readDocument, resolveStateId, resolveStateLayers, revision, writeDocument } from "@lonyi/lloom-core";
 import type { Document, DocumentOptions, Layer, Operation, TokenValue } from "@lonyi/lloom-core";
 
 export interface EditorViewState {
@@ -38,7 +38,7 @@ function validateTokenVariants(name: string, variants: ReadonlyMap<string, Token
 }
 
 export function visibleLayers(document: Document, stateId?: string) {
-  return resolveStateLayers(document, stateId) ?? document.layers.filter(layer => !layer.portal);
+  return (stateId === "" ? null : resolveStateLayers(document, stateId)) ?? document.layers.filter(layer => !layer.portal);
 }
 
 export class EditorSession<View extends EditorViewState = EditorViewState> {
@@ -87,7 +87,7 @@ export class EditorSession<View extends EditorViewState = EditorViewState> {
     }
     this.currentRegion = document.id;
     const stateId = this.state.stateId === "" ? "" :
-      document.states.find(state => state.id === this.state.stateId)?.id ?? document.states[0]?.id;
+      document.states.find(state => state.id === this.state.stateId)?.id ?? resolveStateId(document) ?? document.states[0]?.id;
     const layers = visibleLayers(document, stateId);
     const layerId = layers.find(layer => layer.id === this.state.layerId)?.id ?? layers[0]?.id ?? "";
     this.state = { ...this.state, stateId, layerId };

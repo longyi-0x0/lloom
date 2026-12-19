@@ -1,4 +1,4 @@
-import { bounds, layoutRegion, locate, part, resolveStateLayers,
+import { bounds, layoutRegion, locate, part, resolveStateId, resolveStateLayers,
   type Document, type Layer, type Rectangle } from "@lonyi/lloom-core";
 import { compileScene, defaultLayers } from "./index.js";
 
@@ -49,7 +49,7 @@ export function selectScene(doc: Document, args: ScenePlanOptions & { states?: s
     : args.layers
       ? resolveIds(r.layers, args.layers, "渲染")
       : (resolveStateLayers(r, state) ?? defaultLayers(r));
-  return { r, l, e, region, layers, state };
+  return { r, l, e, region, layers, state: l || args.layers || states ? undefined : resolveStateId(r, state) };
 }
 
 export function frameScene({ l, e, region, layers, state }: ReturnType<typeof selectScene>, args: ScenePlanOptions) {

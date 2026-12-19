@@ -1,0 +1,492 @@
+// Wave 是各宿主共用的样例。移除工程注解以免把歌曲页面收录为 Design 自身的页面。
+// 原始画面来自 apps/design-web/docs/application.lloom。Player 的 Disc 系列仅用来展示提案。
+region Discover (360,720) {
+  layer Content {
+    scale Cover0 art22_112 (22,112,316,316)
+    text (22,467) "Afterglow" { size: 30 weight: 720 color: #20232c }
+    text (22,492) "本周精选  /  Nova Lane" { size: 15 weight: 500 color: #687080 }
+    text (22,545) "新发行" { size: 20 weight: 700 color: #20232c }
+    scale Cover1 art22_562 (22,562,96,96)
+    scale Cover2 art132_562 (132,562,96,96)
+    scale Cover3 art242_562 (242,562,96,96)
+  }
+  layer Home {
+    rect (121,703,118,5) { fill: #20232c radius: 3 }
+  }
+  layer Frame {
+    rect (0,0,360,720) { fill: #ffffff radius: 0 }
+    text (22,29) "9:41" { size: 13 weight: 700 color: #20232c }
+    rect (310,18,27,11) { fill: #20232c radius: 3 }
+    text (22,84) "Wave." { size: 29 weight: 750 color: #20232c }
+    text (307,78) "•••" { size: 16 weight: 500 color: #20232c }
+  }
+}
+
+region Album (360,720) {
+  layer Content {
+    scale Cover0 art62_106 (62,106,236,236)
+    text (180,380) "Afterglow" { size: 28 weight: 700 color: #20232c align: center }
+    text (180,407) "Nova Lane  ·  2026" { size: 15 weight: 500 color: #687080 align: center }
+    rect (22,432,316,32) { fill: #19191e radius: 8 }
+    text (180,453) "▶   播放专辑" { size: 13 weight: 600 color: #ffffff align: center }
+    scale Cover0 art22_490 (22,490,48,48)
+    text (84,509) "Afterglow" { size: 16 weight: 650 color: #19191e }
+    text (84,530) "Nova Lane" { size: 13 weight: 500 color: #687080 }
+    text (305,519) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover1 art22_556 (22,556,48,48)
+    text (84,575) "Blue Hour" { size: 16 weight: 650 color: #19191e }
+    text (84,596) "Ellis Day" { size: 13 weight: 500 color: #687080 }
+    text (305,585) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover2 art22_622 (22,622,48,48)
+    text (84,641) "Soft Signal" { size: 16 weight: 650 color: #19191e }
+    text (84,662) "Mira Sun" { size: 13 weight: 500 color: #687080 }
+    text (305,651) "•••" { size: 13 weight: 500 color: #20232c }
+  }
+  layer Home {
+    rect (121,703,118,5) { fill: #20232c radius: 3 }
+  }
+  layer Frame {
+    rect (0,0,360,720) { fill: #ffffff radius: 0 }
+    text (22,29) "9:41" { size: 13 weight: 700 color: #20232c }
+    rect (310,18,27,11) { fill: #20232c radius: 3 }
+    text (22,84) "‹  专辑" { size: 29 weight: 750 color: #20232c }
+    text (307,78) "•••" { size: 16 weight: 500 color: #20232c }
+  }
+}
+
+region Player (360,720) {
+  layer Content {
+
+    text (22,491) "Afterglow" { size: 30 weight: 700 color: #ffffff }
+    text (22,520) "Nova Lane" { size: 17 weight: 500 color: #bfc0ca }
+    text (307,498) "♥" { size: 26 weight: 500 color: #dafe65 }
+    rect (22,553,316,4) { fill: #49494f radius: 2 }
+    rect (22,553,124,4) { fill: #dafe65 radius: 2 }
+    text (22,581) "1:24" { size: 13 weight: 500 color: #ffffff }
+    text (303,581) "3:36" { size: 13 weight: 500 color: #ffffff }
+    circle (180,637,34) { fill: #dafe65 }
+    rect (171,625,6,24) { fill: #19191e radius: 0 }
+    rect (183,625,6,24) { fill: #19191e radius: 0 }
+    text (76,645) "◀◀" { size: 17 weight: 500 color: #ffffff align: center }
+    text (284,645) "▶▶" { size: 17 weight: 500 color: #ffffff align: center }
+  }
+  layer Home {
+    rect (121,703,118,5) { fill: #ffffff radius: 3 }
+  }
+  layer Pause {
+    circle (180,637,33) { fill: #dafe65 }
+    path "M172 624 L193 637 L172 650 Z" { fill: #19191e stroke: #19191e strokeWidth: 1 }
+  }
+  layer Wait {
+    circle (180,637,33) { fill: #dafe65 }
+    path "M180 622 A15 15 0 1 1 165 637" { fill: none stroke: #19191e strokeWidth: 4 }
+  }
+  layer Frame {
+    rect (0,0,360,720) { fill: #19191e radius: 0 }
+    text (22,29) "9:41" { size: 13 weight: 700 color: #ffffff }
+    rect (310,18,27,11) { fill: #ffffff radius: 3 }
+    text (22,84) "正在播放" { size: 29 weight: 750 color: #ffffff }
+    text (307,78) "•••" { size: 16 weight: 500 color: #ffffff }
+  }
+  layer Artwork { scale Cover0 cover (22,124,316,316) }
+  layer Vinyl { Record disc (22,124,316,316) }
+  state Playing "播放中" { Frame Content Artwork Home }
+  state Paused "暂停" { Frame Content Artwork Home Pause }
+  state Loading "缓冲中" { Frame Content Artwork Home Wait }
+  state Disc { Frame Content Vinyl Home }
+  state DiscPaused { Frame Content Vinyl Home Pause }
+  state DiscLoading { Frame Content Vinyl Home Wait }
+}
+
+region Queue (360,720) {
+  layer Content {
+    rect (20,116,320,86) { fill: #19191e radius: 10 }
+    scale Cover0 art32_128 (32,128,62,62)
+    text (110,154) "Afterglow" { size: 18 weight: 700 color: #ffffff }
+    text (110,181) "正在播放" { size: 13 weight: 500 color: #dafe65 }
+    text (22,246) "接下来" { size: 19 weight: 650 color: #20232c }
+    scale Cover1 art22_270 (22,270,48,48)
+    text (84,289) "Blue Hour" { size: 16 weight: 650 color: #19191e }
+    text (84,310) "Ellis Day" { size: 13 weight: 500 color: #687080 }
+    text (305,299) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover2 art22_336 (22,336,48,48)
+    text (84,355) "Soft Signal" { size: 16 weight: 650 color: #19191e }
+    text (84,376) "Mira Sun" { size: 13 weight: 500 color: #687080 }
+    text (305,365) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover3 art22_402 (22,402,48,48)
+    text (84,421) "Overture" { size: 16 weight: 650 color: #19191e }
+    text (84,442) "Kento" { size: 13 weight: 500 color: #687080 }
+    text (305,431) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover4 art22_468 (22,468,48,48)
+    text (84,487) "Loops" { size: 16 weight: 650 color: #19191e }
+    text (84,508) "Low Tide" { size: 13 weight: 500 color: #687080 }
+    text (305,497) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover5 art22_534 (22,534,48,48)
+    text (84,553) "Indigo" { size: 16 weight: 650 color: #19191e }
+    text (84,574) "Luna" { size: 13 weight: 500 color: #687080 }
+    text (305,563) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover6 art22_600 (22,600,48,48)
+    text (84,619) "Mirage" { size: 16 weight: 650 color: #19191e }
+    text (84,640) "Arlo Park" { size: 13 weight: 500 color: #687080 }
+    text (305,629) "•••" { size: 13 weight: 500 color: #20232c }
+  }
+  layer Home {
+    rect (121,703,118,5) { fill: #20232c radius: 3 }
+  }
+  layer Frame {
+    rect (0,0,360,720) { fill: #ffffff radius: 0 }
+    text (22,29) "9:41" { size: 13 weight: 700 color: #20232c }
+    rect (310,18,27,11) { fill: #20232c radius: 3 }
+    text (22,84) "播放队列" { size: 29 weight: 750 color: #20232c }
+    text (307,78) "•••" { size: 16 weight: 500 color: #20232c }
+  }
+}
+
+region Library (360,720) {
+  layer Content {
+    scale Cover2 art22_126 (22,126,150,150)
+    text (22,301) "收藏曲目" { size: 16 weight: 650 color: #20232c }
+    scale Cover1 art188_126 (188,126,150,150)
+    text (188,301) "最近播放" { size: 16 weight: 650 color: #20232c }
+    scale Cover4 art22_330 (22,330,150,150)
+    text (22,505) "私人电台" { size: 16 weight: 650 color: #20232c }
+    scale Cover3 art188_330 (188,330,150,150)
+    text (188,505) "周末歌单" { size: 16 weight: 650 color: #20232c }
+    scale Cover5 art22_548 (22,548,48,48)
+    text (84,567) "Indigo" { size: 16 weight: 650 color: #19191e }
+    text (84,588) "Luna" { size: 13 weight: 500 color: #687080 }
+    text (305,577) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover6 art22_614 (22,614,48,48)
+    text (84,633) "Mirage" { size: 16 weight: 650 color: #19191e }
+    text (84,654) "Arlo Park" { size: 13 weight: 500 color: #687080 }
+    text (305,643) "•••" { size: 13 weight: 500 color: #20232c }
+  }
+  layer Home {
+    rect (121,703,118,5) { fill: #20232c radius: 3 }
+  }
+  layer Frame {
+    rect (0,0,360,720) { fill: #ffffff radius: 0 }
+    text (22,29) "9:41" { size: 13 weight: 700 color: #20232c }
+    rect (310,18,27,11) { fill: #20232c radius: 3 }
+    text (22,84) "音乐库" { size: 29 weight: 750 color: #20232c }
+    text (307,78) "•••" { size: 16 weight: 500 color: #20232c }
+  }
+}
+
+region Likes (360,720) {
+  layer Content {
+    rect (22,113,316,106) { fill: #dafe65 radius: 10 }
+    text (42,176) "♥   28 首歌曲" { size: 23 weight: 700 color: #19191e }
+    scale Cover2 art22_247 (22,247,48,48)
+    text (84,266) "Soft Signal" { size: 16 weight: 650 color: #19191e }
+    text (84,287) "Mira Sun" { size: 13 weight: 500 color: #687080 }
+    text (305,276) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover3 art22_313 (22,313,48,48)
+    text (84,332) "Overture" { size: 16 weight: 650 color: #19191e }
+    text (84,353) "Kento" { size: 13 weight: 500 color: #687080 }
+    text (305,342) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover4 art22_379 (22,379,48,48)
+    text (84,398) "Loops" { size: 16 weight: 650 color: #19191e }
+    text (84,419) "Low Tide" { size: 13 weight: 500 color: #687080 }
+    text (305,408) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover5 art22_445 (22,445,48,48)
+    text (84,464) "Indigo" { size: 16 weight: 650 color: #19191e }
+    text (84,485) "Luna" { size: 13 weight: 500 color: #687080 }
+    text (305,474) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover6 art22_511 (22,511,48,48)
+    text (84,530) "Mirage" { size: 16 weight: 650 color: #19191e }
+    text (84,551) "Arlo Park" { size: 13 weight: 500 color: #687080 }
+    text (305,540) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover7 art22_577 (22,577,48,48)
+    text (84,596) "Rewind" { size: 16 weight: 650 color: #19191e }
+    text (84,617) "Koa" { size: 13 weight: 500 color: #687080 }
+    text (305,606) "•••" { size: 13 weight: 500 color: #20232c }
+  }
+  layer Home {
+    rect (121,703,118,5) { fill: #20232c radius: 3 }
+  }
+  layer Frame {
+    rect (0,0,360,720) { fill: #ffffff radius: 0 }
+    text (22,29) "9:41" { size: 13 weight: 700 color: #20232c }
+    rect (310,18,27,11) { fill: #20232c radius: 3 }
+    text (22,84) "收藏曲目" { size: 29 weight: 750 color: #20232c }
+    text (307,78) "•••" { size: 16 weight: 500 color: #20232c }
+  }
+}
+
+region Recent (360,720) {
+  layer Content {
+    text (22,134) "今天" { size: 17 weight: 600 color: #687080 }
+    scale Cover0 art22_154 (22,154,48,48)
+    text (84,173) "Afterglow" { size: 16 weight: 650 color: #19191e }
+    text (84,194) "Nova Lane" { size: 13 weight: 500 color: #687080 }
+    text (305,183) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover1 art22_220 (22,220,48,48)
+    text (84,239) "Blue Hour" { size: 16 weight: 650 color: #19191e }
+    text (84,260) "Ellis Day" { size: 13 weight: 500 color: #687080 }
+    text (305,249) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover2 art22_286 (22,286,48,48)
+    text (84,305) "Soft Signal" { size: 16 weight: 650 color: #19191e }
+    text (84,326) "Mira Sun" { size: 13 weight: 500 color: #687080 }
+    text (305,315) "•••" { size: 13 weight: 500 color: #20232c }
+    text (22,392) "昨天" { size: 17 weight: 600 color: #687080 }
+    scale Cover3 art22_411 (22,411,48,48)
+    text (84,430) "Overture" { size: 16 weight: 650 color: #19191e }
+    text (84,451) "Kento" { size: 13 weight: 500 color: #687080 }
+    text (305,440) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover4 art22_477 (22,477,48,48)
+    text (84,496) "Loops" { size: 16 weight: 650 color: #19191e }
+    text (84,517) "Low Tide" { size: 13 weight: 500 color: #687080 }
+    text (305,506) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover5 art22_543 (22,543,48,48)
+    text (84,562) "Indigo" { size: 16 weight: 650 color: #19191e }
+    text (84,583) "Luna" { size: 13 weight: 500 color: #687080 }
+    text (305,572) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover6 art22_609 (22,609,48,48)
+    text (84,628) "Mirage" { size: 16 weight: 650 color: #19191e }
+    text (84,649) "Arlo Park" { size: 13 weight: 500 color: #687080 }
+    text (305,638) "•••" { size: 13 weight: 500 color: #20232c }
+  }
+  layer Home {
+    rect (121,703,118,5) { fill: #20232c radius: 3 }
+  }
+  layer Frame {
+    rect (0,0,360,720) { fill: #ffffff radius: 0 }
+    text (22,29) "9:41" { size: 13 weight: 700 color: #20232c }
+    rect (310,18,27,11) { fill: #20232c radius: 3 }
+    text (22,84) "最近播放" { size: 29 weight: 750 color: #20232c }
+    text (307,78) "•••" { size: 16 weight: 500 color: #20232c }
+  }
+}
+
+region Search (360,720) {
+  layer Content {
+    rect (22,110,316,52) { fill: #f5f6f9 radius: 26 }
+    text (42,142) "Nova" { size: 18 weight: 500 color: #20232c }
+    text (22,209) "最佳匹配" { size: 16 weight: 500 color: #687080 }
+    scale Cover0 art22_230 (22,230,92,92)
+    text (135,270) "Nova Lane" { size: 22 weight: 700 color: #20232c }
+    text (135,299) "艺人" { size: 14 weight: 500 color: #687080 }
+    text (22,368) "歌曲" { size: 18 weight: 650 color: #20232c }
+    scale Cover0 art22_395 (22,395,48,48)
+    text (84,414) "Afterglow" { size: 16 weight: 650 color: #19191e }
+    text (84,435) "Nova Lane" { size: 13 weight: 500 color: #687080 }
+    text (305,424) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover1 art22_461 (22,461,48,48)
+    text (84,480) "Blue Hour" { size: 16 weight: 650 color: #19191e }
+    text (84,501) "Ellis Day" { size: 13 weight: 500 color: #687080 }
+    text (305,490) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover2 art22_527 (22,527,48,48)
+    text (84,546) "Soft Signal" { size: 16 weight: 650 color: #19191e }
+    text (84,567) "Mira Sun" { size: 13 weight: 500 color: #687080 }
+    text (305,556) "•••" { size: 13 weight: 500 color: #20232c }
+    scale Cover3 art22_593 (22,593,48,48)
+    text (84,612) "Overture" { size: 16 weight: 650 color: #19191e }
+    text (84,633) "Kento" { size: 13 weight: 500 color: #687080 }
+    text (305,622) "•••" { size: 13 weight: 500 color: #20232c }
+  }
+  layer Home {
+    rect (121,703,118,5) { fill: #20232c radius: 3 }
+  }
+  layer Frame {
+    rect (0,0,360,720) { fill: #ffffff radius: 0 }
+    text (22,29) "9:41" { size: 13 weight: 700 color: #20232c }
+    rect (310,18,27,11) { fill: #20232c radius: 3 }
+    text (22,84) "搜索" { size: 29 weight: 750 color: #20232c }
+    text (307,78) "•••" { size: 16 weight: 500 color: #20232c }
+  }
+}
+
+region MiniPlayer (360,480) {
+  layer Content {
+    rect (0,0,360,480) { fill: #1b1b24 radius: 16 }
+    scale Cover0 artwork (44,24,272,272)
+    text (180,335) "Afterglow" { size: 26 weight: 700 color: #ffffff align: center }
+    text (180,364) "Nova Lane" { size: 17 weight: 500 color: #bfc0ca align: center }
+    rect (30,386,300,4) { fill: #585865 radius: 2 }
+    rect (30,386,116,4) { fill: #dafe65 radius: 2 }
+    text (180,444) "◀◀       Ⅱ       ▶▶" { size: 23 weight: 700 color: #ffffff align: center }
+  }
+}
+
+region MiniQueue (360,480) {
+  layer Content {
+    rect (0,0,360,480) { fill: #ffffff radius: 9 }
+    text (24,46) "播放队列" { size: 24 weight: 600 color: #20232c }
+    scale Cover0 item0 (24,72,60,60)
+    text (102,98) "Afterglow" { size: 18 weight: 600 color: #5746df }
+    text (102,121) "Nova Lane" { size: 15 weight: 600 color: #687080 }
+    scale Cover1 item1 (24,152,60,60)
+    text (102,178) "Blue Hour" { size: 18 weight: 600 color: #20232c }
+    text (102,201) "Ellis Day" { size: 15 weight: 600 color: #687080 }
+    scale Cover2 item2 (24,232,60,60)
+    text (102,258) "Soft Signal" { size: 18 weight: 600 color: #20232c }
+    text (102,281) "Mira Sun" { size: 15 weight: 600 color: #687080 }
+    scale Cover3 item3 (24,312,60,60)
+    text (102,338) "Overture" { size: 18 weight: 600 color: #20232c }
+    text (102,361) "Kento" { size: 15 weight: 600 color: #687080 }
+    scale Cover4 item4 (24,392,60,60)
+    text (102,418) "Loops" { size: 18 weight: 600 color: #20232c }
+    text (102,441) "Low Tide" { size: 15 weight: 600 color: #687080 }
+  }
+}
+
+region Widget (360,360) {
+  layer Content {
+    rect (0,0,360,360) { fill: #1b1b24 radius: 16 }
+    scale Cover0 artwork (104,24,152,152)
+    text (180,215) "Afterglow" { size: 26 weight: 700 color: #ffffff align: center }
+    text (180,244) "Nova Lane" { size: 17 weight: 500 color: #bfc0ca align: center }
+    rect (30,266,300,4) { fill: #585865 radius: 2 }
+    rect (30,266,116,4) { fill: #dafe65 radius: 2 }
+    text (180,324) "◀◀       Ⅱ       ▶▶" { size: 23 weight: 700 color: #ffffff align: center }
+  }
+}
+
+region Cover0 (300,300) {
+  layer Print {
+    rect (0,0,300,300) { fill: #ff653d radius: 0 }
+    circle (150,150,140) { fill: #19191e }
+    circle (150,161,127) { fill: #ff653d }
+    circle (150,172,114) { fill: #19191e }
+    circle (150,183,101) { fill: #ff653d }
+    circle (150,194,88) { fill: #19191e }
+    circle (150,205,75) { fill: #ff653d }
+    circle (150,216,62) { fill: #19191e }
+    circle (150,227,49) { fill: #ff653d }
+    circle (150,238,36) { fill: #19191e }
+    circle (150,249,23) { fill: #ff653d }
+    text (17,285) "W / 01" { size: 13 weight: 700 color: #ffffff }
+  }
+}
+
+region Cover1 (300,300) {
+  layer Print {
+    rect (0,0,300,300) { fill: #b2a3ff radius: 0 }
+    circle (80,80,70) { fill: #19191e }
+    circle (220,80,70) { fill: #19191e }
+    circle (80,220,70) { fill: #19191e }
+    circle (220,220,70) { fill: #19191e }
+    circle (150,150,45) { fill: #dafe65 }
+    text (17,285) "W / 02" { size: 13 weight: 700 color: #ffffff }
+  }
+}
+
+region Cover2 (300,300) {
+  layer Print {
+    rect (0,0,300,300) { fill: #dafe65 radius: 0 }
+    rect (20,115,32,70) { fill: #19191e radius: 16 }
+    rect (58,85,32,130) { fill: #19191e radius: 16 }
+    rect (96,55,32,190) { fill: #19191e radius: 16 }
+    rect (134,25,32,250) { fill: #19191e radius: 16 }
+    rect (172,55,32,190) { fill: #19191e radius: 16 }
+    rect (210,85,32,130) { fill: #19191e radius: 16 }
+    rect (248,115,32,70) { fill: #19191e radius: 16 }
+    text (17,285) "W / 03" { size: 13 weight: 700 color: #ffffff }
+  }
+}
+
+region Cover3 (300,300) {
+  layer Print {
+    rect (0,0,300,300) { fill: #ffd1dd radius: 0 }
+    path "M0 0 L150 150 L300 0 V300 L150 150 L0 300 Z" { fill: #19191e stroke: #19191e strokeWidth: 1 }
+    circle (150,150,59) { fill: #ff653d }
+    text (17,285) "W / 04" { size: 13 weight: 700 color: #ffffff }
+  }
+}
+
+region Cover4 (300,300) {
+  layer Print {
+    rect (0,0,300,300) { fill: #51d9c8 radius: 0 }
+    circle (150,150,140) { fill: #19191e }
+    circle (150,161,127) { fill: #ff653d }
+    circle (150,172,114) { fill: #19191e }
+    circle (150,183,101) { fill: #ff653d }
+    circle (150,194,88) { fill: #19191e }
+    circle (150,205,75) { fill: #ff653d }
+    circle (150,216,62) { fill: #19191e }
+    circle (150,227,49) { fill: #ff653d }
+    circle (150,238,36) { fill: #19191e }
+    circle (150,249,23) { fill: #ff653d }
+    text (17,285) "W / 05" { size: 13 weight: 700 color: #ffffff }
+  }
+}
+
+region Cover5 (300,300) {
+  layer Print {
+    rect (0,0,300,300) { fill: #ffbf48 radius: 0 }
+    circle (80,80,70) { fill: #19191e }
+    circle (220,80,70) { fill: #19191e }
+    circle (80,220,70) { fill: #19191e }
+    circle (220,220,70) { fill: #19191e }
+    circle (150,150,45) { fill: #dafe65 }
+    text (17,285) "W / 06" { size: 13 weight: 700 color: #ffffff }
+  }
+}
+
+region Cover6 (300,300) {
+  layer Print {
+    rect (0,0,300,300) { fill: #78aaff radius: 0 }
+    rect (20,115,32,70) { fill: #19191e radius: 16 }
+    rect (58,85,32,130) { fill: #19191e radius: 16 }
+    rect (96,55,32,190) { fill: #19191e radius: 16 }
+    rect (134,25,32,250) { fill: #19191e radius: 16 }
+    rect (172,55,32,190) { fill: #19191e radius: 16 }
+    rect (210,85,32,130) { fill: #19191e radius: 16 }
+    rect (248,115,32,70) { fill: #19191e radius: 16 }
+    text (17,285) "W / 07" { size: 13 weight: 700 color: #ffffff }
+  }
+}
+
+region Cover7 (300,300) {
+  layer Print {
+    rect (0,0,300,300) { fill: #ef5281 radius: 0 }
+    path "M0 0 L150 150 L300 0 V300 L150 150 L0 300 Z" { fill: #19191e stroke: #19191e strokeWidth: 1 }
+    circle (150,150,59) { fill: #ff653d }
+    text (17,285) "W / 08" { size: 13 weight: 700 color: #ffffff }
+  }
+}
+
+region Record "Afterglow · 黑胶封面" (316, 316) {
+  layer Vinyl {
+    rect (0, 0, 316, 316) { fill: #ff663d radius: 5 }
+    circle (158, 162, 143) { fill: #cd402b }
+    circle (158, 158, 143) { fill: #101017 }
+    circle (158, 158, 138) { fill: none stroke: #41404a strokeWidth: 1 }
+    circle (158, 158, 135.1) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 132.2) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 129.3) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 126.4) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 123.5) { fill: none stroke: #41404a strokeWidth: 1 }
+    circle (158, 158, 120.6) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 117.7) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 114.8) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 111.9) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 109) { fill: none stroke: #41404a strokeWidth: 1 }
+    circle (158, 158, 106.1) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 103.2) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 100.30000000000001) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 97.4) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 94.5) { fill: none stroke: #41404a strokeWidth: 1 }
+    circle (158, 158, 91.6) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 88.7) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 85.80000000000001) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 82.9) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 80) { fill: none stroke: #41404a strokeWidth: 1 }
+    circle (158, 158, 77.1) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 74.2) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 71.3) { fill: none stroke: #292934 strokeWidth: 1 }
+    circle (158, 158, 68.4) { fill: none stroke: #292934 strokeWidth: 1 }
+    path "M158 158 L45 80 Q76 36 131 23 Z M158 158 L271 236 Q240 280 185 293 Z" { fill: #cbc9e9 opacity: 0.13 }
+    path "M158 158 L111 30 L120 27 Z M158 158 L205 286 L196 289 Z" { fill: #ddddee opacity: 0.12 }
+    circle (158, 158, 59) { fill: #ff663d }
+    circle (158, 158, 52) { fill: none stroke: #17171e strokeWidth: 5 }
+    circle (158, 163, 42) { fill: none stroke: #17171e strokeWidth: 5 }
+    circle (158, 168, 32) { fill: none stroke: #17171e strokeWidth: 5 }
+    circle (158, 173, 22) { fill: none stroke: #17171e strokeWidth: 5 }
+    circle (158, 158, 7) { fill: #15151a }
+    circle (158, 158, 3) { fill: #ffffff }
+    text (12, 23) "A" { size: 13 weight: 750 color: #19191e }
+    text (265, 302) "33 RPM" { size: 11 weight: 700 color: #19191e }
+  }
+}

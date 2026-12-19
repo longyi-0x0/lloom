@@ -1,4 +1,6 @@
-# lloom Design
+# lloom Design Web
+
+独立桌面 Agent 与插件的设计稿见 [Design](../design/README.md)。本目录记录浏览器编辑器的现有行为。
 
 lloom 的独立浏览器编辑器负责选择与读取本地文件、管理未下载的修改和下载文档。Region、图层、状态和对象编辑由应用内编辑器提供。
 

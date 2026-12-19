@@ -1,0 +1,157 @@
+import { C, Mark } from "./theme.lloom"
+import { Window, Composer, Decision } from "./shell.lloom"
+import { Pair } from "./design.lloom"
+import { Player, Cover0, Record } from "./wave.lloom"
+
+@gallery("紧凑窗口")
+@entry
+@page("工作区/画布")
+@viewport("紧凑窗口")
+region Compact "紧凑桌面" (1100, 760) {
+  layer Review {
+    rect (0, 0, 1100, 760) { fill: C.Canvas }
+    rect (0, 0, 1100, 54) { fill: C.Paper }
+    rect (0, 54, 1100, 1) { fill: C.Line }
+    circle (22, 26, 6) { fill: #ff6259 }
+    circle (42, 26, 6) { fill: #ffbe35 }
+    circle (62, 26, 6) { fill: #29c841 }
+    icon (102, 17, 18, 18) { name: "menu" color: C.Sub strokeWidth: 1.7 }
+    text (146, 32) "Wave    /    正在播放" { size: 15 weight: 650 color: C.Ink }
+    rect (472, 10, 225, 34) { fill: C.Field radius: 9 }
+    text (511.5, 32) "全景" { size: 13 weight: 500 color: C.Sub align: center }
+    rect (548, 13, 73, 28) { fill: C.Paper radius: 7 stroke: C.Line }
+    text (584.5, 32) "画布" { size: 13 weight: 650 color: C.Ink align: center }
+    text (657.5, 32) "流程" { size: 13 weight: 500 color: C.Sub align: center }
+    scale Pair comparison (20, 76, 700, 622.4) { state: "Compare" }
+    text (367, 723) "主窗口   ·   播放中    /    81%" { size: 13 weight: 500 color: C.Sub align: center }
+    rect (740, 0, 360, 760) { fill: C.Paper }
+    rect (740, 0, 1, 760) { fill: C.Line }
+    scale Mark brand1 (761, 16, 22, 22)
+    text (793, 33) "Agent" { size: 15 weight: 650 color: C.Ink }
+    text (868, 33) "属性" { size: 14 weight: 500 color: C.Sub }
+    rect (740, 54, 360, 1) { fill: C.Line }
+    text (760, 101) "探索唱片封面" { size: 18 weight: 650 color: C.Ink }
+    rect (790, 137, 290, 85) { fill: C.Field radius: 12 }
+    text (803, 170) "试试黑胶唱片的效果。保留橙色，" { size: 14 weight: 500 color: C.Ink }
+    text (803, 195) "不要动歌名和底部控件。" { size: 14 weight: 500 color: C.Ink }
+    scale Mark brand2 (760, 259, 22, 22)
+    text (789, 277) "Design" { size: 15 weight: 650 color: C.Ink }
+    text (760, 321) "已生成唱片版，播放控件和歌名位置不变。" { size: 14 weight: 500 color: C.Ink }
+    text (760, 358) "主窗口    /    1 个文件    /    3 个状态" { size: 14 weight: 500 color: C.Sub }
+    rect (760, 397, 320, 38) { fill: C.Field radius: 8 }
+    text (920, 421) "查看三个状态" { size: 14 weight: 600 color: C.Ink align: center }
+    Decision decision (760, 516, 320, 42)
+    Composer input (760, 607, 320, 128) { scope: "唱片版 · 草稿" hint: "继续修改…" }
+  }
+}
+
+@gallery("Design")
+@page("工程/发送确认")
+@viewport("桌面")
+region Guard "模型访问确认" (1440, 900) {
+  layer Consent {
+    Window desktop (0, 0, 1440, 900) { state: "Design" }
+    scale Player player (470, 116, 360, 720) { state: "Playing" }
+    rect (0, 0, 1440, 900) { fill: C.Ink opacity: 0.24 }
+    rect (460, 205, 520, 490) { fill: C.Paper radius: 17 }
+    scale Mark brand1 (495, 240, 26, 26)
+    text (535, 262) "允许发送选区给模型吗？" { size: 20 weight: 650 color: C.Ink }
+    icon (925, 240, 18, 18) { name: "close" color: C.Sub strokeWidth: 1.7 }
+    text (495, 315) "探索唱片封面    /    当前工程 Wave" { size: 14 weight: 500 color: C.Sub }
+    text (495, 353) "接收方" { size: 14 weight: 500 color: C.Sub }
+    text (615, 353) "示例服务 · model.example" { size: 14 weight: 600 color: C.Ink }
+    rect (495, 380, 450, 1) { fill: C.Line }
+    scale Cover0 art (495, 402, 56, 56)
+    text (573, 423) "专辑封面与对应源码" { size: 15 weight: 650 color: C.Ink }
+    text (573, 451) "player.lloom、covers.lloom 的相关片段" { size: 14 weight: 500 color: C.Sub }
+    text (495, 505) "同时附上三个状态名称和引用计数。" { size: 14 weight: 500 color: C.Ink }
+    text (495, 532) "不发送其余页面、其他任务或整个工程目录。" { size: 14 weight: 500 color: C.Sub }
+    rect (495, 575, 450, 1) { fill: C.Line }
+    rect (495, 609, 133, 42) { fill: C.Field radius: 8 }
+    text (561.5, 635) "取消" { size: 14 weight: 600 color: C.Ink align: center }
+    rect (709, 609, 236, 42) { fill: C.Brand radius: 8 }
+    text (827, 635) "仅允许本次发送" { size: 14 weight: 600 color: C.Paper align: center }
+  }
+}
+
+@gallery("Design")
+@page("工作区/搜索")
+@viewport("桌面")
+region Search "搜索与引用" (1440, 900) {
+  layer Search {
+    Window desktop (0, 0, 1440, 900) { state: "Design" }
+    scale Player player (470, 116, 360, 720) { state: "Playing" }
+    rect (0, 0, 1440, 900) { fill: C.Ink opacity: 0.24 }
+    rect (372, 156, 696, 499) { fill: C.Paper radius: 18 }
+    icon (396, 178, 23, 23) { name: "search" color: C.Brand strokeWidth: 1.7 }
+    text (433, 197) "播放" { size: 17 weight: 600 color: C.Ink }
+    text (994, 196) "Esc" { size: 13 weight: 500 color: C.Sub }
+    rect (372, 221, 696, 1) { fill: C.Line }
+    text (400, 259) "页面" { size: 13 weight: 650 color: C.Sub }
+    rect (388, 279, 664, 64) { fill: C.Light radius: 10 }
+    text (410, 316) "正在播放" { size: 15 weight: 650 color: C.Brand }
+    text (633, 316) "主窗口、弹窗、小组件" { size: 14 weight: 500 color: C.Sub }
+    path "M1017 306 l4 4 l-4 4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    text (410, 380) "播放队列" { size: 15 weight: 650 color: C.Ink }
+    text (633, 380) "主窗口、弹窗" { size: 14 weight: 500 color: C.Sub }
+    path "M1017 370 l4 4 l-4 4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    text (410, 444) "最近播放" { size: 15 weight: 650 color: C.Ink }
+    text (633, 444) "主窗口" { size: 14 weight: 500 color: C.Sub }
+    path "M1017 434 l4 4 l-4 4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    rect (398, 482, 641, 1) { fill: C.Line }
+    text (400, 522) "任务" { size: 13 weight: 600 color: C.Sub }
+    text (410, 568) "调整播放控件" { size: 15 weight: 600 color: C.Ink }
+    text (633, 568) "已应用" { size: 14 weight: 500 color: C.Green }
+    text (400, 628) "上下键选择     回车定位     Shift + 回车添加到当前任务" { size: 13 weight: 500 color: C.Sub }
+  }
+}
+
+@gallery("Design")
+@page("工作区/单文件")
+@viewport("桌面")
+region FileView "单文件" (1440, 900) {
+  layer File {
+    rect (0, 0, 1440, 900) { fill: C.Canvas }
+    rect (0, 0, 220, 900) { fill: C.Field }
+    rect (220, 0, 1220, 54) { fill: C.Paper }
+    circle (22, 26, 6) { fill: #ff6259 }
+    circle (42, 26, 6) { fill: #ffbe35 }
+    circle (62, 26, 6) { fill: #29c841 }
+    scale Mark brand1 (20, 73, 23, 23)
+    text (52, 91) "player.lloom" { size: 17 weight: 650 color: C.Ink }
+    text (22, 156) "组件" { size: 13 weight: 500 color: C.Sub }
+    rect (14, 178, 192, 36) { fill: C.Light radius: 8 }
+    text (110, 201) "Player" { size: 14 weight: 600 color: C.Brand align: center }
+    text (77, 244) "Record" { size: 14 weight: 500 color: C.Ink }
+    text (22, 335) "状态" { size: 13 weight: 500 color: C.Sub }
+    text (42, 380) "播放中" { size: 14 weight: 600 color: C.Brand }
+    text (42, 424) "暂停" { size: 14 weight: 600 color: C.Sub }
+    text (42, 468) "缓冲中" { size: 14 weight: 600 color: C.Sub }
+    text (22, 555) "图层" { size: 13 weight: 500 color: C.Sub }
+    text (42, 596) "Frame" { size: 14 weight: 500 color: C.Ink }
+    text (42, 638) "Content" { size: 14 weight: 500 color: C.Ink }
+    text (42, 680) "Artwork" { size: 14 weight: 500 color: C.Ink }
+    text (42, 722) "Home" { size: 14 weight: 500 color: C.Ink }
+    text (245, 33) "player.lloom    /    Player" { size: 15 weight: 650 color: C.Ink }
+    rect (726, 10, 332, 34) { fill: C.Field radius: 9 }
+    rect (729, 13, 81.5, 28) { fill: C.Paper radius: 7 stroke: C.Line }
+    text (769.75, 32) "合成" { size: 13 weight: 650 color: C.Ink align: center }
+    text (851.25, 32) "分层" { size: 13 weight: 500 color: C.Sub align: center }
+    text (932.75, 32) "状态对照" { size: 13 weight: 500 color: C.Sub align: center }
+    text (1014.25, 32) "引用" { size: 13 weight: 500 color: C.Sub align: center }
+    scale Player screen (470, 115, 360, 720) { state: "Disc" }
+    rect (1080, 0, 360, 900) { fill: C.Paper }
+    rect (1080, 0, 1, 900) { fill: C.Line }
+    scale Mark brand2 (1100, 16, 22, 22)
+    text (1131, 33) "Agent" { size: 15 weight: 650 color: C.Ink }
+    text (1207, 33) "属性" { size: 14 weight: 500 color: C.Sub }
+    rect (1080, 54, 360, 1) { fill: C.Line }
+    text (1100, 107) "单文件任务" { size: 18 weight: 650 color: C.Ink }
+    text (1100, 164) "当前只打开了 player.lloom。" { size: 14 weight: 500 color: C.Ink }
+    text (1100, 193) "可以编辑这个文件，或打开所属工程" { size: 14 weight: 500 color: C.Ink }
+    text (1100, 221) "以检查跨文件引用。" { size: 14 weight: 500 color: C.Ink }
+    rect (1100, 267, 320, 38) { fill: C.Field radius: 8 }
+    text (1260, 291) "打开所属工程…" { size: 14 weight: 600 color: C.Ink align: center }
+    Composer input (1100, 750, 320, 128) { scope: "仅当前文件" }
+  }
+}

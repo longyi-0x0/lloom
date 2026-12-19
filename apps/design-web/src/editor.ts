@@ -6,7 +6,7 @@ import { createSvgImage } from "@lonyi/lloom-ui/stage";
 import {
   address, bounds, isInstance, readDocument, referenceMap, writeDocument,
 } from "@lonyi/lloom-core";
-import { NAMESPACE, renderPlan, stackedFrames, stackedMarkup } from "@lonyi/lloom-renderer-svg";
+import { NAMESPACE, renderScene, stackedFrames, stackedMarkup } from "@lonyi/lloom-renderer-svg";
 import type { Document, DocumentOptions, Element as RegionElement, Layer, Operation, Rectangle } from "@lonyi/lloom-core";
 import { mountFdLayerView, mountFdReferences, type FdLayerReference, type FdViewState } from "./layer-view.js";
 import { mountDesignView } from "./design-view.js";
@@ -297,7 +297,7 @@ export class LloomEditor {
           }),
         });
         this.compositeArtwork.update(scene, scene.bounds, () =>
-          renderPlan(document, { state: stateId || undefined }).markup.replace(/<\/svg>$/, () =>
+          renderScene(scene, scene.bounds).replace(/<\/svg>$/, () =>
             `<rect x="0.5" y="0.5" width="${Math.max(0, document.width - 1)}" height="${Math.max(0, document.height - 1)}" fill="none" stroke="#8090ab" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/></svg>`));
       } else {
         const layerScene = stage.querySelector<HTMLElement>(".fd-layer-scene")!;

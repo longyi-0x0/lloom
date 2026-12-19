@@ -15,7 +15,7 @@ export interface ProjectSurface {
   viewportMode: "full" | "single" | "named";
 }
 
-export interface ProjectTransition { from: string; to: string; label: string }
+export interface ProjectTransition { from: string; to: string; label: string; event?: string }
 
 export interface DesignProject {
   name: string;

@@ -94,7 +94,17 @@ function readDesignProject(source) {
       if (!Array.isArray(steps) || steps.some(step =>
         !object(step) || ["from", "to", "label"].some(field => typeof step[field] !== "string" || !step[field].trim())))
         throw new Error("「" + surface + "」的流程需要包含 from、to 和 label 的跳转列表。");
-      flows[surface] = steps.map(({ from, to, label }) => ({ from, to, label }));
+      const triggers = new Set();
+      flows[surface] = steps.map(({ from, to, label, event }) => {
+        if (event === undefined) return { from, to, label };
+        if (typeof event !== "string" || !event.trim())
+          throw new Error("「" + surface + "」的流程 event 需要非空字符串。");
+        const key = JSON.stringify([from, event]);
+        if (triggers.has(key))
+          throw new Error("「" + surface + "」的流程重复绑定「" + from + "」的事件「" + event + "」。");
+        triggers.add(key);
+        return { from, to, label, event };
+      });
     }
   }
   return { name: config.name.trim(), surfaces, devices: surfaces, flows };

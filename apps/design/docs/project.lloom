@@ -1,0 +1,280 @@
+import { C, Mark } from "./theme.lloom"
+import { Window, Composer, StageTools } from "./shell.lloom"
+import { Discover, Album, Player, MiniPlayer, Widget, Queue, MiniQueue, Library, Likes, Recent, Search, Record } from "./wave.lloom"
+
+@gallery("Design")
+@page("工作区/全景")
+@viewport("桌面")
+region Project "工程工作区" (1440, 900) {
+  layer Idle {
+    text (1100, 96) "新建任务" { size: 18 weight: 650 color: C.Ink }
+    scale Mark brand1 (1100, 157, 24, 24)
+    text (1134, 176) "Design" { size: 16 weight: 650 color: C.Ink }
+    text (1100, 216) "我已读入 Wave 的 8 个页面。" { size: 15 weight: 500 color: C.Ink }
+    text (1100, 244) "你可以直接提要求，或先在画布上选区。" { size: 15 weight: 500 color: C.Ink }
+    text (1100, 315) "从这里开始" { size: 13 weight: 600 color: C.Sub }
+    text (1100, 363) "检查主窗口的播放流程" { size: 14 weight: 500 color: C.Ink }
+    icon (1396, 348, 18, 18) { name: "arrow" color: C.Sub strokeWidth: 1.7 }
+    rect (1100, 383, 320, 1) { fill: C.Line }
+    text (1100, 419) "给播放页换一种封面样式" { size: 14 weight: 500 color: C.Ink }
+    icon (1396, 404, 18, 18) { name: "arrow" color: C.Sub strokeWidth: 1.7 }
+    rect (1100, 439, 320, 1) { fill: C.Line }
+    text (1100, 475) "找出共用同一封面的页面" { size: 14 weight: 500 color: C.Ink }
+    icon (1396, 460, 18, 18) { name: "arrow" color: C.Sub strokeWidth: 1.7 }
+    rect (1100, 495, 320, 1) { fill: C.Line }
+    Composer input (1100, 750, 320, 128) { scope: "整个工程" hint: "描述想做的设计，或用 @ 引用页面…" }
+  }
+  layer Pages {
+    text (252, 111) "Wave" { size: 23 weight: 700 color: C.Ink }
+    text (252, 141) "8 个页面    /    11 张画板" { size: 14 weight: 500 color: C.Sub }
+    rect (832, 87, 213, 34) { fill: C.Field radius: 9 }
+    rect (835, 90, 103.5, 28) { fill: C.Paper radius: 7 stroke: C.Line }
+    text (886.75, 109) "按页面" { size: 13 weight: 650 color: C.Ink align: center }
+    text (990.25, 109) "按 Surface" { size: 13 weight: 500 color: C.Sub align: center }
+    text (255, 194) "发现" { size: 15 weight: 650 color: C.Ink }
+    text (377, 194) "专辑" { size: 15 weight: 650 color: C.Ink }
+    text (499, 194) "正在播放" { size: 15 weight: 650 color: C.Ink }
+    text (846, 194) "播放队列" { size: 15 weight: 650 color: C.Ink }
+    text (255, 229) "主窗口" { size: 12 weight: 550 color: C.Sub }
+    rect (254, 241, 98, 194) { fill: C.Line radius: 3 }
+    scale Discover discover (255, 242, 96, 192)
+    text (377, 229) "主窗口" { size: 12 weight: 550 color: C.Sub }
+    rect (376, 241, 98, 194) { fill: C.Line radius: 3 }
+    scale Album album (377, 242, 96, 192)
+    text (499, 229) "主窗口" { size: 12 weight: 550 color: C.Sub }
+    rect (498, 241, 98, 194) { fill: C.Line radius: 3 }
+    scale Player player (499, 242, 96, 192) { state: "Playing" }
+    text (609, 229) "菜单栏弹窗" { size: 12 weight: 550 color: C.Sub }
+    rect (608, 241, 98, 130) { fill: C.Line radius: 3 }
+    scale MiniPlayer miniplayer (609, 242, 96, 128)
+    text (719, 229) "桌面小组件" { size: 12 weight: 550 color: C.Sub }
+    rect (718, 241, 98, 98) { fill: C.Line radius: 3 }
+    scale Widget widget (719, 242, 96, 96)
+    text (846, 229) "主窗口" { size: 12 weight: 550 color: C.Sub }
+    rect (845, 241, 98, 194) { fill: C.Line radius: 3 }
+    scale Queue queue (846, 242, 96, 192)
+    text (956, 229) "菜单栏弹窗" { size: 12 weight: 550 color: C.Sub }
+    rect (955, 241, 98, 130) { fill: C.Line radius: 3 }
+    scale MiniQueue miniqueue (956, 242, 96, 128)
+    text (255, 496) "音乐库" { size: 15 weight: 650 color: C.Ink }
+    text (255, 531) "主窗口" { size: 12 weight: 550 color: C.Sub }
+    rect (254, 543, 98, 194) { fill: C.Line radius: 3 }
+    scale Library library (255, 544, 96, 192)
+    text (377, 496) "收藏曲目" { size: 15 weight: 650 color: C.Ink }
+    text (377, 531) "主窗口" { size: 12 weight: 550 color: C.Sub }
+    rect (376, 543, 98, 194) { fill: C.Line radius: 3 }
+    scale Likes likes (377, 544, 96, 192)
+    text (499, 496) "最近播放" { size: 15 weight: 650 color: C.Ink }
+    text (499, 531) "主窗口" { size: 12 weight: 550 color: C.Sub }
+    rect (498, 543, 98, 194) { fill: C.Line radius: 3 }
+    scale Recent recent (499, 544, 96, 192)
+    text (621, 496) "搜索" { size: 15 weight: 650 color: C.Ink }
+    text (621, 531) "主窗口" { size: 12 weight: 550 color: C.Sub }
+    rect (620, 543, 98, 194) { fill: C.Line radius: 3 }
+    scale Search search (621, 544, 96, 192)
+    StageTools tools (220, 847, 860, 52) { zoom: "27%" }
+  }
+  layer Desktop {
+    Window desktop (0, 0, 1440, 900) { state: "Overview" }
+  }
+  layer Spatial {
+    Window desktop (0, 0, 1440, 900) { state: "Surface" }
+    text (252, 111) "Wave" { size: 23 weight: 700 color: C.Ink }
+    text (252, 141) "3 个 Surface    /    11 张画板" { size: 14 weight: 500 color: C.Sub }
+    rect (832, 87, 213, 34) { fill: C.Field radius: 9 }
+    text (886.75, 109) "按页面" { size: 13 weight: 500 color: C.Sub align: center }
+    rect (938.5, 90, 103.5, 28) { fill: C.Paper radius: 7 stroke: C.Line }
+    text (990.25, 109) "按 Surface" { size: 13 weight: 650 color: C.Ink align: center }
+    text (252, 206) "主窗口" { size: 16 weight: 650 color: C.Ink }
+    text (252, 245) "发现" { size: 12 weight: 550 color: C.Sub }
+    rect (251, 257, 89, 176) { fill: C.Line radius: 3 }
+    scale Discover discover (252, 258, 87, 174)
+    text (353, 245) "专辑" { size: 12 weight: 550 color: C.Sub }
+    rect (352, 257, 89, 176) { fill: C.Line radius: 3 }
+    scale Album album (353, 258, 87, 174)
+    text (454, 245) "正在播放" { size: 12 weight: 550 color: C.Sub }
+    rect (453, 257, 89, 176) { fill: C.Line radius: 3 }
+    scale Player player (454, 258, 87, 174) { state: "Playing" }
+    text (555, 245) "播放队列" { size: 12 weight: 550 color: C.Sub }
+    rect (554, 257, 89, 176) { fill: C.Line radius: 3 }
+    scale Queue queue (555, 258, 87, 174)
+    text (656, 245) "音乐库" { size: 12 weight: 550 color: C.Sub }
+    rect (655, 257, 89, 176) { fill: C.Line radius: 3 }
+    scale Library library (656, 258, 87, 174)
+    text (757, 245) "收藏曲目" { size: 12 weight: 550 color: C.Sub }
+    rect (756, 257, 89, 176) { fill: C.Line radius: 3 }
+    scale Likes likes (757, 258, 87, 174)
+    text (858, 245) "最近播放" { size: 12 weight: 550 color: C.Sub }
+    rect (857, 257, 89, 176) { fill: C.Line radius: 3 }
+    scale Recent recent (858, 258, 87, 174)
+    text (959, 245) "搜索" { size: 12 weight: 550 color: C.Sub }
+    rect (958, 257, 89, 176) { fill: C.Line radius: 3 }
+    scale Search search (959, 258, 87, 174)
+    text (252, 514) "菜单栏弹窗" { size: 16 weight: 650 color: C.Ink }
+    text (547, 514) "桌面小组件" { size: 16 weight: 650 color: C.Ink }
+    text (252, 555) "正在播放" { size: 12 weight: 550 color: C.Sub }
+    rect (251, 567, 89, 118) { fill: C.Line radius: 3 }
+    scale MiniPlayer miniplayer (252, 568, 87, 116)
+    text (394, 555) "播放队列" { size: 12 weight: 550 color: C.Sub }
+    rect (393, 567, 89, 118) { fill: C.Line radius: 3 }
+    scale MiniQueue miniqueue (394, 568, 87, 116)
+    text (547, 555) "正在播放" { size: 12 weight: 550 color: C.Sub }
+    rect (546, 567, 89, 89) { fill: C.Line radius: 3 }
+    scale Widget widget (547, 568, 87, 87)
+    StageTools tools (220, 847, 860, 52) { zoom: "24%" }
+  }
+  layer Changes {
+    rect (497, 240, 100, 196) { fill: none radius: 3 stroke: C.Brand strokeWidth: 2 }
+    circle (184, 361, 4) { fill: C.Brand }
+    circle (586, 224, 4) { fill: C.Brand }
+    scale Player draft (499, 242, 96, 192) { state: "Disc" }
+    text (1100, 96) "待审阅" { size: 18 weight: 650 color: C.Ink }
+    scale Record thumb (1100, 138, 56, 56)
+    text (1172, 159) "探索唱片封面" { size: 15 weight: 650 color: C.Ink }
+    text (1172, 186) "1 张画板   ·   3 个状态" { size: 13 weight: 500 color: C.Sub }
+    rect (1100, 226, 320, 40) { fill: C.Brand radius: 8 }
+    text (1260, 251) "查看原稿与草稿" { size: 14 weight: 600 color: C.Paper align: center }
+    text (1100, 306) "共享封面未变化，其余 10 张画板不受影响。" { size: 14 weight: 500 color: C.Sub }
+    Composer input (1100, 750, 320, 128) { scope: "唱片版 · 草稿" hint: "继续调整…" }
+  }
+  layer Map {
+    Window desktop (0, 0, 1440, 900) { state: "Flow" }
+    text (252, 111) "播放流程" { size: 23 weight: 700 color: C.Ink }
+    text (252, 141) "主窗口    /    4 个页面" { size: 14 weight: 500 color: C.Sub }
+    rect (892, 84, 150, 36) { fill: C.Paper radius: 8 stroke: C.Line }
+    text (967, 107) "主窗口" { size: 14 weight: 600 color: C.Ink align: center }
+    path "M1014 100 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    text (250, 310) "发现" { size: 12 weight: 550 color: C.Sub }
+    rect (249, 322, 128, 254) { fill: C.Line radius: 3 }
+    scale Discover discover (250, 323, 126, 252)
+    path "M377 450 h95 m-6 -5 l6 5 -6 5" { fill: none stroke: C.Brand strokeWidth: 1.5 }
+    text (425, 433) "打开专辑" { size: 13 weight: 500 color: C.Brand align: center }
+    text (474, 310) "专辑" { size: 12 weight: 550 color: C.Sub }
+    rect (473, 322, 128, 254) { fill: C.Line radius: 3 }
+    scale Album album (474, 323, 126, 252)
+    path "M601 450 h95 m-6 -5 l6 5 -6 5" { fill: none stroke: C.Brand strokeWidth: 1.5 }
+    text (649, 433) "播放歌曲" { size: 13 weight: 500 color: C.Brand align: center }
+    text (698, 310) "正在播放" { size: 12 weight: 550 color: C.Sub }
+    rect (697, 322, 128, 254) { fill: C.Line radius: 3 }
+    scale Player player (698, 323, 126, 252) { state: "Playing" }
+    path "M825 450 h95 m-6 -5 l6 5 -6 5" { fill: none stroke: C.Brand strokeWidth: 1.5 }
+    text (873, 433) "查看队列" { size: 13 weight: 500 color: C.Brand align: center }
+    text (922, 310) "播放队列" { size: 12 weight: 550 color: C.Sub }
+    rect (921, 322, 128, 254) { fill: C.Line radius: 3 }
+    scale Queue queue (922, 323, 126, 252)
+    rect (250, 210, 126, 30) { fill: C.Light radius: 8 }
+    text (313, 230) "起始页" { size: 13 weight: 600 color: C.Brand align: center }
+    path "M313 240 v42 m-5 -6 l5 6 5 -6" { fill: none stroke: C.Brand strokeWidth: 1.5 }
+    path "M985 576 v74 H761 v-72 m-5 6 l5 -6 5 6" { fill: none stroke: C.Brand strokeWidth: 1.5 }
+    text (873, 677) "切换歌曲" { size: 13 weight: 500 color: C.Brand align: center }
+    StageTools tools (220, 847, 860, 52) { zoom: "35%" }
+    text (1100, 96) "检查播放流程" { size: 18 weight: 650 color: C.Ink }
+    rect (1151, 133, 269, 51) { fill: C.Field radius: 12 }
+    text (1170, 164) "从发现页到播放队列，能走通吗？" { size: 14 weight: 500 color: C.Ink }
+    scale Mark brand1 (1100, 225, 21, 21)
+    text (1131, 242) "Design" { size: 15 weight: 650 color: C.Ink }
+    text (1100, 281) "配置里有 4 条跳转，目标页面都存在。" { size: 14 weight: 500 color: C.Ink }
+    text (1100, 308) "从「发现」出发，经过专辑和播放页，" { size: 14 weight: 500 color: C.Ink }
+    text (1100, 335) "三步就能打开队列。" { size: 14 weight: 500 color: C.Ink }
+    rect (1100, 377, 320, 40) { fill: C.Brand radius: 8 }
+    text (1260, 402) "从发现页运行" { size: 14 weight: 600 color: C.Paper align: center }
+    Composer input (1100, 750, 320, 128) { scope: "主窗口 · 流程" hint: "继续检查或调整流程…" }
+  }
+  portal Launch (0, 0, 1440, 900) {
+    rect (0, 0, 1440, 900) { fill: C.Ink opacity: 0.24 }
+    rect (492, 218, 456, 464) { fill: C.Paper radius: 18 }
+    text (524, 271) "运行 Wave" { size: 21 weight: 700 color: C.Ink }
+    icon (892, 249, 22, 22) { name: "close" color: C.Sub strokeWidth: 1.7 }
+    text (524, 319) "所在空间" { size: 13 weight: 500 color: C.Sub }
+    rect (524, 332, 392, 40) { fill: C.Field radius: 7 }
+    text (539, 358) "主窗口    360 × 720" { size: 14 weight: 500 color: C.Ink }
+    path "M889 350 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    text (524, 407) "起始页" { size: 13 weight: 500 color: C.Sub }
+    rect (524, 420, 392, 40) { fill: C.Field radius: 7 }
+    text (539, 446) "发现" { size: 14 weight: 500 color: C.Ink }
+    path "M889 438 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    text (524, 495) "预览版本" { size: 13 weight: 500 color: C.Sub }
+    rect (524, 508, 392, 40) { fill: C.Field radius: 7 }
+    text (539, 534) "工程原稿" { size: 14 weight: 500 color: C.Ink }
+    path "M889 526 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    rect (524, 600, 392, 44) { fill: C.Brand radius: 8 }
+    text (720, 627) "开始运行" { size: 14 weight: 600 color: C.Paper align: center }
+  }
+  default state Overview "按页面分组" { Desktop Pages Idle }
+  state Surface "按空间分组" { Spatial Idle }
+  state Changes "查看提案影响范围" { Desktop Pages Changes }
+  state Flow "查看与检查流程" { Map }
+  state Run "选择起始页" { Map Launch }
+}
+
+@gallery("Design")
+@page("工作区/运行")
+@viewport("桌面")
+region Preview "运行预览" (1440, 900) {
+  layer Page0 {
+    Discover screen (540, 80, 360, 720)
+    rect (540, 831, 360, 42) { fill: C.Paper radius: 8 }
+    text (720, 857) "打开专辑" { size: 14 weight: 600 color: C.Ink align: center }
+  }
+  layer Shell {
+    rect (0, 0, 1440, 900) { fill: #1f2025 }
+    circle (22, 26, 6) { fill: #ff6259 }
+    circle (42, 26, 6) { fill: #ffbe35 }
+    circle (62, 26, 6) { fill: #29c841 }
+    text (112, 32) "返回工作区" { size: 14 weight: 600 color: C.Paper }
+    text (720, 33) "Wave    /    主窗口    ·    360 × 720" { size: 14 weight: 500 color: C.Paper align: center }
+    text (1303, 32) "重新开始" { size: 14 weight: 500 color: C.Paper }
+    icon (1394, 16, 20, 20) { name: "close" color: C.Paper strokeWidth: 1.7 }
+  }
+  layer Page1 {
+    Album screen (540, 80, 360, 720)
+    rect (540, 831, 360, 42) { fill: C.Paper radius: 8 }
+    text (720, 857) "播放歌曲" { size: 14 weight: 600 color: C.Ink align: center }
+  }
+  layer Page2 {
+    Player screen (540, 80, 360, 720) { state: "Playing" }
+    rect (540, 831, 360, 42) { fill: C.Paper radius: 8 }
+    text (720, 857) "查看队列" { size: 14 weight: 600 color: C.Ink align: center }
+  }
+  layer Page3 {
+    Queue screen (540, 80, 360, 720)
+    rect (540, 831, 360, 42) { fill: C.Paper radius: 8 }
+    text (720, 857) "切换歌曲" { size: 14 weight: 600 color: C.Ink align: center }
+  }
+  default state Discover "发现" { Shell Page0 }
+  state Album "专辑" { Shell Page1 }
+  state Player "正在播放" { Shell Page2 }
+  state Queue "播放队列" { Shell Page3 }
+}
+
+@gallery("Design")
+@page("工程/版本")
+@viewport("桌面")
+region History "历史版本" (1440, 900) {
+  layer History {
+    Window desktop (0, 0, 1440, 900) { state: "Design" }
+    text (252, 111) "历史版本" { size: 23 weight: 700 color: C.Ink }
+    text (252, 141) "正在播放    /    主窗口" { size: 14 weight: 500 color: C.Sub }
+    text (280, 181) "保存前" { size: 14 weight: 600 color: C.Sub }
+    text (673, 181) "当前版本" { size: 14 weight: 650 color: C.Brand }
+    scale Player before (280, 202, 304, 608) { state: "Playing" }
+    scale Player current (673, 202, 304, 608) { state: "Disc" }
+    text (1100, 99) "版本记录" { size: 18 weight: 650 color: C.Ink }
+    circle (1120, 150, 4) { fill: C.Muted }
+    text (1139, 155) "探索唱片封面" { size: 15 weight: 600 color: C.Ink }
+    text (1139, 181) "今天  16:42    ·    当前版本" { size: 13 weight: 500 color: C.Sub }
+    rect (1099, 216, 321, 76) { fill: C.Light radius: 9 }
+    circle (1120, 241, 4) { fill: C.Brand }
+    text (1139, 246) "调整播放控件" { size: 15 weight: 600 color: C.Brand }
+    text (1139, 272) "今天  16:15    ·    原稿" { size: 13 weight: 500 color: C.Sub }
+    circle (1120, 332, 4) { fill: C.Muted }
+    text (1139, 337) "创建播放页" { size: 15 weight: 600 color: C.Ink }
+    text (1139, 363) "昨天  14:20" { size: 13 weight: 500 color: C.Sub }
+    rect (1100, 452, 320, 1) { fill: C.Line }
+    text (1100, 490) "恢复会生成一份新提案，保留现有记录。" { size: 14 weight: 500 color: C.Sub }
+    rect (1100, 530, 320, 40) { fill: C.Brand radius: 8 }
+    text (1260, 555) "预览恢复结果" { size: 14 weight: 600 color: C.Paper align: center }
+    rect (1100, 584, 320, 40) { fill: C.Field radius: 8 }
+    text (1260, 609) "返回当前版本" { size: 14 weight: 600 color: C.Ink align: center }
+  }
+}

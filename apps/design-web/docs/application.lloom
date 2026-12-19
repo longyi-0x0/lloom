@@ -371,7 +371,7 @@ region Player (360,720) {
     text (22,84) "正在播放" { size: 29 weight: 750 color: #ffffff }
     text (307,78) "•••" { size: 16 weight: 500 color: #ffffff }
   }
-  state Playing "播放中" { Frame Content Home }
+  default state Playing "播放中" { Frame Content Home }
   state Paused "暂停" { Frame Content Home Pause }
   state Loading "缓冲中" { Frame Content Home Wait }
 }

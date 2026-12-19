@@ -1,4 +1,4 @@
-import { readDocuments, readSourceRegions, type Document, type DocumentOptions } from "@lonyi/lloom-core";
+import { part, readDocuments, readSourceRegions, type Document, type DocumentOptions } from "@lonyi/lloom-core";
 import { annotation, projectViewport, resolveProjectViewport, projectSizeResolver, readDesignProject, type DesignProject, type Viewport } from "../../design-project.cjs";
 
 export { annotation };
@@ -111,11 +111,16 @@ export function indexProject(files: ProjectFiles, source: string): ProjectIndex 
   const result = pages.flatMap(page => [...boards.values()].filter(board => board.page === page)
     .sort((first, second) => (order.get(first.device) ?? -1) - (order.get(second.device) ?? -1)));
   for (const [surface, transitions] of Object.entries(config.flows)) {
-    const surfacePages = new Set(result.filter(board => board.device === surface)
-      .map(board => board.page));
-    for (const { from, to } of transitions) {
-      if (!surfacePages.has(from) || !surfacePages.has(to))
+    const surfacePages = new Map(result.filter(board => board.device === surface)
+      .map(board => [board.page, board]));
+    for (const { from, to, event } of transitions) {
+      const origin = surfacePages.get(from);
+      if (!origin || !surfacePages.has(to)) {
         diagnostics.add(`「${surface}」的跳转「${from} → ${to}」引用了未绑定到此 Surface 的页面。`);
+      } else if (event && !origin.areas.some(area => area.document.events?.some(binding =>
+        event === (binding.alias ?? (binding.target ? binding.target + "." + part(binding.type) : binding.type))))) {
+        diagnostics.add(`「${surface}」的页面「${from}」未声明流程事件「${event}」。`);
+      }
     }
   }
   return { config, boards: result, diagnostics: [...diagnostics], sizes };

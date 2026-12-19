@@ -1,0 +1,312 @@
+import { C, Mark } from "./theme.lloom"
+import { Window, Context, Composer, StageTools, Decision, StatusSteps } from "./shell.lloom"
+import { Player, Cover0, Record } from "./wave.lloom"
+
+@gallery("Design")
+@page("工作区/画布")
+@viewport("桌面")
+region Design "设计任务" (1440, 900) {
+  layer Pick {
+    text (1100, 95) "新建任务" { size: 18 weight: 650 color: C.Ink }
+    circle (1399, 89, 1.55) { fill: C.Sub }
+    circle (1404, 89, 1.55) { fill: C.Sub }
+    circle (1409, 89, 1.55) { fill: C.Sub }
+    scale Mark brand1 (1100, 143, 21, 21)
+    text (1130, 160) "Design" { size: 15 weight: 650 color: C.Ink }
+    text (1100, 196) "选中了「正在播放」的专辑封面。" { size: 15 weight: 500 color: C.Ink }
+    text (1100, 222) "想试试不同的呈现方式吗？" { size: 15 weight: 500 color: C.Ink }
+    text (1100, 284) "修改范围" { size: 13 weight: 600 color: C.Sub }
+    rect (1100, 306, 320, 74) { fill: C.Light radius: 10 }
+    circle (1121, 330, 8) { fill: C.Brand }
+    circle (1121, 330, 3) { fill: C.Paper }
+    text (1142, 335) "只改这个实例" { size: 15 weight: 650 color: C.Brand }
+    text (1142, 360) "播放中、暂停和缓冲中共用" { size: 13 weight: 500 color: C.Sub }
+    circle (1121, 412, 8) { fill: C.Line }
+    circle (1121, 412, 6) { fill: C.Paper }
+    text (1142, 417) "修改共享封面" { size: 15 weight: 600 color: C.Ink }
+    text (1142, 442) "共 9 张画板使用 Cover0" { size: 13 weight: 500 color: C.Sub }
+    rect (1100, 476, 320, 1) { fill: C.Line }
+    text (1100, 510) "查看引用" { size: 14 weight: 500 color: C.Sub }
+    path "M1406 501 l4 4 l-4 4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    rect (1100, 680, 320, 196) { fill: C.Paper radius: 14 stroke: C.Brand }
+    scale Cover0 cover (1116, 696, 22, 22)
+    text (1148, 712) "专辑封面   ·   仅此实例" { size: 13 weight: 600 color: C.Brand }
+    icon (1385, 697, 18, 18) { name: "close" color: C.Sub strokeWidth: 1.7 }
+    text (1116, 753) "试试黑胶唱片的效果。保留橙色，" { size: 15 weight: 500 color: C.Ink }
+    text (1116, 780) "不要动歌名和底部控件。" { size: 15 weight: 500 color: C.Ink }
+    icon (1114, 835, 20, 20) { name: "add" color: C.Sub strokeWidth: 1.7 }
+    text (1151, 850) "设计" { size: 13 weight: 500 color: C.Ink }
+    path "M1187 843 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    rect (1310, 826, 94, 36) { fill: C.Brand radius: 8 }
+    text (1357, 849) "生成草稿" { size: 14 weight: 600 color: C.Paper align: center }
+  }
+  layer Selected {
+    rect (491, 238, 318, 318) { fill: none stroke: C.Brand strokeWidth: 2 }
+    rect (488, 235, 6, 6) { fill: C.Paper radius: 1 stroke: C.Brand }
+    rect (488, 553, 6, 6) { fill: C.Paper radius: 1 stroke: C.Brand }
+    rect (806, 235, 6, 6) { fill: C.Paper radius: 1 stroke: C.Brand }
+    rect (806, 553, 6, 6) { fill: C.Paper radius: 1 stroke: C.Brand }
+    rect (490, 208, 121, 26) { fill: C.Brand radius: 8 }
+    text (550.5, 226) "封面   316 × 316" { size: 12 weight: 600 color: C.Paper align: center }
+  }
+  layer Original {
+    Context context (220, 55, 860, 58)
+    scale Player art (470, 115, 360, 720) { state: "Playing" }
+    StageTools tools (220, 847, 860, 52) { zoom: "100%" }
+  }
+  layer Frame {
+    Window desktop (0, 0, 1440, 900) { state: "Design" }
+  }
+  layer Thread {
+    text (1100, 95) "探索唱片封面" { size: 18 weight: 650 color: C.Ink }
+    circle (1399, 89, 1.55) { fill: C.Sub }
+    circle (1404, 89, 1.55) { fill: C.Sub }
+    circle (1409, 89, 1.55) { fill: C.Sub }
+    rect (1129, 127, 291, 104) { fill: C.Field radius: 14 }
+    scale Cover0 cover (1145, 141, 20, 20)
+    text (1174, 156) "专辑封面  ·  仅此实例" { size: 12 weight: 600 color: C.Brand }
+    text (1145, 185) "试试黑胶唱片的效果。保留橙色，" { size: 14 weight: 500 color: C.Ink }
+    text (1145, 207) "不要动歌名和底部控件。" { size: 14 weight: 500 color: C.Ink }
+    scale Mark brand1 (1100, 263, 21, 21)
+    text (1130, 280) "Design" { size: 15 weight: 650 color: C.Ink }
+  }
+  layer Working {
+    text (1100, 318) "我会只替换这处封面，检查三个状态。" { size: 14 weight: 500 color: C.Ink }
+    StatusSteps steps (1100, 349, 320, 120) { state: "Checking" }
+    rect (1100, 493, 106, 36) { fill: C.Paper radius: 8 stroke: C.Line }
+    text (1153, 516) "停止任务" { size: 14 weight: 600 color: C.Ink align: center }
+    text (1100, 720) "原稿未修改" { size: 13 weight: 500 color: C.Sub }
+    Composer input (1100, 750, 320, 128) { scope: "当前任务" hint: "补充要求…" }
+  }
+  layer Ask {
+    text (1100, 316) "封面在多个页面复用。你想把新样式" { size: 14 weight: 500 color: C.Ink }
+    text (1100, 340) "也用到弹窗和桌面小组件吗？" { size: 14 weight: 500 color: C.Ink }
+    rect (1100, 380, 320, 42) { fill: C.Brand radius: 8 }
+    text (1260, 406) "仅主窗口的播放页" { size: 14 weight: 600 color: C.Paper align: center }
+    rect (1100, 434, 320, 42) { fill: C.Field radius: 8 }
+    text (1260, 460) "同步三个播放页" { size: 14 weight: 600 color: C.Ink align: center }
+    Composer input (1100, 750, 320, 128) { scope: "等待你的选择" hint: "也可以直接描述范围…" }
+  }
+  layer Unscoped {
+    text (1100, 95) "探索唱片封面" { size: 18 weight: 650 color: C.Ink }
+    circle (1399, 89, 1.55) { fill: C.Sub }
+    circle (1404, 89, 1.55) { fill: C.Sub }
+    circle (1409, 89, 1.55) { fill: C.Sub }
+    rect (1129, 127, 291, 76) { fill: C.Field radius: 14 }
+    text (1145, 159) "给播放页做一版唱片封面。" { size: 14 weight: 500 color: C.Ink }
+    scale Mark brand1 (1100, 263, 21, 21)
+    text (1130, 280) "Design" { size: 15 weight: 650 color: C.Ink }
+  }
+  layer Pair {
+    Context context (220, 55, 860, 58)
+    Pair pair (262, 127, 776, 690) { state: "Compare" }
+    StageTools tools (220, 847, 860, 52) { zoom: "90%" }
+  }
+  layer Draft {
+    Context context (220, 55, 860, 58)
+    scale Player art (470, 115, 360, 720) { state: "Disc" }
+    StageTools tools (220, 847, 860, 52) { zoom: "100%" }
+  }
+  layer Pin {
+    circle (607, 307, 17) { fill: C.Paper }
+    circle (607, 307, 15) { fill: C.Brand }
+    text (607, 312) "1" { size: 14 weight: 650 color: C.Paper align: center }
+    rect (1094, 359, 336, 525) { fill: C.Paper }
+    text (1100, 320) "唱片版已准备好。可以在画布上标注细节。" { size: 14 weight: 500 color: C.Ink }
+    text (1100, 401) "草稿上的批注" { size: 15 weight: 650 color: C.Ink }
+    scale Record source (1100, 424, 72, 72)
+    circle (1126, 440, 9) { fill: C.Brand }
+    text (1126, 444) "1" { size: 12 weight: 600 color: C.Paper align: center }
+    text (1191, 450) "唱片版    /    封面" { size: 14 weight: 600 color: C.Ink }
+    text (1191, 477) "只调整唱片的反光" { size: 13 weight: 500 color: C.Sub }
+    rect (1100, 530, 320, 166) { fill: C.Paper radius: 14 stroke: C.Brand }
+    text (1116, 565) "这里的反光淡一点，封套颜色保留。" { size: 14 weight: 500 color: C.Ink }
+    rect (1261, 640, 143, 38) { fill: C.Brand radius: 8 }
+    text (1332.5, 664) "生成下一版" { size: 14 weight: 600 color: C.Paper align: center }
+    text (1118, 665) "取消批注" { size: 14 weight: 500 color: C.Sub }
+    text (1100, 749) "原稿和上一版都将保留。" { size: 14 weight: 500 color: C.Sub }
+  }
+  layer Review {
+    text (1100, 318) "唱片版已准备好。橙色保留在封套和" { size: 14 weight: 500 color: C.Ink }
+    text (1100, 342) "唱片中央，歌名和播放控件位置不变。" { size: 14 weight: 500 color: C.Ink }
+    StatusSteps steps (1100, 375, 320, 120) { state: "Complete" }
+    rect (1100, 514, 320, 1) { fill: C.Line }
+    text (1100, 551) "本次修改" { size: 15 weight: 650 color: C.Ink }
+    text (1325, 551) "查看差异" { size: 13 weight: 600 color: C.Brand }
+    path "M1405 542 l4 4 l-4 4" { fill: none stroke: C.Brand strokeWidth: 1.5 }
+    text (1100, 586) "player.lloom" { size: 14 weight: 500 color: C.Ink }
+    text (1346, 586) "1 个文件" { size: 13 weight: 500 color: C.Sub }
+    text (1100, 614) "主窗口   /   正在播放" { size: 14 weight: 500 color: C.Sub }
+    text (1346, 614) "3 个状态" { size: 13 weight: 500 color: C.Sub }
+    Decision decision (1100, 664, 320, 42)
+    Composer input (1100, 750, 320, 128) { scope: "唱片版 · 草稿" hint: "告诉 Design 还要怎么改…" }
+  }
+  layer AllStates {
+    text (248, 92) "唱片版    /    主窗口" { size: 16 weight: 650 color: C.Ink }
+    rect (947, 70, 112, 32) { fill: C.Paper radius: 8 stroke: C.Line }
+    text (1003, 91) "返回对照" { size: 13 weight: 600 color: C.Ink align: center }
+    text (246, 203) "播放中" { size: 14 weight: 650 color: C.Ink }
+    scale Player art0 (246, 222, 256, 512) { state: "Disc" }
+    text (522, 203) "暂停" { size: 14 weight: 650 color: C.Ink }
+    scale Player art1 (522, 222, 256, 512) { state: "DiscPaused" }
+    text (798, 203) "缓冲中" { size: 14 weight: 650 color: C.Ink }
+    scale Player art2 (798, 222, 256, 512) { state: "DiscLoading" }
+    StageTools tools (220, 847, 860, 52) { zoom: "71%" }
+  }
+  layer Diff {
+    text (247, 95) "player.lloom    /    正在播放" { size: 16 weight: 650 color: C.Ink }
+    rect (938, 71, 118, 34) { fill: C.Paper radius: 8 stroke: C.Line }
+    text (997, 93) "返回对照" { size: 13 weight: 600 color: C.Ink align: center }
+    text (248, 149) "封面实例" { size: 14 weight: 600 color: C.Sub }
+    rect (249, 170, 390, 358) { fill: C.Paper radius: 12 stroke: C.Line }
+    text (273, 208) "原稿" { size: 15 weight: 650 color: C.Ink }
+    scale Cover0 art0 (328, 229, 232, 232)
+    text (444, 500) "原有封面" { size: 14 weight: 500 color: C.Sub align: center }
+    rect (660, 170, 390, 358) { fill: C.Paper radius: 12 stroke: C.Line }
+    text (684, 208) "草稿" { size: 15 weight: 650 color: C.Brand }
+    scale Record art1 (739, 229, 232, 232)
+    text (855, 500) "新建唱片组件" { size: 14 weight: 500 color: C.Sub align: center }
+    text (248, 586) "源码变化" { size: 15 weight: 650 color: C.Ink }
+    rect (248, 610, 800, 160) { fill: C.Paper radius: 10 stroke: C.Line }
+    text (271, 646) "Player   /   Artwork" { size: 14 weight: 600 color: C.Ink }
+    rect (261, 666, 775, 36) { fill: #fff0ec radius: 5 }
+    text (276, 690) "−      scale Cover0 cover (22, 124, 316, 316)" { size: 14 weight: 500 color: #a94834 }
+    rect (261, 711, 775, 36) { fill: #eaf8f0 radius: 5 }
+    text (276, 735) "+      Record cover (22, 124, 316, 316)" { size: 14 weight: 500 color: C.Green }
+    text (248, 809) "展开新增的 Record 组件" { size: 14 weight: 500 color: C.Brand }
+    path "M425 802 l4 4 l4 -4" { fill: none stroke: C.Brand strokeWidth: 1.5 }
+  }
+  layer Applied {
+    text (1100, 318) "已将唱片版写入 player.lloom。" { size: 15 weight: 500 color: C.Ink }
+    text (1100, 346) "已保存修改前的版本，可以随时恢复。" { size: 14 weight: 500 color: C.Sub }
+    scale Record disc (1100, 383, 66, 66)
+    text (1184, 409) "唱片版" { size: 15 weight: 650 color: C.Ink }
+    text (1184, 435) "主窗口   ·   3 个状态" { size: 13 weight: 500 color: C.Sub }
+    rect (1100, 483, 150, 36) { fill: C.Field radius: 8 }
+    text (1175, 506) "查看历史版本" { size: 14 weight: 600 color: C.Ink align: center }
+    rect (1260, 483, 160, 36) { fill: C.Paper radius: 8 stroke: C.Line }
+    text (1340, 506) "撤销本次修改" { size: 14 weight: 600 color: C.Ink align: center }
+    Composer input (1100, 750, 320, 128) { scope: "正在播放 · 主窗口" hint: "继续修改…" }
+  }
+  layer Conflict {
+    text (1100, 330) "文件已在外部修改" { size: 17 weight: 650 color: C.Amber }
+    text (1100, 371) "player.lloom 有了新版本。" { size: 14 weight: 500 color: C.Ink }
+    text (1100, 399) "我保留了草稿，没有覆盖磁盘改动。" { size: 14 weight: 500 color: C.Ink }
+    rect (1100, 443, 198, 38) { fill: C.Brand radius: 8 }
+    text (1199, 467) "基于新版重新生成" { size: 14 weight: 600 color: C.Paper align: center }
+    rect (1308, 443, 112, 38) { fill: C.Field radius: 8 }
+    text (1364, 467) "查看新版" { size: 14 weight: 600 color: C.Ink align: center }
+    Composer input (1100, 750, 320, 128) { scope: "未写入工程" hint: "继续修改…" }
+  }
+  layer Error {
+    text (1100, 330) "检查未通过" { size: 17 weight: 650 color: C.Amber }
+    text (1100, 371) "缓冲状态里缺少唱片组件。" { size: 14 weight: 500 color: C.Ink }
+    text (1100, 399) "还没有写入工程。可以只修复此状态。" { size: 14 weight: 500 color: C.Ink }
+    rect (1100, 443, 198, 38) { fill: C.Brand radius: 8 }
+    text (1199, 467) "让 Design 修复" { size: 14 weight: 600 color: C.Paper align: center }
+    rect (1308, 443, 112, 38) { fill: C.Field radius: 8 }
+    text (1364, 467) "查看位置" { size: 14 weight: 600 color: C.Ink align: center }
+    Composer input (1100, 750, 320, 128) { scope: "未写入工程" hint: "继续修改…" }
+  }
+  layer Stopped {
+    text (1100, 330) "任务已停止" { size: 17 weight: 650 color: C.Sub }
+    text (1100, 371) "保留了未完成的草稿。" { size: 14 weight: 500 color: C.Ink }
+    text (1100, 399) "原稿没有变化。" { size: 14 weight: 500 color: C.Ink }
+    rect (1100, 443, 198, 38) { fill: C.Brand radius: 8 }
+    text (1199, 467) "继续任务" { size: 14 weight: 600 color: C.Paper align: center }
+    rect (1308, 443, 112, 38) { fill: C.Field radius: 8 }
+    text (1364, 467) "放弃草稿" { size: 14 weight: 600 color: C.Ink align: center }
+    Composer input (1100, 750, 320, 128) { scope: "未写入工程" hint: "继续修改…" }
+  }
+  layer Offline {
+    text (1100, 330) "模型连接中断" { size: 17 weight: 650 color: C.Amber }
+    text (1100, 371) "任务停在检查前，输入和草稿已保留。" { size: 14 weight: 500 color: C.Ink }
+    text (1100, 399) "仍可在本地查看画板和手动编辑。" { size: 14 weight: 500 color: C.Ink }
+    rect (1100, 443, 198, 38) { fill: C.Brand radius: 8 }
+    text (1199, 467) "重试" { size: 14 weight: 600 color: C.Paper align: center }
+    rect (1308, 443, 112, 38) { fill: C.Field radius: 8 }
+    text (1364, 467) "连接设置" { size: 14 weight: 600 color: C.Ink align: center }
+    Composer input (1100, 750, 320, 128) { scope: "未写入工程" hint: "继续修改…" }
+  }
+  layer Editor {
+    Window desktop (0, 0, 1440, 900) { state: "Inspect" }
+  }
+  layer Properties {
+    text (1100, 95) "专辑封面" { size: 18 weight: 650 color: C.Ink }
+    circle (1399, 89, 1.55) { fill: C.Sub }
+    circle (1404, 89, 1.55) { fill: C.Sub }
+    circle (1409, 89, 1.55) { fill: C.Sub }
+    text (1100, 127) "Player   /   Artwork   /   cover" { size: 13 weight: 500 color: C.Sub }
+    rect (1100, 154, 320, 1) { fill: C.Line }
+    text (1100, 192) "位置和尺寸" { size: 15 weight: 650 color: C.Ink }
+    rect (1100, 211, 155, 38) { fill: C.Field radius: 7 }
+    text (1114, 236) "X      22" { size: 14 weight: 500 color: C.Ink }
+    rect (1265, 211, 155, 38) { fill: C.Field radius: 7 }
+    text (1279, 236) "Y      124" { size: 14 weight: 500 color: C.Ink }
+    rect (1100, 259, 155, 38) { fill: C.Field radius: 7 }
+    text (1114, 284) "W     316" { size: 14 weight: 500 color: C.Ink }
+    rect (1265, 259, 155, 38) { fill: C.Field radius: 7 }
+    text (1279, 284) "H      316" { size: 14 weight: 500 color: C.Ink }
+    text (1100, 345) "图层" { size: 15 weight: 650 color: C.Ink }
+    path "M1113 375 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    text (1140, 383) "底色" { size: 14 weight: 500 color: C.Ink }
+    circle (1387, 379, 1.55) { fill: C.Sub }
+    circle (1392, 379, 1.55) { fill: C.Sub }
+    circle (1397, 379, 1.55) { fill: C.Sub }
+    path "M1113 415 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    text (1140, 423) "内容" { size: 14 weight: 500 color: C.Ink }
+    circle (1387, 419, 1.55) { fill: C.Sub }
+    circle (1392, 419, 1.55) { fill: C.Sub }
+    circle (1397, 419, 1.55) { fill: C.Sub }
+    rect (1100, 440, 320, 36) { fill: C.Light radius: 7 }
+    path "M1113 455 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    text (1140, 463) "封面" { size: 14 weight: 500 color: C.Brand }
+    circle (1387, 459, 1.55) { fill: C.Sub }
+    circle (1392, 459, 1.55) { fill: C.Sub }
+    circle (1397, 459, 1.55) { fill: C.Sub }
+    path "M1113 495 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    text (1140, 503) "底部指示条" { size: 14 weight: 500 color: C.Ink }
+    circle (1387, 499, 1.55) { fill: C.Sub }
+    circle (1392, 499, 1.55) { fill: C.Sub }
+    circle (1397, 499, 1.55) { fill: C.Sub }
+    rect (1100, 550, 320, 1) { fill: C.Line }
+    text (1100, 587) "组件实例" { size: 15 weight: 650 color: C.Ink }
+    scale Cover0 thumb (1100, 611, 52, 52)
+    text (1170, 635) "Cover0" { size: 15 weight: 500 color: C.Ink }
+    text (1170, 659) "使用位置   11" { size: 13 weight: 500 color: C.Sub }
+    path "M1402 628 l4 4 l-4 4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    rect (1100, 707, 320, 40) { fill: C.Brand radius: 8 }
+    text (1260, 732) "用选区新建任务" { size: 14 weight: 600 color: C.Paper align: center }
+    rect (1100, 763, 320, 40) { fill: C.Field radius: 8 }
+    text (1260, 788) "在源码中查看" { size: 14 weight: 600 color: C.Ink align: center }
+    rect (546, 848, 209, 42) { fill: C.Canvas }
+    rect (523, 849, 254, 38) { fill: C.Ink radius: 8 }
+    text (650, 873) "选择      矩形      文字      完成" { size: 13 weight: 600 color: C.Paper align: center }
+  }
+  default state Selected "选择对象并提出要求" { Frame Original Selected Pick }
+  state Working "Agent 生成并检查" { Frame Original Selected Thread Working }
+  state Clarify "范围不清时追问" { Frame Original Unscoped Ask }
+  state Feedback "在草稿上标注" { Frame Draft Thread Pin }
+  state Review "审阅唱片提案" { Frame Pair Thread Review }
+  state States "三种播放状态" { Frame AllStates Thread Review }
+  state Diff "查看文件差异" { Frame Diff Thread Review }
+  state Applied "原位查看已保存版本" { Frame Draft Thread Applied }
+  state Conflict "文件已在外部修改" { Frame Original Thread Conflict }
+  state Error "检查未通过" { Frame Original Thread Error }
+  state Stopped "任务已停止" { Frame Original Thread Stopped }
+  state Offline "模型连接中断" { Frame Original Thread Offline }
+  state Inspect "手动调整实例" { Editor Original Selected Properties }
+}
+
+region Pair "同一画板的双版本" (776, 690) {
+  layer Screens {
+    text (44, 18) "原稿" { size: 14 weight: 650 color: C.Sub }
+    text (409, 18) "唱片版" { size: 14 weight: 650 color: C.Brand }
+    scale Player before (44, 36, 324, 648) { state: "Playing" }
+    scale Player after (409, 36, 324, 648) { state: "Disc" }
+    rect (407, 34, 328, 652) { fill: none radius: 2 stroke: C.Brand strokeWidth: 1.5 }
+    rect (669, 0, 64, 24) { fill: C.Light radius: 6 }
+    text (701, 17) "草稿" { size: 12 weight: 650 color: C.Brand align: center }
+  }
+  state Compare "原稿与草稿" { Screens }
+}

@@ -1,0 +1,230 @@
+import { C, Mark } from "./theme.lloom"
+import { Discover, Album, Player, Queue, Cover0, Cover1, Cover2, Cover3 } from "./wave.lloom"
+import { Window } from "./shell.lloom"
+
+@gallery("Design")
+@entry
+@page("开始/首页")
+@viewport("桌面")
+region Home "Design 启动页" (1440, 900) {
+  layer Welcome {
+    scale Mark brand1 (806, 154, 60, 60)
+    text (836, 286) "今天想设计什么？" { size: 34 weight: 700 color: C.Ink align: center }
+    rect (466, 331, 740, 170) { fill: #201934 radius: 20 opacity: 0.045 }
+    rect (466, 326, 740, 170) { fill: C.Paper radius: 20 stroke: #d5d2e3 }
+    text (492, 373) "描述一个应用、页面或组件，也可以把参考图拖到这里。" { size: 17 weight: 500 color: C.Muted }
+    icon (489, 443, 22, 22) { name: "add" color: C.Sub strokeWidth: 1.7 }
+    text (528, 461) "添加参考" { size: 14 weight: 500 color: C.Sub }
+    text (936, 461) "手机" { size: 14 weight: 500 color: C.Sub }
+    path "M1022 453 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    rect (1060, 434, 122, 43) { fill: C.Brand radius: 8 }
+    text (1121, 460.5) "开始设计" { size: 14 weight: 600 color: C.Paper align: center }
+    text (469, 591) "从示例开始" { size: 15 weight: 650 color: C.Ink }
+    rect wave (468, 615, 230, 99) { fill: C.Field radius: 12 }
+    scale Cover0 sample0 (482, 630, 68, 68)
+    text (564, 658) "音乐播放器" { size: 15 weight: 650 color: C.Ink }
+    text (564, 684) "8 个页面" { size: 13 weight: 500 color: C.Sub }
+    rect (721, 615, 230, 99) { fill: C.Field radius: 12 }
+    scale Cover3 sample1 (735, 630, 68, 68)
+    text (817, 658) "组件状态" { size: 15 weight: 650 color: C.Ink }
+    text (817, 684) "4 个状态" { size: 13 weight: 500 color: C.Sub }
+    rect (974, 615, 230, 99) { fill: C.Field radius: 12 }
+    scale Cover2 sample2 (988, 630, 68, 68)
+    text (1070, 658) "跨设备布局" { size: 15 weight: 650 color: C.Ink }
+    text (1070, 684) "3 个空间" { size: 13 weight: 500 color: C.Sub }
+  }
+  layer Base {
+    rect (0, 0, 1440, 900) { fill: C.Paper }
+    rect (0, 0, 232, 900) { fill: C.Field }
+    circle (22, 26, 6) { fill: #ff6259 }
+    circle (42, 26, 6) { fill: #ffbe35 }
+    circle (62, 26, 6) { fill: #29c841 }
+    scale Mark brand1 (21, 75, 32, 32)
+    text (65, 100) "Design" { size: 23 weight: 700 color: C.Ink }
+    rect (16, 146, 200, 40) { fill: C.Light radius: 8 }
+    text (116, 171) "" { size: 14 weight: 600 color: C.Brand align: center }
+    icon (28, 157, 18, 18) { name: "add" color: C.Brand strokeWidth: 1.7 }
+    text (58, 172) "新建设计" { size: 15 weight: 650 color: C.Brand }
+    icon (28, 207, 18, 18) { name: "folder" color: C.Sub strokeWidth: 1.7 }
+    text (58, 222) "打开本地工程…" { size: 14 weight: 500 color: C.Ink }
+    rect (20, 262, 192, 1) { fill: C.Line }
+    text (28, 305) "最近打开" { size: 13 weight: 600 color: C.Sub }
+    scale Cover0 art0 (27, 332, 26, 26)
+    text (67, 351) "Wave" { size: 14 weight: 500 color: C.Ink }
+    scale Cover1 art1 (27, 380, 26, 26)
+    text (67, 399) "山野行迹" { size: 14 weight: 500 color: C.Ink }
+    scale Cover2 art2 (27, 428, 26, 26)
+    text (67, 447) "发布面板" { size: 14 weight: 500 color: C.Ink }
+    icon (26, 848, 18, 18) { name: "settings" color: C.Sub strokeWidth: 1.7 }
+    text (56, 863) "设置" { size: 14 weight: 500 color: C.Sub }
+    text (836, 33) "Design" { size: 14 weight: 600 color: C.Ink align: center }
+  }
+  layer Brief {
+    text (462, 191) "新建设计" { size: 28 weight: 700 color: C.Ink }
+    text (462, 237) "先生成草稿，确认后再选择保存位置。" { size: 15 weight: 500 color: C.Sub }
+    rect (462, 277, 748, 181) { fill: C.Paper radius: 16 stroke: C.Brand }
+    text (486, 320) "做一个叫 Wave 的音乐播放器，先画发现、专辑、正在播放和播放队列。" { size: 16 weight: 500 color: C.Ink }
+    text (486, 353) "用几何图形做唱片封面，主色用亮橙，播放页用深色。" { size: 16 weight: 500 color: C.Ink }
+    icon (484, 407, 18, 18) { name: "add" color: C.Sub strokeWidth: 1.7 }
+    text (518, 423) "添加参考" { size: 14 weight: 500 color: C.Sub }
+    rect (1064, 394, 122, 42) { fill: C.Brand radius: 8 }
+    text (1125, 420) "生成草稿" { size: 14 weight: 600 color: C.Paper align: center }
+    text (462, 524) "首个界面空间" { size: 14 weight: 650 color: C.Sub }
+    rect (462, 547, 237, 100) { fill: C.Light radius: 12 stroke: C.Brand }
+    text (481, 584) "手机" { size: 16 weight: 650 color: C.Brand }
+    text (481, 616) "360 × 720" { size: 14 weight: 500 color: C.Sub }
+    icon (658, 566, 22, 22) { name: "check" color: C.Brand strokeWidth: 1.7 }
+    rect (717, 547, 237, 100) { fill: C.Paper radius: 12 stroke: C.Line }
+    text (736, 584) "桌面" { size: 16 weight: 650 color: C.Ink }
+    text (736, 616) "1280 × 800" { size: 14 weight: 500 color: C.Sub }
+    rect (972, 547, 237, 100) { fill: C.Paper radius: 12 stroke: C.Line }
+    text (991, 584) "自定义" { size: 16 weight: 650 color: C.Ink }
+    text (991, 616) "输入宽度和高度" { size: 14 weight: 500 color: C.Sub }
+    text (462, 700) "工程名称" { size: 14 weight: 500 color: C.Sub }
+    rect (462, 716, 748, 44) { fill: C.Field radius: 8 }
+    text (478, 744) "Wave" { size: 15 weight: 500 color: C.Ink }
+  }
+  layer First {
+    text (268, 109) "Wave" { size: 24 weight: 700 color: C.Ink }
+    text (268, 141) "首版草稿    /    主窗口    360 × 720" { size: 14 weight: 500 color: C.Sub }
+    text (269, 278) "发现" { size: 14 weight: 600 color: C.Ink }
+    scale Discover page0 (269, 300, 180, 360)
+    text (474, 278) "专辑" { size: 14 weight: 600 color: C.Ink }
+    scale Album page1 (474, 300, 180, 360)
+    text (679, 278) "正在播放" { size: 14 weight: 600 color: C.Ink }
+    scale Player page2 (679, 300, 180, 360) { state: "Playing" }
+    text (884, 278) "播放队列" { size: 14 weight: 600 color: C.Ink }
+    scale Queue page3 (884, 300, 180, 360)
+    rect (1108, 55, 1, 845) { fill: C.Line }
+    scale Mark brand1 (1134, 93, 22, 22)
+    text (1165, 111) "Design" { size: 15 weight: 650 color: C.Ink }
+    text (1134, 160) "首版已经画好。" { size: 19 weight: 650 color: C.Ink }
+    text (1134, 203) "四个页面共用一组几何封面，播放页" { size: 14 weight: 500 color: C.Ink }
+    text (1134, 228) "包含播放中、暂停和缓冲中。" { size: 14 weight: 500 color: C.Ink }
+    text (1134, 294) "将创建" { size: 13 weight: 600 color: C.Sub }
+    text (1134, 332) "lloom.design.json" { size: 14 weight: 500 color: C.Ink }
+    text (1134, 368) "pages.lloom" { size: 14 weight: 500 color: C.Ink }
+    text (1134, 404) "player.lloom" { size: 14 weight: 500 color: C.Ink }
+    text (1134, 440) "covers.lloom" { size: 14 weight: 500 color: C.Ink }
+    rect (1134, 521, 278, 42) { fill: C.Brand radius: 8 }
+    text (1273, 547) "选择目录并创建工程" { size: 14 weight: 600 color: C.Paper align: center }
+    rect (1134, 577, 278, 42) { fill: C.Field radius: 8 }
+    text (1273, 603) "继续调整" { size: 14 weight: 600 color: C.Ink align: center }
+    text (1134, 675) "草稿已保存在本机，尚未创建工程。" { size: 14 weight: 500 color: C.Sub }
+  }
+  layer Created {
+    rect (1109, 56, 331, 844) { fill: C.Paper }
+    scale Mark brand1 (1134, 93, 22, 22)
+    text (1165, 111) "Design" { size: 15 weight: 650 color: C.Ink }
+    text (1134, 160) "Wave 已保存" { size: 19 weight: 650 color: C.Ink }
+    text (1134, 204) "4 个页面   /   1 个界面空间" { size: 14 weight: 500 color: C.Sub }
+    text (1134, 244) "~/Design/Wave" { size: 14 weight: 500 color: C.Ink }
+    rect (1134, 302, 278, 40) { fill: C.Brand radius: 8 }
+    text (1273, 327) "在工程中继续设计" { size: 14 weight: 600 color: C.Paper align: center }
+    rect (1134, 358, 278, 40) { fill: C.Field radius: 8 }
+    text (1273, 383) "返回首页" { size: 14 weight: 600 color: C.Ink align: center }
+    rect (260, 117, 490, 38) { fill: C.Paper }
+    text (268, 141) "主窗口    360 × 720    /    已保存" { size: 14 weight: 500 color: C.Sub }
+  }
+  default state Welcome "首页" { Base Welcome }
+  on click Welcome.wave in Welcome -> openWave
+  state New "从自然语言开始" { Base Brief }
+  state FirstDraft "首版生成与保存" { Base First }
+  state Created "首版已保存" { Base First Created }
+}
+
+@gallery("Design")
+@page("工程/设置")
+@viewport("桌面")
+region Settings "连接与权限" (1440, 900) {
+  layer Connect {
+    rect (274, 227, 174, 40) { fill: C.Light radius: 8 }
+    text (296, 254) "模型连接" { size: 15 weight: 650 color: C.Brand }
+    text (508, 261) "连接设计模型" { size: 21 weight: 650 color: C.Ink }
+    text (508, 298) "Design 在本机管理任务。选择处理设计请求的模型服务。" { size: 15 weight: 500 color: C.Sub }
+    text (508, 359) "服务" { size: 14 weight: 500 color: C.Ink }
+    rect (638, 332, 506, 42) { fill: C.Field radius: 8 }
+    text (654, 359) "兼容接口" { size: 14 weight: 500 color: C.Ink }
+    path "M1114 351 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    text (508, 434) "服务地址" { size: 14 weight: 500 color: C.Ink }
+    rect (638, 407, 506, 42) { fill: C.Field radius: 8 }
+    text (654, 434) "输入服务地址" { size: 14 weight: 500 color: C.Muted }
+    text (508, 509) "访问密钥" { size: 14 weight: 500 color: C.Ink }
+    rect (638, 482, 506, 42) { fill: C.Field radius: 8 }
+    text (654, 509) "存入系统凭据库" { size: 14 weight: 500 color: C.Muted }
+    text (508, 584) "模型" { size: 14 weight: 500 color: C.Ink }
+    rect (638, 557, 506, 42) { fill: C.Field radius: 8 }
+    text (654, 584) "连接后选择模型" { size: 14 weight: 500 color: C.Muted }
+    path "M1114 576 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    text (509, 664) "暂不连接也可以打开工程、预览和编辑。" { size: 14 weight: 500 color: C.Sub }
+    rect (891, 705, 110, 40) { fill: C.Field radius: 8 }
+    text (946, 730) "测试连接" { size: 14 weight: 600 color: C.Ink align: center }
+    rect (1014, 705, 130, 40) { fill: C.Brand radius: 8 }
+    text (1079, 730) "保存连接" { size: 14 weight: 600 color: C.Paper align: center }
+  }
+  layer Base {
+    Window desktop (0, 0, 1440, 900) { state: "Overview" }
+    rect (0, 0, 1440, 900) { fill: C.Ink opacity: 0.18 }
+    rect (254, 108, 932, 684) { fill: C.Paper radius: 18 }
+    text (290, 163) "设置" { size: 22 weight: 700 color: C.Ink }
+    icon (1132, 142, 24, 24) { name: "close" color: C.Sub strokeWidth: 1.7 }
+    rect (254, 195, 932, 1) { fill: C.Line }
+    rect (468, 196, 1, 596) { fill: C.Line }
+    text (296, 254) "模型连接" { size: 15 weight: 500 color: C.Sub }
+    text (296, 304) "工程与权限" { size: 15 weight: 500 color: C.Sub }
+    text (296, 354) "界面空间" { size: 15 weight: 500 color: C.Sub }
+  }
+  layer Permission {
+    rect (274, 277, 174, 40) { fill: C.Light radius: 8 }
+    text (296, 304) "工程与权限" { size: 15 weight: 650 color: C.Brand }
+    text (508, 261) "Wave 的访问范围" { size: 21 weight: 650 color: C.Ink }
+    text (508, 303) "~/Design/Wave" { size: 15 weight: 500 color: C.Sub }
+    rect (508, 330, 636, 1) { fill: C.Line }
+    text (508, 378) "读取工程" { size: 15 weight: 650 color: C.Ink }
+    text (508, 409) "仅允许当前目录内的设计文件和已引用资源。" { size: 14 weight: 500 color: C.Sub }
+    rect (1004, 356, 140, 36) { fill: C.Field radius: 8 }
+    text (1074, 379) "已允许" { size: 13 weight: 600 color: C.Ink align: center }
+    text (508, 472) "发送给模型" { size: 15 weight: 650 color: C.Ink }
+    text (508, 503) "仅发送本次任务所需的选区、相关定义和引用。" { size: 14 weight: 500 color: C.Sub }
+    rect (1004, 450, 140, 36) { fill: C.Field radius: 8 }
+    text (1074, 473) "每次询问" { size: 13 weight: 600 color: C.Ink align: center }
+    text (508, 566) "写入文件" { size: 15 weight: 650 color: C.Ink }
+    text (508, 597) "应用前展示修改范围，保留上个版本。" { size: 14 weight: 500 color: C.Sub }
+    rect (1004, 544, 140, 36) { fill: C.Field radius: 8 }
+    text (1074, 567) "确认后写入" { size: 13 weight: 600 color: C.Ink align: center }
+    text (508, 660) "附加目录" { size: 15 weight: 650 color: C.Ink }
+    text (508, 691) "尚未授权其他目录。" { size: 14 weight: 500 color: C.Sub }
+    rect (1004, 638, 140, 36) { fill: C.Field radius: 8 }
+    text (1074, 661) "选择目录…" { size: 13 weight: 600 color: C.Ink align: center }
+    rect (1013, 717, 132, 40) { fill: C.Brand radius: 8 }
+    text (1079, 742) "完成" { size: 14 weight: 600 color: C.Paper align: center }
+  }
+  layer Spaces {
+    rect (274, 327, 174, 40) { fill: C.Light radius: 8 }
+    text (296, 354) "界面空间" { size: 15 weight: 650 color: C.Brand }
+    text (508, 261) "界面空间" { size: 21 weight: 650 color: C.Ink }
+    text (508, 302) "管理 Wave 的 Surface 和局部视口。" { size: 15 weight: 500 color: C.Sub }
+    text (508, 368) "主窗口" { size: 15 weight: 600 color: C.Ink }
+    text (738, 368) "360 × 720" { size: 14 weight: 500 color: C.Ink }
+    text (931, 368) "整个空间" { size: 14 weight: 500 color: C.Sub }
+    path "M1120 360 l4 4 l-4 4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    rect (508, 393, 630, 1) { fill: C.Line }
+    text (508, 438) "菜单栏弹窗" { size: 15 weight: 600 color: C.Ink }
+    text (738, 438) "360 × 480" { size: 14 weight: 500 color: C.Ink }
+    text (931, 438) "整个空间" { size: 14 weight: 500 color: C.Sub }
+    path "M1120 430 l4 4 l-4 4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    rect (508, 463, 630, 1) { fill: C.Line }
+    text (508, 508) "桌面小组件" { size: 15 weight: 600 color: C.Ink }
+    text (738, 508) "360 × 360" { size: 14 weight: 500 color: C.Ink }
+    text (931, 508) "整个空间" { size: 14 weight: 500 color: C.Sub }
+    path "M1120 500 l4 4 l-4 4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    rect (508, 533, 630, 1) { fill: C.Line }
+    text (508, 599) "＋  新增空间" { size: 14 weight: 600 color: C.Brand }
+    text (508, 673) "配置将写入 lloom.design.json。" { size: 14 weight: 500 color: C.Sub }
+    rect (973, 706, 170, 40) { fill: C.Brand radius: 8 }
+    text (1058, 731) "预览配置变更" { size: 14 weight: 600 color: C.Paper align: center }
+  }
+  default state Model "连接模型" { Base Connect }
+  state Access "数据和权限" { Base Permission }
+  state Surfaces "配置空间" { Base Spaces }
+}

@@ -2,6 +2,7 @@ export interface ObjectSchema {
   type: "object";
   properties: Record<string, unknown>;
   required?: string[];
+  oneOf?: { required: string[] }[];
   additionalProperties?: boolean;
 }
 
@@ -94,6 +95,7 @@ const layoutSize = {
   height: { ...number, exclusiveMinimum: 0, description: "Override the Region layout height." },
 };
 const layoutChecks = ["overlap", "spacing", "alignment", "occlusion", "text-overflow"];
+const guideTopic = { enum: ["project", "design", "composition", "editing", "verification"] };
 
 const outlineRow = object({
   target,
@@ -111,16 +113,22 @@ const outlineRow = object({
 export const toolDefinitions = {
   guide: {
     name: "lloom.guide",
-    description: "Start here when creating a .lloom design. Returns a runnable starter, verification and delivery steps, and links to the syntax reference and examples. The editable .lloom file is the default deliverable.",
+    description: "Get a single-file starter or one bundled reference. Use project for lloom.design.json, @setState and event-driven page flows, design for UI review, composition for DSL, default state and on events, editing for scoped patches, verification for batch previews.",
     annotations: localReadOnly,
-    inputSchema: object({}, []),
-    outputSchema: object({
-      repository: string,
-      syntax: string,
-      examples: string,
-      starterSource: { ...string, description: "Complete UTF-8 example with a screen, reusable component, states and Gallery groups." },
-      steps: { type: "array", items: string },
-    }, ["repository", "syntax", "examples", "starterSource", "steps"]),
+    inputSchema: object({ topic: guideTopic }, []),
+    outputSchema: {
+      ...object({
+        repository: string,
+        syntax: string,
+        examples: string,
+        skill: string,
+        starterSource: { ...string, description: "Complete UTF-8 example with a screen, reusable component, states and Gallery groups." },
+        steps: { type: "array", items: string },
+        topic: guideTopic,
+        reference: { ...string, description: "Bundled Markdown for the requested topic." },
+      }, ["repository", "syntax", "examples"]),
+      oneOf: [{ required: ["starterSource", "steps"] }, { required: ["topic", "reference"] }],
+    },
   },
   check: {
     name: "lloom.check",
@@ -147,7 +155,7 @@ export const toolDefinitions = {
   inspect: {
     name: "lloom.inspect",
     annotations: localReadOnly,
-    description: "Read one object’s properties, content, bounds and references. Optionally read its DSL source in chunks.",
+    description: "Read properties, content, bounds and references. Inspect a Region for its states, default flag and event declarations. Optionally read DSL source in chunks.",
     inputSchema: object({ file, target, sourceOffset: { ...index, description: "Omit for properties only. Start at 0 and repeat with nextOffset." } }, ["file", "target"]),
     outputSchema: object({
       revision: string,
@@ -170,7 +178,7 @@ export const toolDefinitions = {
   render: {
     name: "lloom.render",
     annotations: localReadOnly,
-    description: "Render a file or unsaved proposal. Compare selected or all states of one Region on a common frame. Choose png for a visual preview or svg for markup (default).",
+    description: "Render a file or unsaved proposal. Omit state to preview the Region's default state, falling back to ordinary layers. Compare selected or all states on a common frame. Choose png for a visual preview or svg for markup (default).",
     inputSchema: object({
       file, proposalId, target,
       ...layoutSize,

@@ -44,6 +44,7 @@ export function buildRegionPreview(source: string, region: SourceRegion, documen
     return {
       id: state.id,
       name: state.name,
+      ...(state.default && { default: true as const }),
       ...(state.annotations && { annotations: state.annotations }),
       firstLine,
       lastLine: lineAt(state.range[1] - 1),

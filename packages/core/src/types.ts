@@ -32,10 +32,25 @@ export interface Layer {
 }
 
 export interface State {
+  default?: true;
   id: string;
   name: string;
   annotations?: Annotation[];
   layers: string[];
+}
+
+export type EventBinding = {
+  type: string;
+  /** Region-relative object path, with each ID escaped by part(). Omit for the Region itself. */
+  target?: string;
+  state?: string;
+  alias?: string;
+  annotations?: Annotation[];
+};
+
+export interface ResolvedEvent extends EventBinding {
+  /** Public event name after applying the optional alias. */
+  name: string;
 }
 
 export type JsonValue = string | number | boolean | null | JsonValue[] | JsonObject;
@@ -64,6 +79,7 @@ export interface Region {
   props: Record<string, Value>;
   layers: Layer[];
   states: State[];
+  events?: EventBinding[];
 }
 
 export interface Document extends Region {
@@ -73,7 +89,8 @@ export interface Document extends Region {
 
 export interface SourceRegion extends Pick<Region, "id" | "name" | "description" | "annotations" | "inheritedSize"> {
   range: [start: number, end: number];
-  states: (Pick<State, "id" | "name" | "annotations"> & { range: [start: number, end: number] })[];
+  states: (Pick<State, "id" | "name" | "annotations" | "default"> & { range: [start: number, end: number] })[];
+  events?: (EventBinding & { range: [start: number, end: number] })[];
 }
 
 export type RegionInput = Omit<Region, "props" | "layers"> & {

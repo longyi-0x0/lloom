@@ -12,7 +12,7 @@
 
 - 标识符可用中文、英文字母或下划线开头，后续也可使用数字和连字符。同一模块中同时参与绑定的 Region ID 必须唯一。[条件注解](../annotations.md#条件注解)允许互斥选项各自声明同名 Region。
 - 普通图层与浮层在所属 Region 内共用一组 ID。状态 ID 在所属 Region 内唯一，同一图层、浮层或编组的直接子元素 ID 不能重复。
-- 元素 ID 可以省略。需要通过对象路径定位时，建议给元素命名，例如 `Demo.Actions.submit`。
+- 元素 ID 可以省略。需要通过对象路径定位时，建议给元素命名，例如 `Demo.Actions.submit`。[事件声明](events.md)中使用相对于当前 Region 的路径，如 `on click Actions.submit`，目标和路径中的编组都必须有 ID。
 
 ### 字符串与属性
 

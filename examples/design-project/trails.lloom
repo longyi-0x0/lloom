@@ -20,6 +20,7 @@ region HikeHome {
     text path2 (794, 710) "竹海古道" { size: 27 color: #17352d weight: 700 }
     text distance2 (794, 753) "4.2 公里   ·   约 2 小时" { size: 21 color: #627268 }
   }
+  on click Discover.pill -> explore
 }
 
 @page("发现路线")
@@ -73,8 +74,14 @@ region HikeRoute {
     rect save (1084, 650, 148, 88) { fill: #f8d5a4 radius: 44 }
     text label (1158, 705) "已收藏" { size: 27 color: #733818 align: center }
   }
-  state Default "默认" { Body Save }
+  default state Default "默认" { Body Save }
   state Favorite "已收藏" { Body Saved }
+
+  @setState("Favorite")
+  on click Save.save in Default -> favorite
+
+  @setState("Default")
+  on click Saved.save in Favorite -> unfavorite
 }
 
 @page("路线详情")
@@ -106,7 +113,7 @@ region PocketRoute {
     rect action (256, 745, 110, 62) { fill: #f8d5a4 radius: 31 }
     text save (311, 784) "已收藏" { size: 20 color: #733818 align: center }
   }
-  state Default "默认" { Body Save }
+  default state Default "默认" { Body Save }
   state Favorite "已收藏" { Body Saved }
 }
 

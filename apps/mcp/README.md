@@ -37,11 +37,11 @@ node apps/mcp/server.mjs
 
 ## 工具使用工作流
 
-1. 首次编写 `.lloom` 时调用 `guide`，获取可直接保存的任务面板示例。示例包含入口 Region、可复用组件、状态切换和 Gallery 分组，并附验证步骤与参考链接。
+1. 调用 `guide` 获取单文件模板和验证步骤。也可直接传入 `{"topic":"project"}` 获取含配置、页面和共享组件的多文件工程示例。其他主题包括 `design`（设计走查）、`composition`（语法组合）、`editing`（修改范围和补丁）及 `verification`（批量预览与验收）。按主题调用时，`reference` 返回构建时打包的 [lloom-document](../../skills/lloom-document/SKILL.md) 对应参考全文，无需联网。
 2. 使用 `outline` 或 `query` 定位对象，再用 `inspect` 读取属性和分段源码，保留返回的 `revision` 和对象 `target`。
 3. 使用 `propose` 提交 1 至 100 个有序操作。默认返回 `proposalId` 和操作摘要，设置 `includeSource: true` 可同时返回完整草稿。
 4. 向 `check` 和 `render` 传入 `proposalId` 查看草稿（也可传入 `file` 查看当前文件）。`render` 默认返回 SVG。指定 `format: "png"` 时返回 MCP 图片（预览最长边 1600 像素）。两者都可传入 `width` 和 `height`，按相同的[画布尺寸](../../docs/responsive-coordinates.md)检查和预览。超出 `minSize` 或 `maxSize` 时，`check` 返回警告，`render` 仍按传入的尺寸绘制。
-5. 对照同一 Region 的多个状态时，向 `render` 传入 Region 路径和 `states: ["Default", "Expanded"]`（或 `states: "all"` 按声明顺序查看全部状态；省略路径时选择入口 Region）。默认每页 4 个状态，可通过 `nextOffset` 翻页；同一次选择的各页共享画布范围和缩放比例，并返回相对于首个状态的图层增减与顺序变化。
+5. 对照同一 Region 的多个状态时，向 `render` 传入 Region 路径和 `states: ["Overview", "Selected"]`，或传 `states: "all"` 按声明顺序查看全部状态。默认每页 4 个状态，通过 `comparison.nextOffset` 翻页，首个对照状态是比较基准。省略状态参数单独预览初态时，使用 Region 的 `default state`，没有默认状态时合成全部普通层。用 `inspect` 查看 Region 的状态和事件声明，在 [Design 运行预览](../../docs/design-project.md#运行画板事件)验证 `@setState` 和 `flows` 事件跳转。
 6. 用户授权写回后，调用 `apply` 提交提案。若原文件或已导入文件在生成提案后发生变化，服务会要求重新读取并生成提案。单个服务进程保留最近 8 份尚未使用的提案。
 7. 默认交付可编辑的 `.lloom` 文件链接。用户可以通过 lloom 的 VS Code 扩展或 [Design Web](../design-web/README.md) 打开预览。需要在 [Gallery](../gallery-web/README.md) 中浏览的 Region 可以用 `@gallery` 收录。渲染用于视觉检查，按用户需求导出 PNG、SVG 或离线画廊 HTML。
 8. 使用 `gallery` 查询带 `@gallery` 的 Region，或生成分页联系表。使用 `export` 时显式指定输出路径，单文件可以导出 SVG 或 PNG，按 `targets: "gallery"` 批量导出图片，或导出独立 HTML 画廊。

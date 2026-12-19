@@ -13,6 +13,7 @@ export interface GalleryPreview {
 }
 
 export interface GalleryState {
+  default?: true;
   annotations?: readonly Annotation[];
   id: string;
   name: string;

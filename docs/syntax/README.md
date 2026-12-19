@@ -10,6 +10,7 @@
 | --- | --- |
 | 文件 | [书写约定](file.md#书写约定)、[跨文件引用](file.md#跨文件引用)、[Token 设计变量](tokens.md) |
 | Region | [画布与参数](region.md#画布与参数)、[注解](region.md#注解)、[普通图层](region.md#普通图层-layer)、[浮层](region.md#浮层-portal)、[状态](region.md#状态与绘制顺序) |
+| 交互 | [事件声明与别名](events.md)、[状态和注解](events.md#状态和注解)、[宿主读取](events.md#宿主读取) |
 | 响应式布局 | [几何值](../responsive-coordinates.md#几何值)、[适用尺寸范围](../responsive-coordinates.md#适用尺寸范围)、[行列栅格](../responsive-coordinates.md#行列栅格)、[整图缩放](../responsive-coordinates.md#整图缩放与实际尺寸) |
 | 图层与浮层内的元素 | [图元和属性](elements.md#图元和属性)、[文本框](elements.md#文本框)、[编组](elements.md#局部编组)、[Region 实例](elements.md#region-实例) |
 

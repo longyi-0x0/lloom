@@ -41,7 +41,7 @@ test("discovers and calls only registered tools over MCP", async () => {
 });
 
 test("stdio exposes the local inspect, propose, preview and apply workflow", async t => {
-  const { mkdtemp, readFile, rm, writeFile } = require("node:fs/promises");
+  const { mkdir, mkdtemp, readFile, rm, writeFile } = require("node:fs/promises");
   const { join, resolve } = require("node:path");
   const { tmpdir } = require("node:os");
   const { StdioClientTransport } = require("@modelcontextprotocol/sdk/client/stdio.js");
@@ -83,6 +83,66 @@ test("stdio exposes the local inspect, propose, preview and apply workflow", asy
   const starterFile = join(directory, "starter.lloom");
   await writeFile(starterFile, guide.starterSource);
   assert.deepEqual((await result("check", { file: starterFile })).rows, []);
+  await t.test("guide topics ship the skill references and a working multi-file project", async () => {
+    assert.ok((await call("guide", { topic: "unknown" })).isError);
+    const topics = tools.find(tool => tool.name === "lloom.guide").inputSchema.properties.topic.enum;
+    const references = {};
+    for (const topic of topics) {
+      const page = await result("guide", { topic });
+      assert.equal(page.topic, topic);
+      assert.equal(page.starterSource, undefined);
+      const path = resolve(__dirname, "../skills/lloom-document/references", topic + ".md");
+      assert.equal(page.reference, await readFile(path, "utf8"));
+      references[topic] = page.reference;
+    }
+    const root = join(directory, "library");
+    await mkdir(join(root, "components"), { recursive: true });
+    const sections = references.project.matchAll(/^### (.+)\n\n```(?:json|lloom)\n([\s\S]*?)\n```/gm);
+    const files = new Map(Array.from(sections, ([, name, source]) => [name, source]));
+    for (const name of ["lloom.design.json", "components/Note.lloom", "Main.lloom"]) {
+      await writeFile(join(root, name), files.get(name));
+    }
+    const file = join(root, "Main.lloom");
+    const diagnostics = await result("check", { file });
+    assert.ok(diagnostics.rows.every(row => row.code === "unused-region"));
+    const library = (await result("inspect", { file, target: "Library" })).object;
+    assert.deepEqual(library.states.filter(state => state.default).map(state => state.id), ["Browse"]);
+    const note = (await result("inspect", { file, target: "Note" })).object;
+    const press = note.events.find(event => event.type === "click").alias;
+    const transitions = library.events.filter(event => event.type === press && event.target === "Content.first");
+    assert.deepEqual(transitions.map(event => [event.state, event.annotations.find(a => a.name === "setState").argument]),
+      [["Browse", "Selected"], ["Selected", "Browse"]]);
+    const { flows } = require("../apps/design-project.cjs").readDesignProject(files.get("lloom.design.json"));
+    const readingPage = (await result("inspect", { file, target: "Reader" })).object;
+    const pages = new Map([["书架", library], ["笔记/阅读", readingPage]]);
+    assert.equal(flows["主窗口"].length, 2);
+    for (const { from, to, event } of flows["主窗口"]) {
+      assert.ok(pages.has(to));
+      assert.ok(pages.get(from).events.some(binding => binding.alias === event));
+    }
+    assert.doesNotMatch((await result("render", { file })).markup, /打开笔记/);
+    assert.match((await result("render", { file, state: "Selected" })).markup, /打开笔记/);
+    const reader = await result("render", { file, target: "Reader" });
+    assert.deepEqual([reader.width, reader.height], [480, 280]);
+    const requests = topic => Array.from(references[topic].matchAll(/```json\n(.*?)\n```/gs),
+      ([, params]) => ({ ...JSON.parse(params), file }));
+    const previews = requests("verification");
+    const states = await result("render", previews[0]);
+    assert.deepEqual(states.comparison.panels.map(panel => panel.id), ["Browse", "Selected"]);
+    const sheet = await result("gallery", previews[1]);
+    assert.deepEqual(sheet.rows.map(row => row.target), ["Library", "Library", "Reader"]);
+    const [edit] = requests("editing");
+    const instance = await result("inspect", { file, target: edit.operations[0].target });
+    assert.equal(instance.object.sharedBy, 2);
+    const { proposalId } = await result("propose", { ...edit, baseRevision: instance.revision });
+    assert.deepEqual((await result("check", { proposalId, target: "Library" })).rows, []);
+    for (const { id } of states.comparison.panels) {
+      const draft = await result("render", { proposalId, target: "Library", state: id });
+      assert.match(draft.markup, /新标题/);
+      assert.match(draft.markup, /潮汐表/);
+    }
+    assert.equal(await readFile(file, "utf8"), files.get("Main.lloom"));
+  });
   const config = join(directory, "lloom.design.json");
   const projectFile = join(directory, "project.lloom");
   const projectSource = '@page("Demo")\n@viewport("Preview")\nregion Project { layer Main { rect box (0, 0, 100%, 100%) } }';
@@ -103,6 +163,7 @@ test("stdio exposes the local inspect, propose, preview and apply workflow", asy
   assert.match(staleProject.content[0].text, /changed/i);
   assert.equal((await result("render", { file: projectFile, viewport: "design" })).width, 320);
   const starterOverview = await result("render", { file: starterFile, state: "Overview" });
+  assert.equal((await result("render", { file: starterFile })).markup, starterOverview.markup);
   assert.match(starterOverview.markup, /Review copy/);
   assert.match(starterOverview.markup, /Check previews/);
   assert.doesNotMatch(starterOverview.markup, /Owner · Design/);

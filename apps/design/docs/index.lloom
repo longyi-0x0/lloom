@@ -1,0 +1,82 @@
+import { Design } from "./design.lloom"
+import { Side, Detached, Inline, Result, EditorHost } from "./plugins.lloom"
+import { Project, Preview, History } from "./project.lloom"
+import { Home, Settings } from "./start.lloom"
+import { Compact, Guard, Search, FileView } from "./workspace.lloom"
+
+/// 从一次审阅开始。切换状态浏览桌面与插件，不把演示外框计入宿主视口。
+region Tour "Design · 产品走查" (1440, 900) {
+  layer Design_Review {
+    Design screen (0, 0, 1440, 900) { state: "Review" }
+  }
+  layer Home_Welcome {
+    Home screen (0, 0, 1440, 900) { state: "Welcome" }
+  }
+  layer Project_Overview {
+    Project screen (0, 0, 1440, 900) { state: "Overview" }
+  }
+  layer Guard {
+    Guard screen (0, 0, 1440, 900)
+  }
+  layer History {
+    History screen (0, 0, 1440, 900)
+  }
+  layer Preview_Discover {
+    Preview screen (0, 0, 1440, 900) { state: "Discover" }
+  }
+  layer Search {
+    Search screen (0, 0, 1440, 900)
+  }
+  layer FileView {
+    FileView screen (0, 0, 1440, 900)
+  }
+  layer Settings_Model {
+    Settings screen (0, 0, 1440, 900) { state: "Model" }
+  }
+  layer Compact {
+    rect mat (0, 0, 1440, 900) { fill: #ebebf0 }
+    text caption (720, 47) "紧凑窗口    /    1100 × 760" { size: 15 weight: 600 align: center color: #535465 }
+    Compact screen (170, 70, 1100, 760)
+  }
+  layer Side_Select {
+    rect mat (0, 0, 1440, 900) { fill: #ebebf0 }
+    text caption (720, 114) "对话侧窗    /    666 × 626" { size: 15 weight: 600 align: center color: #535465 }
+    Side screen (387, 137, 666, 626) { state: "Select" }
+  }
+  layer Detached {
+    rect mat (0, 0, 1440, 900) { fill: #ebebf0 }
+    text caption (720, 114) "插件窗口    /    966 × 626" { size: 15 weight: 600 align: center color: #535465 }
+    Detached screen (237, 137, 966, 626)
+  }
+  layer Inline_Preview {
+    rect mat (0, 0, 1440, 900) { fill: #ebebf0 }
+    text caption (720, 269) "对话消息    /    764 × 316" { size: 15 weight: 600 align: center color: #535465 }
+    Inline screen (338, 292, 764, 316) { state: "Preview" }
+  }
+  layer Result {
+    rect mat (0, 0, 1440, 900) { fill: #ebebf0 }
+    text caption (720, 322) "工具结果    /    740 × 210" { size: 15 weight: 600 align: center color: #535465 }
+    Result screen (350, 345, 740, 210)
+  }
+  layer EditorHost {
+    rect mat (0, 0, 1440, 900) { fill: #ebebf0 }
+    text caption (720, 117) "编辑器面板    /    780 × 620" { size: 15 weight: 600 align: center color: #535465 }
+    EditorHost screen (330, 140, 780, 620)
+  }
+
+  state Design_Review "桌面 · 审阅唱片提案" { Design_Review }
+  state Home_Welcome "桌面 · 首页" { Home_Welcome }
+  state Project_Overview "桌面 · 按页面分组" { Project_Overview }
+  state Guard "桌面 · 模型访问确认" { Guard }
+  state History "桌面 · 历史版本" { History }
+  state Preview_Discover "桌面 · 发现" { Preview_Discover }
+  state Search "桌面 · 搜索与引用" { Search }
+  state FileView "桌面 · 单文件" { FileView }
+  state Settings_Model "桌面 · 连接模型" { Settings_Model }
+  state Compact "紧凑窗口 · 紧凑桌面" { Compact }
+  state Side_Select "对话侧窗 · 引用选区" { Side_Select }
+  state Detached "插件窗口 · 插件独立窗口" { Detached }
+  state Inline_Preview "对话消息 · 在消息内预览" { Inline_Preview }
+  state Result "工具结果 · 工具结果" { Result }
+  state EditorHost "编辑器面板 · 编辑器嵌入面板" { EditorHost }
+}

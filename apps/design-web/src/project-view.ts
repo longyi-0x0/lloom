@@ -1,6 +1,7 @@
 import { compileScene } from "@lonyi/lloom-scene";
 import { mountArtwork } from "./artwork.js";
-import type { Layer } from "@lonyi/lloom-core";
+import { resolveStateId, type Layer } from "@lonyi/lloom-core";
+import { createPrototype, eventTransition } from "../../design/src/prototype.mjs";
 import type { ProjectSurface } from "../../design-project.cjs";
 import { visibleLayers } from "@lonyi/lloom-editor";
 import { indexProject, projectSvg, type Artboard, type ArtboardContent, type ProjectFiles } from "./project-data.js";
@@ -18,9 +19,13 @@ function boardStates(board: Artboard) {
   return states.size ? [...states.values()] : reviewStates(board.document);
 }
 
+function initialBoardState(board: Artboard) {
+  return resolveStateId(board.document) ?? boardStates(board)[0].id;
+}
+
 function contentState(content: ArtboardContent, state: string) {
   const states = reviewStates(content.document);
-  return states.find(item => item.id === state)?.id ?? states[0].id;
+  return states.find(item => item.id === state)?.id ?? resolveStateId(content.document) ?? states[0].id;
 }
 
 type OpenBoard = { board: Artboard; state: string; mode: "preview" | "compare"; fromCompare?: boolean; area?: string };
@@ -72,7 +77,7 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
     origin = key;
     selectedBoard = board;
     flow = false;
-    opened = { board, mode, state: boardStates(board)[0].id };
+    opened = { board, mode, state: initialBoardState(board) };
     showLayers = safe = false;
     chrome = showHost;
     resetLayers();
@@ -121,7 +126,7 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
       const active = opened;
       const board = index.boards.find(other => sameBoard(active.board, other));
       opened = board ? { ...active, board, state: boardStates(board).find(state => state.id === active.state)?.id
-        ?? boardStates(board)[0].id } : undefined;
+        ?? initialBoardState(board) } : undefined;
       if (opened) {
         const selectedArea = opened.area;
         const area = opened.board.areas.find(item => item.name === selectedArea) ?? opened.board;
@@ -421,7 +426,7 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
     card.style.width = Math.min(size.width, size.width * (flow ? zoom * 1.26 : zoom), size.height * zoom * 2.4) + "px";
     card.title = `设计 ${board.page} · ${surfaceName(surfaceOf(board))} · ${board.document.width} × ${board.document.height}`;
     card.setAttribute("aria-label", card.title);
-    mountFrame(card, board, boardStates(board)[0].id, device, { showHost }).frame.classList.add("application-thumbnail");
+    mountFrame(card, board, initialBoardState(board), device, { showHost }).frame.classList.add("application-thumbnail");
   }
 
   function renderFlow(parent: HTMLElement) {
@@ -589,7 +594,7 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
       dialog.close();
       running = board;
       render();
-      view.querySelector<HTMLElement>(".application-runtime button")?.focus();
+      view.querySelector<HTMLElement>(".application-runtime [data-prototype-state]")?.focus();
     });
     run.className = "project-primary";
     dialog.showModal();
@@ -608,15 +613,30 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
     const size = frameSize(board, device, true);
     append(toolbar, "strong", `${index.config.name} / ${surfaceName(surfaceOf(board))} · ${size.width} × ${size.height}`);
     const canvas = append(stage, "div");
-    mountFrame(canvas, board, boardStates(board)[0].id, device, { showHost: true, live: true });
-    const transitions = append(stage, "footer");
-    for (const step of transitionsOn(surfaceOf(board)).filter(step => step.from === board.page)) {
-      const candidates = boardsOn(surfaceOf(board)).filter(candidate => candidate.page === step.to);
-      action(transitions, step.label, () => {
-        running = candidates.find(candidate => candidate.device === board.device) ?? candidates[0];
-        render();
-        view.querySelector<HTMLElement>(".application-runtime footer button, .application-runtime header button")?.focus();
-      });
+    const steps = transitionsOn(surfaceOf(board)).filter(step => step.from === board.page);
+    function go(to: string) {
+      const destination = boardsOn(surfaceOf(board)).find(candidate => candidate.page === to);
+      if (!destination) return;
+      running = destination;
+      render();
+      view.querySelector<HTMLElement>(".application-runtime [data-prototype-state]")?.focus();
+    }
+    const status = append(stage, "footer");
+    status.setAttribute("aria-live", "polite");
+    const report = append(status, "span");
+    report.hidden = true;
+    const { frame } = mountFrame(canvas, board, "", device, {
+      showHost: true,
+      prototype: (name, diagnostics) => {
+        report.textContent = diagnostics.join(" ");
+        report.hidden = !diagnostics.length;
+        const step = name && eventTransition(steps, board.page, name);
+        if (step) go(step.to);
+      },
+    });
+    frame.setAttribute("aria-label", board.page);
+    for (const step of steps.filter(step => step.event === undefined)) {
+      action(status, step.label, () => go(step.to));
     }
     view.onkeyup = null;
     view.onkeydown = event => { if (event.key === "Escape") back.click(); };
@@ -663,7 +683,7 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
     const surfacesForPage = [...new Set(variants(board).map(surfaceOf))];
     const choose = (other: Artboard) => {
       const targetStates = boardStates(other);
-      opened = { ...active, board: other, area: undefined, state: targetStates.find(item => item.id === state)?.id ?? targetStates[0].id };
+      opened = { ...active, board: other, area: undefined, state: targetStates.find(item => item.id === state)?.id ?? initialBoardState(other) };
       selectedBoard = other;
       origin = boardKey(other, "preview");
       resetLayers();
@@ -847,7 +867,10 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
   }
 
   function mountFrame(parent: HTMLElement, board: Artboard, state: string, device: ProjectSurface | undefined,
-    { showHost, live = false, guides = false }: { showHost: boolean; live?: boolean; guides?: boolean }) {
+    { showHost, live = false, guides = false, prototype }: {
+      showHost: boolean; live?: boolean; guides?: boolean;
+      prototype?: (name: string | undefined, diagnostics: string[]) => void;
+    }) {
     const bounds = frameSize(board, device, showHost);
     const { width, height } = bounds;
     const frame = append(parent, "div");
@@ -880,7 +903,17 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
       }
       contents.set(item.name, content);
       const localState = contentState(item, state);
-      if (live) {
+      if (prototype) {
+        const session = createPrototype(document);
+        const drawing = mountArtwork(content);
+        const redraw = () => {
+          drawing.update(session.scene, session.scene.frame);
+          content.dataset.prototypeState = session.scene.state ?? "";
+        };
+        redraw();
+        bindPrototype(content, session, redraw, prototype);
+        artwork.push(drawing);
+      } else if (live) {
         const scene = compileScene(document, { layers: visibleLayers(document, localState) });
         const drawing = mountArtwork(content);
         drawing.update(scene, scene.frame);
@@ -923,4 +956,57 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
 
   render();
   return { refresh, view, documentOptions: (path: string) => index.sizes.get(path) };
+}
+
+function bindPrototype(
+  content: HTMLElement,
+  session: ReturnType<typeof createPrototype>,
+  redraw: () => void,
+  emit: (name: string | undefined, diagnostics: string[]) => void,
+) {
+  content.tabIndex = 0;
+  let focused: string | undefined;
+  let hovered: { id: string; key: string } | undefined;
+
+  const point = (event: MouseEvent): [number, number] => {
+    const rect = content.getBoundingClientRect();
+    const [x, y, width, height] = session.scene.frame;
+    return [x + (event.clientX - rect.left) * width / rect.width, y + (event.clientY - rect.top) * height / rect.height];
+  };
+  function dispatch(type: string, id?: string) {
+    const { changed, output, diagnostics } = session.dispatch(type, id);
+    if (changed) redraw();
+    if (output !== undefined || diagnostics.length) emit(output, diagnostics);
+  }
+  content.onclick = event => {
+    const position = point(event);
+    focused = session.hit(position, ["click", "keydown", "keyup"]);
+    const id = session.hit(position, ["click"]);
+    if (id) dispatch("click", id);
+  };
+  content.onpointermove = event => {
+    if (event.pointerType === "touch") return;
+    const id = session.hit(point(event), ["pointerEnter", "pointerLeave"]);
+    const key = session.target("pointerEnter", id) ?? session.target("pointerLeave", id);
+    if (key !== hovered?.key) {
+      const previous = hovered;
+      hovered = id && key ? { id, key } : undefined;
+      if (previous) dispatch("pointerLeave", previous.id);
+      if (hovered && content.isConnected) dispatch("pointerEnter", hovered.id);
+    }
+    if (content.isConnected)
+      content.style.cursor = session.target("click", session.hit(point(event), ["click"])) ? "pointer" : "";
+  };
+  content.onpointerleave = () => {
+    const previous = hovered;
+    hovered = undefined;
+    if (previous) dispatch("pointerLeave", previous.id);
+    content.style.cursor = "";
+  };
+  content.onkeydown = event => {
+    if (event.key !== "Escape") dispatch("keydown", focused);
+  };
+  content.onkeyup = event => {
+    if (event.key !== "Escape") dispatch("keyup", focused);
+  };
 }

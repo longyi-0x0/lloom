@@ -9,6 +9,7 @@ const token = id => bareId(id) ? id : quote(id);
 
 const { references, originalTypes, trivia, copyMetadata } = require("./metadata.cjs");
 const { part, elementPart } = require("./paths.cjs");
+const { validateEvents } = require("./events.cjs");
 
 function attachTrivia(node, key, comments) {
   if (!comments.length) return;
@@ -22,7 +23,7 @@ function commentLines(node, key, indent = "") {
 }
 
 function parseModule(source, ranges) {
-  const pattern = /\s+|"""[\s\S]*?"""|"(?:\\.|[^"\\])*"|\/\/[^\r\n]*|\/\*[\s\S]*?\*\/|[\p{L}_][\p{L}\p{N}_-]*|#[a-fA-F0-9]+|[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?|./gu;
+  const pattern = /\s+|"""[\s\S]*?"""|"(?:\\.|[^"\\])*"|\/\/[^\r\n]*|\/\*[\s\S]*?\*\/|->|[\p{L}_](?:[\p{L}\p{N}_]|-(?!>))*|#[a-fA-F0-9]+|[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?|./gu;
   const comments = [];
   const tokens = [];
   for (const match of source.matchAll(pattern)) {
@@ -244,6 +245,7 @@ function parseModule(source, ranges) {
   const imports = [];
   const regionRanges = new Map();
   const stateRanges = new Map();
+  const eventRanges = new Map();
   while (peek()) {
     const leading = beforeNextToken();
     if (take("import")) {
@@ -295,9 +297,9 @@ function parseModule(source, ranges) {
       const leading = beforeNextToken();
       if (take("prop")) {
         const name = id();
-        if (region.minSize || region.maxSize || region.col || region.row || region.layers.length || region.states.length ||
+        if (region.minSize || region.maxSize || region.col || region.row || region.layers.length || region.states.length || region.events ||
             name === "state" || Object.hasOwn(props, name))
-          fail("参数须在尺寸范围、栅格和图层前声明，名称唯一且不能为 state");
+          fail("参数须在尺寸范围、栅格、图层、状态和事件前声明，名称唯一且不能为 state");
         expect("=");
         props[name] = value({});
         attachTrivia(props, name, leading);
@@ -306,8 +308,8 @@ function parseModule(source, ranges) {
       if (peek() === "grid") fail("grid 已更名为 col，请使用 col (列数, 边距, 间距)");
       if (["minSize", "maxSize", "col", "row"].includes(peek())) {
         const key = id();
-        if (region[key] || region.layers.length || region.states.length)
-          fail(key + " 只能在参数之后、图层和状态之前声明一次");
+        if (region[key] || region.layers.length || region.states.length || region.events)
+          fail(key + " 只能在参数之后、图层、状态和事件之前声明一次");
         region[key] = key === "col" || key === "row" ? tuple([3], numberOrToken) : tuple([2], sizeLimit);
         attachTrivia(region, key, leading);
         continue;
@@ -326,8 +328,12 @@ function parseModule(source, ranges) {
         attachTrivia(layer, "end", beforeNextToken());
         expect("}");
         region.layers.push(layer);
-      } else if (take("state")) {
-        const state = { ...named(), layers: [] };
+      } else if (peek() === "state" || peek() === "default") {
+        const isDefault = take("default");
+        expect("state");
+        if (isDefault && region.states.some(state => state.default))
+          fail("每个 Region 只能声明一个 default state", start);
+        const state = { ...named(), layers: [], ...(isDefault && { default: true }) };
         if (annotations.length) state.annotations = annotations;
         expect("{");
         while (peek() !== "}") state.layers.push(id());
@@ -335,7 +341,32 @@ function parseModule(source, ranges) {
         expect("}");
         region.states.push(state);
         stateRanges.set(state, [start, tokens[i - 1].index + 1]);
-      } else fail(annotations.length ? "注解后需要 layer、portal 或 state" : "需要 layer、portal、state 或 prop");
+      } else if (take("on")) {
+        const binding = { type: id() };
+        // A target always starts with a layer and a dot. This also disambiguates
+        // layers named "in" or "on" from a state filter or the next declaration.
+        if (tokens[i + 1]?.[0] === ".") {
+          const path = [];
+          const segments = ranges && [];
+          do {
+            const start = tokens[i]?.index;
+            const name = id();
+            path.push(part(name));
+            // A rename can leave comments and quoting on all other segments intact.
+            segments?.push({ name, start, end: start + tokens[i - 1][0].length });
+          } while (take("."));
+          binding.target = path.join(".");
+          ranges?.set(binding, segments);
+        }
+        if (take("in")) binding.state = id();
+        if (take("->")) binding.alias = id();
+        if (annotations.length) binding.annotations = annotations;
+        const end = tokens[i - 1].index + tokens[i - 1][0].length;
+        while (comments[commentIndex]?.index < end) leading.push(comments[commentIndex++][0]);
+        attachTrivia(binding, "before", leading);
+        (region.events ??= []).push(binding);
+        eventRanges.set(binding, [start, end]);
+      } else fail(annotations.length ? "注解后需要 layer、portal、state、default state 或 on" : "需要 layer、portal、state、default state、on 或 prop");
     }
     attachTrivia(region, "end", beforeNextToken());
     expect("}");
@@ -350,7 +381,7 @@ function parseModule(source, ranges) {
       }
     }
   }
-  return { regions, declarations, groups, imports, comments, headerComments: [...headerComments, ...beforeNextToken()], regionRanges, stateRanges };
+  return { regions, declarations, groups, imports, comments, headerComments: [...headerComments, ...beforeNextToken()], regionRanges, stateRanges, eventRanges };
 }
 
 const regionCondition = region => region.annotations?.find(item => item.conditional);
@@ -625,7 +656,7 @@ function readDocuments(source, options = {}) {
 }
 
 function readSourceRegions(source) {
-  const { regions, regionRanges, stateRanges } = parseModule(source);
+  const { regions, regionRanges, stateRanges, eventRanges } = parseModule(source);
   return regions.map(region => ({
     id: region.id,
     name: region.name,
@@ -633,8 +664,10 @@ function readSourceRegions(source) {
     annotations: region.annotations,
     ...(region.inheritedSize && { inheritedSize: true }),
     range: regionRanges.get(region),
+    ...(region.events && { events: region.events.map(event => ({ ...event, range: eventRanges.get(event) })) }),
     states: region.states.map(state => ({
       id: state.id, name: state.name, range: stateRanges.get(state),
+      ...(state.default && { default: true }),
       ...(state.annotations && { annotations: state.annotations }),
     })),
   }));
@@ -678,11 +711,12 @@ function validate(regions) {
     visiting.add(region);
     const layers = unique(region.layers, region.id + " 图层");
     if (!layers.size) throw new Error(region.id + " 至少需要一个图层");
-    unique(region.states, region.id + " 状态");
+    const states = unique(region.states, region.id + " 状态");
     for (const state of region.states) {
       if (!state.layers.length || new Set(state.layers).size !== state.layers.length) throw new Error("状态图层为空或重复 " + state.id);
       for (const id of state.layers) if (!layers.has(id)) throw new Error("未知图层 " + id);
     }
+    if (region.events) validateEvents(region, layers, states);
     let depth = 1, nodes = layers.size, size = 0;
     for (const layer of region.layers) {
       unique(layer.elements.filter(item => item.id), region.id + "." + layer.id + " 元素");
@@ -815,6 +849,10 @@ function writeAnnotations(node, indent = "") {
   return (node.annotations ?? []).map(annotation => indent + annotationSource(annotation));
 }
 
+function writeEventTarget(binding) {
+  return binding.target.split(".").map(decodeURIComponent).map(token).join(".");
+}
+
 function writeRegion(region) {
   const name = obj => token(obj.id) + (obj.id === obj.name ? "" : " " + quote(obj.name));
   const lines = commentLines(region, "before");
@@ -842,7 +880,14 @@ function writeRegion(region) {
   }
   for (const state of region.states) {
     lines.push(...commentLines(state, "before", "  "), ...writeAnnotations(state, "  "),
-      "  state " + name(state) + " { " + state.layers.map(token).join(" ") + " }");
+      "  " + (state.default ? "default " : "") + "state " + name(state) + " { " + state.layers.map(token).join(" ") + " }");
+  }
+  for (const event of region.events ?? []) {
+    const target = event.target ? " " + writeEventTarget(event) : "";
+    const state = event.state ? " in " + token(event.state) : "";
+    const alias = event.alias ? " -> " + token(event.alias) : "";
+    lines.push(...commentLines(event, "before", "  "), ...writeAnnotations(event, "  "),
+      "  on " + token(event.type) + target + state + alias);
   }
   return [...lines, ...commentLines(region, "end", "  "), "}"].join("\n");
 }

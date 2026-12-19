@@ -1,0 +1,33 @@
+/// 选择 Playing 或 Paused 查看对应图标。宿主决定如何处理 press 和 @setState。
+@gallery("控件")
+region Player "播放控制" (320, 96) {
+  layer PauseIcon {
+    icon pause (254, 34, 28, 28) { name: "pause" color: #20212a strokeWidth: 3 }
+  }
+  layer PlayIcon {
+    icon play (254, 34, 28, 28) { name: "play" color: #20212a strokeWidth: 3 }
+  }
+  layer Content {
+    rect background (0, 0, 320, 96) { fill: #20212a radius: 16 }
+    text title (24, 45) "Afterglow" { size: 22 weight: 700 color: #ffffff }
+    text artist (24, 68) "Nova Lane" { size: 14 color: #c2c3cf }
+    Control button (240, 20, 56, 56)
+  }
+
+  default state Playing "播放中" { Content PauseIcon }
+  state Paused "暂停" { Content PlayIcon }
+
+  @setState("Paused")
+  on press Content.button in Playing -> pause
+  @setState("Playing")
+  on press Content.button in Paused -> play
+  on click Content.title
+}
+
+region Control (56, 56) {
+  layer Face {
+    circle disc (28, 28, 28) { fill: #dafe65 }
+  }
+
+  on click -> press
+}

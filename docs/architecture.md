@@ -4,7 +4,9 @@
 
 ## 工作区职责
 
-`apps/` 下的工作区提供独立的运行入口。Design 管理浏览器页面、本地文档读取和下载。Gallery 管理目录选择、文件读取、浏览器导航和离线导出。CLI 和 MCP 分别面向终端和 STDIO 客户端，通过 npm 分发。
+`apps/` 下的工作区提供独立的运行入口。Design Web 管理浏览器页面、本地文档读取和下载。Gallery 管理目录选择、文件读取、浏览器导航和离线导出。CLI 和 MCP 分别面向终端和 STDIO 客户端，通过 npm 分发。
+
+[Design](../apps/design/README.md) 是独立设计 Agent 的产品方案。桌面端采用 Tauri，插件复用画布和审阅交互。当前 `apps/design/` 存放设计工程与[架构说明](../apps/design/docs/architecture.md)，已有浏览器应用继续由 `apps/design-web/` 构建。
 
 `packages/` 下的工作区提供可组合的能力。Core 提供 DSL 与文档模型，[Scene](scene.md) 将文档编译成包含实例、图层和浮层的场景图，Drawing 将场景转换成通用绘制指令，Canvas 与 SVG 可消费这些指令，Extension API 定义宿主契约，Tools 提供协议无关的工具定义。UI 提供 SVG 图片、3D 分层预览、旋转控制、画廊目录生成和画廊视图，通过 JavaScript、类型声明和 CSS 入口发布。
 
@@ -16,7 +18,7 @@ UI 包附带[编辑器设计稿](../packages/ui/docs/editor.lloom)、[画廊设�
 | --- | --- |
 | `packages/cli/` | `apps/cli/`，npm 包名和 `lloom` 命令保持兼容 |
 | `packages/mcp/` | `apps/mcp/`，npm 包名和 `lloom-mcp` 命令保持兼容 |
-| `apps/design/` | `apps/design-web/`，应用工作区名为 `@lonyi/lloom-design-web` |
+| 旧版浏览器应用 `apps/design/` | `apps/design-web/`，应用工作区名为 `@lonyi/lloom-design-web` |
 | `apps/gallery/` | `apps/gallery-web/`，应用工作区名为 `@lonyi/lloom-gallery-web` |
 | `apps/gallery/docs/panel.lloom` | `packages/ui/docs/panel.lloom`，供 Gallery Web 设计稿和 Design Web 默认页共用 |
 
@@ -110,9 +112,13 @@ lloom/
 │   │   └── README.md
 │   ├── mcp/
 │   │   ├── src/
+│   │   │   ├── gallery.ts
+│   │   │   ├── guide.ts
 │   │   │   ├── index.cts
 │   │   │   ├── index.ts
-│   │   │   └── local-tools.ts
+│   │   │   ├── layout.ts
+│   │   │   ├── local-tools.ts
+│   │   │   └── markdown.d.ts
 │   │   ├── package.json
 │   │   ├── README.md
 │   │   ├── server.mjs
@@ -146,6 +152,7 @@ lloom/
 │   ├── 06-trip.lloom
 │   ├── 07-responsive.lloom
 │   ├── 08-schedule.lloom
+│   ├── 09-events.lloom
 │   └── README.md
 ├── packages/
 │   ├── core/
@@ -237,7 +244,9 @@ lloom/
 │   └── lloom-document/
 │       ├── references/
 │       │   ├── composition.md
+│       │   ├── design.md
 │       │   ├── editing.md
+│       │   ├── project.md
 │       │   └── verification.md
 │       └── SKILL.md
 ├── test/

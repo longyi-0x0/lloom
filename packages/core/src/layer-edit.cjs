@@ -1,6 +1,8 @@
+const { resolveStateId } = require("./state.cjs");
 const { scrubStates } = require("./document.cjs");
 
 function mergeEditedVisible(document, stateId, editedTopFirst) {
+  if (stateId !== "") stateId = resolveStateId(document, stateId);
   if (!stateId) {
     const editedIds = new Set(editedTopFirst.map(layer => layer.id));
     const layers = [...editedTopFirst, ...document.layers.filter(layer => layer.portal && !editedIds.has(layer.id))];

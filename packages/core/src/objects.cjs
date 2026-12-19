@@ -1,25 +1,26 @@
 const { isInstance, walkElements, writeElement, writeRegion } = require("./document.cjs");
 const { resolveStateLayers } = require("./state.cjs");
 
-const { part, elementPart, address } = require("./paths.cjs");
+const { part, elementPart, address, findNamedElement } = require("./paths.cjs");
 const { exceeds, layoutInstance, layoutRegion, sizeWarnings } = require("./coordinates.cjs");
 
 function locate(doc, target) {
   const parts = target.split(".");
-  if (parts.length > 3 || parts.some((p) => !p)) throw new Error("请使用定义路径 Region.Layer.Element");
-  if (parts[2]?.startsWith("@") && !/^@(0|[1-9]\d*)$/.test(parts[2]))
+  if (parts.some((p) => !p)) throw new Error("请使用定义路径 Region.Layer.Element");
+  if (parts[2]?.startsWith("@") && (parts.length !== 3 || !/^@(0|[1-9]\d*)$/.test(parts[2])))
     throw new Error("匿名元素需要从零开始的下标");
-  const [rid, lid, eid] = parts.map(decodeURIComponent);
+  const [rid, lid, ...ids] = parts.map(decodeURIComponent);
   const r = doc.regions.find((item) => item.id === rid);
   const l = r?.layers.find((item) => item.id === lid);
-  const e = parts[2]?.startsWith("@")
-    ? l?.elements[Number(eid.slice(1))]
-    : eid && l?.elements.find((item) => item.id === eid);
+  const named = parts[2]?.startsWith("@") ? undefined : findNamedElement(l, ids);
+  const e = parts[2]?.startsWith("@") ? l?.elements[Number(ids[0].slice(1))] : named?.element;
   if (e?.id && parts[2]?.startsWith("@")) throw new Error("命名元素请使用 " + address(r, l, e));
-  if (!r || (lid && !l) || (eid && !e)) throw new Error("未知对象 " + target);
+  if (!r || (lid && !l) || (ids.length && !e)) throw new Error("未知对象 " + target);
   const node = e || l || r;
-  const list = e ? l.elements : l ? r.layers : doc.regions;
-  return { r, l, e, node, list, index: list.indexOf(node) };
+  const list = named?.list ?? (e ? l.elements : l ? r.layers : doc.regions);
+  const index = list.indexOf(node);
+  const path = ids.length > 1 ? [rid, lid, ...ids].map(part).join(".") : address(r, l, e, index);
+  return { r, l, e, node, list, index, path };
 }
 
 function bounds(e) {
@@ -71,19 +72,19 @@ function referenceMap(doc) {
   return { definitions, references };
 }
 
-function describe(r, l, e, i) {
-  const target = address(r, l, e, i);
+function describe(r, l, e, i, target = address(r, l, e, i)) {
   if (e) return { target, type: e.type, coords: e.coords, characters: e.source?.length };
   if (l) return { target, name: l.name, elements: l.elements.length, ...(l.portal && { type: "portal", coords: l.portal }) };
   return { target, ...(r.name && { name: r.name }), size: [r.width, r.height], layers: r.layers.length, states: r.states.map((s) => s.id) };
 }
 
 function inspect(doc, target) {
-  const { r, l, e, index } = locate(doc, target);
+  const { r, l, e, index, path } = locate(doc, target);
   const { references } = referenceMap(doc);
   const sites = references.filter(site => site.to === r.id).map(site => site.target);
   return {
-    ...describe(r, l, e, index),
+    ...describe(r, l, e, index, path),
+    ...(!l && r.events && { events: r.events }),
     definitionReferences: sites.length,
     sites: sites.slice(0, 32),
     ...(e
@@ -101,7 +102,7 @@ function inspect(doc, target) {
 
 function read(doc, { target, offset = 0 }) {
   const { r, l, e } = locate(doc, target);
-  const source = e ? writeElement(e) : l ? writeRegion({ ...r, layers: [l], states: [] }) : writeRegion(r);
+  const source = e ? writeElement(e) : l ? writeRegion({ ...r, layers: [l], states: [], events: [] }) : writeRegion(r);
   let end = Math.min(offset + 4000, source.length);
   if (/[\uDC00-\uDFFF]/.test(source.charAt(end))) end--;
   return { target, source: source.slice(offset, end), nextOffset: end < source.length ? end : null };
@@ -138,13 +139,13 @@ function query(doc, { target, type, name, area, state }) {
     const layers = resolveStateLayers(r, state) ?? r.layers;
     for (const l of layers) {
       if (restrict?.l && l !== restrict.l) continue;
-      l.elements.forEach((e, i) => {
-        if (restrict?.e && restrict.e !== e) return;
+      const elements = restrict?.e ? [restrict.e] : l.elements;
+      elements.forEach((e, i) => {
         if (type && e.type !== type) return;
         if (name && ![e.id, e.type, e.content, l.name].some((s) => typeof s === "string" && s.includes(name)))
           return;
         if (area && (!bounds(e) || !intersects(bounds(e), area))) return;
-        rows.push(describe(r, l, e, i));
+        rows.push(describe(r, l, e, i, restrict?.e ? restrict.path : undefined));
       });
     }
   }
@@ -200,7 +201,7 @@ function check(doc, target, { width, height } = {}) {
     const path = part(r.id);
     if (!used.has(r)) problems.push({ target: path, warning: "入口未引用" });
     const frame = layoutRegion(r, width ?? r.width, height ?? r.height, path);
-    checkFrame(frame, path, frame.layers);
+    checkFrame(frame, path, resolveStateLayers(frame) ?? frame.layers);
   }
   return problems;
 }

@@ -1,5 +1,5 @@
 import {
-  geometryBounds, isInstance, layoutInstance, layoutRegion, part, resolveStateLayers,
+  geometryBounds, isInstance, layoutInstance, layoutRegion, part, resolveStateId, resolveStateLayers,
   type Document, type Element, type Layer, type Rectangle, type Region, type Value,
 } from "@lonyi/lloom-core";
 import { primitive, type Primitive } from "./primitives.js";
@@ -46,6 +46,8 @@ export interface SceneOptions {
   width?: number;
   height?: number;
   state?: string;
+  /** Current state override keyed by the concrete scene instance ID. */
+  instanceState?: (id: string) => string | undefined;
   layers?: (Layer & { connectionContext?: Element[] })[];
   /** Initial visible bounds for a partial selection. */
   bounds?: Rectangle;
@@ -86,7 +88,7 @@ function buildScene(document: Document, options: SceneOptions, cache?: Primitive
   const definitions = new Map(document.regions.map(r => [r.id, r]));
   const frame: Rectangle = [0, 0, root.width, root.height];
   const scene: Scene = {
-    id: part(root.id), state: state ?? null, frame, clip: [...frame],
+    id: part(root.id), state: layers ? null : resolveStateId(root, state) ?? null, frame, clip: [...frame],
     bounds: [...(options.bounds ?? frame)], children: [], portals: [],
   };
   type Context = { owner: string; region: string; props: Region["props"]; world: Transform };
@@ -127,7 +129,7 @@ function buildScene(document: Document, options: SceneOptions, cache?: Primitive
       }
       const child = layoutInstance(definitions.get(item.type)!, item, ref.id);
       const [x, y, w, h] = item.coords!;
-      const state = attrs.state as string | undefined;
+      const state = resolveStateId(child, options.instanceState?.(ref.id) ?? (attrs.state as string | undefined));
       const children = compose(resolveStateLayers(child, state) ?? defaultLayers(child), {
         owner: ref.id, region: child.id, props: { ...child.props, ...attrs },
         world: frameAt(context.world, x, y, w / child.width, h / child.height),

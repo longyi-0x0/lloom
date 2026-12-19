@@ -1,0 +1,220 @@
+import { C, Mark } from "./theme.lloom"
+
+region Window "Design 主窗口" (1440, 900) {
+  layer Agent {
+    scale Mark brand1 (1101, 16, 21, 21)
+    text (1129, 32) "Agent" { size: 15 weight: 650 color: C.Ink }
+    text (1203, 32) "属性" { size: 14 weight: 500 color: C.Sub }
+    rect (1100, 52, 76, 2) { fill: C.Brand }
+    icon (1352, 16, 20, 20) { name: "add" color: C.Sub strokeWidth: 1.7 }
+    circle (1400, 26, 1.55) { fill: C.Sub }
+    circle (1405, 26, 1.55) { fill: C.Sub }
+    circle (1410, 26, 1.55) { fill: C.Sub }
+  }
+  layer Overview {
+    rect (536, 10, 228, 34) { fill: C.Field radius: 9 }
+    rect (539, 13, 74, 28) { fill: C.Paper radius: 7 stroke: C.Line }
+    text (576, 32) "全景" { size: 13 weight: 650 color: C.Ink align: center }
+    text (650, 32) "画布" { size: 13 weight: 500 color: C.Sub align: center }
+    text (724, 32) "流程" { size: 13 weight: 500 color: C.Sub align: center }
+  }
+  layer Pages {
+    text (19, 223) "页面" { size: 13 weight: 650 color: C.Sub }
+    path "M55 216 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    icon (178, 208, 18, 18) { name: "add" color: C.Sub strokeWidth: 1.7 }
+    path "M20 252 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    text (39, 260) "探索与播放" { size: 14 weight: 650 color: C.Ink }
+    path "M20 435 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    text (39, 443) "个人与搜索" { size: 14 weight: 650 color: C.Ink }
+    rect (41, 282, 11, 13) { fill: none radius: 2 stroke: C.Muted }
+    text (64, 294) "发现" { size: 14 weight: 500 color: C.Sub }
+    rect (41, 318, 11, 13) { fill: none radius: 2 stroke: C.Muted }
+    text (64, 330) "专辑" { size: 14 weight: 500 color: C.Sub }
+    rect (41, 354, 11, 13) { fill: none radius: 2 stroke: C.Muted }
+    text (64, 366) "正在播放" { size: 14 weight: 500 color: C.Sub }
+    rect (41, 390, 11, 13) { fill: none radius: 2 stroke: C.Muted }
+    text (64, 402) "播放队列" { size: 14 weight: 500 color: C.Sub }
+    rect (41, 465, 11, 13) { fill: none radius: 2 stroke: C.Muted }
+    text (64, 477) "音乐库" { size: 14 weight: 500 color: C.Sub }
+    rect (41, 501, 11, 13) { fill: none radius: 2 stroke: C.Muted }
+    text (64, 513) "收藏曲目" { size: 14 weight: 500 color: C.Sub }
+    rect (41, 537, 11, 13) { fill: none radius: 2 stroke: C.Muted }
+    text (64, 549) "最近播放" { size: 14 weight: 500 color: C.Sub }
+    rect (41, 573, 11, 13) { fill: none radius: 2 stroke: C.Muted }
+    text (64, 585) "搜索" { size: 14 weight: 500 color: C.Sub }
+  }
+  layer Base {
+    rect (0, 0, 1440, 900) { fill: C.Canvas }
+    rect (0, 0, 220, 900) { fill: #f0f0f5 }
+    circle (22, 26, 6) { fill: #ff6259 }
+    circle (42, 26, 6) { fill: #ffbe35 }
+    circle (62, 26, 6) { fill: #29c841 }
+    rect (219, 0, 1, 900) { fill: C.Line }
+    rect (220, 0, 1220, 54) { fill: C.Paper }
+    rect (220, 54, 1220, 1) { fill: C.Line }
+    path "M181 19 h18 v14 h-18 Z M187 19 v14" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    scale Mark brand1 (17, 68, 24, 24)
+    text (50, 87) "Wave" { size: 18 weight: 700 color: C.Ink }
+    path "M181 79 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    icon (19, 117, 18, 18) { name: "search" color: C.Sub strokeWidth: 1.7 }
+    text (47, 131) "搜索工程" { size: 14 weight: 500 color: C.Sub }
+    text (167, 131) "⌘K" { size: 12 weight: 500 color: C.Muted }
+    icon (19, 153, 18, 18) { name: "add" color: C.Sub strokeWidth: 1.7 }
+    text (47, 167) "新建任务" { size: 14 weight: 600 color: C.Ink }
+    rect (16, 190, 188, 1) { fill: C.Line }
+    rect (16, 602, 188, 1) { fill: C.Line }
+    text (19, 638) "最近任务" { size: 13 weight: 600 color: C.Sub }
+    icon (180, 624, 18, 18) { name: "add" color: C.Sub strokeWidth: 1.7 }
+    circle (27, 667, 3.4) { fill: C.Brand }
+    text (43, 672) "探索唱片封面" { size: 14 weight: 500 color: C.Ink }
+    circle (27, 703, 3.4) { fill: C.Muted }
+    text (43, 708) "补齐播放队列" { size: 14 weight: 500 color: C.Sub }
+    circle (27, 739, 3.4) { fill: C.Muted }
+    text (43, 744) "调整搜索结果" { size: 14 weight: 500 color: C.Sub }
+    icon (19, 852, 18, 18) { name: "settings" color: C.Sub strokeWidth: 1.7 }
+    text (47, 867) "设置" { size: 14 weight: 500 color: C.Sub }
+    text (135, 867) "Design" { size: 13 weight: 600 color: C.Muted }
+    path "M250 21 l-6 6 6 6 M273 21 l6 6 -6 6" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    text (305, 32) "Wave" { size: 14 weight: 650 color: C.Ink }
+    path "M355 25 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    icon (946, 17, 18, 18) { name: "undo" color: C.Sub strokeWidth: 1.7 }
+    icon (981, 17, 18, 18) { name: "redo" color: C.Sub strokeWidth: 1.7 }
+    icon (1021, 16, 21, 21) { name: "play" color: C.Ink strokeWidth: 1.7 }
+    path "M1050 24 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    rect (1080, 0, 360, 900) { fill: C.Paper }
+    rect (1080, 0, 1, 900) { fill: C.Line }
+    rect (1080, 54, 360, 1) { fill: C.Line }
+  }
+  layer BySurface {
+    text (19, 223) "Surface" { size: 13 weight: 650 color: C.Sub }
+    path "M78 216 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    path "M20 257 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    text (40, 264) "主窗口" { size: 14 weight: 650 color: C.Ink }
+    text (184, 264) "8" { size: 13 weight: 500 color: C.Sub }
+    path "M24 447 l4 4 l-4 4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    text (40, 456) "菜单栏弹窗" { size: 14 weight: 650 color: C.Ink }
+    text (184, 456) "2" { size: 13 weight: 500 color: C.Sub }
+    path "M24 489 l4 4 l-4 4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    text (40, 498) "桌面小组件" { size: 14 weight: 650 color: C.Ink }
+    text (184, 498) "1" { size: 13 weight: 500 color: C.Sub }
+    text (48, 298) "发现" { size: 14 weight: 500 color: C.Sub }
+    text (48, 332) "专辑" { size: 14 weight: 500 color: C.Sub }
+    text (48, 366) "正在播放" { size: 14 weight: 500 color: C.Sub }
+    text (48, 400) "其余 5 页" { size: 14 weight: 500 color: C.Sub }
+  }
+  layer Active {
+    rect (12, 344, 195, 34) { fill: #e2ddfa radius: 7 }
+    rect (41, 354, 11, 13) { fill: none radius: 2 stroke: C.Brand }
+    text (64, 366) "正在播放" { size: 14 weight: 650 color: C.Brand }
+  }
+  layer Canvas {
+    rect (536, 10, 228, 34) { fill: C.Field radius: 9 }
+    text (576, 32) "全景" { size: 13 weight: 500 color: C.Sub align: center }
+    rect (613, 13, 74, 28) { fill: C.Paper radius: 7 stroke: C.Line }
+    text (650, 32) "画布" { size: 13 weight: 650 color: C.Ink align: center }
+    text (724, 32) "流程" { size: 13 weight: 500 color: C.Sub align: center }
+  }
+  layer Flow {
+    rect (536, 10, 228, 34) { fill: C.Field radius: 9 }
+    text (576, 32) "全景" { size: 13 weight: 500 color: C.Sub align: center }
+    text (650, 32) "画布" { size: 13 weight: 500 color: C.Sub align: center }
+    rect (687, 13, 74, 28) { fill: C.Paper radius: 7 stroke: C.Line }
+    text (724, 32) "流程" { size: 13 weight: 650 color: C.Ink align: center }
+  }
+  layer Inspect {
+    scale Mark brand1 (1101, 16, 21, 21)
+    text (1129, 32) "Agent" { size: 15 weight: 600 color: C.Sub }
+    text (1203, 32) "属性" { size: 14 weight: 650 color: C.Ink }
+    rect (1198, 52, 40, 2) { fill: C.Brand }
+    circle (1400, 26, 1.55) { fill: C.Sub }
+    circle (1405, 26, 1.55) { fill: C.Sub }
+    circle (1410, 26, 1.55) { fill: C.Sub }
+  }
+  state Overview "工程全景" { Base Pages Overview Agent }
+  state Surface "空间分组" { Base BySurface Overview Agent }
+  state Design "设计任务" { Base Pages Active Canvas Agent }
+  state Inspect "手动调整" { Base Pages Active Canvas Inspect }
+  state Flow "页面流程" { Base Pages Flow Agent }
+}
+
+region Composer "任务输入框" (320, 128) {
+  prop hint = "告诉 Design 你想改什么"
+  prop scope = "当前画板"
+  layer Body {
+    rect (0, 2, 320, 126) { fill: #20202d radius: 14 opacity: 0.05 }
+    rect (0, 0, 320, 125) { fill: C.Paper radius: 14 stroke: #d5d4de }
+    rect (12, 12, 136, 24) { fill: C.Light radius: 6 }
+    text (22, 29) scope { size: 12 weight: 600 color: C.Brand }
+    path "M129 22 l4 4 l4 -4" { fill: none stroke: C.Brand strokeWidth: 1.5 }
+    text (14, 62) hint { size: 14 weight: 500 color: C.Muted }
+    icon (13, 89, 20, 20) { name: "add" color: C.Sub strokeWidth: 1.7 }
+    text (46, 104) "设计" { size: 13 weight: 600 color: C.Ink }
+    path "M81 97 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    circle (295, 99, 16) { fill: C.Ink }
+    path "M295 106 v-14 m-6 6 l6 -6 6 6" { fill: none stroke: C.Paper strokeWidth: 1.8 }
+  }
+}
+
+region StageTools "画布工具" (860, 52) {
+  prop zoom = "90%"
+  layer Tools {
+    rect (327, 2, 206, 38) { fill: C.Paper radius: 10 stroke: C.Line }
+    rect (333, 7, 30, 28) { fill: C.Light radius: 6 }
+    path "M342 13 l13 9 -6 1 -3 6 Z" { fill: C.Brand stroke: C.Brand strokeWidth: 1.25 }
+    path "M380 21 v-3 a2 2 0 0 1 4 0 v3 v-7 a2 2 0 0 1 4 0 v6 v-4 a2 2 0 0 1 4 0 v5 v-2 a2 2 0 0 1 4 0 v5 l-3 5 h-9 l-6 -6 q-1 -3 2 -2 l3 2" { fill: none stroke: C.Sub strokeWidth: 1.25 }
+    path "M419 15 h15 v11 h-8 l-4 4 v-4 h-3 Z" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    rect (452, 11, 1, 20) { fill: C.Line }
+    text (470, 26) "手动编辑" { size: 13 weight: 600 color: C.Sub }
+    rect (713, 4, 120, 34) { fill: C.Paper radius: 8 stroke: C.Line }
+    text (773, 26) "" { size: 14 weight: 600 color: C.Ink align: center }
+    text (773, 26) zoom { size: 13 weight: 600 color: C.Ink align: center }
+    path "M725 21 h10 M810 21 h10 M815 16 v10" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+  }
+}
+
+region Context "当前画板" (860, 58) {
+  prop title = "正在播放"
+  prop stage = "播放中"
+  layer Header {
+    text (26, 36) title { size: 16 weight: 650 color: C.Ink }
+    text (131, 36) "主窗口   360 × 720" { size: 13 weight: 500 color: C.Sub }
+    path "M257 29 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    rect (642, 10, 191, 34) { fill: C.Paper radius: 8 stroke: C.Line }
+    text (658, 32) stage { size: 13 weight: 600 color: C.Ink }
+    path "M714 25 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    rect (739, 17, 1, 20) { fill: C.Line }
+    text (754, 32) "状态对照" { size: 13 weight: 600 color: C.Sub }
+  }
+}
+
+region Decision "提案选择" (320, 42) {
+  layer Buttons {
+    rect (0, 0, 90, 42) { fill: C.Field radius: 8 }
+    text (45, 26) "放弃" { size: 14 weight: 600 color: C.Sub align: center }
+    rect (100, 0, 220, 42) { fill: C.Brand radius: 8 }
+    text (210, 26) "应用到工程" { size: 14 weight: 600 color: C.Paper align: center }
+  }
+}
+
+region StatusSteps "任务进度" (320, 120) {
+  layer Done {
+    rect (10, 17, 1, 74) { fill: C.Line }
+    circle (10, 15, 9) { fill: #e2f4ee }
+    icon (2, 7, 16, 16) { name: "check" color: C.Green strokeWidth: 1.7 }
+    text (30, 20) "读取封面和组件引用" { size: 14 weight: 500 color: C.Ink }
+    circle (10, 54, 9) { fill: #e2f4ee }
+    icon (2, 46, 16, 16) { name: "check" color: C.Green strokeWidth: 1.7 }
+    text (30, 59) "生成唱片，保留播放控件" { size: 14 weight: 500 color: C.Ink }
+    circle (10, 93, 9) { fill: #e2f4ee }
+    icon (2, 85, 16, 16) { name: "check" color: C.Green strokeWidth: 1.7 }
+    text (30, 98) "检查播放中、暂停和缓冲中" { size: 14 weight: 500 color: C.Ink }
+  }
+  layer Running {
+    rect (0, 77, 320, 38) { fill: C.Paper }
+    circle (10, 93, 9) { fill: C.Light }
+    circle (10, 93, 4) { fill: C.Brand }
+    text (30, 98) "正在检查 3 个状态…" { size: 14 weight: 600 color: C.Brand }
+  }
+  state Complete "检查完成" { Done }
+  state Checking "检查中" { Done Running }
+}

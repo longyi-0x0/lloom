@@ -1,6 +1,7 @@
-const { readDocument, parseRegions, writeElement, writeRegion, moduleHeader, serializeDocument, walkElements, isInstance } = require("./document.cjs");
+const { readDocument, parseRegions, writeElement, token, writeRegion, moduleHeader, serializeDocument, walkElements, isInstance } = require("./document.cjs");
 const { refreshLayout } = require("./coordinates.cjs");
 const { locate, bounds, address } = require("./objects.cjs");
+const { part } = require("./paths.cjs");
 
 function requireValue(ok, message) {
   if (!ok) throw new Error(message);
@@ -15,7 +16,7 @@ function fragment(r, kind, source, doc, options, layerContext) {
     return regions[0];
   }
   // Resolve parameter tokens in the destination definition's lexical scope.
-  const header = writeRegion({ ...r, layers: [], states: [] }).slice(0, -1);
+  const header = writeRegion({ ...r, layers: [], states: [], events: [] }).slice(0, -1);
   const parent = layerContext?.portal ? "portal Temp (" + layerContext.portal.join(", ") + ")" : "layer Temp";
   const body = kind === "element" ? parent + " { " + source + " }" : source;
   const parsed = parseRegions(prelude + header + body + "\n}", undefined, options);
@@ -24,6 +25,7 @@ function fragment(r, kind, source, doc, options, layerContext) {
     parsed.length === 1 &&
       wrapper.layers.length === 1 &&
       !wrapper.states.length &&
+      !wrapper.events &&
       Object.keys(wrapper.props).length === Object.keys(r.props).length,
     "需要单个图层或元素",
   );
@@ -130,7 +132,20 @@ function insert(list, index = list.length, node) {
   list.splice(index, 0, node);
 }
 
-function apply(doc, op, options, hasNext) {
+function retarget(region, target, layer, id, touched) {
+  if (!region.events) return;
+  const parts = target.split(".").slice(1).map(decodeURIComponent).map(part);
+  const before = parts.join(".");
+  const after = layer ? part(layer.id) + "." + part(id) : [...parts.slice(0, -1), part(id)].join(".");
+  for (const event of region.events) {
+    if (event.target === before || event.target?.startsWith(before + ".")) {
+      event.target = after + event.target.slice(before.length);
+      touched.add(event);
+    }
+  }
+}
+
+function apply(doc, op, options, hasNext, touched) {
   if (op.op === "insert" && op.target === "$") {
     insert(doc.regions, op.index, fragment(null, "region", op.source, doc, options));
     return;
@@ -138,10 +153,13 @@ function apply(doc, op, options, hasNext) {
   const target = locate(doc, op.target);
   const { r, l, e, list, index, node } = target;
   switch (op.op) {
-    case "update":
+    case "update": {
+      const oldId = e?.id;
       update(target, op);
+      if (oldId && e.id !== oldId) retarget(r, op.target, undefined, e.id, touched);
       if (hasNext && (!l || e?.coordRules)) refreshLayout(r, e);
       return;
+    }
     case "svg": {
       requireValue(
         e?.type === "svg" && typeof op.before === "string" && op.before && typeof op.text === "string",
@@ -166,7 +184,10 @@ function apply(doc, op, options, hasNext) {
       requireValue(l && to.r === r && !to.e && Boolean(to.l) === Boolean(e), "请在同一定义中指定目标容器");
       list.splice(index, 1);
       insert(e ? to.l.elements : r.layers, op.index, node);
-      if (hasNext && e && l !== to.l) refreshLayout(r);
+      if (e && list !== to.l.elements) {
+        if (e.id) retarget(r, op.target, to.l, e.id, touched);
+        if (hasNext) refreshLayout(r);
+      }
       return;
     }
     case "state": {
@@ -182,7 +203,7 @@ function apply(doc, op, options, hasNext) {
         );
         const name = op.name ?? r.states[i]?.name ?? op.id;
         requireValue(typeof name === "string" && name.trim(), "状态名称不能为空");
-        r.states[i < 0 ? r.states.length : i] = { id: op.id, name, layers: op.layers };
+        r.states[i < 0 ? r.states.length : i] = { ...r.states[i], id: op.id, name, layers: op.layers };
       }
       return;
     }
@@ -223,7 +244,7 @@ async function proposePatch({ source, baseRevision, operations }, validateSvg, d
         if (e) touched.add(e);
         else local = false;
       } else local = false;
-      apply(doc, op, documentOptions, index + 1 < operations.length);
+      apply(doc, op, documentOptions, index + 1 < operations.length, touched);
     } catch (error) {
       throw new Error("操作 " + (index + 1) + "：" + error.message);
     }
@@ -235,9 +256,21 @@ async function proposePatch({ source, baseRevision, operations }, validateSvg, d
   if (local) {
     const chunks = [];
     let offset = 0;
-    for (const [item, [start, end]] of ranges) {
-      if (!touched.has(item)) continue;
-      chunks.push(source.slice(offset, start), writeElement(item, false, true));
+    const edits = [];
+    for (const item of touched) {
+      if (item.target) {
+        const path = item.target.split(".").map(decodeURIComponent);
+        ranges.get(item).forEach(({ name, start, end }, i) => {
+          if (name !== path[i]) edits.push({ start, end, text: token(path[i]) });
+        });
+      } else {
+        const [start, end] = ranges.get(item);
+        edits.push({ start, end, text: writeElement(item, false, true) });
+      }
+    }
+    for (const { start, end, text } of edits.sort((a, b) => a.start - b.start)) {
+      if (start < offset) continue; // Included in an edited parent group.
+      chunks.push(source.slice(offset, start), text);
       offset = end;
     }
     after = chunks.join("") + source.slice(offset);

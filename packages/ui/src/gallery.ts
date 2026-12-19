@@ -332,7 +332,7 @@ export function mountGallery(container: HTMLElement, options: GalleryOptions = {
   }
 
   function galleryCard(component: GalleryComponent) {
-    const preview = component.states[0]?.preview ?? component.preview;
+    const preview = (component.states.find(state => state.default) ?? component.states[0])?.preview ?? component.preview;
     const card = link("", route(component), "card");
     const thumb = preview && preview.width <= 32 && preview.height <= 32 ? "thumb thumb-icon" : "thumb";
     card.append(stage(preview, component.name, thumb));

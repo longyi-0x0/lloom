@@ -12,6 +12,29 @@ Surface 是宿主提供的界面空间，例如手机屏幕、独立窗口或 Co
 
 `flows` 按 Surface 名称列出页面跳转。每项用 `from` 和 `to` 写完整的页面路径，用 `label` 写操作名称。流程画布和运行预览共用这些跳转。Surface 中带 `@entry` 的页面优先作为默认起始页，也可在运行前手动选择。
 
+### 运行画板事件
+
+为流程添加可选的 `event` 字段，将画板根 Region 的输出名绑定到页面跳转。同一 Surface 的同一出发页里，每个事件名只绑定一次。省略 `event` 的流程仍通过运行预览底部的按钮触发。
+
+```lloom
+on click Discover.pill -> explore
+```
+
+```json
+{
+  "from": "发现路线",
+  "event": "explore",
+  "to": "路线详情",
+  "label": "探索路线"
+}
+```
+
+Design 运行模式从画板及组件声明的状态开始。无显式状态时采用 `default state`。点击、进入和离开对象时，宿主匹配 `click`、`pointerEnter` 或 `pointerLeave`。聚焦画板可接收 `keydown` 与 `keyup`。子组件的输出经父级 `on` 绑定继续传递。Design 使用画布中可见对象的边界测试指针位置。
+
+事件上的 `@setState("状态ID")` 更新声明该绑定的当前实例。多个实例分别保留各自的预览状态。切换后重新绘制并重新解析可用事件。进入下一页或退出运行后，本页的运行状态结束。无效的目标状态在运行预览中报告。运行原型期间，操作不写入设计稿。
+
+打开[山野行迹工程](../examples/design-project/lloom.design.json)，以桌面画板运行「发现路线」。点击「探索路线」进入详情页，点击「收藏」切换状态。
+
 Wave 工程演示了主窗口、菜单栏弹窗和桌面小组件。 [工程配置](../apps/design-web/lloom.design.json) · [页面与流程设计](../apps/design-web/docs/application.md)
 
 ## 宿主解析画布尺寸
