@@ -85,7 +85,7 @@
 | 工具结果 | 图片 248 × 512，数据 432 × 512 | `Result` 展示三状态拼图，`ResultData` 展示 [MCP 返回值](../../apps/mcp/src/index.ts)中的结构化数据或错误文本。 |
 | 网页预览 [BrowserPreview](../../apps/design/docs/hosts/codex-browser.lloom) | 网页 1000 × 664 | 从对话进入本地网页的设计示例。浏览器外框仅示意，页面导航和报告由应用提供。 |
 
-[Codex 设计稿](../../apps/design/docs/hosts/codex.lloom)从「宿主示例 → 插件目录」开始。[交互说明](../../apps/design/docs/guides/interaction.md#作为插件)列出了附件示例和工具结果状态。目录文案取自本机 lloom 0.1.0 清单。该版本没有配置 `onboardingSkill`，因此不展示设置入口。对话示例假定已接入 [lloom MCP](../../apps/mcp/README.md)。缺少 MCP 时，可按技能说明使用 CLI 检查和渲染，不能假定存在提案服务。
+[Codex 设计稿](../../apps/design/docs/hosts/codex.lloom)从「宿主示例 → 插件目录」开始。分别查看 Conversation、Result 和 ResultData 的附件与工具结果状态。目录文案取自本机 lloom 0.1.0 清单。该版本没有配置 `onboardingSkill`，因此不展示设置入口。对话示例假定已接入 [lloom MCP](../../apps/mcp/README.md)。缺少 MCP 时，可按技能说明使用 CLI 检查和渲染，不能假定存在提案服务。
 
 ## 桌面端扩展入口
 
@@ -114,11 +114,11 @@
 
 ### 会话预览设计稿
 
-[InlinePreview](../../apps/design/docs/hosts/codex-inline.lloom) 与原图附件分属「设计对话」空间的两个页面。复用同一背景可比较两种回复的可读性。按[走查路径](../../apps/design/docs/guides/interaction.md#会话预览)验证三种来源。已用仓库 CLI 渲染 13 个状态，并用 Design 原型运行器从各状态点击 47 个有效按钮位置，核对目标状态，并从默认页连续走完三种示例再返回试稿。Missing 需单独指定初态。尚未接入 Codex 或实现动态工具结果。
+[InlinePreview](../../apps/design/docs/hosts/codex-inline.lloom) 与原图附件分属「设计对话」空间的两个页面。复用同一背景可比较两种回复的可读性。按[走查路径](../../apps/design/docs/hosts/codex-inline.lloom)验证三种来源。已用仓库 CLI 渲染 13 个状态，并用 Design 原型运行器从各状态点击 47 个有效按钮位置，核对目标状态，并从默认页连续走完三种示例再返回试稿。Missing 需单独指定初态。尚未接入 Codex 或实现动态工具结果。
 
 ### P1 桌面协作原型
 
-[桌面稿](../../apps/design/docs/hosts/codex-desktop.lloom) 用四个空间区分文件、会话、选区消息和全局工程。选区对话单列是为了同时检查附件和目标对象，不代表新增宿主扩展点。两个入口都指向同一 Playing 封面。详见[运行路径和模拟范围](../../apps/design/docs/guides/interaction.md#codex-桌面协作)。
+[桌面稿](../../apps/design/docs/hosts/codex-desktop.lloom) 用四个空间区分文件、会话、选区消息和全局工程。选区对话单列是为了同时检查附件和目标对象，不代表新增宿主扩展点。两个入口都指向同一 Playing 封面。详见[运行路径和模拟范围](../../apps/design/docs/hosts/codex-desktop.lloom)。
 
 四个空间共用单顶栏设计。宿主背景显示窗口和标签信息，内容区取消重复的 64 像素品牌栏。操作留在插件的侧栏或预览区，避免依赖宿主标题栏注入。
 
@@ -126,7 +126,7 @@
 
 ### P2 视觉审阅原型
 
-[ReviewDesk](../../apps/design/docs/hosts/codex-review.lloom) 从会话试稿和回复进入独立的视觉审阅标签，保留单顶栏。四种封面选择共用同一组审阅操作，各自保留版本分支和确认路径。将完整稿在 Plugins 中重复展开四次会超过 Core 的 Region 展开上限，因此[总览](../../apps/design/docs/index.lloom)只实例化一次，按[走查说明](../../apps/design/docs/guides/interaction.md#codex-视觉审阅)切换阶段。
+[ReviewDesk](../../apps/design/docs/hosts/codex-review.lloom) 从会话试稿和回复进入独立的视觉审阅标签，保留单顶栏。四种封面选择共用同一组审阅操作，各自保留版本分支和确认路径。将完整稿在 Plugins 中重复展开四次会超过 Core 的 Region 展开上限，因此[总览](../../apps/design/docs/index.lloom)只实例化一次，按[走查说明](../../apps/design/docs/hosts/codex-review.lloom)切换阶段。
 
 仓库 CLI 已渲染 ReviewDesk 的 94 个状态。Design 工程索引无诊断，原型运行器从 Options 可达全部状态。已从两个 P1 入口连续点击验证导入变化、权限重试、取消写入、分支对比、快照查看及恢复确认。分割位置固定为三档，高亮为对象范围。真实提案写入、Git 差异计算、快照持久化和 Codex 标签接入仍需实现。
 
@@ -134,8 +134,8 @@
 
 [Acceptance](../../apps/design/docs/hosts/codex-acceptance.lloom) 在单顶栏下用左栏切换七项任务。会话画布与写回成功页都打开同一黑胶样例，保证截图偏差、矩阵失败项和 Agent 定位指向同一封面。整套验收稿与现有 Plugins 合并展开会超过 Core 的 Region 规模上限，[总览](../../apps/design/docs/index.lloom)使用独立的 AcceptanceTour。
 
-CLI 已渲染 40 个主状态。Design 工程索引无诊断，原型运行器从默认状态可达全部主状态。已验证两条入口、坐标修复的两个方向、断点重跑、暂存快照回查、附件选择、工作树冲突、取景恢复和六个独立偏好开关。结果只覆盖[预设走查路径](../../apps/design/docs/guides/interaction.md#codex-验收与自动化)，未接入真实采集、仓库、Agent 或宿主设置。
+CLI 已渲染 40 个主状态。Design 工程索引无诊断，原型运行器从默认状态可达全部主状态。已验证两条入口、坐标修复的两个方向、断点重跑、暂存快照回查、附件选择、工作树冲突、取景恢复和六个独立偏好开关。结果只覆盖[预设走查路径](../../apps/design/docs/hosts/codex-acceptance.lloom)，未接入真实采集、仓库、Agent 或宿主设置。
 
 ### 设计验证
 
-2026-12-20 在本地 Chrome 中加载 Design 工程副本，从「设计 / 审阅」运行网页预览。通过点击走到全部 11 个状态，验证了三种播放状态的选区、主窗口定位、方案比较、Git 放大与返回、尺寸矩阵与异常定位。返回后的画面与进入前一致。选区复制、实际文件读写、Git 计算、运行截图采集与 Codex 集成均未实现。详见[走查路径](../../apps/design/docs/guides/interaction.md#网页预览)和[自建应用备忘](design-app-workflows.md)。
+2026-12-20 在本地 Chrome 中加载 Design 工程副本，从「设计 / 审阅」运行网页预览。通过点击走到全部 11 个状态，验证了三种播放状态的选区、主窗口定位、方案比较、Git 放大与返回、尺寸矩阵与异常定位。返回后的画面与进入前一致。选区复制、实际文件读写、Git 计算、运行截图采集与 Codex 集成均未实现。详见[走查路径](../../apps/design/docs/hosts/codex-browser.lloom)和[自建应用备忘](design-app-workflows.md)。

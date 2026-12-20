@@ -5,6 +5,11 @@ import { Discover, Album, Player, MiniPlayer, Widget, Queue, MiniQueue, Library,
 @gallery("Design")
 @page("工作区/全景")
 @viewport("桌面端")
+@behavior("单击选中画板。")
+@behavior("双击进入画布。")
+@behavior("切换分组时按页面路径、平台和空间恢复选择。")
+@behavior("返回全景时恢复原缩放。")
+@behavior("返回全景时恢复原滚动位置。")
 region Project "工程工作区" (1440, 900) {
   layer Idle {
     text (1100, 96) "新建任务" { size: 18 weight: 650 color: C.Ink }
@@ -40,6 +45,7 @@ region Project "工程工作区" (1440, 900) {
     icon (171, 248, 17, 17) { name: "check" color: C.Brand }
     text (30, 303) "按平台" { size: 14 color: C.Ink }
   }
+  @layout("同一页面的不同空间画板并排展示。")
   layer Pages {
     text (252, 111) "Wave" { size: 23 weight: 700 color: C.Ink }
     text (252, 141) "8 个页面    /    桌面端    /    11 张画板" { size: 14 weight: 500 color: C.Sub }
@@ -141,6 +147,7 @@ region Project "工程工作区" (1440, 900) {
     scale Widget widget (547, 568, 87, 87)
     StageTools tools (220, 847, 860, 52) { zoom: "24%" }
   }
+  @behavior("依赖同一组件或配置的变更一并确认。")
   layer Changes {
     rect (497, 240, 100, 196) { fill: none radius: 3 stroke: C.Brand strokeWidth: 2 }
     circle (184, 361, 4) { fill: C.Brand }
@@ -194,6 +201,10 @@ region Project "工程工作区" (1440, 900) {
     rect (524, 600, 392, 44) { fill: C.Brand radius: 8 }
     text (720, 627) "开始运行" { size: 14 weight: 600 color: C.Paper align: center }
   }
+  on openMachine Desktop.desktop -> openMachine
+  on openMachine Spatial.desktop -> openMachine
+  on openMachine Map.desktop -> openMachine
+  on openMachine Cloud.web -> openMachine
   on editEvents Desktop.desktop -> editEvents
   on editEvents Spatial.desktop -> editEvents
   on editEvents Map.desktop -> editEvents
@@ -203,12 +214,16 @@ region Project "工程工作区" (1440, 900) {
   state Platform "按平台分组" { Spatial Idle LocalInput }
   state Changes "查看提案影响范围" { Desktop Pages Changes }
   state Flow "查看与检查流程" { Map MapCanvas MapChat }
+  @behavior("默认从当前画板运行。")
+  @behavior("可另选平台、空间、起点、视口和版本。")
   state Run "选择起始页" { Map MapCanvas MapChat Launch }
 }
 
 @gallery("Design")
 @page("工作区/运行")
 @viewport("桌面端")
+@data("底栏仅列出未绑定事件的流程操作。")
+@behavior("退出运行后恢复编辑位置。")
 region Preview "运行预览" (1440, 900) {
   layer Page0 {
     Discover screen (540, 80, 360, 720)
@@ -249,6 +264,8 @@ region Preview "运行预览" (1440, 900) {
 @gallery("Design")
 @page("工程/版本")
 @viewport("桌面端")
+@behavior("恢复历史版本先生成反向提案。")
+@behavior("确认恢复后创建新版本。")
 region History "历史版本" (1440, 900) {
   layer History {
     Window desktop (0, 0, 1440, 900) { state: "Design" }
@@ -278,6 +295,9 @@ region History "历史版本" (1440, 900) {
   }
 }
 
+@behavior("默认聚焦当前空间。")
+@behavior("跨空间连线标明目标空间。")
+@behavior("缺失目标时标出断点。")
 region PlaybackMap "播放流程画布" (1440, 900) {
   layer MapCanvas {
     text (252, 111) "播放流程" { size: 23 weight: 700 color: C.Ink }

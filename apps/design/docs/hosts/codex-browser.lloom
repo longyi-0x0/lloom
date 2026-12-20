@@ -2,11 +2,12 @@ import { Sleeve } from "./codex-review.lloom"
 import { C, Mark } from "../shared/theme.lloom"
 import { Player, MiniPlayer, Widget, Record, Cover0 } from "../shared/wave.lloom"
 
-// 页面只负责本地预览。切换样例不操作文件、Git 或宿主输入框。
+/// 页面只负责本地预览。切换样例不操作文件、Git 或宿主输入框。
 @gallery("宿主示例")
 @entry
 @page("宿主/网页预览")
 @viewport("宿主示例/网页预览")
+@constraint("使用独立网页，不占用宿主的原生 Git 区域。")
 region BrowserPreview "Wave · 网页审阅" {
   layer Shell {
     rect (0, 0, 1000, 664) { fill: C.Canvas radius: 0 }
@@ -165,6 +166,7 @@ region BrowserPreview "Wave · 网页审阅" {
     text (712, 485) "回到对话确认后再写入。" { size: 14 weight: 500 color: C.Sub }
     Action action (712, 550, 232, 42) { label: "比较其他方案" }
   }
+  @behavior("选择方案后显示对应草稿。")
   layer Options {
     text (32, 104) "选择封面方向" { size: 24 weight: 700 color: C.Ink }
     text (32, 133) "Player   /   Artwork.cover     ·     回到对话说明要采用的方案" { size: 14 weight: 500 color: C.Sub }

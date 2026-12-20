@@ -6,7 +6,7 @@
 
 `apps/` 下的工作区提供独立的运行入口。Design Web 管理浏览器页面、本地文档读取和下载。Gallery 管理目录选择、文件读取、浏览器导航和离线导出。CLI 和 MCP 分别面向终端和 STDIO 客户端，通过 npm 分发。
 
-[Design](../apps/design/README.md) 在 `apps/design/` 中统一维护浏览器编辑器、产品设计稿和[桌面架构](../apps/design/docs/guides/architecture.md)。规划中的 Tauri 桌面版在本机运行 Agent，网页版登录后使用云端工程和云端 Agent。两端共享画布与编辑器。
+[Design](../apps/design/README.md) 在 `apps/design/` 中维护浏览器编辑器与产品设计稿。[桌面架构提案](plan/design-desktop.md)收录在开发计划中。规划中的 Tauri 桌面版在本机运行 Agent，网页版登录后使用云端工程和云端 Agent。两端共享画布与编辑器。
 
 `packages/` 下的工作区提供可组合的能力。Core 提供 DSL 与文档模型，[Scene](scene.md) 将文档编译成包含实例、图层和浮层的场景图，Drawing 将场景转换成通用绘制指令，Canvas 与 SVG 可消费这些指令，Extension API 定义宿主契约，Tools 提供协议无关的工具定义。UI 提供 SVG 图片、3D 分层预览、旋转控制、画廊目录生成和画廊视图，通过 JavaScript、类型声明和 CSS 入口发布。
 
@@ -91,7 +91,7 @@ lloom/
 │   │   └── README.md
 │   ├── design/
 │   │   ├── docs/
-│   │   │   ├── guides/
+│   │   │   ├── README.md
 │   │   │   ├── hosts/
 │   │   │   ├── pages/
 │   │   │   ├── shared/

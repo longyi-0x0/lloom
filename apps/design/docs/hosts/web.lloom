@@ -43,6 +43,7 @@ region Login "登录 lloom" (1440, 900) {
     text (1095, 636) "暂不登录，继续使用本地工程" { size: 14 align: center color: C.Brand }
   }
   default state Web "Web · 登录后继续" { Base Required }
+  @behavior("跳过登录仍可使用个人模型。")
   state Desktop "桌面 · 可跳过" { Base Optional }
 }
 
@@ -65,12 +66,15 @@ region CloudCanvas "云端画布" (1440, 900) {
   layer Models {
     Design screen (0, 0, 1440, 900) { state: "CloudModels" model: "官方 · 自动" }
   }
+  @behavior("关闭页面后云端任务继续运行。")
+  @behavior("重新打开后可从最近任务恢复审阅。")
   layer Working {
     Design screen (0, 0, 1440, 900) { state: "CloudWorking" model: "官方 · 自动" }
   }
   layer Review {
     Design screen (0, 0, 1440, 900) { state: "CloudReview" model: "官方 · 自动" }
   }
+  @behavior("确认草稿且版本核对通过后才写入云端工程。")
   layer Applied {
     Design screen (0, 0, 1440, 900) { state: "CloudApplied" model: "官方 · 自动" }
   }

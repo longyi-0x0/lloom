@@ -1,12 +1,6 @@
-# Design 的 Tauri 架构
+# Design 桌面任务与插件架构提案
 
-本文聚焦桌面与插件，网页端的云端工程和模型网关见[桌面与 Web 的产品设计](../../README.md#桌面与-web-的产品设计)。下文中的命令、持久化和适配器是拟议接口。
-
-## 谁运行 Agent
-
-桌面启动后由 Design 独立维护任务、选择模型、调用设计工具、验证结果和保存版本。用户可直接打开工程，不要求安装 Codex、VS Code 或单独配置 MCP。桌面可直接连接用户配置的模型，登录后还可经 lloom 网关使用官方模型。两种方式都在本机执行工具并保存工程。离线时保留查看、手动编辑、本地检查、历史和导出，只有需要模型的步骤暂停。
-
-插件复用任务描述、选区、提案和审阅界面。宿主提供会话或模型时由宿主负责推理。一次任务只指定一个执行者和一个写入方，防止桌面与插件重复执行。
+适用于 Tauri 桌面端及插件适配器。以下接口、存储和进程划分均为设计目标。账号与模型见[产品方案](../../apps/design/README.md#桌面与-web-的产品设计)，跨页面行为见[全局约定](../../apps/design/docs/README.md)。
 
 ```mermaid
 flowchart TB
@@ -24,7 +18,7 @@ flowchart TB
   MCP --> Lib
 ```
 
-原型运行逻辑位于 `apps/design/src/prototype.mts`，由同一工作区的工程运行视图接入。它按具体实例解释 `@setState`，将页面根 Region 的输出交给宿主的流程导航。工程约定见[运行画板事件](../../../../docs/design-project.md#运行画板事件)。
+原型运行逻辑位于 `apps/design/src/prototype.mts`，由同一工作区的工程运行视图接入。它按具体实例解释 `@setState`，将页面根 Region 的输出交给宿主的流程导航。工程约定见[运行画板事件](../design-project.md#运行画板事件)。
 
 ### 桌面分层
 
@@ -37,7 +31,7 @@ flowchart TB
 
 沿用 Tauri 2 的[进程模型](https://v2.tauri.app/concept/process-model/)。普通请求采用命令和返回值，逐任务进度使用 [IPC Channel](https://v2.tauri.app/develop/calling-frontend/#channels)。系统事件只发送轻量的版本失效通知，文档正文不做全局广播。窗口按 [Capabilities](https://v2.tauri.app/security/capabilities/) 分开授权，预览窗没有写入与模型凭据权限。Rust 对自定义命令另行核验工程和路径。
 
-首选评估用 [sidecar](https://v2.tauri.app/develop/sidecar/) 封装现有工具依赖和运行时。原型阶段先验证各目标平台的构建、签名、字体和原生渲染依赖。工具进程只处理 Rust 提供的快照，必要资源按句柄请求。进程隔离本身不构成文件沙箱。当前 [MCP 本地工具](../../../mcp/README.md) 面向本机文件，桌面需要先把快照读写与工具计算拆开，不能把现有文件写接口原样暴露给 WebView。
+首选评估用 [sidecar](https://v2.tauri.app/develop/sidecar/) 封装现有工具依赖和运行时。原型阶段先验证各目标平台的构建、签名、字体和原生渲染依赖。工具进程只处理 Rust 提供的快照，必要资源按句柄请求。进程隔离本身不构成文件沙箱。当前 [MCP 本地工具](../../apps/mcp/README.md) 面向本机文件，桌面需要先把快照读写与工具计算拆开，不能把现有文件写接口原样暴露给 WebView。
 
 ## 一次任务的数据流
 
@@ -51,7 +45,7 @@ flowchart TB
 6. **提交。** “应用到工程”绑定提案 ID、提案版本、写入文件清单和用户确认。重读相关文件、导入和配置，比较基线。已有未保存缓冲区时先与所属宿主协调。重新生成、更换目标或版本失效后原确认作废。
 7. **恢复。** 记录操作前后版本和检查结果。恢复生成基于当前版本的反向草稿。模型断线、工具崩溃或切换窗口都不能触发自动应用。
 
-设计工具复用 [Core](../../../../packages/core/README.md)、[工具注册表](../../../../packages/tools/README.md)、[工程解析](../../../design-project.cjs) 与 [Scene](../../../../docs/scene.md)。Canvas2D 提供交互画布，SVG 提供静态对照和导出。项目层通过 resolveRegionSize 提供省略的尺寸，Core 保持通用。文件系统、模型、权限、任务状态与普通注解的业务含义均留在宿主。
+设计工具复用 [Core](../../packages/core/README.md)、[工具注册表](../../packages/tools/README.md)、[工程解析](../../apps/design-project.cjs) 与 [Scene](../scene.md)。Canvas2D 提供交互画布，SVG 提供静态对照和导出。项目层通过 resolveRegionSize 提供省略的尺寸，Core 保持通用。文件系统、模型、权限、任务状态与普通注解的业务含义均留在宿主。
 
 ## 建议的最小契约
 

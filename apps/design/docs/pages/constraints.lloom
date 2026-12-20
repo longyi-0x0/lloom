@@ -24,6 +24,9 @@ region Constraints "设计说明与约束" (1440, 900) {
   @layout("右栏内容独立纵向滚动。")
   @layout("滚动右栏时画布保持原位。")
   @layout("右栏顶部标签固定。")
+  @data("按来源分组，逐条保留同名约束和声明顺序。")
+  @behavior("选中图层后仍显示页面约束。")
+  @behavior("无说明时省略空段。")
   layer Panel {
     text (1104, 100) "正在播放" { size: 20 weight: 650 color: C.Ink }
     text (1416, 99) "Player" { size: 14 color: C.Sub align: end }
@@ -53,6 +56,9 @@ region Constraints "设计说明与约束" (1440, 900) {
     circle (1404, 230, 9) { fill: C.Paper }
     rect hide (1098, 207, 324, 48) { fill: C.Paper opacity: 0 }
   }
+  @behavior("标记跟随实例位置和缩放。")
+  @behavior("同一来源的多条要求共用标记。")
+  @behavior("点击标记与右栏条目同步选区。")
   layer Marks {
     path "M830 264H854 M830 751H854" { stroke: C.Brand fill: none strokeWidth: 1.5 }
     rect (854, 247, 86, 34) { fill: C.Paper stroke: C.Brand radius: 9 }
@@ -70,6 +76,7 @@ region Constraints "设计说明与约束" (1440, 900) {
     rect (490, 579, 320, 212) { fill: none stroke: C.Brand strokeWidth: 2 }
     rect (1096, 567, 328, 116) { fill: C.Light radius: 10 }
   }
+  @behavior("切换选区不改变播放器状态。")
   layer Items {
     text (1110, 487) "01   布局" { size: 15 weight: 650 color: C.Brand }
     text (1410, 487) "Player.Artwork" { size: 13 color: C.Sub align: end }

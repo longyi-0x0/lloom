@@ -97,11 +97,11 @@ region Compare (760, 720) {
 | P2 修改与审阅 | 多方案、提案写回、Git 对照、历史快照 | 选方案后先对照再采用，模拟导入变化时阻止旧提案覆盖，能查出共享组件的受影响页面。 |
 | P3 验收与自动化 | 实现截图、尺寸矩阵、流程、提交检查、多工作树、画布操作和设置 | 从失败项恢复原场景并重跑，区分未运行和通过。 |
 
-P1 已有[桌面协作交互稿](../../apps/design/docs/guides/interaction.md#codex-桌面协作)。设计走查使用预设选区和版本，客户端接入仍按上表验收。
+P1 已有[桌面协作交互稿](../../apps/design/docs/hosts/codex-desktop.lloom)。设计走查使用预设选区和版本，客户端接入仍按上表验收。
 
-P2 的[视觉审阅交互稿](../../apps/design/docs/guides/interaction.md#codex-视觉审阅)在会话面板内串联选案、核对、写入和对照。写回、Git 和快照为状态模拟。
+P2 的[视觉审阅交互稿](../../apps/design/docs/hosts/codex-review.lloom)在会话面板内串联选案、核对、写入和对照。写回、Git 和快照为状态模拟。
 
-P3 已有[验收与自动化稿](../../apps/design/docs/guides/interaction.md#codex-验收与自动化)。使用预设状态走查异常定位、重跑、恢复与分享前的选择。真实采集、执行与权限仍待验证。
+P3 已有[验收与自动化稿](../../apps/design/docs/hosts/codex-acceptance.lloom)。使用预设状态走查异常定位、重跑、恢复与分享前的选择。真实采集、执行与权限仍待验证。
 
 ### 需要先实测的宿主行为
 

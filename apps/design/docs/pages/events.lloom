@@ -12,25 +12,111 @@ region Events "交互设计" (1440, 900) {
     Window window (0, 0, 1440, 900) { state: "Events" }
     rect design (1184, 3, 64, 47) { fill: C.Paper radius: 0 opacity: 0 }
     rect run (1012, 4, 45, 44) { fill: C.Paper radius: 0 opacity: 0 }
-    rect flow (688, 9, 74, 35) { fill: C.Paper radius: 0 opacity: 0 }
+    rect flow (762, 9, 74, 35) { fill: C.Paper radius: 0 opacity: 0 }
     text (246, 91) "正在播放" { size: 17 weight: 650 color: C.Ink }
     text (347, 91) "桌面端 / 主窗口   ·   360 × 720" { size: 13 weight: 500 color: C.Sub }
   }
   layer Object {
-    rect (850, 67, 204, 34) { fill: C.Paper radius: 9 stroke: C.Line }
-    rect (853, 70, 99, 28) { fill: C.Light radius: 7 }
-    text (902, 89) "对象事件" { size: 13 weight: 600 color: C.Brand align: center }
-    rect Object (854, 68, 96, 32) { fill: C.Paper radius: 0 opacity: 0 }
-    text (1001, 89) "状态连线" { size: 13 weight: 600 color: C.Sub align: center }
-    rect Graph (953, 68, 96, 32) { fill: C.Paper radius: 0 opacity: 0 }
+    text (1054, 91) "在状态机图中查看  →" { size: 14 weight: 600 color: C.Brand align: end }
+    rect Graph (880, 65, 174, 38) { fill: C.Paper opacity: 0 }
   }
+  @behavior("切换视图时保留当前画板和视口。")
+  @behavior("在页面树切换页面后仍显示状态机图。")
+  @layout("图可平移和缩放，顶部导航与右侧检查区固定。")
+  @behavior("按画板和实例路径恢复缩放与平移位置。")
   layer Graph {
-    rect (850, 67, 204, 34) { fill: C.Paper radius: 9 stroke: C.Line }
-    rect (952, 70, 99, 28) { fill: C.Light radius: 7 }
-    text (902, 89) "对象事件" { size: 13 weight: 600 color: C.Sub align: center }
-    rect Object (854, 68, 96, 32) { fill: C.Paper radius: 0 opacity: 0 }
-    text (1001, 89) "状态连线" { size: 13 weight: 600 color: C.Brand align: center }
-    rect Graph (953, 68, 96, 32) { fill: C.Paper radius: 0 opacity: 0 }
+    Window window (0, 0, 1440, 900) { state: "Machine" }
+    rect canvas (613, 10, 74, 34) { fill: C.Paper opacity: 0 }
+    rect flow (761, 10, 74, 34) { fill: C.Paper opacity: 0 }
+    rect run (1012, 4, 45, 44) { fill: C.Paper opacity: 0 }
+    rect queue (12, 380, 195, 34) { fill: C.Paper opacity: 0 }
+    text (246, 91) "正在播放" { size: 17 weight: 650 color: C.Ink }
+    text (347, 91) "桌面端 / 主窗口   ·   Player" { size: 13 color: C.Sub }
+  }
+  @data("示例描述 Wave 原稿，唱片提案的状态不计入原稿。")
+  layer Summary {
+    text (1054, 91) "3 个状态    /    2 条转换" { size: 13 weight: 600 color: C.Sub align: end }
+    rect (367, 197, 48, 25) { fill: C.Light radius: 7 }
+    text (391, 214) "初态" { size: 12 weight: 600 color: C.Brand align: center }
+    rect leftNode (302, 236, 240, 380) { fill: C.Paper opacity: 0 }
+    rect rightNode (758, 236, 240, 380) { fill: C.Paper opacity: 0 }
+    text (302, 748) "在画布中打开  ↗" { size: 14 weight: 600 color: C.Brand }
+    text (758, 748) "在画布中打开  ↗" { size: 14 weight: 600 color: C.Brand }
+    rect playing (302, 716, 240, 48) { fill: C.Paper opacity: 0 }
+    rect paused (758, 716, 240, 48) { fill: C.Paper opacity: 0 }
+  }
+  @behavior("按完整实例路径查看组件，返回父级时恢复原图位置。")
+  layer Child {
+    text (246, 136) "←  返回 Player" { size: 14 weight: 600 color: C.Brand }
+    rect parent (240, 109, 126, 42) { fill: C.Paper opacity: 0 }
+    text (380, 136) "/   Content.button   /   Control" { size: 14 color: C.Sub }
+    rect (341, 331, 244, 208) { fill: C.Paper radius: 14 stroke: C.Line }
+    text (363, 369) "Control" { size: 17 weight: 650 color: C.Ink }
+    text (563, 369) "普通图层" { size: 13 color: C.Sub align: end }
+    circle (463, 446, 34) { fill: #dafe65 }
+    rect (454, 434, 6, 24) { fill: C.Ink }
+    rect (466, 434, 6, 24) { fill: C.Ink }
+    text (463, 514) "点击播放按钮" { size: 14 color: C.Sub align: center }
+    path "M585 435 H743 m-8 -6 l8 6 -8 6" { fill: none stroke: C.Brand strokeWidth: 2 }
+    text (664, 417) "click" { size: 14 weight: 600 color: C.Brand align: center }
+    rect (745, 408, 192, 54) { fill: C.Light radius: 10 }
+    text (841, 441) "输出    press" { size: 16 weight: 650 color: C.Brand align: center }
+    text (1100, 99) "组件输出" { size: 19 weight: 650 color: C.Ink }
+    text (1100, 131) "Control   ·   无局部切换" { size: 14 color: C.Sub }
+    rect (1100, 151, 320, 1) { fill: C.Line }
+    text (1100, 194) "父级接收   /   Player" { size: 15 weight: 600 color: C.Ink }
+    text (1100, 234) "Playing     press  →  pause" { size: 14 color: C.Sub }
+    text (1100, 272) "Paused     press  →  play" { size: 14 color: C.Sub }
+  }
+  @behavior("没有具名状态时展示普通图层合成结果。")
+  layer QueueOverview {
+    rect (230, 61, 830, 48) { fill: C.Canvas }
+    text (246, 91) "播放队列" { size: 17 weight: 650 color: C.Ink }
+    text (347, 91) "桌面端 / 主窗口   ·   Queue" { size: 13 color: C.Sub }
+    text (530, 216) "普通图层" { size: 16 weight: 650 color: C.Ink }
+    scale Queue art (530, 236, 240, 480)
+    text (1100, 99) "播放队列" { size: 19 weight: 650 color: C.Ink }
+    text (1100, 130) "0 个具名状态   ·   0 条转换" { size: 14 color: C.Sub }
+    rect (1100, 151, 320, 1) { fill: C.Line }
+    text (1100, 193) "此页没有局部状态切换。" { size: 15 color: C.Ink }
+    text (1100, 225) "可在画布中查看普通图层。" { size: 14 color: C.Sub }
+  }
+  layer QueuePage {
+    rect (12, 344, 195, 34) { fill: #f0f0f5 }
+    rect (41, 354, 11, 13) { fill: none radius: 2 stroke: C.Muted }
+    text (64, 366) "正在播放" { size: 14 weight: 500 color: C.Sub }
+    rect player (12, 344, 195, 34) { fill: C.Paper opacity: 0 }
+    rect (12, 380, 195, 34) { fill: C.Light radius: 7 }
+    rect (41, 390, 11, 13) { fill: none radius: 2 stroke: C.Brand }
+    text (64, 402) "播放队列" { size: 14 weight: 650 color: C.Brand }
+  }
+  layer QueueCanvas {
+    Window window (0, 0, 1440, 900) { state: "Events" }
+    text (246, 91) "播放队列    /    普通图层" { size: 17 weight: 650 color: C.Ink }
+    scale Queue art (470, 115, 360, 720)
+    text (1100, 99) "播放队列" { size: 19 weight: 650 color: C.Ink }
+    text (1100, 140) "暂无事件绑定" { size: 14 color: C.Sub }
+  }
+  @behavior("从节点打开画布只改变预览状态，保留声明的初态。")
+  layer Node {
+    Window window (0, 0, 1440, 900) { state: "Events" }
+    text (246, 91) "正在播放    /    状态预览" { size: 17 weight: 650 color: C.Ink }
+    text (1100, 99) "预览状态" { size: 19 weight: 650 color: C.Ink }
+    text (1100, 189) "初态    Playing" { size: 14 color: C.Sub }
+    text (1100, 238) "←  返回状态机图" { size: 14 weight: 600 color: C.Brand }
+    rect back (1100, 210, 180, 44) { fill: C.Paper opacity: 0 }
+  }
+  layer ShowPlaying {
+    scale Player art (470, 115, 360, 720) { state: "Playing" }
+    text (1100, 141) "播放中   ·   Playing" { size: 16 weight: 600 color: C.Brand }
+  }
+  layer ShowPaused {
+    scale Player art (470, 115, 360, 720) { state: "Paused" }
+    text (1100, 141) "暂停   ·   Paused" { size: 16 weight: 600 color: C.Brand }
+  }
+  layer ShowLoading {
+    scale Player art (470, 115, 360, 720) { state: "Loading" }
+    text (1100, 141) "缓冲中   ·   Loading" { size: 16 weight: 600 color: C.Brand }
   }
   layer Art {
     Player art (470, 115, 360, 720) { state: "Playing" }
@@ -73,6 +159,8 @@ region Events "交互设计" (1440, 900) {
     rect preview (1100, 837, 320, 38) { fill: C.Brand radius: 8 }
     text (1260, 861) "运行当前画板" { size: 14 weight: 600 color: C.Paper align: center }
   }
+  @behavior("修改对象路径时保留其他绑定。")
+  @behavior("保留未编辑注解的原有次序。")
   layer Form {
     text (1100, 99) "编辑事件" { size: 19 weight: 650 color: C.Ink }
     text (1100, 128) "Player   /   Content   /   button" { size: 13 weight: 500 color: C.Sub }
@@ -326,6 +414,7 @@ region Events "交互设计" (1440, 900) {
     text (1204, 467) "Loading" { size: 14 weight: 500 color: C.Ink }
     rect item3 (1190, 441, 230, 39) { fill: C.Paper radius: 0 opacity: 0 }
   }
+  @behavior("同一目标、类型和范围的重复绑定阻止保存。")
   layer Problem {
     rect (1090, 275, 340, 112) { fill: C.Paper radius: 8 }
     text (1100, 302) "生效状态" { size: 14 weight: 500 color: C.Sub }
@@ -345,6 +434,7 @@ region Events "交互设计" (1440, 900) {
     rect repair (1100, 837, 320, 38) { fill: C.Light radius: 8 }
     text (1260, 861) "返回修改生效状态" { size: 14 weight: 600 color: C.Brand align: center }
   }
+  @behavior("目标缺失时保留原值供修复。")
   layer Invalid {
     rect (1090, 442, 340, 280) { fill: C.Paper radius: 8 }
     text (1100, 472) "切换状态" { size: 14 weight: 500 color: C.Sub }
@@ -398,6 +488,7 @@ region Events "交互设计" (1440, 900) {
     text (1112, 681) "on press Content.button in Playing -> pause" { size: 13 weight: 500 color: C.Ink }
     rect edit (1100, 522, 320, 36) { fill: C.Paper radius: 0 opacity: 0 }
   }
+  @behavior("删除仅移除当前绑定及其注解。")
   layer Confirm {
     rect (1090, 536, 340, 360) { fill: C.Paper radius: 8 }
     text (1100, 581) "删除 press → pause？" { size: 17 weight: 650 color: C.Ink }
@@ -457,12 +548,18 @@ region Events "交互设计" (1440, 900) {
     rect (1100, 366, 320, 1) { fill: C.Line radius: 0 }
     rect play (1100, 280, 320, 82) { fill: C.Paper radius: 0 opacity: 0 }
     text (1100, 415) "openQueue" { size: 16 weight: 650 color: C.Ink }
-    text (1100, 447) "全部状态   ·   仅输出" { size: 14 weight: 500 color: C.Sub }
+    text (1100, 447) "全部状态   ·   页面跳转 → 播放队列" { size: 14 weight: 500 color: C.Sub }
     path "M1404 418 l5 5 -5 5" { fill: none stroke: C.Sub strokeWidth: 1.6 }
     rect (1100, 473, 320, 1) { fill: C.Line radius: 0 }
     rect openQueue (1100, 387, 320, 82) { fill: C.Paper radius: 0 opacity: 0 }
     text (1100, 563) "未连接的状态" { size: 14 weight: 600 color: C.Sub }
     text (1100, 602) "Loading   ·   缓冲中" { size: 15 weight: 500 color: C.Ink }
+    text (1420, 602) "预览  ↗" { size: 14 weight: 600 color: C.Brand align: end }
+    rect loading (1100, 575, 320, 44) { fill: C.Paper opacity: 0 }
+    rect (1100, 641, 320, 1) { fill: C.Line }
+    text (1100, 689) "组件实例" { size: 14 weight: 600 color: C.Sub }
+    text (1100, 728) "Content.button    /    Control  →" { size: 15 weight: 600 color: C.Brand }
+    rect child (1100, 701, 320, 44) { fill: C.Paper opacity: 0 }
     rect flow (1100, 837, 320, 38) { fill: C.Brand radius: 8 }
     text (1260, 861) "查看页面流程" { size: 14 weight: 600 color: C.Paper align: center }
   }
@@ -565,6 +662,7 @@ region Events "交互设计" (1440, 900) {
     rect save (1212, 837, 208, 38) { fill: C.Brand radius: 8 }
     text (1316, 861) "保存并试跑" { size: 14 weight: 600 color: C.Paper align: center }
   }
+  @behavior("同一出发画板不能重复绑定同一根输出。")
   layer Choices {
     rect (1189, 272, 232, 164) { fill: C.Paper radius: 9 stroke: C.Line }
     text (1203, 299) "openQueue" { size: 14 weight: 500 color: C.Brand }
@@ -595,6 +693,8 @@ region Events "交互设计" (1440, 900) {
     rect (1090, 135, 340, 101) { fill: C.Paper }
     text (1100, 169) "底栏按钮   ·   查看队列" { size: 14 color: C.Ink }
   }
+  @behavior("退出预览后恢复编辑位置。")
+  @constraint("运行中不写回设计。")
   layer Live {
     rect (0, 0, 1440, 900) { fill: C.Canvas radius: 0 }
     rect (0, 0, 1440, 59) { fill: C.Paper radius: 0 }
@@ -610,6 +710,8 @@ region Events "交互设计" (1440, 900) {
     text (1100, 859) "预览操作不会写回设计稿" { size: 13 weight: 500 color: C.Sub }
   }
   // 热点位于演示内容上方。点击仍由 Content 接收，提示框放在画板外。
+  @motion("点击无绑定区域时显示热点约 800 ms 后淡出。")
+  @behavior("已触发事件的点击不闪烁。")
   layer Reveal {
     rect blank (360, 110, 360, 720) { fill: C.Paper opacity: 0 }
   }
@@ -619,6 +721,9 @@ region Events "交互设计" (1440, 900) {
     rect (802, 21, 33, 18) { fill: #c9cad4 radius: 9 }
     circle (811, 30, 7) { fill: C.Paper }
   }
+  @behavior("切换状态后重新计算热点。")
+  @behavior("关闭提示时保留播放进度。")
+  @behavior("关闭提示时保留事件记录。")
   layer HintOn {
     rect toggle (691, 11, 157, 38) { fill: C.Light radius: 8 }
     text (704, 35) "显示交互热点" { size: 14 weight: 600 color: C.Brand }
@@ -630,6 +735,9 @@ region Events "交互设计" (1440, 900) {
     text (50, 863) "Alt" { size: 13 weight: 650 color: C.Ink align: center }
     text (84, 863) "按住查看交互热点" { size: 13 weight: 500 color: C.Sub }
   }
+  @a11y("按住 Alt 临时显示热点。")
+  @a11y("松开 Alt 恢复原偏好。")
+  @behavior("窗口失焦结束临时提示。")
   layer Held {
     rect alt (28, 844, 44, 28) { fill: C.Brand radius: 6 }
     text (50, 863) "Alt" { size: 13 weight: 650 color: C.Paper align: center }
@@ -642,6 +750,14 @@ region Events "交互设计" (1440, 900) {
   layer Empty {
     text (28, 863) "当前页面没有可用的指针事件" { size: 14 weight: 500 color: C.Sub }
   }
+  @data("按实例当前状态的有效指针事件和实际命中范围绘制。")
+  @data("仅输出事件的可点击目标仍显示热点。")
+  @data("组件输入和父级接收同一次输入只计一个热点。")
+  @constraint("描边不扩大命中范围。")
+  @constraint("提示层不拦截原型输入。")
+  @constraint("导出画板时排除热点。")
+  @layout("事件名称显示在画板外。")
+  @behavior("悬停提示不改变点击触发的原操作。")
   layer Spots {
     circle button (540, 747, 34) { fill: C.Brand opacity: 0.12 }
     circle (540, 747, 38) { fill: none stroke: #a58aff strokeWidth: 1 }
@@ -664,6 +780,9 @@ region Events "交互设计" (1440, 900) {
     rect (732, 159, 187, 40) { fill: C.Ink radius: 8 }
     text (825, 184) "click  →  openQueue" { size: 14 weight: 600 color: C.Paper align: center }
   }
+  @behavior("悬停记录时联动高亮触发对象。")
+  @behavior("对象隐藏时只定位声明。")
+  @behavior("移出记录恢复原显示偏好。")
   layer Trace {
     rect row (1096, 185, 328, 44) { fill: C.Brand radius: 8 opacity: 0.10 }
     circle (540, 747, 34) { fill: C.Brand opacity: 0.18 }
@@ -761,8 +880,14 @@ region Events "交互设计" (1440, 900) {
   state Annotated "保留注解顺序" { Frame Object Art Form Annotated }
   state Delete "删除确认" { Frame Object Art Form Confirm }
   state Removed "删除后撤销" { Frame Object Art List Removed }
-  state Graph "状态与输出" { Frame Graph Diagram Outputs }
-  state Connect "连接已有目标" { Frame Graph Diagram Connect }
+  state Graph "页面状态机图" { Graph Diagram Summary Outputs }
+  state ComponentGraph "组件 · 仅输出" { Graph Child }
+  state QueueGraph "播放队列 · 无切换" { Graph QueuePage QueueOverview }
+  state ViewQueue "画布 · 播放队列" { QueueCanvas QueuePage }
+  state ViewPlaying "画布 · 播放中" { Node ShowPlaying }
+  state ViewPaused "画布 · 暂停" { Node ShowPaused }
+  state ViewLoading "画布 · 未连接状态" { Node ShowLoading }
+  state Connect "连接已有目标" { Graph Diagram Summary Connect }
   state Output "页面根事件" { Frame Object Art Output }
   state Flow "页面连线" { Map }
   state Choices "选择页面事件" { Map Choices }
@@ -792,6 +917,7 @@ region Events "交互设计" (1440, 900) {
   state TraceResumed "继续播放 · 回查触发对象" { Live Playing Content ResumeLog HintOff Shortcut Trace }
   state TracePinnedResumed "继续播放 · 回查触发对象" { Live Playing Content ResumeLog HintOn Spots Count Trace }
   state Queue "跳转结果" { Live Queue HintOff }
+  @behavior("无热点时保留提示开关的偏好。")
   state PinnedQueue "队列 · 无交互热点" { Live Queue HintOn Empty }
 
   on click Frame.design -> backToCanvas
@@ -799,14 +925,47 @@ region Events "交互设计" (1440, 900) {
   on click Frame.run -> Frame_run
   @setState("Flow")
   on click Frame.flow -> Frame_flow
-  @setState("Bindings")
-  on click Object.Object -> Object_Object
   @setState("Graph")
-  on click Object.Graph -> Object_Graph
-  @setState("Bindings")
-  on click Graph.Object -> Graph_Object
+  on openMachine Frame.window
   @setState("Graph")
-  on click Graph.Graph -> Graph_Graph
+  on openMachine Map.window
+  @setState("Graph")
+  on click Object.Graph
+  @setState("ComponentGraph")
+  on click Outputs.child
+  @setState("Graph")
+  on click Child.parent
+  @setState("QueueGraph")
+  on click Graph.queue
+  @setState("Graph")
+  on click QueuePage.player in QueueGraph
+  @setState("ViewPlaying")
+  on click Summary.leftNode
+  @setState("ViewPaused")
+  on click Summary.rightNode
+  @setState("ViewPlaying")
+  on click Summary.playing
+  @setState("ViewPaused")
+  on click Summary.paused
+  @setState("ViewLoading")
+  on click Outputs.loading
+  @setState("Graph")
+  on click Node.back
+  @setState("Graph")
+  on openMachine Node.window
+  @setState("ViewQueue")
+  on click Graph.canvas in QueueGraph
+  @setState("QueueGraph")
+  on openMachine QueueCanvas.window
+  @setState("Bindings")
+  on click QueuePage.player in ViewQueue
+  on click Graph.canvas -> backToCanvas
+  @setState("Flow")
+  on click Graph.flow
+  @setState("Run")
+  on click Graph.run
+  @setState("Queue")
+  on click Graph.run in QueueGraph
   @setState("Output")
   on click Art.queue -> Art_queue
   @setState("Bindings")
@@ -911,6 +1070,8 @@ region Events "交互设计" (1440, 900) {
   on click Diagram.pause -> Diagram_pause
   @setState("Reverse")
   on click Diagram.play -> Diagram_play
+  @behavior("从连接点拖到目标时预填来源、条件和目标。")
+  @behavior("连接已有绑定时打开对应编辑器。")
   @setState("Connect")
   on click Diagram.drag -> Diagram_drag
   @setState("Edit")
@@ -1158,4 +1319,14 @@ region Control "播放按钮的输入区域" (68, 68) {
     circle hit (34, 34, 34) { fill: C.Paper opacity: 0 }
   }
   on click -> press
+}
+
+/// 工程从顶栏直接进入当前页的图，与交互面板共用同一套连线和绑定编辑路径。
+@page("工作区/状态机图")
+@viewport("桌面端")
+region StateMachine "页面状态机图" (1440, 900) {
+  layer Main {
+    Events screen (0, 0, 1440, 900) { state: "Graph" }
+  }
+  on backToCanvas Main.screen -> backToCanvas
 }

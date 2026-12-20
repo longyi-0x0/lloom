@@ -3,7 +3,10 @@ import { C } from "../shared/theme.lloom"
 import { Player, Discover, Album, MiniPlayer, Record } from "../shared/wave.lloom"
 import { Choice } from "./codex-inline.lloom"
 
-// 预设验收样例。切换视图、重跑和修复均为原型状态，不访问外部系统。
+/// 预设验收样例。切换视图、重跑和修复均为原型状态，不访问外部系统。
+@behavior("退出定位后恢复原对照。")
+@behavior("取消批量复查后保留当前报告。")
+@behavior("从流程预演返回后仍查看同一份报告。")
 region Acceptance "Codex · 验收" (1100, 720) {
   layer Base {
     rect (0, 0, 1100, 720) { fill: C.Canvas radius: 0 }
@@ -720,6 +723,8 @@ region EvidenceOriginal "核对 · 原封面" (1100, 720) {
 }
 
 // 预设截图只有在采集完成后可见。未运行的视口不计为通过。
+@data("新快照从未采集开始。")
+@data("单项通过后其他未运行项保持未运行。")
 region Capture "本次修改 · 采集" (1100, 720) {
   layer Base {
     Choice back (792, 654, 280, 32) { label: "‹  返回审阅" }
@@ -953,6 +958,7 @@ region FlowPreview "验收 · 流程预演" (1100, 720) {
     Choice prev (818, 588, 258, 32) { label: "上一步" }
     Choice next (818, 646, 258, 32) { label: "从头预演" bg: C.Brand ink: C.Paper }
   }
+  @behavior("允许从流程断点重跑。")
   layer Broken {
     text (222, 53) "流程中断" { size: 24 weight: 700 color: C.Ink }
     text (222, 86) "保留最后一次成功画面    /    第 2 步" { size: 14 weight: 500 color: C.Sub }
@@ -998,6 +1004,10 @@ region FlowPreview "验收 · 流程预演" (1100, 720) {
   on press Broken.retry -> Broken_retry
 }
 
+@data("区分暂存快照和当前文件。")
+@behavior("允许选择是否附带对照图。")
+@constraint("检查不创建提交。")
+@constraint("检查不发布拉取请求。")
 region CommitCheck "验收 · 提交前检查" (1100, 720) {
   layer Pending {
     PendingDetail detail (0, 0, 1100, 720)

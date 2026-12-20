@@ -4,6 +4,9 @@ import { Pair } from "./design.lloom"
 import { Player, Cover0, Record } from "../shared/wave.lloom"
 
 @gallery("Design")
+@layout("导航收进抽屉后仍保留审阅操作。")
+@layout("无法并排时在同一位置切换两版。")
+@layout("更窄时按需展开 Agent。")
 region Compact "紧凑桌面" (1100, 760) {
   layer Review {
     rect (0, 0, 1100, 760) { fill: C.Canvas }
@@ -14,10 +17,11 @@ region Compact "紧凑桌面" (1100, 760) {
     circle (62, 26, 6) { fill: #29c841 }
     icon (102, 17, 18, 18) { name: "menu" color: C.Sub strokeWidth: 1.7 }
     text (146, 32) "Wave    /    正在播放" { size: 15 weight: 650 color: C.Ink }
-    rect (472, 10, 225, 34) { fill: C.Field radius: 9 }
-    text (511.5, 32) "全景" { size: 13 weight: 500 color: C.Sub align: center }
-    rect (548, 13, 73, 28) { fill: C.Paper radius: 7 stroke: C.Line }
-    text (584.5, 32) "画布" { size: 13 weight: 650 color: C.Ink align: center }
+    rect (399, 10, 298, 34) { fill: C.Field radius: 9 }
+    text (438.5, 32) "全景" { size: 13 weight: 500 color: C.Sub align: center }
+    rect (475, 13, 73, 28) { fill: C.Paper radius: 7 stroke: C.Line }
+    text (511.5, 32) "画布" { size: 13 weight: 650 color: C.Ink align: center }
+    text (584.5, 32) "状态机图" { size: 13 weight: 500 color: C.Sub align: center }
     text (657.5, 32) "流程" { size: 13 weight: 500 color: C.Sub align: center }
     scale Pair comparison (20, 76, 700, 622.4) { state: "Compare" }
     text (367, 723) "主窗口   ·   播放中    /    81%" { size: 13 weight: 500 color: C.Sub align: center }
@@ -45,6 +49,10 @@ region Compact "紧凑桌面" (1100, 760) {
 @gallery("Design")
 @page("工程/发送确认")
 @viewport("桌面端")
+@behavior("一次授权仅适用于所示接收方和内容范围。")
+@behavior("更换服务或扩大范围时重新请求授权。")
+@behavior("取消发送后保留输入。")
+@behavior("拒绝发送后仍可本地编辑。")
 region Guard "模型访问确认" (1440, 900) {
   layer Consent {
     Window desktop (0, 0, 1440, 900) { state: "Design" }
@@ -74,6 +82,10 @@ region Guard "模型访问确认" (1440, 900) {
 @gallery("Design")
 @page("工作区/搜索")
 @viewport("桌面端")
+@data("搜索范围包括页面、对象、组件和任务。")
+@a11y("上下键选择结果。")
+@a11y("回车定位到结果。")
+@a11y("Shift + 回车把结果附到输入框。")
 region Search "搜索与引用" (1440, 900) {
   layer Search {
     Window desktop (0, 0, 1440, 900) { state: "Design" }
@@ -106,6 +118,8 @@ region Search "搜索与引用" (1440, 900) {
 @gallery("Design")
 @page("工作区/单文件")
 @viewport("桌面端")
+@constraint("授权前任务仅限当前文件。")
+@behavior("缺失导入时提示打开所属工程或授权所需目录。")
 region FileView "单文件" (1440, 900) {
   layer File {
     rect (0, 0, 1440, 900) { fill: C.Canvas }

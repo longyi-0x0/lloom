@@ -7,6 +7,7 @@ import { Window } from "../shared/shell.lloom"
 @page("开始/首页")
 @viewport("桌面端")
 region Home "Design 启动页" (1440, 900) {
+  @behavior("打开完整示例时使用本地副本。")
   layer Welcome {
     scale Mark brand1 (806, 154, 60, 60)
     text (836, 286) "今天想设计什么？" { size: 34 weight: 700 color: C.Ink align: center }
@@ -114,6 +115,7 @@ region Home "Design 启动页" (1440, 900) {
     text (1273, 603) "继续调整" { size: 14 weight: 600 color: C.Ink align: center }
     text (1134, 675) "草稿已保存在本机，尚未创建工程。" { size: 14 weight: 500 color: C.Sub }
   }
+  @behavior("全部文件写入成功后才显示创建完成。")
   layer Created {
     rect (1109, 56, 331, 844) { fill: C.Paper }
     scale Mark brand1 (1134, 93, 22, 22)
@@ -130,7 +132,12 @@ region Home "Design 启动页" (1440, 900) {
   }
   default state Welcome "首页" { Base Welcome }
   on click Welcome.wave in Welcome -> openWave
+  @data("四页起步草稿与完整 Wave 示例独立。")
+  @behavior("缺少模型连接时先保留输入再打开设置。")
   state New "从自然语言开始" { Base Brief }
+  @behavior("继续调整沿用当前草稿。")
+  @behavior("目录有同名文件时允许换目录或改名。")
+  @behavior("取消目录选择后保留草稿。")
   state FirstDraft "首版生成与保存" { Base First }
   state Created "首版已保存" { Base First Created }
 }
@@ -281,5 +288,9 @@ region Settings "连接与权限" (1440, 900) {
   default state Model "连接模型" { Base Connect }
   state Access "数据和权限" { Base Permission }
   state Platforms "平台与空间" { Base Spaces }
+  @layout("预览按整个空间的坐标等比缩放。")
+  @behavior("选中视口时高亮对应矩形。")
+  @behavior("预览配置时列出受影响的页面绑定。")
+  @behavior("确认前保留原配置。")
   state Viewports "主窗口 · 具名视口草稿" { Base Named }
 }

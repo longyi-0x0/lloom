@@ -1,11 +1,15 @@
 import { C } from "../shared/theme.lloom"
 import { Player, Cover0, Record } from "../shared/wave.lloom"
 
-// 拟议的工具结果。三个样例各自展示一个根实例，切换只影响本条回复。
+/// 以工程引用、临时源码和组合演示三条独立的工具回复。
 @gallery("Codex")
 @entry
 @page("插件/对话预览")
 @viewport("Codex/对话预览")
+@data("每条回复只展示一种预览来源。")
+@behavior("预览操作只影响当前回复。")
+@behavior("加入对话草稿后返回原预览状态。")
+@behavior("失效引用重新加载后恢复先前状态。")
 region InlinePreview "对话 · 工具卡片" {
   layer Shell {
     rect (0.5, 0.5, 711, 403) { fill: C.Paper stroke: C.Line radius: 14 }
@@ -17,6 +21,7 @@ region InlinePreview "对话 · 工具卡片" {
     rect expand (412, 22, 32, 32) { fill: C.Canvas opacity: 0 }
     path "M421 35v-4h4m6 0h4v4m0 6v4h-4m-6 0h-4v-4" { fill: none stroke: C.Sub strokeWidth: 1.45 }
   }
+  @constraint("预览临时源码不创建文件。")
   layer Sketch {
     Now sample (74, 122, 320, 160)
   }
@@ -29,6 +34,7 @@ region InlinePreview "对话 · 工具卡片" {
     Choice action (594, 120, 100, 32) { label: "查看源码" }
     Choice save (474, 120, 112, 32) { label: "另存试稿…" ink: C.Ink }
   }
+  @behavior("复制成功后显示反馈。")
   layer Source {
     rect (14, 14, 684, 376) { fill: #24232e radius: 10 }
     text (36, 44) "region Now (320, 160) {" { size: 14 weight: 500 color: C.Light }
@@ -198,6 +204,7 @@ region InlinePreview "对话 · 工具卡片" {
   state Loading "工程 · 缓冲中" { Shell PreviewWell File Loading Actions FullscreenButton }
   state AddedLoading "已添加 · Loading" { Shell PreviewWell File Loading Added FullscreenButton }
   state RefLoading "引用 · 缓冲中" { Shell Reference RefLoading }
+  @behavior("退出组合源码时恢复之前的取景。")
   state Compare "组合 · 同一组件的两种状态" { Shell PreviewWell Pair Composition Legend FullscreenButton }
   state Detail "组合 · 封面对照" { Shell PreviewWell Composition Detail FullscreenButton }
   state CompareSource "组合源码 · 返回全图" { Shell CompareSource }

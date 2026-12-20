@@ -2,7 +2,7 @@ import { C } from "../shared/theme.lloom"
 import { Player, Cover0, Record, Discover, Album, MiniPlayer, Widget } from "../shared/wave.lloom"
 import { Choice } from "./codex-inline.lloom"
 
-// 审阅工作区。版本、Git 与写回结果都是示例数据，点击仅切换设计状态。
+/// 审阅工作区。版本、Git 与写回结果都是示例数据，点击仅切换设计状态。
 region ReviewDesk "Codex · 视觉审阅" (1100, 720) {
   layer Base {
     rect (0, 0, 1100, 720) { fill: C.Canvas radius: 0 }
@@ -74,6 +74,7 @@ region ReviewDesk "Codex · 视觉审阅" (1100, 720) {
     Choice cancel (792, 592, 280, 32) { label: "‹  返回方案，保留试稿" }
     Choice confirm (792, 644, 280, 32) { label: "核对写回范围  →" bg: C.Brand ink: C.Paper }
   }
+  @behavior("返回重选方案时不写入文件。")
   layer Impact {
     text (30, 50) "Cover0 的引用范围" { size: 23 weight: 700 color: C.Ink }
     text (30, 85) "当前提案仅改 Player.Playing。下列页面继续引用原封面。" { size: 15 weight: 500 color: C.Sub }
@@ -101,6 +102,7 @@ region ReviewDesk "Codex · 视觉审阅" (1100, 720) {
     text (792, 493) "Playing 绑定新图层。" { size: 14 weight: 500 color: C.Sub }
     Choice back (792, 644, 280, 32) { label: "返回提案" bg: C.Light ink: C.Brand }
   }
+  @behavior("写入前核对当前方案的影响范围。")
   layer Confirm {
     text (58, 53) "写入前   /   工作区" { size: 16 weight: 650 color: C.Ink }
     text (426, 53) "写入后   /   预览" { size: 16 weight: 650 color: C.Ink }
@@ -126,6 +128,7 @@ region ReviewDesk "Codex · 视觉审阅" (1100, 720) {
     Choice back (792, 590, 280, 32) { label: "取消，返回对照" }
     Choice write (792, 644, 280, 32) { label: "确认写入 1 个文件" bg: C.Brand ink: C.Paper }
   }
+  @behavior("依赖变化后即使重选同一方案也须复查。")
   layer Blocked {
     text (58, 53) "旧基线   /   8c21fa3" { size: 16 weight: 650 color: C.Ink }
     text (426, 53) "旧提案   /   已失效" { size: 16 weight: 650 color: C.Ink }
@@ -168,6 +171,9 @@ region ReviewDesk "Codex · 视觉审阅" (1100, 720) {
     Choice cancel (792, 590, 280, 32) { label: "返回方案" }
     Choice retry (792, 644, 280, 32) { label: "重新检查" bg: C.Brand ink: C.Paper }
   }
+  @constraint("写入后不自动暂存。")
+  @constraint("写入后不自动提交。")
+  @behavior("返回画布后保留本次写入的快照编号。")
   layer Written {
     text (58, 53) "写入前   /   已留快照" { size: 16 weight: 650 color: C.Ink }
     text (426, 53) "工作区   /   未暂存" { size: 16 weight: 650 color: C.Ink }
@@ -249,6 +255,7 @@ region ReviewDesk "Codex · 视觉审阅" (1100, 720) {
     text (792, 472) "仅源码         Widget   ·   画面一致" { size: 14 weight: 500 color: C.Sub }
     Choice back (792, 644, 280, 32) { label: "更换比较范围" bg: C.Light ink: C.Brand }
   }
+  @behavior("关闭源码后回到原对照模式。")
   layer Code {
     text (38, 60) "shared/wave.lloom" { size: 21 weight: 650 color: C.Ink }
     rect (32, 97, 702, 491) { fill: C.Paper radius: 14 }
@@ -315,6 +322,7 @@ region ReviewDesk "Codex · 视觉审阅" (1100, 720) {
     text (792, 378) "此快照不会跟随工作区变化。" { size: 14 color: C.Sub }
     Choice back (792, 644, 280, 32) { label: "返回时间线" bg: C.Light ink: C.Brand }
   }
+  @behavior("恢复旧快照后创建新快照。")
   layer Restore {
     text (58, 53) "恢复目标   /   S01" { size: 16 weight: 650 color: C.Ink }
     text (426, 53) "当前工作区   /   S02" { size: 16 weight: 650 color: C.Ink }
@@ -351,6 +359,7 @@ region ReviewDesk "Codex · 视觉审阅" (1100, 720) {
     circle (382, 364, 24) { fill: C.Brand }
     text (366, 370) "‹   ›" { size: 18 weight: 700 color: C.Paper }
   }
+  @behavior("权限恢复后重新确认写入。")
   layer Retry {
     text (58, 53) "已核对的基线" { size: 16 weight: 650 color: C.Ink }
     text (426, 53) "待写入的提案" { size: 16 weight: 650 color: C.Ink }

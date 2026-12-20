@@ -131,7 +131,7 @@ python -m http.server 4173 --bind 127.0.0.1
 
 | 想做什么 | 从这里开始 |
 | --- | --- |
-| 了解 Design 的桌面与 Web 方案 | [账号、模型与工程存储](apps/design/README.md#桌面与-web-的产品设计) · [交互](apps/design/docs/guides/interaction.md) · [Tauri 架构](apps/design/docs/guides/architecture.md) |
+| 了解 Design 的桌面与 Web 方案 | [账号、模型与工程存储](apps/design/README.md#桌面与-web-的产品设计) · [交互](apps/design/docs/README.md) · [Tauri 架构](docs/plan/design-desktop.md) |
 | 理解语言设计 | [语言设计原则](docs/language-design.md) · [响应式坐标](docs/responsive-coordinates.md) · [本周活动示例](examples/07-responsive.lloom) · [周末放映示例](examples/08-schedule.lloom) |
 | 学习空间布局 | [按钮状态](examples/02-buttons.lloom) · [阅读卡片与编组](examples/03-reading-card.lloom) · [城市选择器与浮层](examples/05-selector.lloom) · [跨文件组合](examples/06-trip.lloom) |
 | 组织设计项目 | [核心语法](docs/syntax/README.md) · [设计变量](docs/syntax/tokens.md) · [注解与应用约定](docs/annotations.md) · [应用模型与设计工程](docs/design-project.md) |

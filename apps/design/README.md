@@ -38,9 +38,9 @@ lloom Design 把画布、手动编辑和 Agent 审阅放在同一个工作区。
 
 ## 产品设计稿
 
-从 `docs/index.lloom` 开始走查。修改页面看 `pages/`，共享组件看 `shared/`，Web、VS Code 和插件适配看 `hosts/`，交互与架构说明在 `guides/`。
+页面位于 `docs/pages/`，共享组件位于 `docs/shared/`，Web、VS Code 和插件适配位于 `docs/hosts/`。局部约束随声明维护。
 
-**[打开产品走查稿](docs/index.lloom)** · [交互说明](docs/guides/interaction.md) · [桌面与插件架构](docs/guides/architecture.md)
+**[打开产品走查稿](docs/index.lloom)** · [全局约定](docs/README.md) · [桌面与插件架构](../../docs/plan/design-desktop.md)
 
 在 Wave 工程中选中正在播放页的方形封面，要求“试试黑胶唱片的效果。保留橙色，不要动歌名和底部控件。”设计师先看原稿和唱片版，再看三个播放状态，最后决定是否应用。整个过程在一个窗口内完成。
 
@@ -49,14 +49,15 @@ lloom Design 把画布、手动编辑和 Agent 审阅放在同一个工作区。
 | 启动、从零创作、模型与工程设置 | [start.lloom](docs/pages/start.lloom) | Home、Settings |
 | 页面和平台全景、流程、运行、历史 | [project.lloom](docs/pages/project.lloom) | Project、Preview、History |
 | 选区、执行、提案、批注、手动编辑与异常恢复 | [design.lloom](docs/pages/design.lloom) | Design 的 Selected → Working → Review → States → Applied |
-| 设计说明、图层约束与源码定位 | [constraints.lloom](docs/pages/constraints.lloom) | [Constraints 的标注与返回路径](docs/guides/interaction.md#设计说明与约束) |
-| 事件、状态图和页面跳转 | [events.lloom](docs/pages/events.lloom) | [Events 的 Graph、Connect 与 Flow](docs/guides/interaction.md#事件与交互设计) |
+| 设计说明、图层约束与源码定位 | [constraints.lloom](docs/pages/constraints.lloom) | Constraints 的标注与返回路径 |
+| 页面状态机图 | [events.lloom](docs/pages/events.lloom) | [StateMachine 入口与 Events.Graph 走查](docs/README.md#跨视图走查) |
+| 事件和页面跳转 | [events.lloom](docs/pages/events.lloom) | Events 的 Bindings、Connect 与 Flow |
 | 紧凑桌面、授权、搜索、单文件 | [workspace.lloom](docs/pages/workspace.lloom) | Compact、Guard、Search、FileView |
-| Codex 对话预览 | [codex-inline.lloom](docs/hosts/codex-inline.lloom) | [工程引用、会话试稿和临时组合](docs/guides/interaction.md#会话预览) |
-| Codex 文件、会话与全局入口 | [codex-desktop.lloom](docs/hosts/codex-desktop.lloom) | [FileGallery、ThreadPanel、GlobalDesign](docs/guides/interaction.md#codex-桌面协作) |
-| 会话面板 → 审阅 | [codex-review.lloom](docs/hosts/codex-review.lloom) | [提案、Git、历史与工作树](docs/guides/interaction.md#codex-视觉审阅) |
-| 会话面板 → 验收 | [codex-acceptance.lloom](docs/hosts/codex-acceptance.lloom) | [核对快照、尺寸矩阵和流程预演](docs/guides/interaction.md#codex-验收与自动化) |
-| Codex 打开的本地网页设想 | [codex-browser.lloom](docs/hosts/codex-browser.lloom) | [BrowserPreview 的 12 个状态](docs/guides/interaction.md#网页预览) |
+| Codex 对话预览 | [codex-inline.lloom](docs/hosts/codex-inline.lloom) | 工程引用、会话试稿和临时组合 |
+| Codex 文件、会话与全局入口 | [codex-desktop.lloom](docs/hosts/codex-desktop.lloom) | FileGallery、ThreadPanel、GlobalDesign |
+| 会话面板 → 审阅 | [codex-review.lloom](docs/hosts/codex-review.lloom) | 提案、Git、历史与工作树 |
+| 会话面板 → 验收 | [codex-acceptance.lloom](docs/hosts/codex-acceptance.lloom) | 核对快照、尺寸矩阵和流程预演 |
+| Codex 打开的本地网页设想 | [codex-browser.lloom](docs/hosts/codex-browser.lloom) | BrowserPreview 的 12 个状态 |
 | Codex 的插件目录、输入候选、图片附件、工具结果 | [codex.lloom](docs/hosts/codex.lloom) | Directory、DirectoryDescription、PreviewPrompt、CheckPrompt、Invocation、SkillCandidate、Conversation、Result、ResultData |
 | VS Code 工程画布 | [vscode.lloom](docs/hosts/vscode.lloom) | Overview、Platform、Flow、Design、Layers、Config |
 | VS Code 单文件画廊 | [vscode-gallery.lloom](docs/hosts/vscode-gallery.lloom) | GalleryPreview、SplitPreview |
@@ -70,11 +71,11 @@ lloom Design 把画布、手动编辑和 Agent 审阅放在同一个工作区。
 | Plugins | 查看宿主示例、VS Code 工程画布、单文件画廊与窄屏预览 |
 | Navigation | 对照 Design 和 Wave 的按平台导航 |
 | Inspector | 查看宿主、内容区和状态导航的关系 |
-| Editing | 切换分组 → 对照原稿 → 检查封面图层 → 编辑实例 |
+| Editing | 切换分组 → 对照原稿 → 检查封面图层 → 编辑实例 → 查看状态机图 |
 | Account | 查看个人模型 → 可选登录 → 官方与个人模型并列 |
 | Browser | 强制登录 → 云端工程 → 选择模型 → 后台任务 → 审阅 → 同步 |
 
-[Web 入口](docs/hosts/web.lloom)与桌面共用 Project、Design 和 Window。详细状态见[工作区说明](docs/guides/application.md)。
+[Web 入口](docs/hosts/web.lloom)与桌面共用 Project、Design 和 Window。登录、退出及后台任务见组件约束。
 
 [theme.lloom](docs/shared/theme.lloom) 定义色板与品牌图形，[shell.lloom](docs/shared/shell.lloom) 提供窗口、输入框、任务进度和应用操作。[wave.lloom](docs/shared/wave.lloom) 封装示例，不注册为 Design 的产品页面。主窗口采用 macOS 外观示意，其他平台使用原生窗口控件。
 
@@ -92,7 +93,7 @@ lloom Design 把画布、手动编辑和 Agent 审阅放在同一个工作区。
 
 从 [index.lloom](docs/index.lloom) 的 Navigation.Design 查看多平台导航，Tour.Project_Platform 查看完整工作区，Tour.Settings_Platforms 查看配置。单个空间中的多个视口合成同一页画板。审阅、只读等行为在画板内切换状态。
 
-在 Design 打开 `apps/design/`，选择「按平台」，使用「显示宿主」查看完整外框，切换「仅看内容」检查插件区域。直接渲染单个 Region 只显示局部内容。[插槽定义与交互](docs/guides/interaction.md#作为插件)
+在 Design 打开 `apps/design/`，选择「按平台」，使用「显示宿主」查看完整外框，切换「仅看内容」检查插件区域。直接渲染单个 Region 只显示局部内容。[插槽定义与交互](docs/README.md#宿主与插件)
 
 ### 检查产品设计稿
 

@@ -5,8 +5,13 @@ import { Player, Cover0, Record } from "../shared/wave.lloom"
 @gallery("Design")
 @page("工作区/画布")
 @viewport("桌面端")
+@behavior("首次点击选择实例，再次深入才选择内部对象。")
+@behavior("框选保留多个对象引用。")
 region Design "设计任务" (1440, 900) {
   prop model = "DeepSeek"
+  @behavior("仅改共享图层的某个状态前说明拆层影响。")
+  @behavior("修改共享定义前列出引用位置。")
+  @data("未加载的引用标为范围未完全确认。")
   layer Pick {
     text (1100, 95) "新建任务" { size: 18 weight: 650 color: C.Ink }
     circle (1399, 89, 1.55) { fill: C.Sub }
@@ -93,6 +98,8 @@ region Design "设计任务" (1440, 900) {
     text (1100, 610) "关闭页面后仍会继续。重新打开 Wave，" { size: 14 color: C.Sub }
     text (1100, 636) "可在「最近任务」中查看草稿。" { size: 14 color: C.Sub }
   }
+  @behavior("补充要求在当前安全步骤结束后执行。")
+  @behavior("切换页面后任务继续运行。")
   layer Working {
     text (1100, 318) "我会只替换这处封面，检查三个状态。" { size: 14 weight: 500 color: C.Ink }
     StatusSteps steps (1100, 349, 320, 120) { state: "Checking" }
@@ -225,6 +232,7 @@ region Design "设计任务" (1440, 900) {
     scale Cover0 only (492, 239, 316, 316)
     text (650, 819) "仅显示选中图层" { size: 14 color: C.Sub align: center }
   }
+  @data("未渲染的状态保持未检查。")
   layer Diff {
     text (247, 95) "player.lloom    /    正在播放" { size: 16 weight: 650 color: C.Ink }
     rect (938, 71, 118, 34) { fill: C.Paper radius: 8 stroke: C.Line }
@@ -248,6 +256,9 @@ region Design "设计任务" (1440, 900) {
     text (248, 809) "展开新增的 Record 组件" { size: 14 weight: 500 color: C.Brand }
     path "M425 802 l4 4 l4 -4" { fill: none stroke: C.Brand strokeWidth: 1.5 }
   }
+  @behavior("写回并重新读取成功后才显示已保存。")
+  @behavior("返回原画板。")
+  @behavior("恢复原选区。")
   layer Applied {
     text (1100, 318) "已将唱片版写入 player.lloom。" { size: 15 weight: 500 color: C.Ink }
     text (1100, 346) "已保存修改前的版本，可以随时恢复。" { size: 14 weight: 500 color: C.Sub }
@@ -260,6 +271,7 @@ region Design "设计任务" (1440, 900) {
     text (1340, 506) "撤销本次修改" { size: 14 weight: 600 color: C.Ink align: center }
     Composer input (1100, 750, 320, 128) { model: model scope: "正在播放 · 主窗口" hint: "继续修改…" }
   }
+  @behavior("基于新版重新生成后须重新审阅。")
   layer Conflict {
     text (1100, 330) "文件已在外部修改" { size: 17 weight: 650 color: C.Amber }
     text (1100, 371) "player.lloom 有了新版本。" { size: 14 weight: 500 color: C.Ink }
@@ -270,6 +282,8 @@ region Design "设计任务" (1440, 900) {
     text (1364, 467) "查看新版" { size: 14 weight: 600 color: C.Ink align: center }
     Composer input (1100, 750, 320, 128) { model: model scope: "未写入工程" hint: "继续修改…" }
   }
+  @behavior("阻断性错误禁止应用。")
+  @behavior("留白、重叠及超出建议尺寸仅供判断。")
   layer Error {
     text (1100, 330) "检查未通过" { size: 17 weight: 650 color: C.Amber }
     text (1100, 371) "缓冲状态里缺少唱片组件。" { size: 14 weight: 500 color: C.Ink }
@@ -280,6 +294,8 @@ region Design "设计任务" (1440, 900) {
     text (1364, 467) "查看位置" { size: 14 weight: 600 color: C.Ink align: center }
     Composer input (1100, 750, 320, 128) { model: model scope: "未写入工程" hint: "继续修改…" }
   }
+  @behavior("忽略已停止轮次的迟到结果。")
+  @behavior("继续时从最后成功步骤恢复。")
   layer Stopped {
     text (1100, 330) "任务已停止" { size: 17 weight: 650 color: C.Sub }
     text (1100, 371) "保留了未完成的草稿。" { size: 14 weight: 500 color: C.Ink }
@@ -290,6 +306,7 @@ region Design "设计任务" (1440, 900) {
     text (1364, 467) "放弃草稿" { size: 14 weight: 600 color: C.Ink align: center }
     Composer input (1100, 750, 320, 128) { model: model scope: "未写入工程" hint: "继续修改…" }
   }
+  @behavior("重连后不得重复写入。")
   layer Offline {
     text (1100, 330) "模型连接中断" { size: 17 weight: 650 color: C.Amber }
     text (1100, 371) "任务停在检查前，输入和草稿已保留。" { size: 14 weight: 500 color: C.Ink }
@@ -357,6 +374,10 @@ region Design "设计任务" (1440, 900) {
     rect (523, 849, 254, 38) { fill: C.Ink radius: 8 }
     text (650, 873) "选择      矩形      文字      完成" { size: 13 weight: 600 color: C.Paper align: center }
   }
+  on openMachine Frame.desktop -> openMachine
+  on openMachine Editor.desktop -> openMachine
+  on openMachine SignedIn.desktop -> openMachine
+  on openMachine Cloud.web -> openMachine
   on editEvents Frame.desktop -> editEvents
   on editEvents Editor.desktop -> editEvents
   default state Selected "选择对象并提出要求" { Frame Original Selected Pick }
@@ -368,11 +389,20 @@ region Design "设计任务" (1440, 900) {
   state CloudReview "Web · 审阅草稿" { Cloud Pair Thread Review }
   state CloudApplied "Web · 已同步" { Cloud Draft Thread Applied }
   state Compare "原稿 · 状态对照" { Editor Compare Artboards }
+  @behavior("退出单层查看时恢复筛选。")
+  @behavior("退出单层查看时恢复缩放。")
   state Layers "原稿 · 单层检查" { Editor Isolated Selected Properties }
   state Working "Agent 生成并检查" { Frame Original Selected Thread Working }
+  @behavior("已明确目标的任务跳过范围追问。")
   state Clarify "范围不清时追问" { Frame Original Unscoped Ask }
+  @behavior("空白批注保存画板和矩形。")
+  @behavior("对象移动时批注号跟随。")
+  @behavior("原对象消失时标记待重新定位。")
+  @behavior("允许一次提交多条批注。")
   state Feedback "在草稿上标注" { Frame Draft Thread Pin }
   state Review "审阅唱片提案" { Frame Pair Thread Review }
+  @a11y("放大单张后用方向键切换状态。")
+  @behavior("返回对照时恢复原位置。")
   state States "三种播放状态" { Frame AllStates Thread Review }
   state Diff "查看文件差异" { Frame Diff Thread Review }
   state Applied "原位查看已保存版本" { Frame Draft Thread Applied }
@@ -380,9 +410,17 @@ region Design "设计任务" (1440, 900) {
   state Error "检查未通过" { Frame Original Thread Error }
   state Stopped "任务已停止" { Frame Original Thread Stopped }
   state Offline "模型连接中断" { Frame Original Thread Offline }
+  @constraint("保留未编辑的 Token、锚点和注解。")
+  @behavior("预览缩放不写回尺寸。")
+  @behavior("手动编辑后标记待保存。")
+  @behavior("保存时另建版本。")
+  @behavior("撤销和重做优先作用于当前输入或编辑草稿。")
   state Inspect "手动调整实例" { Editor Original Selected Properties }
 }
 
+@layout("两版使用相同尺寸、条件、状态和缩放。")
+@behavior("两版联动缩放。")
+@behavior("两版联动平移。")
 region Pair "同一画板的双版本" (776, 690) {
   layer Screens {
     text (44, 18) "原稿" { size: 14 weight: 650 color: C.Sub }

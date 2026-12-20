@@ -1,6 +1,8 @@
 import { C, Mark } from "./theme.lloom"
 
 region Window "Design 主窗口" (1440, 900) {
+  @behavior("切换右栏标签时保持当前任务运行。")
+  @behavior("新建任务后保留旧会话。")
   layer Agent {
     scale Mark brand1 (1101, 16, 21, 21)
     text (1129, 32) "Agent" { size: 15 weight: 650 color: C.Ink }
@@ -12,12 +14,17 @@ region Window "Design 主窗口" (1440, 900) {
     circle (1410, 26, 1.55) { fill: C.Sub }
   }
   layer Overview {
-    rect (536, 10, 228, 34) { fill: C.Field radius: 9 }
+    rect (536, 10, 302, 34) { fill: C.Field radius: 9 }
     rect (539, 13, 74, 28) { fill: C.Paper radius: 7 stroke: C.Line }
     text (576, 32) "全景" { size: 13 weight: 650 color: C.Ink align: center }
     text (650, 32) "画布" { size: 13 weight: 500 color: C.Sub align: center }
-    text (724, 32) "流程" { size: 13 weight: 500 color: C.Sub align: center }
+    text (724, 32) "状态机图" { size: 13 weight: 500 color: C.Sub align: center }
+    rect machine (687, 13, 74, 28) { fill: C.Paper opacity: 0 }
+    text (798, 32) "流程" { size: 13 weight: 500 color: C.Sub align: center }
   }
+  @data("同一页面路径只显示一项。")
+  @behavior("新增页面沿用当前目录、平台和空间。")
+  @behavior("名称冲突时提供其他空间或重命名选项。")
   layer Pages {
     text (19, 223) "页面" { size: 13 weight: 650 color: C.Sub }
     path "M55 216 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
@@ -43,6 +50,8 @@ region Window "Design 主窗口" (1440, 900) {
     rect (41, 573, 11, 13) { fill: none radius: 2 stroke: C.Muted }
     text (64, 585) "搜索" { size: 14 weight: 500 color: C.Sub }
   }
+  @data("最近任务按更新时间排序。")
+  @data("运行中和待审阅的任务保留状态标记。")
   layer Base {
     rect (0, 0, 1440, 900) { fill: C.Canvas }
     rect (0, 0, 220, 900) { fill: #f0f0f5 }
@@ -90,19 +99,32 @@ region Window "Design 主窗口" (1440, 900) {
     text (64, 366) "正在播放" { size: 14 weight: 650 color: C.Brand }
   }
   layer Canvas {
-    rect (536, 10, 228, 34) { fill: C.Field radius: 9 }
+    rect (536, 10, 302, 34) { fill: C.Field radius: 9 }
     text (576, 32) "全景" { size: 13 weight: 500 color: C.Sub align: center }
     rect (613, 13, 74, 28) { fill: C.Paper radius: 7 stroke: C.Line }
     text (650, 32) "画布" { size: 13 weight: 650 color: C.Ink align: center }
-    text (724, 32) "流程" { size: 13 weight: 500 color: C.Sub align: center }
+    text (724, 32) "状态机图" { size: 13 weight: 500 color: C.Sub align: center }
+    rect machine (687, 13, 74, 28) { fill: C.Paper opacity: 0 }
+    text (798, 32) "流程" { size: 13 weight: 500 color: C.Sub align: center }
   }
   layer Flow {
-    rect (536, 10, 228, 34) { fill: C.Field radius: 9 }
+    rect (536, 10, 302, 34) { fill: C.Field radius: 9 }
+    text (576, 32) "全景" { size: 13 weight: 500 color: C.Sub align: center }
+    text (650, 32) "画布" { size: 13 weight: 500 color: C.Sub align: center }
+    rect (761, 13, 74, 28) { fill: C.Paper radius: 7 stroke: C.Line }
+    text (724, 32) "状态机图" { size: 13 weight: 500 color: C.Sub align: center }
+    rect machine (687, 13, 74, 28) { fill: C.Paper opacity: 0 }
+    text (798, 32) "流程" { size: 13 weight: 650 color: C.Ink align: center }
+  }
+  layer Machine {
+    rect (536, 10, 302, 34) { fill: C.Field radius: 9 }
     text (576, 32) "全景" { size: 13 weight: 500 color: C.Sub align: center }
     text (650, 32) "画布" { size: 13 weight: 500 color: C.Sub align: center }
     rect (687, 13, 74, 28) { fill: C.Paper radius: 7 stroke: C.Line }
-    text (724, 32) "流程" { size: 13 weight: 650 color: C.Ink align: center }
+    text (724, 32) "状态机图" { size: 13 weight: 650 color: C.Ink align: center }
+    text (798, 32) "流程" { size: 13 weight: 500 color: C.Sub align: center }
   }
+  @behavior("多选时仅展示公共属性。")
   layer Inspect {
     scale Mark brand1 (1101, 16, 21, 21)
     text (1129, 32) "Agent" { size: 15 weight: 600 color: C.Sub }
@@ -143,6 +165,10 @@ region Window "Design 主窗口" (1440, 900) {
     text events (1272, 32) "交互" { size: 14 weight: 500 color: C.Sub }
   }
   on click EventTab.events -> editEvents
+  on click Canvas.machine -> openMachine
+  on click Overview.machine -> openMachine
+  on click Flow.machine -> openMachine
+  state Machine "页面状态机图" { Base Local Pages Active Machine Events }
   state Events "编辑交互" { Base Local Pages Active Canvas Events }
   state EventFlow "流程连线" { Base Local Pages Flow Events }
   state CloudOverview "云端全景" { Base Cloud Pages Overview Agent }
@@ -155,6 +181,8 @@ region Window "Design 主窗口" (1440, 900) {
   state Flow "页面流程" { Base Local Pages Flow Agent EventTab }
 }
 
+@behavior("悬停引用标签时高亮对应对象。")
+@behavior("提交后切换页面不改变已提交的目标。")
 region Composer "任务输入框" (320, 128) {
   prop model = "我的模型"
   prop hint = "告诉 Design 你想改什么"
@@ -176,6 +204,10 @@ region Composer "任务输入框" (320, 128) {
   }
 }
 
+@a11y("按住空格拖动可平移画布。")
+@behavior("滚轮平移画布。")
+@behavior("以指针位置为缩放中心。")
+@a11y("Esc 依次退出输入、批注、选区和当前子视图。")
 region StageTools "画布工具" (860, 52) {
   prop zoom = "90%"
   layer Tools {
@@ -193,6 +225,8 @@ region StageTools "画布工具" (860, 52) {
   }
 }
 
+@behavior("仅在多个视口时显示视口选择器。")
+@behavior("切换空间优先保留同名状态。")
 region Context "当前画板" (860, 58) {
   prop title = "正在播放"
   prop stage = "播放中"
@@ -208,6 +242,8 @@ region Context "当前画板" (860, 58) {
   }
 }
 
+@behavior("放弃提案后保留任务记录。")
+@behavior("应用前遇到未保存的手动修改先展示冲突。")
 region Decision "提案选择" (320, 42) {
   layer Buttons {
     rect (0, 0, 90, 42) { fill: C.Field radius: 8 }
@@ -240,6 +276,7 @@ region StatusSteps "任务进度" (320, 120) {
   state Checking "检查中" { Done Running }
 }
 
+@constraint("切换模型不改变工程存放位置。")
 region Models "模型选择" (268, 340) {
   layer Menu {
     rect (0, 4, 268, 336) { radius: 14 fill: C.Ink opacity: 0.07 }
@@ -285,11 +322,18 @@ region Models "模型选择" (268, 340) {
     text (20, 310) "退出登录" { size: 14 color: C.Sub }
   }
   state Personal "桌面 · 未登录" { Menu Login Personal Existing }
+  @behavior("登录后保留已选的个人服务。")
+  @behavior("退出登录时移除官方服务。")
   state SignedIn "桌面 · 已登录" { Menu Official Personal Existing }
+  @data("网页只列出官方模型。")
   state Cloud "Web · 官方模型" { Menu Official Automatic Account }
 }
 
 /// 左侧平台导航。单空间平台直接列出页面。多空间平台保留空间名，单页空间在行尾标明页面。
+@behavior("仅按配置的空间数量决定是否省略单空间分组。")
+@data("按画板数统计平台和空间，同页跨空间分别计数。")
+@behavior("搜索覆盖平台、完整页面路径和已省略的空间名。")
+@behavior("点击单页空间直接选中画板。")
 region PlatformTree "按平台浏览" (219, 411) {
   layer Base {
     rect (0, 0, 219, 411) { fill: #f0f0f5 }

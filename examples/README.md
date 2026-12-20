@@ -16,7 +16,7 @@
 | [10 播放队列](10-constraints.lloom) | [文档说明与约束注解](../docs/annotations.md#约束注解) | 比较 `List` 与 `Detail`，找出返回事件同时携带的滚动位置和焦点要求。 |
 | [发布面板](../packages/ui/docs/panel.lloom) | 复用图表、按钮和指标卡片 | 比较 `Full`、`DashboardOnly` 和 `BackgroundOnly` 三种状态。 |
 
-[Wave](wave/application.lloom) 是 Design 默认打开的音乐工程。选择 `examples/wave/` 目录可加载[工程配置](wave/lloom.design.json)，按页面或 Surface 浏览 11 张画板。详见[工作区说明](../apps/design/docs/guides/application.md)。
+[Wave](wave/application.lloom) 是 Design 默认打开的音乐工程。选择 `examples/wave/` 目录可加载[工程配置](wave/lloom.design.json)，按页面或 Surface 浏览 11 张画板。详见[工作区说明](../apps/design/docs/README.md)。
 
 ## 检查与渲染
 

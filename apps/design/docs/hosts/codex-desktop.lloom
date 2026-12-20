@@ -5,12 +5,16 @@ import { Choice } from "./codex-inline.lloom"
 import { Discover, Album, Player, Queue, Library, Likes, Recent, Search, MiniPlayer, MiniQueue, Widget, Cover0, Cover1, Cover2, Cover3, Cover4, Cover5, Cover6, Cover7, Record } from "../shared/wave.lloom"
 
 
-// thread 插槽只挂载一个 lloom 面板。画布、审阅和验收在插件内切换，保留各自的选区和报告。
-// 对话、输入框、侧面板标签和窗口按钮全部由 surface 的背景提供。
+/// 同一会话面板承载画布、审阅和验收，让用户沿同一份修改连续检查。
 @gallery("Codex")
 @entry
 @page("插件/会话面板")
 @viewport("Codex/会话面板")
+@constraint("对话、输入框、面板标签和窗口按钮由宿主提供。")
+@behavior("在画布、审阅和验收之间切换时保留选区。")
+@behavior("切回验收时恢复同一份报告。")
+@data("写入后按快照选择验收内容。")
+@data("独立样例与实际修改的复查进度分开保存。")
 region ThreadPanel "lloom · 会话面板" {
   layer Toolbar {
     rect (0, 0, 1100, 56) { fill: C.Paper radius: 0 }
@@ -214,6 +218,8 @@ region CanvasSpace "画布 · 会话内容" (1100, 720) {
   layer Art { ThreadCanvas view (0, 0, 1100, 720) }
   layer Tools { CanvasTools view (0, 0, 1100, 720) }
   layer Prefs { CanvasTools view (0, 0, 1100, 720) { state: "Settings" } }
+  @behavior("停止生成后保留选区。")
+  @behavior("停止生成后保留批注。")
   layer Generating {
     rect (0, 0, 1100, 720) { fill: C.Canvas radius: 0 }
     rect (240, 158, 620, 390) { fill: C.Paper radius: 20 }
@@ -283,6 +289,7 @@ region CanvasSpace "画布 · 会话内容" (1100, 720) {
   on reviewAgent Tools.view -> reviewSource
 }
 
+@behavior("缩放前后批注保持指向原对象的同一位置。")
 region ThreadCanvas "Codex · 会话画布" (1100, 720) {
   layer Base {
     rect (0, 0, 1100, 720) { fill: C.Canvas radius: 0 }
@@ -418,7 +425,9 @@ region ThreadCanvas "Codex · 会话画布" (1100, 720) {
   on press Other.back -> viewSelectedFromOther_back
 }
 
-// 仅预览插件交给宿主的内容。消息编辑、移除附件和最终发送均留在 Codex。
+/// 预览交给宿主的选区附件。
+@behavior("加入对话草稿后由用户在宿主中发送。")
+@behavior("重新定位旧引用不重复添加附件。")
 region SelectionContext "画布 · 选区引用" (1100, 720) {
   layer Base {
     rect (0, 0, 1100, 720) { fill: C.Canvas radius: 0 }
@@ -509,6 +518,7 @@ region SelectionContext "画布 · 选区引用" (1100, 720) {
   @setState("Pick")
   on press Stale.pick -> press_Stale_pick
   @setState("Stale")
+  @behavior("取消定位后保留原引用。")
   on press Pick.cancel -> press_Pick_cancel
   @setState("Located")
   on press Pick.locate -> press_Pick_locate
@@ -538,6 +548,8 @@ region SelectionContext "画布 · 选区引用" (1100, 720) {
 @entry
 @page("插件/文件查看器")
 @viewport("Codex/文件查看器")
+@behavior("退出源码后返回原状态。")
+@behavior("取消或完成引用后恢复原选区。")
 region FileGallery "文件查看器 · wave.lloom" {
   layer Base {
     rect (0, 0, 1100, 720) { fill: C.Canvas radius: 0 }
@@ -919,6 +931,7 @@ region FileGallery "文件查看器 · wave.lloom" {
   on press VinylSource.back in DiscLoadingSource -> viewDiscLoadingFromDiscLoadingSource
 }
 
+@data("交给宿主的引用包含图层、尺寸和版本。")
 region QuotePanel (364, 720) {
   prop mode = "Paused"
   prop path = "Player.Artwork.cover"
@@ -956,6 +969,7 @@ region QuotePanel (364, 720) {
 @entry
 @page("插件/全局入口")
 @viewport("Codex/全局入口")
+@behavior("退出流程后恢复原取景。")
 region GlobalDesign "全局入口 · 设计工程" {
   layer Base {
     rect (0, 0, 1100, 720) { fill: C.Canvas radius: 0 }
@@ -1213,6 +1227,7 @@ region GlobalDesign "全局入口 · 设计工程" {
   on press Run2.exit -> viewPlayerFromRun2_exit
 }
 
+@constraint("文件授权交由宿主处理。")
 region CanvasTools (1100, 720) {
   layer Base {
     rect (0, 0, 1100, 720) { fill: C.Canvas radius: 0 }
