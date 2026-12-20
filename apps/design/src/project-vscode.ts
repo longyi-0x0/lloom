@@ -2,6 +2,7 @@ import { mountProject } from "./project-view.js";
 import { editProjectConfig } from "./project-config.js";
 import type { ProjectFiles } from "./project-data.js";
 import "./project.css";
+import "./page-workspace.css";
 import "./project-vscode.css";
 
 declare function acquireVsCodeApi(): { postMessage(message: unknown): void };

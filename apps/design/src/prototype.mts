@@ -12,6 +12,13 @@ interface Delivery {
   binding: ResolvedEvent;
 }
 
+export function stateAction(region: Region, binding: ResolvedEvent) {
+  const notes = binding.annotations?.filter(note => note.name === "setState") ?? [];
+  if (!notes.length) return undefined;
+  const next = notes[0].argument;
+  return notes.length === 1 && typeof next === "string" && region.states.some(state => state.id === next) ? next : null;
+}
+
 export function createPrototype(document: Document) {
   const states = new Map<string, string>();
   const definitions = new Map(document.regions.map(region => [region.id, region]));
@@ -93,10 +100,9 @@ export function createPrototype(document: Document) {
       let changed = false;
       const diagnostics: string[] = [];
       for (const { scope, binding } of deliveries) {
-        const notes = binding.annotations?.filter(note => note.name === "setState") ?? [];
-        if (!notes.length) continue;
-        const next = notes[0].argument;
-        if (notes.length > 1 || typeof next !== "string" || !scope.region.states.some(state => state.id === next)) {
+        const next = stateAction(scope.region, binding);
+        if (next === undefined) continue;
+        if (next === null) {
           diagnostics.push(scope.region.id + " 的 @setState 需要一个本 Region 的状态 ID。");
           continue;
         }

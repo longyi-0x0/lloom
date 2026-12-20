@@ -24,6 +24,8 @@
 - [Design 事件与交互设计](../../apps/design/docs/lib/events.lloom) · 对象绑定、普通注解、页面跳转、运行热点与事件记录。
 - [条件选择与可见范围](design-handoff.md#条件选择与可见范围) · 模块回退、工程预览和状态影响的区别。
 - [设计说明与事件读取验证](design-handoff.md) · [页面与状态的划分](design-handoff.md#页面与状态的划分)、Core 和 MCP 读取差异、Design 工程的状态与事件统计。
+- [Design Web 与 VS Code 画布实现](design-handoff.md#design-web-与-vs-code-实现) · 俯瞰、3D、状态机与浏览器验收。
+- [Codex 页面评论](design-handoff.md#codex-页面评论) · 框选、回编与附件导出。
 - [Codex 全局工作区实现验证](design-handoff.md#codex-全局工作区实现验证) · Wave 画布、状态机、选区草稿的夹具覆盖与真机待验项。
 - [约束注解](../annotations.md#约束注解) · [技能选择与交接](../skills.md)、[播放队列示例](../../examples/10-constraints.lloom)和[约束面板走查](../../apps/design/docs/lib/constraints.lloom)。
 - [设计工程](../design-project.md) · 平台、空间、视口与页面流程。

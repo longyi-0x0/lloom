@@ -305,14 +305,14 @@ test("Design shells share page selection and playback while keeping their host a
         assert.equal(view.state(region), space);
         view.click(space + ".back");
       }
-      view.clickAt(410, 685);
+      assert.equal(view.clickAt(233, 23), "openOverview");
       assert.equal(view.state(region), "Overview");
       view.clickAt(80, 690);
       view.clickAt(80, 634);
       assert.equal(view.state(region), "OverviewPicker");
       view.click("Picker.cancel");
       assert.equal(view.state(region), "Overview");
-      view.click("Pages.player");
+      assert.equal(view.clickAt(450, 240), "openCanvas");
       assert.equal(view.state(region), "Player");
       view.clickAt(80, 690);
       view.clickAt(80, 589);

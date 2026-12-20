@@ -1,11 +1,12 @@
-import { compileScene } from "@lonyi/lloom-scene";
+import { compileScene, createSceneIndex, type Scene, type SceneNode } from "@lonyi/lloom-scene";
 import { mountArtwork } from "./artwork.js";
-import { resolveStateId, type Layer } from "@lonyi/lloom-core";
+import { part, readSourceRegions, resolveEvents, resolveStateId, type Rectangle, type ResolvedEvent } from "@lonyi/lloom-core";
 import { createPrototype } from "./prototype.mjs";
 import { projectSpacePath, type ProjectSurface } from "../../design-project.cjs";
 import { visibleLayers } from "@lonyi/lloom-editor";
 import { indexProject, projectConditions, projectSvg, type Artboard, type ArtboardContent, type ProjectFiles } from "./project-data.js";
-import { action, append, isTyping, mountLayerInspection, reviewArtwork, reviewStates } from "./review.js";
+import { action, append, isTyping, reviewArtwork, reviewStates } from "./review.js";
+import { mountMachine, mountSpatial, sceneImage, stateGraph, type Camera, type GraphLayout } from "./page-workspace.js";
 
 const hasHost = (surface?: ProjectSurface) => !!surface && (surface.viewportMode !== "full" || !!surface.background);
 const sameBoard = (first: Artboard, second: Artboard) => first.page === second.page && first.space === second.space;
@@ -20,15 +21,17 @@ function boardStates(board: Artboard) {
 }
 
 function initialBoardState(board: Artboard) {
-  return resolveStateId(board.document) ?? boardStates(board)[0].id;
+  return resolveStateId(board.document) ?? "";
 }
 
 function contentState(content: ArtboardContent, state: string) {
-  const states = reviewStates(content.document);
-  return states.find(item => item.id === state)?.id ?? resolveStateId(content.document) ?? states[0].id;
+  const { document } = content;
+  if (!state && !resolveStateId(document)) return "";
+  return document.states.find(item => item.id === state)?.id ?? resolveStateId(document) ?? "";
 }
 
 type OpenBoard = { board: Artboard; state: string; mode: "preview" | "compare"; fromCompare?: boolean; area?: string };
+type PageView = "overhead" | "spatial" | "machine";
 
 interface ProjectAction {
   label: string;
@@ -53,7 +56,14 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
   let navigationScroll = 0;
   let opened: OpenBoard | undefined;
   let origin: string | undefined;
-  let showLayers = false;
+  let pageView: PageView = "overhead";
+  let selectedObject: string | undefined;
+  let graphScope: string | undefined;
+  let binding: ResolvedEvent | undefined;
+  let crop = false;
+  const cameras = new Map<string, Camera>();
+  const graphs = new Map<string, GraphLayout>();
+  const componentStates = new Map<string, Map<string, string>>();
   let chrome = false;
   let safe = false;
   let selectedLayer: string | undefined;
@@ -79,10 +89,10 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
     origin = key;
     selectedBoard = board;
     flow = false;
-    const state = boardStates(board).find(item => item.id === previousState)?.id ?? initialBoardState(board);
+    const state = previousState === undefined ? initialBoardState(board) : contentState(board, previousState);
     opened = { board, mode, state };
-    showLayers = safe = false;
-    chrome = showHost;
+    if (!previousState) safe = false;
+    if (!previousState) chrome = showHost;
     resetLayers();
     render();
     view.querySelector<HTMLElement>(".project-back")?.focus({ preventScroll: true });
@@ -90,19 +100,33 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
   function resetLayers() {
     expanded.clear();
     selectedLayer = undefined;
+    selectedObject = undefined;
+    graphScope = undefined;
+    binding = undefined;
+    crop = false;
   }
   function closePreview() {
     if (!opened) return;
-    if (showLayers) showLayers = false;
+    const restore = crop ? ".page-crop-trigger" : binding ? '[data-page-view="machine"]' : ".project-back";
+    if (crop) crop = false;
+    else if (binding) binding = undefined;
     else if (opened.fromCompare) opened = { ...opened, mode: "compare", fromCompare: false };
-    else opened = undefined;
+    else {
+      opened = undefined;
+      pageView = "overhead";
+    }
     render();
     if (!opened) focus(origin);
     else if (opened.mode === "compare") focus(boardKey(opened.board, opened.state));
-    else view.querySelector<HTMLElement>(".project-layer-toggle")?.focus({ preventScroll: true });
+    else view.querySelector<HTMLElement>(restore)?.focus({ preventScroll: true });
   }
   function update(nextFiles: ProjectFiles, draft: string) {
     choices.clear();
+    cameras.clear();
+    graphs.clear();
+    componentStates.clear();
+    resetLayers();
+    pageView = "overhead";
     replaceIndex(nextFiles, draft);
     overviewScroll = { top: 0, left: 0 };
     navigationScroll = 0;
@@ -129,15 +153,16 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
     if (opened) {
       const active = opened;
       const board = index.boards.find(other => sameBoard(active.board, other));
-      opened = board ? { ...active, board, state: boardStates(board).find(state => state.id === active.state)?.id
-        ?? initialBoardState(board) } : undefined;
+      opened = board ? { ...active, board, state: contentState(board.areas.find(item => item.name === active.area) ?? board, active.state) } : undefined;
       if (opened) {
         const selectedArea = opened.area;
         const area = opened.board.areas.find(item => item.name === selectedArea) ?? opened.board;
         if (area.name !== opened.area) opened.area = area.name;
         if (!visibleLayers(area.document, contentState(area, opened.state)).some(layer => layer.id === selectedLayer)) resetLayers();
+        else binding = undefined;
       } else resetLayers();
     }
+    componentStates.clear();
     render();
   }
 
@@ -755,99 +780,106 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
     const document = area.document;
     const localState = contentState(area, state);
     const device = index.spaces.get(board.space)?.definition;
-    const states = boardStates(board);
+    const graph = stateGraph(document);
+    const context = boardKey(board, area.name);
+    const instanceStates = componentStates.get(context) ?? new Map<string, string>();
+    const compile = (id: string, override?: { scope: string; state: string }) => compileScene(document, {
+      state: id || undefined,
+      instanceState: path => path === override?.scope ? override.state || undefined : instanceStates.get(path),
+    });
+    const scene = compile(localState);
+    const sceneIndex = createSceneIndex(scene);
+    const selected = selectedObject && sceneIndex.findById(selectedObject) || undefined;
+    if (selectedObject && !selected) selectedObject = undefined;
+    const layer = visibleLayers(document, localState).find(item => item.id === selectedLayer);
+    if (!layer) selectedLayer = undefined;
+    const bounds = selected ? sceneIndex.getVisibleBounds(selected.id) :
+      selectedLayer ? layer?.portal ?? scene.frame : undefined;
+    const canCrop = !!(selected && bounds && bounds[2] > 0 && bounds[3] > 0);
+    if (!canCrop) crop = false;
+
     const surface = append(view, "section");
     surface.className = "application-detail";
+    surface.dataset.view = mode === "compare" ? "compare" : pageView;
     const main = append(surface, "div");
     main.className = "application-design-canvas";
-    const header = append(main, "header");
-    header.className = "project-header project-preview-header";
-    const trail = append(header, "div");
-    const back = action(trail, mode === "preview" && active.fromCompare ? "‹ 返回对照" : "‹ 全景", () => {
-      showLayers = false;
+    const toolbar = append(main, "div");
+    toolbar.className = "page-workspace-chrome";
+    append(toolbar, "strong", index.config.name);
+    const back = action(toolbar, active.fromCompare ? "‹ 返回对照" : "‹ 全景", () => {
+      crop = false;
+      binding = undefined;
       closePreview();
     });
     back.className = "project-back";
-    append(trail, "strong", board.page.replaceAll("/", " / "));
-    const dimensions = board.areas.length > 1 ? `${board.areas.length} 个内容区` : `${document.width} × ${document.height}`;
-    append(header, "h1", mode === "preview" ? "预览" : "状态对照");
+    mountRunButton(toolbar);
+    const header = append(main, "header");
+    header.className = "page-workspace-header";
+    const trail = append(header, "div");
+    append(trail, "strong", pageName(board.page));
+    append(trail, "span", spaceLabel(board.space) + " · " + document.width + " × " + document.height);
+    if (mode === "preview") {
+      const tools = append(header, "div");
+      tools.className = "page-view-tools";
+      tools.setAttribute("role", "group");
+      tools.setAttribute("aria-label", "画布视图");
+      const addMode = (parent: HTMLElement, key: PageView, label: string) => {
+        const button = action(parent, label, () => {
+          pageView = key === "machine" && pageView === "machine" ? "overhead" : key;
+          crop = false;
+          binding = undefined;
+          render();
+          view.querySelector<HTMLElement>(`[data-page-view="${pageView}"]`)?.focus();
+        });
+        button.dataset.pageView = key;
+        button.setAttribute("aria-pressed", String(pageView === key));
+      };
+      addMode(tools, "machine", "状态机");
+      const modes = append(tools, "div");
+      addMode(modes, "overhead", "俯瞰");
+      addMode(modes, "spatial", "3D");
+    }
     const inspector = append(surface, "aside");
     inspector.className = "application-inspector";
-    mountRunButton(inspector);
-    append(inspector, "h2", pageName(board.page));
-    append(inspector, "p", dimensions);
-    const options = append(inspector, "div");
-    const spacesForPage = variants(board).map(board => board.space);
-    const choose = (other: Artboard) => {
-      const targetStates = boardStates(other);
-      opened = { ...active, board: other, area: undefined, state: targetStates.find(item => item.id === state)?.id ?? initialBoardState(other) };
-      selectedBoard = other;
-      origin = boardKey(other, "preview");
-      resetLayers();
-      render();
-    };
-    const surfacePicker = append(append(inspector, "label", "平台与空间"), "select");
-    for (const value of spacesForPage) append(surfacePicker, "option", spaceLabel(value)).value = value;
-    surfacePicker.value = board.space;
-    surfacePicker.onchange = () => {
-      choose(variants(board).find(other => other.space === surfacePicker.value)!);
-      view.querySelector<HTMLSelectElement>(".application-surface-select")?.focus();
-    };
-    surfacePicker.className = "application-surface-select";
-    const viewportLabel = append(inspector, "label", "视口");
-    viewportLabel.hidden = board.areas.length < 2;
-    const viewport = append(viewportLabel, "select");
-    for (const item of board.areas) {
-      const label = device?.viewportMode === "named" ? item.name : spaceLabel(board.space);
-      append(viewport, "option", `${label} · ${item.document.width} × ${item.document.height}`).value = item.name;
-    }
-    viewport.value = area.name;
-    viewport.onchange = () => {
-      opened = { ...active, area: viewport.value };
-      resetLayers();
-      render();
-      view.querySelector<HTMLSelectElement>(".application-viewport-select")?.focus();
-    };
-    viewport.className = "application-viewport-select";
-    if (hasHost(device)) mountHostSwitch(options, chrome, value => { chrome = value; });
-
-    const guides = action(options, "安全区", () => { safe = !safe; render(); view.querySelector<HTMLElement>(".project-safe-toggle")?.focus(); });
-    guides.className = "project-safe-toggle";
-    guides.hidden = !device?.chrome && !Object.values(device?.safeArea ?? {}).some(Boolean);
-    guides.setAttribute("aria-pressed", String(safe));
-    guides.disabled = !device;
-    if (mode === "compare") {
-      action(options, "退出状态对照", () => {
-        opened = { ...active, mode: "preview", fromCompare: false };
-        render();
-      });
-    }
     if (mode === "preview") {
-      if (states.length > 1) {
-        action(options, "对照全部状态", () => {
-          showLayers = false;
-          opened = { ...active, mode: "compare" };
+      const tabs = append(inspector, "nav");
+      tabs.className = "page-inspector-tabs";
+      for (const [label, machine] of [["属性", false], ["交互", true]] as const) {
+        const tab = action(tabs, label, () => {
+          pageView = machine ? "machine" : pageView === "machine" ? "overhead" : pageView;
+          binding = undefined;
+          crop = false;
           render();
-        }).disabled = states.length < 2;
+          view.querySelector<HTMLElement>(".page-inspector-tabs [aria-pressed=true]")?.focus();
+        });
+        tab.setAttribute("aria-pressed", String(machine === (pageView === "machine")));
       }
-      const layers = action(options, "图层", () => {
-        showLayers = !showLayers;
-        render();
-        view.querySelector<HTMLElement>(showLayers ? ".project-layer-close" : ".project-layer-toggle")?.focus();
-      });
-      layers.className = "project-layer-toggle";
-      layers.setAttribute("aria-expanded", String(showLayers));
     }
+    const selectState = (id: string, focus?: string) => {
+      opened = { ...active, state: id };
+      crop = false;
+      binding = undefined;
+      render();
+      if (focus) view.querySelector<HTMLElement>(focus)?.focus({ preventScroll: true });
+    };
+    const stateSelector = (id: string, kind: string) => `[data-${kind}="${CSS.escape(id)}"]`;
+    const states = graph.states;
     const stage = append(main, "section");
-    stage.className = "project-preview";
+    stage.className = "project-preview page-workspace-stage";
     stage.dataset.mode = mode;
-    const frames = append(stage, "div");
-    frames.className = "project-preview-frames";
-    let outline: HTMLElement | undefined;
+    const source = host.source(area, localState, selectedLayer);
+    const inspect = (event: ResolvedEvent) => {
+      binding = event;
+      render();
+      view.querySelector<HTMLElement>(".page-binding-back")?.focus();
+    };
     if (mode === "compare") {
-      for (const item of states) {
+      const frames = append(stage, "div");
+      frames.className = "project-preview-frames";
+      for (const item of boardStates(board)) {
         const button = action(frames, "", () => {
-          opened = { board, mode: "preview", state: item.id, fromCompare: true };
+          opened = { ...active, mode: "preview", state: item.id, fromCompare: true };
+          pageView = "overhead";
           resetLayers();
           render();
           view.querySelector<HTMLElement>(".project-back")?.focus();
@@ -856,100 +888,330 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
         append(button, "strong", item.name);
         mountFrame(button, board, item.id, device, { showHost: chrome });
       }
-    } else {
-      const preview = append(frames, "div");
-      preview.className = "application-preview";
-      if (area.viewport || hasHost(device)) {
-        const viewport = area.viewport;
-        const label = append(preview, "div");
-        label.className = "application-frame-label";
-        if (chrome && device) append(label, "span", `宿主 ${device.width} × ${device.height}`);
-        if (board.areas.length > 1) append(label, "strong", board.areas.map(item => item.name).join(" · "));
-        else append(label, "strong", chrome && viewport
-          ? `内容区 ${viewport.width} × ${viewport.height} · X ${viewport.x} · Y ${viewport.y}`
-          : `内容区 ${document.width} × ${document.height} · 原点 (0, 0)`);
+      append(inspector, "h2", "状态对照");
+      action(inspector, "退出状态对照", () => {
+        opened = { ...active, mode: "preview", fromCompare: false };
+        render();
+      });
+    } else if (pageView === "machine") {
+      const candidate = graphScope ? sceneIndex.findById(graphScope) : undefined;
+      const instance = candidate?.type === "instance" ? candidate : undefined;
+      const region = instance && document.regions.find(item => item.id === instance.region);
+      const initialInstance = instance && instanceStates.has(instance.id)
+        ? createSceneIndex(compileScene(document, { state: localState || undefined })).findById(instance.id)
+        : instance;
+      const machine = region ? stateGraph(region, initialInstance?.type === "instance" ? initialInstance.state ?? "" : undefined) : graph;
+      const graphKey = JSON.stringify([context, instance?.id]);
+      const layout = graphs.get(graphKey) ?? { zoom: 1, left: 0, top: 0 };
+      graphs.set(graphKey, layout);
+      stage.classList.add("page-machine");
+      mountMachine(stage, machine, id => {
+        const preview = instance ? compile(localState, { scope: instance.id, state: id }) : compile(id);
+        const box = instance && createSceneIndex(preview).getVisibleBounds(instance.id);
+        return { scene: preview, box: box?.[2] && box[3] ? box : preview.frame };
+      }, instance ? instance.state ?? "" : localState, layout, id => {
+        pageView = "overhead";
+        if (instance) {
+          instanceStates.set(instance.id, id);
+          componentStates.set(context, instanceStates);
+        }
+        selectState(instance ? state : id, stateSelector(instance ? localState : id, "rail-state"));
+      }, inspect);
+      if (instance) action(inspector, "‹ 返回页面状态机", () => {
+        graphScope = undefined;
+        binding = undefined;
+        render();
+        view.querySelector<HTMLElement>('[data-page-view="machine"]')?.focus();
+      });
+      append(inspector, "h2", (region?.name ?? region?.id.split(".").at(-1) ?? document.name ?? document.id) + " 的对外事件");
+      append(inspector, "p", `${machine.edges.length} 条状态连线 · ${machine.outputs.size} 个${instance ? "组件" : "页面"}事件`);
+      const list = append(inspector, "div");
+      list.className = "page-bindings";
+      for (const { from, to, binding } of machine.edges) {
+        const row = action(list, binding.name, () => inspect(binding));
+        append(row, "small", (from || "普通图层") + " → " + to);
       }
-      const { contents } = mountFrame(preview, board, state, device, { showHost: chrome, live: true, guides: true });
-      outline = append(contents.get(area.name)!, "div");
-      outline.className = "project-highlight";
-      outline.hidden = true;
-    }
-    const selectState = (id: string, restoreFocus: boolean) => {
-      if (id === state) return;
-      opened = { ...active, state: id };
-      if (!visibleLayers(document, contentState(area, id)).some(layer => layer.id === selectedLayer)) selectedLayer = undefined;
-      render();
-      if (restoreFocus) view.querySelector<HTMLElement>(`[data-thumbnail="${CSS.escape(id)}"]`)?.focus();
-    };
-    let step: ((direction: number) => void) | undefined;
-    if (states.some(item => item.id)) {
+      for (const [name, event] of machine.outputs) {
+        const row = action(list, name, () => inspect(event));
+        const step = !instance && transitionsOn(board.space).find(step => sameBoard(step.from, board) && step.event === name);
+        append(row, "small", step ? "页面跳转 → " + pageName(step.to.page) : "事件输出");
+      }
+      if (!machine.edges.length) append(inspector, "p", (instance ? "此组件" : "此页") + "没有局部状态切换。");
+      for (const diagnostic of machine.diagnostics) append(inspector, "p", diagnostic);
+      if (instance) {
+        const path = instance.id.slice(scene.id.length + 1);
+        const receivers = [...new Set([...(document.events ?? [])].filter(event => event.target === path &&
+          machine.outputs.has(event.type)).map(event => event.state + " · " + event.type + " → " + (event.alias ?? event.type)))];
+        if (receivers.length) {
+          append(inspector, "h3", "父级接收");
+          for (const receiver of receivers) append(inspector, "p", receiver);
+        }
+      } else {
+        const paths = new Set(graph.states.flatMap(item => resolveEvents(document, item.id)).map(item => item.target));
+        if (selected?.type === "instance") paths.add(selected.id.slice(scene.id.length + 1));
+        const components = [...paths].flatMap(path => {
+          const node = path && sceneIndex.findById(scene.id + "." + path);
+          return node && node.type === "instance" ? [{ path, node }] : [];
+        });
+        if (components.length) {
+          append(inspector, "h3", "组件实例");
+          for (const { path, node } of components) action(inspector, path + " / " + node.region.split(".").at(-1) + " →", () => {
+            graphScope = node.id;
+            binding = undefined;
+            render();
+            view.querySelector<HTMLElement>(".page-machine-node")?.focus();
+          });
+        }
+      }
+      if (transitionsOn(board.space).length) {
+        action(inspector, "查看页面流程", () => {
+          flowSpace = board.space;
+          flow = true;
+          opened = undefined;
+          render();
+          view.querySelector<HTMLElement>(".application-flow-action")?.focus();
+        });
+      }
+    } else {
+      const rail = append(stage, "nav");
+      rail.className = "page-state-rail";
+      rail.setAttribute("aria-label", "状态刻度");
+      for (const item of states) {
+        const button = action(rail, "", () => selectState(item.id, stateSelector(item.id, "rail-state")));
+        button.dataset.railState = item.id;
+        button.setAttribute("aria-label", item.name);
+        button.title = item.name;
+        button.setAttribute("aria-pressed", String(item.id === localState));
+      }
+      const tree = append(stage, "div");
+      tree.className = "page-layer-tree";
+      const heading = append(tree, "header");
+      append(heading, "strong", "图层");
+      const planes = [...scene.children, ...scene.portals];
+      append(heading, "span", String(planes.length));
+      const choose = (id?: string, object?: string, focus?: string) => {
+        selectedLayer = id;
+        selectedObject = object;
+        binding = undefined;
+        crop = false;
+        if (id && object) expanded.add(scene.id + "." + part(id));
+        render();
+        if (focus) view.querySelector<HTMLElement>(focus)?.focus({ preventScroll: true });
+      };
+      const rowId = (key: string) => `[data-layer-node="${CSS.escape(key)}"]`;
+      const objectRows = (parent: HTMLElement, children: SceneNode[], id?: string) => {
+        for (const node of [...children].reverse()) {
+          const name = node.id.slice(node.id.lastIndexOf(".") + 1);
+          const label = node.type === "instance" ? "◇ " + name + " · " + node.region.split(".").at(-1) : name;
+          const row = action(parent, label, () => choose(id, node.id, rowId(node.id)));
+          row.dataset.layerNode = node.id;
+          row.title = label;
+          row.setAttribute("aria-pressed", String(selectedObject === node.id));
+          if (node.type === "group") {
+            const nested = append(parent, "div");
+            nested.className = "page-layer-objects";
+            objectRows(nested, node.children, id);
+          }
+        }
+      };
+      for (const plane of [...planes].reverse()) {
+        const path = plane.id.slice(scene.id.length + 1).split(".", 1)[0];
+        const id = document.layers.find(item => part(item.id) === path)?.id;
+        const key = plane.id;
+        const layerRow = action(tree, (expanded.has(key) ? "⌄ " : "› ") + plane.name, () => {
+          if (expanded.has(key)) expanded.delete(key);
+          else expanded.add(key);
+          choose(id, key === scene.id + "." + path ? undefined : key, rowId(key));
+        });
+        layerRow.dataset.layerNode = key;
+        layerRow.setAttribute("aria-expanded", String(expanded.has(key)));
+        layerRow.setAttribute("aria-pressed", String(selectedObject === key || (key === scene.id + "." + path && selectedLayer === id && !selectedObject)));
+        if (expanded.has(key)) {
+          const objects = append(tree, "div");
+          objects.className = "page-layer-objects";
+          objectRows(objects, plane.children, id);
+        }
+      }
+      const workspace = append(stage, "div");
+      workspace.className = "page-artwork-space";
+      if (pageView === "spatial") {
+        const camera = cameras.get(context) ?? { pitch: 63, rotation: 0, distance: 38, x: 0, y: 0 };
+        cameras.set(context, camera);
+        mountSpatial(workspace, scene, camera, selectedObject ?? (layer && scene.id + "." + part(layer.id)));
+      } else if (crop && bounds) {
+        workspace.classList.add("page-crop");
+        sceneImage(workspace, scene, bounds);
+        action(workspace, "返回画板", () => {
+          crop = false;
+          render();
+          view.querySelector<HTMLElement>(".page-crop-trigger")?.focus();
+        });
+      } else {
+        const { contents } = mountFrame(workspace, board, state, device, { showHost: chrome, live: true, guides: true,
+          preview: item => item.name === area.name ? scene : undefined });
+        const content = contents.get(area.name)!;
+        const highlight = (box: Rectangle) => {
+          const [x, y, width, height] = box;
+          const outline = append(content, "div");
+          outline.className = "project-highlight";
+          Object.assign(outline.style, {
+            left: x / document.width * 100 + "%", top: y / document.height * 100 + "%",
+            width: width / document.width * 100 + "%", height: height / document.height * 100 + "%",
+          });
+        };
+        if (bounds) highlight(bounds);
+        for (const item of board.areas) {
+          const target = contents.get(item.name)!;
+          target.onclick = event => {
+            if (item.name !== area.name) {
+              opened = { ...active, area: item.name };
+              resetLayers();
+              render();
+              return;
+            }
+            const box = target.getBoundingClientRect();
+            const node = sceneIndex.hitTest([
+              (event.clientX - box.left) / box.width * document.width,
+              (event.clientY - box.top) / box.height * document.height,
+            ], { include: node => node.type === "instance" || planes.some(plane => plane.children.includes(node as SceneNode)) });
+            const path = node?.id.slice(scene.id.length + 1).split(".", 1)[0];
+            choose(document.layers.find(item => part(item.id) === path)?.id, node?.id);
+          };
+        }
+      }
+      append(inspector, "h2", "预览状态");
+      append(inspector, "p", graph.initial ? (states.find(item => item.id === graph.initial)?.name ?? graph.initial) + "为初态" : "普通图层");
       const list = append(inspector, "section");
       list.className = "application-states";
-      append(list, "h3", "页面状态");
       for (const item of states) {
-        const button = action(list, item.name, () => selectState(item.id, true));
+        const button = action(list, item.name, () => selectState(item.id, stateSelector(item.id, "thumbnail")));
+        if (item.id) append(button, "code", item.id);
         button.dataset.thumbnail = item.id;
-        button.setAttribute("aria-pressed", String(item.id === state));
+        button.setAttribute("aria-pressed", String(item.id === localState));
       }
-      if (states.length > 1) step = direction => {
-        const next = (states.findIndex(item => item.id === state) + direction + states.length) % states.length;
-        selectState(states[next].id, true);
+      if (layer) {
+        const properties = append(inspector, "section");
+        properties.className = "page-selection";
+        append(properties, "h3", selected ? "对象属性" : "图层属性");
+        append(properties, "p", selected?.id ?? layer.name);
+        if (bounds) {
+          const measurements = append(properties, "dl");
+          for (const [index, name] of ["X", "Y", "W", "H"].entries()) {
+            append(measurements, "dt", name);
+            append(measurements, "dd", String(Math.round(bounds[index] * 10) / 10));
+          }
+        }
+        if (canCrop && pageView === "overhead" && !crop) {
+          action(properties, "放大选区", () => {
+            crop = true;
+            render();
+            view.querySelector<HTMLElement>(".page-crop button")?.focus();
+          }).className = "page-crop-trigger";
+        }
+      }
+      const definition = selected?.type === "instance" ? document.regions.find(item => item.id === selected.region) : undefined;
+      const constraints = [
+        [document.name ?? document.id, document],
+        [states.find(item => item.id === localState)?.name, document.states.find(item => item.id === localState)],
+        [layer?.name, layer], [definition?.name ?? definition?.id, definition],
+      ] as const;
+      for (const [name, declaration] of constraints) {
+        const notes = declaration?.annotations?.filter(note => ["layout", "behavior", "data", "motion", "a11y", "constraint"].includes(note.name));
+        const description = declaration && "description" in declaration && declaration.description;
+        if (!notes?.length && !description) continue;
+        const details = append(inspector, "details");
+        append(details, "summary", "设计约束 · " + name);
+        if (description) append(details, "p", description);
+        for (const note of notes ?? []) append(details, "p", "@" + note.name + " · " + note.argument);
+      }
+    }
+
+    if (binding) {
+      const inspected = binding;
+      const details = append(inspector, "section");
+      details.className = "page-selection";
+      append(details, "h3", "事件绑定");
+      const instance = graphScope ? sceneIndex.findById(graphScope) : undefined;
+      const regionId = instance?.type === "instance" ? instance.region : document.id;
+      const file = files.sources.get(area.path);
+      const declaration = file && readSourceRegions(file).find(item => item.id === regionId && (
+        item.events?.some(event => event.type === inspected.type && event.target === inspected.target &&
+          event.state === inspected.state && event.alias === inspected.alias)
+      ));
+      const offset = declaration && declaration.events?.find(event => event.type === inspected.type && event.target === inspected.target &&
+        event.state === inspected.state && event.alias === inspected.alias)?.range;
+      append(details, "pre", offset && file ? file.slice(...offset) : [
+        ...(inspected.annotations ?? []).map(note => "@" + note.name + "(" + JSON.stringify(note.argument) + ")"),
+        ["on", inspected.type, inspected.target, inspected.state && "in " + inspected.state,
+          inspected.alias && "-> " + inspected.alias].filter(Boolean).join(" "),
+      ].join("\n"));
+      action(details, "返回状态机", () => {
+        binding = undefined;
+        render();
+        view.querySelector<HTMLElement>('[data-page-view="machine"]')?.focus();
+      }).className = "page-binding-back";
+    }
+
+    const options = append(inspector, "div");
+    options.className = "page-workspace-options";
+    const siblingBoards = variants(board);
+    if (siblingBoards.length > 1) {
+      const picker = append(append(options, "label", "平台与空间"), "select");
+      for (const other of siblingBoards) append(picker, "option", spaceLabel(other.space)).value = other.space;
+      picker.value = board.space;
+      picker.onchange = () => {
+        const other = siblingBoards.find(item => item.space === picker.value)!;
+        opened = { ...active, board: other, area: undefined, state: contentState(other, state) };
+        selectedBoard = other;
+        origin = boardKey(other, "preview");
+        resetLayers();
+        render();
+        view.querySelector<HTMLElement>(".page-workspace-options select")?.focus();
       };
     }
-    inspector.append(options);
-    if (showLayers && outline) {
-      const drawer = append(inspector, "aside");
-      drawer.className = "project-layer-drawer";
-      const close = action(drawer, "×", closePreview);
-      close.className = "project-layer-close";
-      close.setAttribute("aria-label", "关闭图层");
-      if (board.areas.length > 1) {
-        const label = append(drawer, "label", "内容区");
-        const picker = append(label, "select");
-        picker.setAttribute("aria-label", "内容区");
-        for (const item of board.areas) {
-          const option = append(picker, "option", item.name);
-          option.value = item.name;
-        }
-        picker.value = area.name;
-        picker.onchange = () => {
-          opened = { ...active, area: picker.value };
-          resetLayers();
-          render();
-          view.querySelector<HTMLElement>(".project-layer-drawer select")?.focus();
-        };
-      }
-      append(drawer, "p", `${document.id} / ${reviewStates(document).find(item => item.id === localState)?.name ?? ""}`);
-      const highlight = (layer?: Layer) => {
-        if (!outline) return;
-        outline.hidden = !layer;
-        if (layer) {
-          const [x, y, width, height] = layer.portal ?? [0, 0, document.width, document.height];
-          Object.assign(outline.style, { left: x / document.width * 100 + "%", top: y / document.height * 100 + "%",
-            width: width / document.width * 100 + "%", height: height / document.height * 100 + "%" });
-        }
+    if (board.areas.length > 1) {
+      const viewport = append(append(options, "label", "视口"), "select");
+      for (const item of board.areas) append(viewport, "option", item.name).value = item.name;
+      viewport.value = area.name;
+      viewport.className = "application-viewport-select";
+      viewport.onchange = () => {
+        opened = { ...active, area: viewport.value };
+        resetLayers();
+        render();
+        view.querySelector<HTMLElement>(".application-viewport-select")?.focus();
       };
-      const inspection = append(drawer, "div");
-      mountLayerInspection(inspection, document, localState, expanded, selectedLayer, layer => {
-        selectedLayer = layer.id;
-        for (const row of inspection.querySelectorAll<HTMLElement>("[data-layer-id]")) row.toggleAttribute("data-selected", row.dataset.layerId === layer.id);
-        highlight(layer);
-        edit.disabled = !!host.source(area, localState, selectedLayer).disabled;
+    }
+    if (hasHost(device)) mountHostSwitch(options, chrome, value => { chrome = value; });
+    if (device?.chrome || Object.values(device?.safeArea ?? {}).some(Boolean)) {
+      const guides = action(options, "安全区", () => {
+        safe = !safe;
+        render();
+        view.querySelector<HTMLElement>(".project-safe-toggle")?.focus();
       });
-      highlight(document.layers.find(layer => layer.id === selectedLayer));
-      const source = host.source(area, localState, selectedLayer);
-      const edit = action(drawer, source.label, () => host.source(area, localState, selectedLayer).run());
-      edit.className = "project-primary";
-      edit.disabled = !!source.disabled;
+      guides.className = "project-safe-toggle";
+      guides.setAttribute("aria-pressed", String(safe));
     }
+    if (mode === "preview" && boardStates(board).length > 1) action(options, "对照全部状态", () => {
+      opened = { ...active, mode: "compare" };
+      render();
+      view.querySelector<HTMLElement>(".project-back")?.focus();
+    });
+    const edit = action(options, source.label, () => source.run());
+    edit.disabled = !!source.disabled;
+
     const revision = renderRevision;
     view.onkeyup = null;
     view.onkeydown = event => {
-      if (renderRevision !== revision || isTyping(event.target) || (event.target as HTMLElement).closest("dialog, select")) return;
+      if (renderRevision !== revision || isTyping(event.target) || (event.target as HTMLElement).closest("dialog")) return;
       if (event.key === "Escape") { event.preventDefault(); closePreview(); }
-      if (step && states.length > 1 && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+      if (pageView === "machine" || states.length < 2) return;
+      if (["ArrowLeft", "ArrowUp", "ArrowRight", "ArrowDown"].includes(event.key)) {
+        const control = (event.target as HTMLElement).closest<HTMLElement>("[data-rail-state], [data-thumbnail]");
+        if (!control) return;
         event.preventDefault();
-        step(event.key === "ArrowLeft" ? -1 : 1);
+        const offset = event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 1;
+        const next = states[(states.findIndex(item => item.id === localState) + offset + states.length) % states.length].id;
+        selectState(next, stateSelector(next, control.hasAttribute("data-rail-state") ? "rail-state" : "thumbnail"));
       }
     };
   }
@@ -966,9 +1228,10 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
   }
 
   function mountFrame(parent: HTMLElement, board: Artboard, state: string, device: ProjectSurface | undefined,
-    { showHost, live = false, guides = false, prototype }: {
+    { showHost, live = false, guides = false, prototype, preview }: {
       showHost: boolean; live?: boolean; guides?: boolean;
       prototype?: (name: string | undefined, diagnostics: string[]) => void;
+      preview?: (item: ArtboardContent) => Scene | undefined;
     }) {
     const bounds = frameSize(board, device, showHost);
     const { width, height } = bounds;
@@ -1014,7 +1277,7 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
         bindPrototype(content, session, redraw, prototype);
         artwork.push(drawing);
       } else if (live) {
-        const scene = compileScene(document, { layers: visibleLayers(document, localState) });
+        const scene = preview?.(item) ?? compileScene(document, { layers: visibleLayers(document, localState) });
         const drawing = mountArtwork(content);
         drawing.update(scene, scene.frame);
         artwork.push(drawing);

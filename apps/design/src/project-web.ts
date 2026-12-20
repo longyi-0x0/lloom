@@ -81,7 +81,8 @@ export async function startProject(root: HTMLElement, fileControls: HTMLElement)
         fileControls.querySelector("#error")!.textContent = "";
         view.hidden = false;
         project.refresh(files, activeConfig);
-        view.querySelector<HTMLElement>(".project-layer-close")?.focus();
+        (view.querySelector<HTMLElement>(".page-workspace-options button:last-child:not([disabled])") ??
+          view.querySelector<HTMLElement>(".project-back"))?.focus();
       },
     });
     editor.openRegion(board.document.id, undefined, state);

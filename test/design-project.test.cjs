@@ -217,7 +217,7 @@ test("Design indexes login entries and independent Codex conversation boards", (
   assert.deepEqual(login.map(board => [board.space, board.entry]).sort(), [["桌面端", false], ["网页端", true]]);
   assert.ok(index.boards.some(board => board.space === "桌面端" && board.page === "开始/首页" && board.entry));
   assert.equal(index.flows.get("桌面端").find(step => step.event === "skipLogin").to.page, "开始/首页");
-  for (const [space, count] of [["全局入口", 4], ["文件查看器", 3], ["全屏预览", 4]]) {
+  for (const [space, count] of [["全局入口", 5], ["文件查看器", 3], ["全屏预览", 4]]) {
     const boards = index.boards.filter(board => board.space === "Codex/" + space);
     assert.equal(boards.length, count);
     assert.equal(boards.filter(board => board.entry).length, 1);
@@ -228,7 +228,7 @@ test("Design indexes login entries and independent Codex conversation boards", (
     ["openCanvas", "工作区/画布"], ["openOverview", "工作区/全景"],
   ]);
   assert.deepEqual(index.boards.filter(board => board.space === "Codex/全局入口").map(board => board.page).sort(),
-    ["插件/最近工程", "工作区/全景", "工作区/画布", "插件/流程预演"].sort());
+    ["插件/最近工程", "工作区/全景", "工作区/画布", "插件/流程预演", "工作区/评论"].sort());
   const chat = "Codex/对话预览";
   const boards = index.boards.filter(board => board.space === chat);
   assert.deepEqual(boards.map(board => board.page).sort(),
