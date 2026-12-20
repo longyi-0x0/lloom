@@ -38,7 +38,7 @@ lloom Design 把画布、手动编辑和 Agent 审阅放在同一个工作区。
 
 ## 产品设计稿
 
-页面位于 `docs/pages/`，共享组件位于 `docs/shared/`，Web、VS Code 和插件适配位于 `docs/hosts/`。局部约束随声明维护。
+[公共组件](docs/lib/studio.lloom)放在 `docs/lib/`。五个外壳分别放在 `desktop/`、`web/`、`mobile/`、`codex/`、`vscode/`。见[组件与宿主分工](docs/README.md#组件与宿主分工)。
 
 **[打开产品走查稿](docs/index.lloom)** · [全局约定](docs/README.md) · [桌面与插件架构](../../docs/plan/design-desktop.md)
 
@@ -46,28 +46,35 @@ lloom Design 把画布、手动编辑和 Agent 审阅放在同一个工作区。
 
 | 查看内容 | 打开稿件 | 建议切换的 Region 或状态 |
 | --- | --- | --- |
-| 启动、从零创作、模型与工程设置 | [start.lloom](docs/pages/start.lloom) | Home、Settings |
-| 页面和平台全景、流程、运行、历史 | [project.lloom](docs/pages/project.lloom) | Project、Preview、History |
-| 选区、执行、提案、批注、手动编辑与异常恢复 | [design.lloom](docs/pages/design.lloom) | Design 的 Selected → Working → Review → States → Applied |
-| 设计说明、图层约束与源码定位 | [constraints.lloom](docs/pages/constraints.lloom) | Constraints 的标注与返回路径 |
-| 共用页面工作区 | [events.lloom](docs/pages/events.lloom) | [桌面、Web 和 Codex 的入口与宿主职责](docs/README.md#宿主与插件) |
-| 事件和页面跳转 | [events.lloom](docs/pages/events.lloom) | Events 的 Bindings、Connect 与 Flow |
-| 紧凑桌面、授权、搜索、单文件 | [workspace.lloom](docs/pages/workspace.lloom) | Compact、Guard、Search、FileView |
-| Codex 对话预览 | [codex-inline.lloom](docs/hosts/codex-inline.lloom) | 工程引用、会话试稿和临时组合 |
-| Codex 文件、会话与全局入口 | [codex-desktop.lloom](docs/hosts/codex-desktop.lloom) | FileGallery、ThreadPanel、GlobalDesign |
-| 会话面板 → 审阅 | [codex-review.lloom](docs/hosts/codex-review.lloom) | 提案、Git、历史与工作树 |
-| 会话面板 → 验收 | [codex-acceptance.lloom](docs/hosts/codex-acceptance.lloom) | 核对快照、尺寸矩阵和流程预演 |
-| Codex 打开的本地网页设想 | [codex-browser.lloom](docs/hosts/codex-browser.lloom) | BrowserPreview 的 12 个状态 |
-| Codex 的插件目录、输入候选、图片附件、工具结果 | [codex.lloom](docs/hosts/codex.lloom) | Directory、DirectoryDescription、PreviewPrompt、CheckPrompt、Invocation、SkillCandidate、Conversation、Result、ResultData |
-| VS Code 工程画布 | [vscode.lloom](docs/hosts/vscode.lloom) | Overview、Platform、Flow、Design、Layers、Config |
-| VS Code 单文件画廊 | [vscode-gallery.lloom](docs/hosts/vscode-gallery.lloom) | GalleryPreview、SplitPreview |
+| 启动、从零创作、模型与工程设置 | [start.lloom](docs/desktop/start.lloom) | Home、Settings |
+| 页面列表、状态预览、主窗口全景 | [studio.lloom](docs/lib/studio.lloom) | PageList、Playback、Studio、BoardGrid |
+| 封面编辑、审阅与验收 | [proof.lloom](docs/lib/proof.lloom) | Proof 的 Select → Draft → Review → Compare → Zoom |
+| 桌面浏览、运行、历史 | [桌面外壳](docs/desktop/project.lloom) | DesktopProject、Preview、History |
+| 登录 | [桌面](docs/desktop/login.lloom)、[Web](docs/web/login.lloom) | DesktopLogin、WebLogin 共用 LoginForm |
+| 云端工程 | [Web 外壳](docs/web/project.lloom) | CloudProject、CloudCanvas |
+| 移动端浏览 | [移动外壳](docs/mobile/project.lloom) | MobileProject 的 Player → Pages → Album |
+| 跨空间全景与流程 | [project.lloom](docs/lib/project.lloom) | Project、PlaybackMap |
+| 选区、执行、提案、批注、手动编辑与异常恢复 | [design.lloom](docs/lib/design.lloom) | Design 的 Selected → Working → Review → States → Applied |
+| 设计说明、图层约束与源码定位 | [constraints.lloom](docs/lib/constraints.lloom) | Constraints 的标注与返回路径 |
+| 共用页面工作区 | [events.lloom](docs/lib/events.lloom) | [桌面、Web 和 Codex 的入口与宿主职责](docs/README.md#宿主与插件) |
+| 事件和页面跳转 | [events.lloom](docs/lib/events.lloom) | Events 的 Bindings、Connect 与 Flow |
+| 紧凑桌面、授权、搜索、单文件 | [workspace.lloom](docs/desktop/workspace.lloom) | Compact、Guard、Search、FileView |
+| Codex 对话预览 | [inline.lloom](docs/codex/inline.lloom) | 工程引用、独立试稿、组合预览和封面选案四张画板 |
+| Codex 文件、对话任务与全局入口 | [file](docs/codex/file.lloom)、[cards](docs/codex/cards.lloom)、[project](docs/codex/project.lloom) | FileGallery、选案与确认卡片、GlobalDesign |
+| 独立审阅参考稿 | [review.lloom](docs/codex/review.lloom) | 提案、Git、历史与工作树 |
+| 独立验收参考稿 | [acceptance.lloom](docs/codex/acceptance.lloom) | 核对快照、尺寸矩阵和流程预演 |
+| Codex 打开的本地网页设想 | [browser.lloom](docs/codex/browser.lloom) | BrowserPreview 的 12 个状态 |
+| Codex 的插件目录、输入候选、图片附件、工具结果 | [examples.lloom](docs/codex/examples.lloom) | Directory、DirectoryDescription、PreviewPrompt、CheckPrompt、Invocation、SkillCandidate、Conversation、Result、ResultData |
+| VS Code 工程画布 | [project.lloom](docs/vscode/project.lloom) | Overview、Platform、Flow、Design、Layers、Config |
+| VS Code 单文件画廊 | [file.lloom](docs/vscode/file.lloom) | GalleryPreview、SplitPreview |
 
-[走查入口](docs/index.lloom)按场景分为八个 Region。打开工程请选择本目录，保留 docs 内部相对路径。
+[走查入口](docs/index.lloom)按场景分为九个 Region。打开工程请选择本目录，保留 docs 内部相对路径。
 
 | Region | 走查路径 |
 | --- | --- |
-| Tour | 首页、工程全景、Agent 审阅、运行预览和紧凑桌面 |
-| CodexTour | 单独核对对话卡片、文件查看器、会话面板和全局入口的插件内容 |
+| Tour | Desktop、Web、Mobile、Codex、Editor 对照同一播放页 |
+| Tasks | 首页、工程全景、Agent 审阅、运行预览和紧凑桌面 |
+| CodexTour | 单独核对四种对话卡片、文件查看器和全局入口的插件内容 |
 | Plugins | 查看宿主示例、VS Code 工程画布、单文件画廊与窄屏预览 |
 | Navigation | 对照 Design 和 Wave 的按平台导航 |
 | Inspector | 查看宿主、内容区和状态导航的关系 |
@@ -75,9 +82,9 @@ lloom Design 把画布、手动编辑和 Agent 审阅放在同一个工作区。
 | Account | 查看个人模型 → 可选登录 → 官方与个人模型并列 |
 | Browser | 强制登录 → 云端工程 → 选择模型 → 后台任务 → 审阅 → 同步 |
 
-[Web 入口](docs/hosts/web.lloom)与桌面共用 Project、Design 和 Window。登录、退出及后台任务见组件约束。
+[Web 入口](docs/web/project.lloom)与桌面共用 Project、Design 和 Window。登录、退出及后台任务见组件约束。
 
-[theme.lloom](docs/shared/theme.lloom) 定义色板与品牌图形，[shell.lloom](docs/shared/shell.lloom) 提供窗口、输入框、任务进度和应用操作。[wave.lloom](docs/shared/wave.lloom) 封装示例，不注册为 Design 的产品页面。主窗口采用 macOS 外观示意，其他平台使用原生窗口控件。
+[theme.lloom](docs/lib/theme.lloom) 定义色板与品牌图形，[shell.lloom](docs/lib/shell.lloom) 提供窗口、输入框、任务进度和应用操作。[wave.lloom](docs/lib/wave.lloom) 封装示例，不注册为 Design 的产品页面。主窗口采用 macOS 外观示意，其他平台使用原生窗口控件。
 
 ### 宿主和插槽
 
@@ -87,11 +94,11 @@ lloom Design 把画布、手动编辑和 Agent 审阅放在同一个工作区。
 | --- | --- |
 | 桌面端 | 主窗口 |
 | 网页端 | 主页面 |
-| Codex | 对话预览、文件查看器、会话面板、全局入口。宿主操作与插件内容按 [插槽说明](../../docs/wiki/codex-plugin-slots.md)分开，实际接入待验证。 |
-| 宿主示例 | 插件目录、输入候选、图片附件、网页预览、工具结果 |
-| 编辑器 | VS Code（全景、单文件） |
+| 移动端 | 页面列表与预览，390 × 844 |
+| Codex | 对话预览、文件查看器和全局入口。宿主操作与插件内容按 [插槽说明](../../docs/wiki/codex-plugin-slots.md)分开，实际接入待验证。 |
+| VS Code | 编辑器 Webview（全景、单文件） |
 
-从 [index.lloom](docs/index.lloom) 的 Navigation.Design 查看多平台导航，Tour.Project_Platform 查看完整工作区，Tour.Settings_Platforms 查看配置。单个空间中的多个视口合成同一页画板。审阅、只读等行为在画板内切换状态。
+从 [index.lloom](docs/index.lloom) 的 Navigation.Design 查看多平台导航，Tasks.Project_Platform 查看完整工作区，Tasks.Settings_Platforms 查看配置。单个空间中的多个视口合成同一页画板。审阅、只读等行为在画板内切换状态。
 
 在 Design 打开 `apps/design/`，选择「按平台」，使用「显示宿主」查看完整外框，切换「仅看内容」检查插件区域。直接渲染单个 Region 只显示局部内容。[插槽定义与交互](docs/README.md#宿主与插件)
 
@@ -101,8 +108,8 @@ lloom Design 把画布、手动编辑和 Agent 审阅放在同一个工作区。
 
 ```sh
 node apps/cli/cli.cjs check apps/design/docs/index.lloom
-node apps/cli/cli.cjs render apps/design/docs/pages/design.lloom --target Design --state Review > /tmp/design-review.svg
-node apps/cli/cli.cjs render apps/design/docs/hosts/codex.lloom --target Conversation --state Options > /tmp/design-options.svg
+node apps/cli/cli.cjs render apps/design/docs/lib/design.lloom --target Design --state Review > /tmp/design-review.svg
+node apps/cli/cli.cjs render apps/design/docs/codex/examples.lloom --target Conversation --state Options > /tmp/design-options.svg
 ```
 
 新状态在所属源文件中维护。跨宿主共用的交互先定义在桌面稿，再给空间受限或权限不同的宿主补稿。搭建窗口时遵循 [lloom 语言设计原则](../../docs/language-design.md)，应用功能留在宿主层。
@@ -119,15 +126,15 @@ node apps/cli/cli.cjs render apps/design/docs/hosts/codex.lloom --target Convers
 
 ### 应用总览
 
-默认打开 Wave 示例工程，也可用 `?example=trails` 打开山野行迹。应用工作区的导航栏和画布左右分列。项目名旁的下拉菜单同步切换导航树和画布的分组方式。 [目标工作区设计稿](docs/pages/project.lloom)
+默认打开 Wave 示例工程，也可用 `?example=trails` 打开山野行迹。应用工作区的导航栏和画布左右分列。项目名旁的下拉菜单同步切换导航树和画布的分组方式。 [目标工作区设计稿](docs/lib/project.lloom)
 
 | 操作 | 结果 |
 | --- | --- |
 | 选择「按页面」或「按平台」 | 按页面查看各空间的版本，或按平台浏览画板。仅有一个空间的平台直接列出页面。 |
-| 点击左侧页面或画板 | 选中对应画板。双击画板或点「设计」进入页面设计。 |
+| 点击左侧页面或画板 | 选中对应画板。双击画板或聚焦画板后按回车进入页面设计。 |
 | 在属性栏选择平台与空间、视口或状态 | 查看页面的相应版本。切换空间和视口时优先保留同名状态。 |
 | 点击「对照全部状态」或「图层」 | 对照同一画板的状态，或检查图层并进入编辑器。 |
-| 点击「流程」或「运行」 | 查看当前平台的跳转，或选择平台与空间、起始页面和视口进行预览。 |
+| 点击「查看流程」或「运行」 | 查看当前平台的跳转，或选择平台与空间、起始页面和视口进行预览。 |
 | 点击「新建页面」 | 在当前会话加入页面并下载新建的 .lloom 文件。 |
 | 点击「打开工程…」或「编辑工程配置」 | 打开本地工程或修改当前配置。配置弹窗可应用或下载 JSON。 |
 
@@ -135,7 +142,7 @@ node apps/cli/cli.cjs render apps/design/docs/hosts/codex.lloom --target Convers
 
 工程根目录的 `lloom.design.json` 在每个平台下定义空间。平台使用 `surface` 时，页面写 `@viewport("平台名")`。平台使用 `surfaces` 时，页面写 `@viewport("平台名/空间名")`。使用 `viewports` 时，在路径末尾加上 `/视口名`。每个视口使用局部坐标绘制。 [配置视口](../../docs/design-project.md#配置视口)
 
-浏览器可直接打开 VS Code 的[工程画布稿](index.html?document=vscode)和[单文件画廊稿](index.html?document=vscode-gallery)。画廊样例取自 [panel.lloom](../../packages/ui/docs/panel.lloom)，在工程内保留[独立副本](docs/shared/panel.lloom)。
+浏览器可直接打开 VS Code 的[工程画布稿](index.html?document=vscode)和[单文件画廊稿](index.html?document=vscode-gallery)。画廊样例取自 [panel.lloom](../../packages/ui/docs/panel.lloom)，在工程内保留[独立副本](docs/lib/panel.lloom)。
 
 ### 单文件视图
 

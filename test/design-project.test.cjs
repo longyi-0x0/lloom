@@ -192,3 +192,82 @@ test("uses the platform path for local and named viewports in an unnamed surface
   assert.throws(() => read("Web/missing"), /未声明视口/);
   assert.throws(() => read("Web/Surface/default"), /使用未命名空间/);
 });
+
+function loadProjectData() {
+  const { outputFiles: [bundle] } = require("esbuild").buildSync({
+    entryPoints: [require.resolve("../apps/design/src/project-data.ts")],
+    bundle: true, write: false, platform: "node", format: "cjs",
+  });
+  const compiled = { exports: {} };
+  new Function("module", "exports", "require", bundle.text)(compiled, compiled.exports, require);
+  return compiled.exports;
+}
+
+test("Design indexes login entries and independent Codex conversation boards", () => {
+  const { globSync, readFileSync } = require("node:fs");
+  const { resolve } = require("node:path");
+  const cwd = resolve(__dirname, "../apps/design");
+  const read = file => readFileSync(resolve(cwd, file), "utf8");
+  const collect = pattern => new Map(globSync(pattern, { cwd }).map(file => [file, read(file)]));
+  const index = loadProjectData().indexProject({
+    sources: collect("docs/**/*.lloom"), overlays: collect("docs/**/*.svg"),
+  }, read("lloom.design.json"));
+  assert.deepEqual(index.diagnostics, []);
+  const login = index.boards.filter(board => board.page === "开始/登录");
+  assert.deepEqual(login.map(board => [board.space, board.entry]).sort(), [["桌面端", false], ["网页端", true]]);
+  assert.ok(index.boards.some(board => board.space === "桌面端" && board.page === "开始/首页" && board.entry));
+  assert.equal(index.flows.get("桌面端").find(step => step.event === "skipLogin").to.page, "开始/首页");
+  for (const [space, count] of [["全局入口", 4], ["文件查看器", 3], ["全屏预览", 4]]) {
+    const boards = index.boards.filter(board => board.space === "Codex/" + space);
+    assert.equal(boards.length, count);
+    assert.equal(boards.filter(board => board.entry).length, 1);
+  }
+  const editor = index.boards.filter(board => board.space === "VS Code");
+  assert.ok(editor.some(board => board.page === "工作区/画布" && board.document.id === "EditorPageCanvas"));
+  assert.deepEqual(index.flows.get("VS Code").map(step => [step.event, step.to.page]), [
+    ["openCanvas", "工作区/画布"], ["openOverview", "工作区/全景"],
+  ]);
+  assert.deepEqual(index.boards.filter(board => board.space === "Codex/全局入口").map(board => board.page).sort(),
+    ["插件/最近工程", "工作区/全景", "工作区/画布", "插件/流程预演"].sort());
+  const chat = "Codex/对话预览";
+  const boards = index.boards.filter(board => board.space === chat);
+  assert.deepEqual(boards.map(board => board.page).sort(),
+    ["插件/多方案对比", "插件/工程引用", "插件/独立试稿", "插件/组合预览"].sort());
+  assert.deepEqual(boards.filter(board => board.entry).map(board => board.page), ["插件/多方案对比"]);
+  for (const board of boards) {
+    assert.deepEqual(board.viewport, { x: 48, y: 156, width: 712, height: 404 });
+  }
+  assert.deepEqual(index.flows.get("Codex").map(step => [step.from.page, step.to.page]), [
+    ["插件/工程引用", "插件/多方案对比"], ["插件/多方案对比", "插件/工程引用"],
+  ]);
+});
+
+test("project choices span entries, while selectors describe imports even in hidden states", () => {
+  const { indexProject, projectConditions } = loadProjectData();
+  const config = JSON.stringify({ name: "Demo", platforms: { Desktop: { surface: "desktop" } } });
+  const files = { overlays: new Map(), sources: new Map([
+    ["palette.lloom", '@!accent("A") token W = 10 @!accent("B") token W = 20'],
+    ["pages.lloom", `import { W } from "./palette.lloom"
+      @page("First") region First (50,50) {
+        layer Base {} layer Extra { rect (0,0,W,10) }
+        default state Closed { Base } state Open { Base Extra }
+      }
+      @page("Second") region Second (50,50) { layer Base {} }`],
+    ["other.lloom", `@!accent("C") token Size = 30 @!accent("B") token Size = 40
+      @page("Other") region Other (50,50) { layer Base { rect (0,0,Size,10) } }`],
+    ["plain.lloom", '@page("Plain") region Plain (50,50) { layer Base {} }'],
+  ]) };
+  const initial = indexProject(files, config);
+  assert.deepEqual(initial.diagnostics, []);
+  const group = projectConditions(initial.boards).get("accent");
+  assert.deepEqual([...group.paths], ["pages.lloom", "other.lloom"]);
+  assert.deepEqual([...group.values], ["A", "B", "C"]);
+  assert.deepEqual(initial.boards.map(b => b.document.conditions?.[0].selected), ["A", "A", "C", undefined]);
+  const selected = indexProject(files, config, { accent: "B" });
+  assert.deepEqual(selected.diagnostics, []);
+  assert.equal(selected.boards[0].document.layers[1].elements[0].coords[2], 20);
+  assert.equal(selected.boards[2].document.layers[0].elements[0].coords[2], 40);
+  assert.equal(selected.sizes.get("pages.lloom").conditions.accent, "B");
+  const fallback = indexProject(files, config, { accent: "C" });
+  assert.equal(fallback.boards[0].document.layers[1].elements[0].coords[2], 10);
+});

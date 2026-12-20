@@ -1,0 +1,310 @@
+import { C, Mark } from "./theme.lloom"
+import { Choice } from "./controls.lloom"
+
+/// 左侧平台导航。单空间平台直接列出页面。多空间平台保留空间名，单页空间在行尾标明页面。
+@behavior("仅按配置的空间数量决定是否省略单空间分组。")
+@data("按画板数统计平台和空间，同页跨空间分别计数。")
+@behavior("搜索覆盖平台、完整页面路径和已省略的空间名。")
+@behavior("点击单页空间直接选中画板。")
+region ProjectTree "工程文件树" (214, 720) {
+  prop projectName = "Wave"
+  prop designSelection = C.Light
+  prop overviewSelection = C.Paper
+  prop mainSelection = C.Paper
+  prop miniSelection = C.Paper
+  prop widgetSelection = C.Paper
+
+  layer Shell {
+    TreeHeader content (0, 0, 214, 100%) { projectName: projectName }
+  }
+  layer AddPage {
+    TreeAdd button (178, 104, 26, 26)
+  }
+  layer PlatformMode {
+    PlatformHeading content (0, 0, 214, 100%)
+  }
+  layer Expanded {
+    PlatformBranch content (0, 0, 214, 100%) { mainSelection: mainSelection miniSelection: miniSelection widgetSelection: widgetSelection }
+  }
+  layer Collapsed {
+    rect platform (10, 134, 194, 28) { fill: C.Paper }
+    path "M16 143v8l5 -4Z" { fill: C.Ink }
+    text (28, 153) "桌面端" { size: 14 weight: 650 color: C.Ink }
+    text (197, 152) "11" { size: 12 color: C.Sub align: end }
+  }
+  layer PageMode {
+    PagesHeading content (0, 0, 214, 100%)
+  }
+  layer PageRows {
+    PageBranch content (0, 0, 214, 100%) { mainSelection: mainSelection }
+  }
+  layer DesignPlatforms {
+    path "M14 145h8l-4 5Z" { fill: C.Ink }
+    text (10, 300) "桌面端" { size: 14 weight: 650 color: C.Ink }
+    text (197, 300) "8" { size: 12 color: C.Sub align: end }
+    text (10, 334) "移动端" { size: 14 weight: 650 color: C.Ink }
+    text (197, 334) "1" { size: 12 color: C.Sub align: end }
+    text (10, 368) "网页端" { size: 14 weight: 650 color: C.Ink }
+    text (197, 368) "3" { size: 12 color: C.Sub align: end }
+    text (10, 402) "VS Code" { size: 14 weight: 650 color: C.Ink }
+    text (197, 402) "2" { size: 12 color: C.Sub align: end }
+    text (197, 153) "3" { size: 12 color: C.Sub align: end }
+    text (28, 153) "Codex" { size: 14 weight: 650 color: C.Ink }
+    TreePage (28, 170, 176, 28) { label: "对话预览" bg: designSelection }
+    TreePage (28, 198, 176, 28) { label: "单文件" }
+    TreePage (28, 226, 176, 28) { label: "全景" bg: overviewSelection }
+  }
+  layer DesignPages {
+    TreePage (10, 240, 194, 32) { label: "画布" }
+    TreePage (10, 274, 194, 32) { label: "运行" }
+    TreePage (10, 308, 194, 32) { label: "版本" }
+    TreePage (10, 342, 194, 32) { label: "设置" }
+    TreePage (10, 376, 194, 32) { label: "首页" }
+    TreePage (10, 410, 194, 32) { label: "登录" }
+    TreePage (10, 138, 194, 32) { label: "对话预览" bg: designSelection }
+    TreePage (10, 172, 194, 32) { label: "单文件" }
+    TreePage (10, 206, 194, 32) { label: "全景" bg: overviewSelection }
+  }
+  layer Create {
+    rect dismiss (0, 0, 213, 100%) { fill: C.Paper opacity: 0 }
+    rect panel (10, 138, 194, 149) { fill: C.Paper stroke: C.Line radius: 12 }
+    text (22, 165) "新建页面" { size: 14 weight: 650 color: C.Ink }
+    rect (22, 180, 170, 34) { fill: C.Field radius: 7 }
+    text (32, 202) "页面名称" { size: 13 color: C.Sub }
+    Choice cancel (22, 237, 78, 32) { label: "取消" ink: C.Ink }
+    Choice (112, 237, 80, 32) { label: "创建" ink: C.Muted }
+  }
+  layer Menu {
+    TreeMenu content (0, 0, 214, 100%)
+  }
+  layer MenuPlatformSelected {
+    path "M178 68l3 3 6 -6" { fill: none stroke: C.Brand strokeWidth: 1.6 }
+  }
+  layer MenuPageSelected {
+    path "M178 99l3 3 6 -6" { fill: none stroke: C.Brand strokeWidth: 1.6 }
+  }
+
+  default state Platform "按平台" { Shell PlatformMode AddPage Expanded }
+  state PlatformMenu "按平台 · 视图菜单" { Shell PlatformMode AddPage Expanded Menu MenuPlatformSelected }
+  state Folded "按平台 · 已折叠" { Shell PlatformMode AddPage Collapsed }
+  state FoldedMenu "按平台 · 已折叠 · 视图菜单" { Shell PlatformMode AddPage Collapsed Menu MenuPlatformSelected }
+  state Pages "按页面" { Shell PageMode AddPage PageRows }
+  state PagesMenu "按页面 · 视图菜单" { Shell PageMode AddPage PageRows Menu MenuPageSelected }
+  state CreatePlatform "按平台 · 新建页面" { Shell PlatformMode AddPage Expanded Create }
+  state CreateFolded "已折叠平台 · 新建页面" { Shell PlatformMode AddPage Collapsed Create }
+  state CreatePages "按页面 · 新建页面" { Shell PageMode AddPage PageRows Create }
+
+  state DesignPlatform "Design · 按平台" { Shell PlatformMode AddPage DesignPlatforms }
+  state DesignPlatformMenu "Design · 按平台 · 视图菜单" { Shell PlatformMode AddPage DesignPlatforms Menu MenuPlatformSelected }
+  state DesignPage "Design · 按页面" { Shell PageMode AddPage DesignPages }
+  state DesignPageMenu "Design · 按页面 · 视图菜单" { Shell PageMode AddPage DesignPages Menu MenuPageSelected }
+  state CreateDesignPlatform "Design · 按平台 · 新建页面" { Shell PlatformMode AddPage DesignPlatforms Create }
+  state CreateDesignPage "Design · 按页面 · 新建页面" { Shell PageMode AddPage DesignPages Create }
+
+  @setState("PlatformMenu")
+  on button PlatformMode.content in Platform -> openModeMenu
+  @setState("FoldedMenu")
+  on button PlatformMode.content in Folded -> openFoldedModeMenu
+  @setState("PagesMenu")
+  on button PageMode.content in Pages -> openPageModeMenu
+  @setState("Platform")
+  on dismiss Menu.content in PlatformMenu -> dismissPlatformMenu
+  @setState("Folded")
+  on dismiss Menu.content in FoldedMenu -> dismissFoldedMenu
+  @setState("Pages")
+  on dismiss Menu.content in PagesMenu -> dismissPageMenu
+  @setState("Platform")
+  on platforms Menu.content -> showPlatforms
+  @setState("Folded")
+  on platforms Menu.content in FoldedMenu -> keepPlatformFolded
+  @setState("Pages")
+  on pages Menu.content -> showPages
+  @setState("Folded")
+  on platform Expanded.content -> collapsePlatform
+  @setState("Platform")
+  on click Collapsed.platform -> expandPlatform
+
+  on main Expanded.content -> showMain
+  on mini Expanded.content -> showMini
+  on widget Expanded.content -> showWidget
+  @setState("DesignPlatformMenu")
+  on button PlatformMode.content in DesignPlatform -> openDesignPlatformMenu
+  @setState("DesignPageMenu")
+  on button PageMode.content in DesignPage -> openDesignPageMenu
+  @setState("DesignPlatform")
+  on dismiss Menu.content in DesignPlatformMenu -> dismissDesignPlatformMenu
+  @setState("DesignPage")
+  on dismiss Menu.content in DesignPageMenu -> dismissDesignPageMenu
+  @setState("DesignPlatform")
+  on platforms Menu.content in DesignPlatformMenu -> keepDesignPlatform
+  @setState("DesignPlatform")
+  on platforms Menu.content in DesignPageMenu -> showDesignPlatforms
+  @setState("DesignPage")
+  on pages Menu.content in DesignPlatformMenu -> showDesignPages
+  @setState("DesignPage")
+  on pages Menu.content in DesignPageMenu -> keepDesignPages
+
+  @setState("CreatePlatform")
+  on press AddPage.button in Platform -> newPlatformPage
+  @setState("CreateFolded")
+  on press AddPage.button in Folded -> newFoldedPlatformPage
+  @setState("CreatePages")
+  on press AddPage.button in Pages -> newPage
+  @setState("CreateDesignPlatform")
+  on press AddPage.button in DesignPlatform -> newDesignPlatformPage
+  @setState("CreateDesignPage")
+  on press AddPage.button in DesignPage -> newDesignPage
+  @setState("Platform")
+  on press Create.cancel in CreatePlatform -> cancelPlatformPage
+  @setState("Folded")
+  on press Create.cancel in CreateFolded -> cancelFoldedPlatformPage
+  @setState("Pages")
+  on press Create.cancel in CreatePages -> cancelPage
+  @setState("DesignPlatform")
+  on press Create.cancel in CreateDesignPlatform -> cancelDesignPlatformPage
+  @setState("DesignPage")
+  on press Create.cancel in CreateDesignPage -> cancelDesignPage
+  @setState("Platform")
+  on click Create.dismiss in CreatePlatform -> dismissCreatePlatform
+  @setState("Folded")
+  on click Create.dismiss in CreateFolded -> dismissCreateFolded
+  @setState("Pages")
+  on click Create.dismiss in CreatePages -> dismissCreatePages
+  @setState("DesignPlatform")
+  on click Create.dismiss in CreateDesignPlatform -> dismissCreateDesignPlatform
+  @setState("DesignPage")
+  on click Create.dismiss in CreateDesignPage -> dismissCreateDesignPage
+  on click Create.panel -> keepCreatePanel
+}
+
+region TreeMode (78, 32) {
+  prop label = ""
+  layer Control {
+    rect (0.5, 0.5, 77, 31) { fill: C.Field stroke: C.Line radius: 16 }
+    text (13, 21) label { size: 12 color: C.Ink }
+    path "M61 14l3.5 4 3.5 -4" { fill: none stroke: C.Ink strokeWidth: 1.4 }
+  }
+  on click -> press
+}
+
+region TreeAdd (26, 26) {
+  layer Hover {
+    rect (0, 0, 26, 26) { fill: C.Field radius: 6 }
+  }
+  layer Control {
+    rect area (0, 0, 26, 26) { fill: C.Paper opacity: 0 }
+    icon (7, 7, 12, 12) { name: "add" color: C.Sub strokeWidth: 1.5 }
+  }
+  default state Idle { Control }
+  state Hovered { Hover Control }
+  @setState("Hovered")
+  on pointerEnter Control.area in Idle -> enter
+  @setState("Idle")
+  on pointerLeave Control.area in Hovered -> leave
+  on click -> press
+}
+
+region TreePage (174, 28) {
+  prop label = ""
+  prop bg = C.Paper
+  layer Row {
+    rect (0, 0, 100%, 100%) { fill: bg radius: 7 }
+    path "M8 8h5l3 3v9H8Z M13 8v3h3" { fill: none stroke: C.Sub strokeWidth: 1 }
+    text (24, 19) label { size: 14 color: C.Ink }
+  }
+  on click -> press
+}
+
+region TreeHeader (214, 568) {
+  prop projectName = "Wave"
+  layer Shell {
+    rect (0, 0, 214, 100%) { fill: C.Paper }
+    rect (end(1), 0, 1, 100%) { fill: C.Line }
+    scale Mark logo (10, 18, 20, 20)
+    text (37, 34) projectName { size: 16 weight: 700 color: C.Ink }
+    rect (10, 58, 194, 35) { fill: C.Field radius: 8 }
+    path "M29 81l-3.5 -3.5 M26.5 75a4 4 0 1 1 -8 0a4 4 0 1 1 8 0" { fill: none stroke: C.Sub strokeWidth: 1.2 }
+  }
+}
+
+region PageBranch (214, 568) {
+  prop mainSelection = C.Paper
+  layer PageRows {
+    TreePage (10, 138, 194, 32) { label: "发现" }
+    TreePage (10, 172, 194, 32) { label: "专辑" }
+    TreePage (10, 206, 194, 32) { label: "正在播放" bg: mainSelection }
+    TreePage (10, 240, 194, 32) { label: "播放队列" }
+    TreePage (10, 274, 194, 32) { label: "音乐库" }
+    TreePage (10, 308, 194, 32) { label: "收藏曲目" }
+    TreePage (10, 342, 194, 32) { label: "最近播放" }
+    TreePage (10, 376, 194, 32) { label: "搜索" }
+  }
+}
+
+region PlatformBranch (214, 568) {
+  prop mainSelection = C.Paper
+  prop miniSelection = C.Paper
+  prop widgetSelection = C.Paper
+  layer Expanded {
+    rect platform (10, 134, 194, 28) { fill: C.Paper }
+    path "M14 145h8l-4 5Z" { fill: C.Ink }
+    text (28, 153) "桌面端" { size: 14 weight: 650 color: C.Ink }
+    text (197, 152) "11" { size: 12 color: C.Sub align: end }
+
+    text (28, 182) "主窗口" { size: 13 weight: 600 color: C.Sub }
+    text (197, 182) "8" { size: 12 color: C.Sub align: end }
+    TreePage (30, 190, 174, 28) { label: "发现" }
+    TreePage (30, 218, 174, 28) { label: "专辑" }
+    TreePage main (30, 246, 174, 28) { label: "正在播放" bg: mainSelection }
+    TreePage (30, 274, 174, 28) { label: "播放队列" }
+    TreePage (30, 302, 174, 28) { label: "音乐库" }
+    TreePage (30, 330, 174, 28) { label: "收藏曲目" }
+    TreePage (30, 358, 174, 28) { label: "最近播放" }
+    TreePage (30, 386, 174, 28) { label: "搜索" }
+
+    text (28, 441) "菜单栏弹窗" { size: 13 weight: 600 color: C.Sub }
+    text (197, 441) "2" { size: 12 color: C.Sub align: end }
+    TreePage mini (30, 449, 174, 28) { label: "正在播放" bg: miniSelection }
+    TreePage (30, 477, 174, 28) { label: "播放队列" }
+
+    text (28, 532) "桌面小组件" { size: 13 weight: 600 color: C.Sub }
+    text (197, 532) "1" { size: 12 color: C.Sub align: end }
+    TreePage widget (30, 540, 174, 28) { label: "正在播放" bg: widgetSelection }
+  }
+  on click Expanded.platform -> platform
+  on press Expanded.main -> main
+  on press Expanded.mini -> mini
+  on press Expanded.widget -> widget
+}
+
+region PagesHeading (214, 568) {
+  layer PageMode {
+    TreeMode button (126, 12, 78, 32) { label: "按页面" }
+    text (38, 80) "搜索页面" { size: 13 color: C.Sub }
+    text (10, 123) "页面" { size: 13 weight: 650 color: C.Sub }
+  }
+  on press PageMode.button -> button
+}
+
+region PlatformHeading (214, 568) {
+  layer PlatformMode {
+    TreeMode button (126, 12, 78, 32) { label: "按平台" }
+    text (38, 80) "搜索平台、空间或页面" { size: 13 color: C.Sub }
+    text (10, 123) "平台" { size: 13 weight: 650 color: C.Sub }
+  }
+  on press PlatformMode.button -> button
+}
+
+region TreeMenu (214, 568) {
+  layer Menu {
+    rect dismiss (0, 0, 213, 100%) { fill: C.Paper opacity: 0 }
+    rect (97, 49, 107, 69) { fill: C.Paper stroke: C.Line radius: 10 }
+    rect platforms (102, 54, 97, 28) { fill: C.Paper radius: 6 }
+    text (114, 73) "按平台" { size: 13 color: C.Ink }
+    rect pages (102, 85, 97, 28) { fill: C.Paper radius: 6 }
+    text (114, 104) "按页面" { size: 13 color: C.Ink }
+  }
+  on click Menu.dismiss -> dismiss
+  on click Menu.pages -> pages
+  on click Menu.platforms -> platforms
+}

@@ -1,0 +1,51 @@
+import { C } from "./theme.lloom"
+
+region Choice (94, 32) {
+  prop label = ""
+  prop bg = C.Field
+  prop ink = C.Sub
+  layer Body {
+    rect (0, 0, 100%, 100%) { fill: bg radius: 8 }
+    text (50%, center(5)) label { size: 14 weight: 600 color: ink align: center }
+  }
+  on click -> press
+}
+
+/// 单位与数值一起呈现，缺少可编辑来源时只读。
+region MetricField (128, 44) {
+  prop axis = "X"
+  prop value = "22 px"
+  prop ink = C.Ink
+  layer Field {
+    rect (0, 0, 100%, 100%) { fill: C.Field radius: 8 }
+    text (14, center(5)) axis { size: 13 weight: 550 color: C.Sub }
+    text (end(14), center(5)) value { size: 14 weight: 600 align: end color: ink }
+  }
+}
+
+/// 用同一组边界和四角控制点标识选区。
+region SelectionBox (316, 316) {
+  layer Outline {
+    rect (4, 4, toEnd(4), toEnd(4)) { fill: none stroke: C.Brand strokeWidth: 2 }
+    rect (0, 0, 8, 8) { fill: C.Paper stroke: C.Brand strokeWidth: 2 }
+    rect (end, 0, 8, 8) { fill: C.Paper stroke: C.Brand strokeWidth: 2 }
+    rect (0, end, 8, 8) { fill: C.Paper stroke: C.Brand strokeWidth: 2 }
+    rect (end, end, 8, 8) { fill: C.Paper stroke: C.Brand strokeWidth: 2 }
+  }
+}
+
+/// 橙色标出待检查的偏移，实际尺寸由画板数据给出。
+region OffsetReport (258, 230) {
+  layer Report {
+    text (0, 22) "封面下移 16 px" { size: 21 weight: 650 color: C.Ink }
+    text (0, 54) "Player.NewCover.cover" { size: 14 color: C.Sub }
+    text (0, 99) "设计稿" { size: 14 color: C.Sub }
+    text (end, 99) "Y  124 px" { size: 15 weight: 600 align: end color: C.Ink }
+    rect (0, 116, 100%, 1) { fill: C.Line }
+    text (0, 148) "实现截图" { size: 14 color: C.Sub }
+    text (end, 148) "Y  140 px" { size: 15 weight: 600 align: end color: C.Amber }
+    rect (0, 165, 100%, 1) { fill: C.Line }
+    text (0, 198) "垂直偏移" { size: 14 color: C.Sub }
+    text (end, 198) "+16 px" { size: 15 weight: 650 align: end color: C.Amber }
+  }
+}

@@ -4,7 +4,7 @@ import { resolveStateId, type Layer } from "@lonyi/lloom-core";
 import { createPrototype } from "./prototype.mjs";
 import { projectSpacePath, type ProjectSurface } from "../../design-project.cjs";
 import { visibleLayers } from "@lonyi/lloom-editor";
-import { indexProject, projectSvg, type Artboard, type ArtboardContent, type ProjectFiles } from "./project-data.js";
+import { indexProject, projectConditions, projectSvg, type Artboard, type ArtboardContent, type ProjectFiles } from "./project-data.js";
 import { action, append, isTyping, mountLayerInspection, reviewArtwork, reviewStates } from "./review.js";
 
 const hasHost = (surface?: ProjectSurface) => !!surface && (surface.viewportMode !== "full" || !!surface.background);
@@ -44,6 +44,7 @@ interface ProjectHost {
 }
 
 export function mountProject(root: HTMLElement, files: ProjectFiles, config: string, host: ProjectHost) {
+  let choices = new Map<string, string>();
   let index = indexProject(files, config);
   const view = append(root, "div");
   view.className = "design-project design-application";
@@ -101,6 +102,7 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
     else view.querySelector<HTMLElement>(".project-layer-toggle")?.focus({ preventScroll: true });
   }
   function update(nextFiles: ProjectFiles, draft: string) {
+    choices.clear();
     replaceIndex(nextFiles, draft);
     overviewScroll = { top: 0, left: 0 };
     navigationScroll = 0;
@@ -114,7 +116,7 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
     render();
   }
   function replaceIndex(nextFiles: ProjectFiles, draft: string) {
-    index = indexProject(nextFiles, draft);
+    index = indexProject(nextFiles, draft, Object.fromEntries(choices));
     files = nextFiles;
     config = draft;
   }
@@ -288,12 +290,60 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
     nav.scrollTop = navigationScroll;
     const configure = host.configure({ files, config, apply: update });
     const footer = append(rail, "footer");
+    mountConditions(footer);
     if (host.createPage) {
       const create = action(footer, "＋  新建页面", () => mountCreatePage());
       create.className = "application-new-page";
     }
     action(footer, "打开工程…", () => host.openProject ? host.openProject() : configure.run(true)).className = "application-open";
     action(footer, configure.label, () => configure.run()).className = "application-config";
+  }
+
+  function mountConditions(footer: HTMLElement) {
+    const groups = projectConditions(index.boards);
+    const options = [...groups].filter(([, group]) => group.values.size > 1);
+    if (!options.length && !choices.size) return;
+
+    const summary = [...choices.values()];
+    const remaining = summary.length > 2 ? " +" + (summary.length - 2) : "";
+    const label = ["预览条件", ...summary.slice(0, 2)].join(" · ") + remaining;
+    const trigger = action(footer, label, () => {
+      const dialog = mountDialog("预览条件");
+      dialog.classList.add("application-conditions");
+      append(dialog, "p", "同名选择在工程内共享。模块缺少选项时使用首项。");
+      const form = append(dialog, "form");
+      const inputs = new Map<string, HTMLSelectElement>();
+      for (const [name, { values, paths }] of options) {
+        const field = append(form, "label", name);
+        const select = append(field, "select");
+        select.setAttribute("aria-label", name);
+        append(select, "option", "按文件默认").value = "";
+        for (const value of values) append(select, "option", value).value = value;
+        const current = choices.get(name);
+        if (current && values.has(current)) select.value = current;
+        inputs.set(name, select);
+        const details = append(form, "details");
+        append(details, "summary", paths.size + " 个入口文件");
+        for (const path of paths) append(details, "div", path);
+      }
+      action(form, "恢复默认", () => {
+        for (const select of inputs.values()) select.selectedIndex = 0;
+      });
+      const apply = append(form, "button", "应用");
+      apply.className = "project-primary";
+      form.onsubmit = event => {
+        event.preventDefault();
+        choices = new Map();
+        for (const [name, select] of inputs) if (select.selectedIndex > 0) choices.set(name, select.value);
+        dialog.close();
+        refresh(files, config);
+        view.querySelector<HTMLButtonElement>(".application-condition-trigger")?.focus();
+      };
+      dialog.showModal();
+    });
+    trigger.className = "application-condition-trigger";
+    trigger.title = label;
+    trigger.setAttribute("aria-haspopup", "dialog");
   }
 
   function revealBoard(board: Artboard) {
@@ -303,36 +353,20 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
       ?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
 
-  function mountModes(parent: HTMLElement) {
-    const modes = append(parent, "div");
-    modes.className = "application-modes";
-    modes.setAttribute("role", "group");
-    modes.setAttribute("aria-label", "工作区");
-    const current = opened ? "设计" : flow ? "流程" : "全景";
-    for (const label of ["全景", "设计", "流程"]) {
-      const button = action(modes, label, () => {
-        if (label === current) return;
-        if (label === "设计") {
-          const board = selectedBoard ?? index.boards.find(board => board.entry) ?? index.boards[0];
-          if (board) open(board, "preview", boardKey(board, "preview"));
-        } else {
-          opened = undefined;
-          flow = label === "流程";
-          if (flow && selectedBoard) flowSpace = selectedBoard.space;
-          render();
-          view.querySelector<HTMLElement>('.application-modes [aria-pressed="true"]')?.focus();
-        }
-      });
-      button.setAttribute("aria-pressed", String(current === label));
-      button.disabled = (label === "设计" && !index.boards.length) || (label === "流程" && !flowSpaces().length);
-    }
-  }
-
   function mountRunButton(parent: HTMLElement) {
     const controls = append(parent, "div");
     controls.className = "application-run-controls";
     const status = host.saveStatus?.();
     if (status) append(controls, "span", status);
+    if (!opened && (flow || flowSpaces().length)) {
+      const toggle = action(controls, flow ? "‹ 全景" : "查看流程", () => {
+        flow = !flow;
+        if (flow && selectedBoard) flowSpace = selectedBoard.space;
+        render();
+        view.querySelector<HTMLButtonElement>(".application-flow-action")?.focus();
+      });
+      toggle.className = "application-flow-action";
+    }
     const run = action(controls, "▶  运行", () => mountLaunch());
     run.className = "application-run";
     run.disabled = !index.boards.length;
@@ -388,7 +422,6 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
       const count = index.boards.filter(board => board.space).length;
       append(title, "span", `${Object.keys(index.config.platforms).length} 个平台 / ${index.spaces.size} 个空间 / ${count} 张画板`);
     } else append(title, "span", `${pages.length} 个页面 / ${index.boards.length} 张画板`);
-    mountModes(header);
     mountRunButton(header);
 
     const scroll = append(section, "div");
@@ -740,7 +773,6 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
     append(header, "h1", mode === "preview" ? "预览" : "状态对照");
     const inspector = append(surface, "aside");
     inspector.className = "application-inspector";
-    mountModes(header);
     mountRunButton(inspector);
     append(inspector, "h2", pageName(board.page));
     append(inspector, "p", dimensions);

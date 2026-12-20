@@ -1,3 +1,4 @@
+import { TreePage, TreeHeader, TreeAdd, PageBranch, PlatformBranch, PagesHeading, PlatformHeading } from "./navigation.lloom"
 import { C, Mark } from "./theme.lloom"
 
 region Window "Design 主窗口" (1440, 900) {
@@ -11,67 +12,37 @@ region Window "Design 主窗口" (1440, 900) {
     text (1129, 32) "Agent" { size: 15 weight: 650 color: C.Ink }
     text (1203, 32) "属性" { size: 14 weight: 500 color: C.Sub }
     rect (1100, 52, 76, 2) { fill: C.Brand }
-    icon (1352, 16, 20, 20) { name: "add" color: C.Sub strokeWidth: 1.7 }
-    circle (1400, 26, 1.55) { fill: C.Sub }
-    circle (1405, 26, 1.55) { fill: C.Sub }
-    circle (1410, 26, 1.55) { fill: C.Sub }
+    icon (1312, 16, 20, 20) { name: "add" color: C.Sub strokeWidth: 1.7 }
+    circle (1344, 26, 1.55) { fill: C.Sub }
+    circle (1349, 26, 1.55) { fill: C.Sub }
+    circle (1354, 26, 1.55) { fill: C.Sub }
   }
   layer Overview {
-    rect (494, 10, 312, 34) { fill: C.Field radius: 9 }
-    rect (498, 13, 96, 28) { fill: C.Paper radius: 7 stroke: C.Line }
-    text (546, 32) "全景" { size: 13 weight: 650 color: C.Ink align: center }
-    text (650, 32) "画布" { size: 13 weight: 500 color: C.Sub align: center }
-    rect canvas (594, 10, 112, 34) { fill: C.Paper opacity: 0 }
-    text (754, 32) "流程" { size: 13 weight: 500 color: C.Sub align: center }
-    rect flow (706, 10, 97, 34) { fill: C.Paper opacity: 0 }
+    text (895, 32) "查看流程" { size: 13 weight: 550 color: C.Sub align: center }
+    rect flow (856, 7, 78, 40) { fill: C.Paper opacity: 0 }
   }
   @data("同一页面路径只显示一项。")
   @behavior("新增页面沿用当前目录、平台和空间。")
   @behavior("名称冲突时提供其他空间或重命名选项。")
   layer Pages {
-    text (19, 223) "页面" { size: 13 weight: 650 color: C.Sub }
-    path "M55 216 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
-    icon (178, 208, 18, 18) { name: "add" color: C.Sub strokeWidth: 1.7 }
-    path "M20 252 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
-    text (39, 260) "探索与播放" { size: 14 weight: 650 color: C.Ink }
-    path "M20 435 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
-    text (39, 443) "个人与搜索" { size: 14 weight: 650 color: C.Ink }
-    rect (41, 282, 11, 13) { fill: none radius: 2 stroke: C.Muted }
-    text (64, 294) "发现" { size: 14 weight: 500 color: C.Sub }
-    rect (41, 318, 11, 13) { fill: none radius: 2 stroke: C.Muted }
-    text (64, 330) "专辑" { size: 14 weight: 500 color: C.Sub }
-    rect (41, 354, 11, 13) { fill: none radius: 2 stroke: C.Muted }
-    text (64, 366) "正在播放" { size: 14 weight: 500 color: C.Sub }
-    rect (41, 390, 11, 13) { fill: none radius: 2 stroke: C.Muted }
-    text (64, 402) "播放队列" { size: 14 weight: 500 color: C.Sub }
-    rect (41, 465, 11, 13) { fill: none radius: 2 stroke: C.Muted }
-    text (64, 477) "音乐库" { size: 14 weight: 500 color: C.Sub }
-    rect (41, 501, 11, 13) { fill: none radius: 2 stroke: C.Muted }
-    text (64, 513) "收藏曲目" { size: 14 weight: 500 color: C.Sub }
-    rect (41, 537, 11, 13) { fill: none radius: 2 stroke: C.Muted }
-    text (64, 549) "最近播放" { size: 14 weight: 500 color: C.Sub }
-    rect (41, 573, 11, 13) { fill: none radius: 2 stroke: C.Muted }
-    text (64, 585) "搜索" { size: 14 weight: 500 color: C.Sub }
+    PagesHeading (3, 52, 214, 568)
+    PageBranch (3, 52, 214, 568)
+  }
+  layer Active {
+    TreePage (13, 258, 194, 32) { label: "正在播放" bg: C.Light }
   }
   @data("最近任务按更新时间排序。")
   @data("运行中和待审阅的任务保留状态标记。")
   layer Base {
     rect (0, 0, 1440, 900) { fill: C.Canvas }
-    rect (0, 0, 220, 900) { fill: #f0f0f5 }
+    rect (0, 0, 220, 900) { fill: C.Paper }
     rect (219, 0, 1, 900) { fill: C.Line }
     rect (220, 0, 1220, 54) { fill: C.Paper }
     rect (220, 54, 1220, 1) { fill: C.Line }
     path "M181 19 h18 v14 h-18 Z M187 19 v14" { fill: none stroke: C.Sub strokeWidth: 1.5 }
-    scale Mark brand1 (17, 68, 24, 24)
-    text (50, 87) "Wave" { size: 18 weight: 700 color: C.Ink }
-    path "M181 79 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
-    icon (19, 117, 18, 18) { name: "search" color: C.Sub strokeWidth: 1.7 }
-    text (47, 131) "搜索工程" { size: 14 weight: 500 color: C.Sub }
-    text (167, 131) "⌘K" { size: 12 weight: 500 color: C.Muted }
-    icon (19, 153, 18, 18) { name: "add" color: C.Sub strokeWidth: 1.7 }
-    text (47, 167) "新建任务" { size: 14 weight: 600 color: C.Ink }
-    rect (16, 190, 188, 1) { fill: C.Line }
-    rect (16, 602, 188, 1) { fill: C.Line }
+    TreeHeader (3, 52, 214, 568)
+    TreeAdd (181, 156, 26, 26)
+    rect (16, 621, 188, 1) { fill: C.Line }
     text (19, 638) "最近任务" { size: 13 weight: 600 color: C.Sub }
     icon (180, 624, 18, 18) { name: "add" color: C.Sub strokeWidth: 1.7 }
     circle (27, 667, 3.4) { fill: C.Brand }
@@ -94,30 +65,12 @@ region Window "Design 主窗口" (1440, 900) {
     rect (1080, 54, 360, 1) { fill: C.Line }
   }
   layer ByPlatform {
-    PlatformTree navigation (0, 191, 219, 411) { state: "Wave" }
+    PlatformHeading (3, 52, 214, 568)
+    PlatformBranch (3, 52, 214, 568)
   }
-  layer Active {
-    rect (12, 344, 195, 34) { fill: #e2ddfa radius: 7 }
-    rect (41, 354, 11, 13) { fill: none radius: 2 stroke: C.Brand }
-    text (64, 366) "正在播放" { size: 14 weight: 650 color: C.Brand }
-  }
-  layer Canvas {
-    rect (494, 10, 312, 34) { fill: C.Field radius: 9 }
-    rect (594, 13, 112, 28) { fill: C.Paper radius: 7 stroke: C.Line }
-    text (546, 32) "全景" { size: 13 weight: 500 color: C.Sub align: center }
-    rect overview (498, 10, 96, 34) { fill: C.Paper opacity: 0 }
-    text (650, 32) "画布" { size: 13 weight: 650 color: C.Ink align: center }
-    text (754, 32) "流程" { size: 13 weight: 500 color: C.Sub align: center }
-    rect flow (706, 10, 97, 34) { fill: C.Paper opacity: 0 }
-  }
-  layer Flow {
-    rect (494, 10, 312, 34) { fill: C.Field radius: 9 }
-    rect (706, 13, 97, 28) { fill: C.Paper radius: 7 stroke: C.Line }
-    text (546, 32) "全景" { size: 13 weight: 500 color: C.Sub align: center }
-    rect overview (498, 10, 96, 34) { fill: C.Paper opacity: 0 }
-    text (650, 32) "画布" { size: 13 weight: 500 color: C.Sub align: center }
-    rect canvas (594, 10, 112, 34) { fill: C.Paper opacity: 0 }
-    text (754, 32) "流程" { size: 13 weight: 650 color: C.Ink align: center }
+  layer Back {
+    text (894, 32) "‹ 全景" { size: 13 weight: 550 color: C.Sub align: center }
+    rect overview (856, 7, 78, 40) { fill: C.Paper opacity: 0 }
   }
   @behavior("多选时仅展示公共属性。")
   layer Inspect {
@@ -125,14 +78,12 @@ region Window "Design 主窗口" (1440, 900) {
     text (1129, 32) "Agent" { size: 15 weight: 600 color: C.Sub }
     text (1203, 32) "属性" { size: 14 weight: 650 color: C.Ink }
     rect (1198, 52, 40, 2) { fill: C.Brand }
-    circle (1400, 26, 1.55) { fill: C.Sub }
-    circle (1405, 26, 1.55) { fill: C.Sub }
-    circle (1410, 26, 1.55) { fill: C.Sub }
+    circle (1344, 26, 1.55) { fill: C.Sub }
+    circle (1349, 26, 1.55) { fill: C.Sub }
+    circle (1354, 26, 1.55) { fill: C.Sub }
   }
   layer Local {
-    circle (22, 26, 6) { fill: #ff6259 opacity: desktopChrome }
-    circle (42, 26, 6) { fill: #ffbe35 opacity: desktopChrome }
-    circle (62, 26, 6) { fill: #29c841 opacity: desktopChrome }
+    WindowControls (0, 0, 100%, 52) { visible: desktopChrome }
     text (135, 867) "登录" { size: 14 weight: 600 color: C.Brand opacity: desktopChrome }
     text (389, 32) "本地工程" { size: 13 color: C.Sub opacity: desktopChrome }
     text (20, 32) "lloom Design" { size: 15 weight: 700 color: C.Ink opacity: webChrome }
@@ -140,9 +91,7 @@ region Window "Design 主窗口" (1440, 900) {
     text (135, 867) "林夏  ▾" { size: 14 weight: 600 color: C.Ink opacity: webChrome }
   }
   layer Online {
-    circle (22, 26, 6) { fill: #ff6259 }
-    circle (42, 26, 6) { fill: #ffbe35 }
-    circle (62, 26, 6) { fill: #29c841 }
+    WindowControls (0, 0, 100%, 52)
     text (135, 867) "林夏  ▾" { size: 14 weight: 600 color: C.Ink }
     text (389, 32) "本地工程" { size: 13 color: C.Sub }
   }
@@ -163,23 +112,20 @@ region Window "Design 主窗口" (1440, 900) {
     text events (1272, 32) "交互" { size: 14 weight: 500 color: C.Sub }
   }
   on click EventTab.events -> editEvents
-  on click Overview.canvas -> openCanvas
-  on click Flow.canvas -> openCanvas
   on click Overview.flow -> openFlow
-  on click Canvas.overview -> openOverview
-  on click Flow.overview -> openOverview
-  on click Canvas.flow -> openFlow
-  state PageInspect "画布属性" { Base Local Pages Active Canvas Inspect EventTab }
-  state Events "编辑交互" { Base Local Pages Active Canvas Events }
-  state EventFlow "流程连线" { Base Local Pages Flow Events }
+  on click Back.overview -> openOverview
+  state PageInspect "画布属性" { Base Local Pages Active Back Inspect EventTab }
+  state Events "编辑交互" { Base Local Pages Active Back Events }
+  state EventFlow "流程连线" { Base Local Pages Back Events }
+  state CloudFlow { Base Cloud Pages Back Agent }
   state CloudOverview "云端全景" { Base Cloud Pages Overview Agent }
-  state CloudDesign "云端画布" { Base Cloud Pages Active Canvas Agent }
-  state SignedIn "登录后的本地画布" { Base Online Pages Active Canvas Agent }
+  state CloudDesign "云端画布" { Base Cloud Pages Active Back Agent }
+  state SignedIn "登录后的本地画布" { Base Online Pages Active Back Agent }
   state Overview "工程全景" { Base Local Pages Overview Agent EventTab }
   state Platform "平台分组" { Base Local ByPlatform Overview Agent EventTab }
-  state Design "设计任务" { Base Local Pages Active Canvas Agent EventTab }
-  state Inspect "手动调整" { Base Local Pages Active Canvas Inspect EventTab }
-  state Flow "页面流程" { Base Local Pages Flow Agent EventTab }
+  state Design "设计任务" { Base Local Pages Active Back Agent EventTab }
+  state Inspect "手动调整" { Base Local Pages Active Back Inspect EventTab }
+  state Flow "页面流程" { Base Local Pages Back Agent EventTab }
 }
 
 @behavior("悬停引用标签时高亮对应对象。")
@@ -416,132 +362,25 @@ region Models "模型选择" (268, 340) {
   state Cloud "Web · 官方模型" { Menu Official Automatic Account }
 }
 
-/// 左侧平台导航。单空间平台直接列出页面。多空间平台保留空间名，单页空间在行尾标明页面。
-@behavior("仅按配置的空间数量决定是否省略单空间分组。")
-@data("按画板数统计平台和空间，同页跨空间分别计数。")
-@behavior("搜索覆盖平台、完整页面路径和已省略的空间名。")
-@behavior("点击单页空间直接选中画板。")
-region PlatformTree "按平台浏览" (219, 411) {
-  layer Base {
-    rect (0, 0, 219, 411) { fill: #f0f0f5 }
-    text (19, 32) "平台" { size: 13 weight: 650 color: C.Sub }
-    path "M55 25 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+/// 原生窗口控件仅作宿主示意，统一保留左右两侧的操作空间。
+@!desktop("macOS")
+region WindowControls (1440, 52) {
+  prop visible = 1
+  prop ink = #515766
+  layer Controls {
+    circle (22, 50%, 6) { fill: #ff6259 opacity: visible }
+    circle (42, 50%, 6) { fill: #ffbe35 opacity: visible }
+    circle (62, 50%, 6) { fill: #29c841 opacity: visible }
   }
-  layer Music {
-    path "M20 62 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
-    text (39, 69) "桌面端" { size: 14 weight: 650 color: C.Ink }
-    text (192, 69) "11" { size: 13 align: end color: C.Sub }
-    path "M38 98 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
-    text (57, 105) "主窗口" { size: 14 weight: 500 color: C.Ink }
-    text (192, 105) "8" { size: 13 align: end color: C.Sub }
-    rect (58, 128, 9, 12) { fill: none radius: 2 stroke: C.Sub }
-    text (77, 139) "发现" { size: 14 weight: 500 color: C.Sub }
-    rect (58, 162, 9, 12) { fill: none radius: 2 stroke: C.Sub }
-    text (77, 173) "专辑" { size: 14 weight: 500 color: C.Sub }
-    rect (12, 185, 195, 34) { fill: #e2ddfa radius: 7 }
-    rect (58, 196, 9, 12) { fill: none radius: 2 stroke: C.Brand }
-    text (77, 207) "正在播放" { size: 14 weight: 650 color: C.Brand }
-    text (77, 241) "其余 5 页" { size: 13 weight: 500 color: C.Sub }
-    path "M40 272 l4 4 l-4 4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
-    text (57, 281) "菜单栏弹窗" { size: 14 weight: 500 color: C.Ink }
-    text (192, 281) "2" { size: 13 align: end color: C.Sub }
-    rect (38, 308, 9, 12) { fill: none radius: 2 stroke: C.Sub }
-    text (57, 319) "桌面小组件" { size: 14 weight: 500 color: C.Ink }
-    text (192, 319) "正在播放" { size: 13 align: end color: C.Sub }
+}
+
+@!desktop("Windows")
+region WindowControls (1440, 52) {
+  prop visible = 1
+  prop ink = #515766
+  layer Controls {
+    rect (end(61), center, 10, 1) { fill: ink opacity: visible }
+    rect (end(36), center, 10, 10) { fill: none stroke: ink opacity: visible }
+    icon (end(9), center, 14, 14) { name: "close" color: ink strokeWidth: 1.5 opacity: visible }
   }
-  layer DesktopPages {
-    path "M20 62 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
-    text (39, 69) "桌面端" { size: 14 weight: 650 color: C.Ink }
-    text (192, 69) "9" { size: 13 align: end color: C.Sub }
-    rect (12, 80, 195, 32) { fill: #e2ddfa radius: 7 }
-    rect (38, 90, 9, 12) { fill: none radius: 2 stroke: C.Brand }
-    text (57, 101) "画布" { size: 14 weight: 650 color: C.Brand }
-    rect (38, 122, 9, 12) { fill: none radius: 2 stroke: C.Sub }
-    text (57, 133) "单文件" { size: 14 weight: 500 color: C.Ink }
-    rect (38, 154, 9, 12) { fill: none radius: 2 stroke: C.Sub }
-    text (57, 165) "全景" { size: 14 weight: 500 color: C.Ink }
-    rect (38, 186, 9, 12) { fill: none radius: 2 stroke: C.Sub }
-    text (57, 197) "运行" { size: 14 weight: 500 color: C.Ink }
-    rect (38, 218, 9, 12) { fill: none radius: 2 stroke: C.Sub }
-    text (57, 229) "版本" { size: 14 weight: 500 color: C.Ink }
-    rect (38, 250, 9, 12) { fill: none radius: 2 stroke: C.Sub }
-    text (57, 261) "首页" { size: 14 weight: 500 color: C.Ink }
-    rect (38, 282, 9, 12) { fill: none radius: 2 stroke: C.Sub }
-    text (57, 293) "设置" { size: 14 weight: 500 color: C.Ink }
-    rect (38, 314, 9, 12) { fill: none radius: 2 stroke: C.Sub }
-    text (57, 325) "发送确认" { size: 14 weight: 500 color: C.Ink }
-    rect (38, 346, 9, 12) { fill: none radius: 2 stroke: C.Sub }
-    text (57, 357) "搜索" { size: 14 weight: 500 color: C.Ink }
-    path "M22 384 l4 4 l-4 4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
-    text (39, 393) "网页端" { size: 14 weight: 650 color: C.Ink }
-    text (192, 393) "3" { size: 13 align: end color: C.Sub }
-  }
-  layer WebPages {
-    path "M22 60 l4 4 l-4 4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
-    text (39, 69) "桌面端" { size: 14 weight: 650 color: C.Ink }
-    text (192, 69) "9" { size: 13 align: end color: C.Sub }
-    path "M20 98 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
-    text (39, 105) "网页端" { size: 14 weight: 650 color: C.Ink }
-    text (192, 105) "3" { size: 13 align: end color: C.Sub }
-    rect (38, 126, 9, 12) { fill: none radius: 2 stroke: C.Sub }
-    text (57, 137) "登录" { size: 14 weight: 500 color: C.Ink }
-    rect (38, 158, 9, 12) { fill: none radius: 2 stroke: C.Sub }
-    text (57, 169) "全景" { size: 14 weight: 500 color: C.Ink }
-    rect (12, 180, 195, 32) { fill: #e2ddfa radius: 7 }
-    rect (38, 190, 9, 12) { fill: none radius: 2 stroke: C.Brand }
-    text (57, 201) "画布" { size: 14 weight: 650 color: C.Brand }
-    path "M22 228 l4 4 l-4 4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
-    text (39, 237) "Codex" { size: 14 weight: 650 color: C.Ink }
-    text (192, 237) "4" { size: 13 align: end color: C.Sub }
-    path "M22 264 l4 4 l-4 4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
-    text (39, 273) "宿主示例" { size: 14 weight: 650 color: C.Ink }
-    text (192, 273) "5" { size: 13 align: end color: C.Sub }
-    path "M22 300 l4 4 l-4 4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
-    text (39, 309) "编辑器" { size: 14 weight: 650 color: C.Ink }
-    text (192, 309) "2" { size: 13 align: end color: C.Sub }
-  }
-  layer DesignProject {
-    path "M22 60 l4 4 l-4 4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
-    text (39, 69) "桌面端" { size: 14 weight: 650 color: C.Ink }
-    text (192, 69) "9" { size: 13 align: end color: C.Sub }
-    path "M22 96 l4 4 l-4 4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
-    text (39, 105) "网页端" { size: 14 weight: 650 color: C.Ink }
-    text (192, 105) "3" { size: 13 align: end color: C.Sub }
-    path "M20 134 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
-    text (39, 141) "Codex" { size: 14 weight: 650 color: C.Ink }
-    text (192, 141) "4" { size: 13 align: end color: C.Sub }
-    rect (38, 161, 9, 12) { fill: none radius: 2 stroke: C.Sub }
-    text (57, 171) "对话预览" { size: 14 weight: 500 color: C.Ink }
-    rect (38, 193, 9, 12) { fill: none radius: 2 stroke: C.Sub }
-    text (57, 203) "文件查看器" { size: 14 weight: 500 color: C.Ink }
-    rect (38, 225, 9, 12) { fill: none radius: 2 stroke: C.Sub }
-    text (57, 235) "会话面板" { size: 14 weight: 500 color: C.Ink }
-    rect (38, 257, 9, 12) { fill: none radius: 2 stroke: C.Sub }
-    text (57, 267) "全局入口" { size: 14 weight: 500 color: C.Ink }
-    path "M22 293 l4 4 l-4 4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
-    text (39, 302) "宿主示例" { size: 14 weight: 650 color: C.Ink }
-    text (192, 302) "5" { size: 13 align: end color: C.Sub }
-    path "M20 327 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
-    text (39, 335) "编辑器" { size: 14 weight: 650 color: C.Ink }
-    text (192, 335) "2" { size: 13 align: end color: C.Sub }
-    rect (38, 356, 9, 12) { fill: none radius: 2 stroke: C.Sub }
-    text (57, 366) "单文件" { size: 14 weight: 500 color: C.Ink }
-    rect (38, 386, 9, 12) { fill: none radius: 2 stroke: C.Sub }
-    text (57, 396) "全景" { size: 14 weight: 500 color: C.Ink }
-  }
-  layer CodexSelection {
-    rect (12, 149, 195, 32) { fill: #e2ddfa radius: 7 }
-    rect (38, 161, 9, 12) { fill: none radius: 2 stroke: C.Brand }
-    text (57, 171) "对话预览" { size: 14 weight: 650 color: C.Brand }
-  }
-  layer EditorSelection {
-    rect (12, 376, 195, 32) { fill: #e2ddfa radius: 7 }
-    rect (38, 386, 9, 12) { fill: none radius: 2 stroke: C.Brand }
-    text (57, 396) "全景" { size: 14 weight: 650 color: C.Brand }
-  }
-  state Editor "编辑器 · 全景" { Base DesignProject EditorSelection }
-  default state Desktop "桌面端 · 直接显示页面" { Base DesktopPages }
-  state Web "网页端 · 直接显示页面" { Base WebPages }
-  state Design "Design · 多平台" { Base DesignProject CodexSelection }
-  state Wave "Wave · 多页面空间" { Base Music }
 }

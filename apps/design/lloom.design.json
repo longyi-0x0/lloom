@@ -6,6 +6,23 @@
       "flows": [
         {
           "from": { "page": "开始/首页" },
+          "to": { "page": "开始/登录" },
+          "event": "openLogin",
+          "label": "登录 lloom"
+        },
+        {
+          "from": { "page": "开始/登录" },
+          "to": { "page": "开始/首页" },
+          "event": "skipLogin",
+          "label": "暂不登录"
+        },
+        {
+          "from": { "page": "开始/登录" },
+          "to": { "page": "开始/首页" },
+          "label": "验证成功，返回首页"
+        },
+        {
+          "from": { "page": "开始/首页" },
           "to": { "page": "工作区/全景" },
           "event": "openWave",
           "label": "打开 Wave"
@@ -54,6 +71,9 @@
         }
       ]
     },
+    "移动端": {
+      "surface": { "width": 390, "height": 844 }
+    },
     "网页端": {
       "surface": { "width": 1440, "height": 900 },
       "flows": [
@@ -86,81 +106,59 @@
         "对话预览": {
           "width": 808,
           "height": 676,
-          "background": "./docs/hosts/frames/conversation.svg",
+          "background": "./docs/codex/frames/conversation.svg",
           "viewport": { "x": 48, "y": 156, "width": 712, "height": 404 }
         },
+        "全屏预览": { "width": 808, "height": 676 },
         "文件查看器": {
           "width": 1500,
           "height": 772,
-          "background": "./docs/hosts/frames/file.svg",
+          "background": "./docs/codex/frames/file.svg",
           "viewport": { "x": 400, "y": 52, "width": 1100, "height": 720 }
-        },
-        "会话面板": {
-          "width": 1500,
-          "height": 828,
-          "background": "./docs/hosts/frames/thread.svg",
-          "viewport": { "x": 400, "y": 52, "width": 1100, "height": 776 }
         },
         "全局入口": {
           "width": 1312,
           "height": 772,
-          "background": "./docs/hosts/frames/global.svg",
+          "background": "./docs/codex/frames/global.svg",
           "viewport": { "x": 212, "y": 52, "width": 1100, "height": 720 }
         }
-      }
-    },
-    "宿主示例": {
-      "surfaces": {
-        "插件目录": {
-          "width": 760,
-          "height": 422,
-          "background": "./docs/hosts/frames/directory.svg",
-          "viewports": {
-            "品牌": { "x": 24, "y": 26, "width": 264, "height": 62 },
-            "简介": { "x": 24, "y": 106, "width": 712, "height": 68 },
-            "预览提示词": { "x": 44, "y": 274, "width": 632, "height": 30 },
-            "检查提示词": { "x": 44, "y": 342, "width": 632, "height": 30 }
-          }
+      },
+      "flows": [
+        {
+          "from": { "surface": "对话预览", "page": "插件/工程引用" },
+          "to": { "surface": "对话预览", "page": "插件/多方案对比" },
+          "event": "openCoverSelection",
+          "label": "对比方案"
         },
-        "输入候选": {
-          "width": 760,
-          "height": 376,
-          "background": "./docs/hosts/frames/invocation.svg",
-          "viewports": {
-            "插件": { "x": 48, "y": 81, "width": 636, "height": 50 },
-            "技能": { "x": 100, "y": 158, "width": 576, "height": 84 }
-          }
-        },
-        "图片附件": {
-          "width": 808,
-          "height": 676,
-          "background": "./docs/hosts/frames/conversation.svg",
-          "viewport": { "x": 48, "y": 156, "width": 712, "height": 404 }
-        },
-        "网页预览": {
-          "width": 1000,
-          "height": 716,
-          "background": "./docs/hosts/frames/browser.svg",
-          "viewport": { "x": 0, "y": 52, "width": 1000, "height": 664 }
-        },
-        "工具结果": {
-          "width": 808,
-          "height": 732,
-          "background": "./docs/hosts/frames/result.svg",
-          "viewports": {
-            "图片": { "x": 48, "y": 110, "width": 248, "height": 512 },
-            "数据": { "x": 328, "y": 110, "width": 432, "height": 512 }
-          }
+        {
+          "from": { "surface": "对话预览", "page": "插件/多方案对比" },
+          "to": { "surface": "对话预览", "page": "插件/工程引用" },
+          "event": "viewProjectReference",
+          "label": "查看原稿"
         }
-      }
+      ]
     },
-    "编辑器": {
+    "VS Code": {
       "surface": {
         "width": 1488,
         "height": 976,
-        "background": "./docs/hosts/frames/editor.svg",
+        "background": "./docs/vscode/frames/editor.svg",
         "viewport": { "x": 48, "y": 52, "width": 1440, "height": 900 }
-      }
+      },
+      "flows": [
+        {
+          "from": { "page": "工作区/全景" },
+          "to": { "page": "工作区/画布" },
+          "event": "openCanvas",
+          "label": "打开页面画布"
+        },
+        {
+          "from": { "page": "工作区/画布" },
+          "to": { "page": "工作区/全景" },
+          "event": "openOverview",
+          "label": "返回工程全景"
+        }
+      ]
     }
   }
 }

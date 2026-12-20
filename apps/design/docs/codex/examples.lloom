@@ -1,13 +1,9 @@
-import { Sleeve } from "./codex-review.lloom"
-import { C, Mark } from "../shared/theme.lloom"
-import { Player, Record, Cover0, MiniPlayer, Widget } from "../shared/wave.lloom"
+import { Sleeve } from "../lib/covers.lloom"
+import { C, Mark } from "../lib/theme.lloom"
+import { Player, Record, Cover0, MiniPlayer, Widget } from "../lib/wave.lloom"
 
 // 同一页的四个清单字段区域。宿主标题、分隔线、提示词底板和箭头见 frames/directory.svg。
-@gallery("宿主示例")
-@entry
-@page("宿主/插件目录")
-@viewport("宿主示例/插件目录/品牌")
-region Directory "Codex · 插件标识" {
+region Directory "Codex · 插件标识" (264, 62) {
   layer Profile {
     scale Mark logo (0, 0, 58, 58)
     text displayName (74, 26) "lloom" { size: 26 weight: 700 color: C.Ink }
@@ -16,40 +12,27 @@ region Directory "Codex · 插件标识" {
   }
 }
 
-@gallery("宿主示例")
-@page("宿主/插件目录")
-@viewport("宿主示例/插件目录/简介")
-region DirectoryDescription "Codex · 插件简介" {
+region DirectoryDescription "Codex · 插件简介" (712, 68) {
   layer Description {
     text shortDescription (0, 26) "预览、检查和修改 .lloom 设计" { size: 22 weight: 650 color: C.Ink }
     text longDescription (0, 59) "在 Codex 中预览 lloom 设计、定位 Region 和状态，并审阅设计修改。" { size: 15 color: C.Sub }
   }
 }
 
-@gallery("宿主示例")
-@page("宿主/插件目录")
-@viewport("宿主示例/插件目录/预览提示词")
-region PreviewPrompt "Codex · 预览提示词" {
+region PreviewPrompt "Codex · 预览提示词" (632, 30) {
   layer Prompt {
     text preview (0, 21) "预览这个项目中的 .lloom 设计" { size: 15 weight: 500 color: C.Ink }
   }
 }
 
-@gallery("宿主示例")
-@page("宿主/插件目录")
-@viewport("宿主示例/插件目录/检查提示词")
-region CheckPrompt "Codex · 检查提示词" {
+region CheckPrompt "Codex · 检查提示词" (632, 30) {
   layer Prompt {
     text check (0, 21) "检查 .lloom 文件并定位问题" { size: 15 weight: 500 color: C.Ink }
   }
 }
 
 // 候选列表由 Codex 排版。内容分别取自插件清单及技能 frontmatter。
-@gallery("宿主示例")
-@entry
-@page("宿主/输入候选")
-@viewport("宿主示例/输入候选/插件")
-region Invocation "Codex · 插件候选" {
+region Invocation "Codex · 插件候选" (636, 50) {
   layer Plugin {
     scale Mark composerIcon (0, 6, 36, 36)
     text displayName (52, 19) "lloom" { size: 16 weight: 650 color: C.Ink }
@@ -57,10 +40,7 @@ region Invocation "Codex · 插件候选" {
   }
 }
 
-@gallery("宿主示例")
-@page("宿主/输入候选")
-@viewport("宿主示例/输入候选/技能")
-region SkillCandidate "Codex · 技能候选" {
+region SkillCandidate "Codex · 技能候选" (576, 84) {
   layer Skill {
     text name (0, 18) "lloom-design" { size: 16 weight: 600 color: C.Ink }
     text description (0, 28, 576, 52) {
@@ -71,11 +51,7 @@ region SkillCandidate "Codex · 技能候选" {
 }
 
 // 对话只展示渲染附件。每个状态是一张独立图片，画面内的文字为图片标注。
-@gallery("宿主示例")
-@entry
-@page("宿主/图片附件")
-@viewport("宿主示例/图片附件")
-region Conversation "Codex · 对话附件" {
+region Conversation "Codex · 对话附件" (712, 404) {
   layer Project {
     scale Player main (0, 44, 180, 360) { state: "Playing" }
     scale MiniPlayer mini (222, 44, 224, 298.67)
@@ -128,11 +104,7 @@ region Conversation "Codex · 对话附件" {
 }
 
 // MCP render 的实际三状态拼图为两列两行，最后一格留空。右侧展示返回的结构化数据。
-@gallery("宿主示例")
-@entry
-@page("宿主/工具结果")
-@viewport("宿主示例/工具结果/图片")
-region Result "Codex · 工具图片" {
+region Result "Codex · 工具图片" (248, 512) {
   layer Art {
     scale Player playing (0, 0, 120, 240) { state: "Disc" }
     scale Player paused (128, 0, 120, 240) { state: "DiscPaused" }
@@ -147,10 +119,7 @@ region Result "Codex · 工具图片" {
   state CheckFailed "未定义的组件" { NoImage }
 }
 
-@gallery("宿主示例")
-@page("宿主/工具结果")
-@viewport("宿主示例/工具结果/数据")
-region ResultData "Codex · 返回数据" {
+region ResultData "Codex · 返回数据" (432, 512) {
   layer Data {
     text (0, 20) "{ \"width\": 744, \"height\": 1536," { size: 14 color: C.Ink }
     text (12, 45) "\"comparison\": {" { size: 14 color: C.Ink }

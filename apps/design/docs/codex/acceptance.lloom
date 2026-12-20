@@ -1,7 +1,8 @@
-import { PlayerB, PlayerC, PlayerMix } from "./codex-review.lloom"
-import { C } from "../shared/theme.lloom"
-import { Player, Discover, Album, MiniPlayer, Record } from "../shared/wave.lloom"
-import { Choice } from "./codex-inline.lloom"
+import { Shifted, OffsetDetail } from "../lib/proof.lloom"
+import { PlayerB, PlayerC, PlayerMix } from "./review.lloom"
+import { C } from "../lib/theme.lloom"
+import { Player, Discover, Album, MiniPlayer, Record } from "../lib/wave.lloom"
+import { Choice, OffsetReport } from "../lib/controls.lloom"
 
 /// 预设验收样例。切换视图、重跑和修复均为原型状态，不访问外部系统。
 @behavior("退出定位后恢复原对照。")
@@ -20,7 +21,7 @@ region Acceptance "Codex · 验收" (1100, 720) {
     text (22, 307) "验收基准" { size: 13 weight: 600 color: C.Sub }
     text (22, 340) "桌面端   /   主窗口" { size: 15 weight: 600 color: C.Ink }
     text (22, 370) "3 个状态 × 3 个视口" { size: 13 weight: 500 color: C.Sub }
-    text (22, 411) "shared/wave.lloom" { size: 13 weight: 500 color: C.Sub }
+    text (22, 411) "lib/wave.lloom" { size: 13 weight: 500 color: C.Sub }
     rect (20, 555, 150, 1) { fill: C.Line radius: 0 }
     Choice Commit (16, 580, 158, 32) { label: "提交前检查…" }
     Choice exit (16, 645, 158, 32) { label: "‹  返回审阅" }
@@ -58,16 +59,11 @@ region Acceptance "Codex · 验收" (1100, 720) {
   }
   layer Compare {
     rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
-    text (818, 49) "封面下移 16 px" { size: 21 weight: 700 color: C.Ink }
-    text (818, 81) "R01   ·   初次采集   /   1 处偏差" { size: 14 weight: 500 color: C.Sub }
-    rect (818, 106, 258, 1) { fill: C.Line radius: 0 }
-    text (818, 153) "Player.NewCover.cover" { size: 16 weight: 650 color: C.Ink }
-    text (818, 192) "主窗口    /    Playing" { size: 14 weight: 500 color: C.Sub }
-    text (818, 235) "设计稿       Y   124 px" { size: 14 weight: 500 color: C.Ink }
-    text (818, 274) "运行画面    Y   140 px" { size: 15 weight: 650 color: C.Amber }
-    rect (818, 306, 258, 1) { fill: C.Line radius: 0 }
-    text (818, 350) "实现关联     PlayerView.tsx" { size: 14 weight: 500 color: C.Sub }
-    text (818, 382) "人工确认   ·   封面上边距" { size: 14 weight: 500 color: C.Sub }
+    text (818, 49) "验收样例" { size: 21 weight: 650 color: C.Ink }
+    text (818, 81) "R01   /   初次采集   /   播放中" { size: 14 color: C.Sub }
+    rect (818, 106, 258, 1) { fill: C.Line }
+    OffsetReport report (818, 136, 258, 230)
+    text (818, 379) "人工确认   /   PlayerView.tsx" { size: 14 color: C.Sub }
     Choice inspect (818, 416, 258, 32) { label: "查看局部对照" bg: C.Light ink: C.Brand }
     Choice design (818, 538, 258, 32) { label: "按实现更新设计…" }
     Choice fix (818, 590, 258, 32) { label: "按设计修复实现…" bg: C.Light ink: C.Brand }
@@ -76,16 +72,12 @@ region Acceptance "Codex · 验收" (1100, 720) {
   layer Detail {
     text (222, 53) "封面上边距" { size: 24 weight: 700 color: C.Ink }
     text (222, 86) "以设计稿的上边缘为基准    /    100%" { size: 14 weight: 500 color: C.Sub }
-    rect (231, 134, 524, 466) { fill: C.Ink radius: 12 }
-    scale Record record (335, 210, 316, 316)
-    rect (265, 194, 454, 2) { fill: C.Brand radius: 0 }
-    rect (265, 210, 454, 1) { fill: C.Light radius: 0 }
-    text (304, 575) "Y 124     →     Y 140       /       +16 px" { size: 17 weight: 600 color: C.Paper }
+    OffsetDetail comparison (222, 130, 540, 500)
     rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
     text (818, 49) "定位偏差" { size: 21 weight: 700 color: C.Ink }
     text (818, 81) "Player.NewCover.cover" { size: 14 weight: 500 color: C.Sub }
     rect (818, 106, 258, 1) { fill: C.Line radius: 0 }
-    text (818, 166) "文件    shared/wave.lloom" { size: 14 weight: 500 color: C.Ink }
+    text (818, 166) "文件    lib/wave.lloom" { size: 14 weight: 500 color: C.Ink }
     text (818, 206) "对象    316 × 316" { size: 14 weight: 500 color: C.Ink }
     text (818, 254) "实现    PlayerView.tsx" { size: 14 weight: 500 color: C.Ink }
     text (818, 295) "属性    cover.marginTop" { size: 14 weight: 500 color: C.Ink }
@@ -121,7 +113,7 @@ region Acceptance "Codex · 验收" (1100, 720) {
   layer Proposed {
     rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
     text (818, 49) "确认设计提案" { size: 21 weight: 700 color: C.Ink }
-    text (818, 81) "shared/wave.lloom" { size: 14 color: C.Sub }
+    text (818, 81) "lib/wave.lloom" { size: 14 color: C.Sub }
     rect (818, 106, 258, 1) { fill: C.Line radius: 0 }
     text (818, 158) "Player.NewCover.cover" { size: 16 weight: 650 color: C.Ink }
     text (818, 203) "原稿     (22, 124, 316, 316)" { size: 15 color: C.Sub }
@@ -358,7 +350,7 @@ region Acceptance "Codex · 验收" (1100, 720) {
     text (818, 151) "✓   已打开页面并切换状态" { size: 15 weight: 650 color: C.Green }
     text (818, 198) "✓   选区已放大至 150%" { size: 15 weight: 650 color: C.Green }
     rect (818, 248, 258, 1) { fill: C.Line radius: 0 }
-    text (818, 292) "shared/wave.lloom" { size: 14 weight: 500 color: C.Ink }
+    text (818, 292) "lib/wave.lloom" { size: 14 weight: 500 color: C.Ink }
     text (818, 334) "Player.NewCover.cover" { size: 15 weight: 650 color: C.Ink }
     text (818, 409) "请求改图会进入独立的提案审阅。" { size: 14 weight: 500 color: C.Sub }
     Choice back (818, 646, 258, 32) { label: "恢复原取景  ·  局部对照" bg: C.Brand ink: C.Paper }
@@ -649,15 +641,6 @@ region Acceptance "Codex · 验收" (1100, 720) {
 
 }
 
-// 设计和实现使用同一曲目与播放时刻。遮掉原封面，在 Y 140 重绘截图样例。
-region Shifted (360, 720) {
-  layer Example {
-    Player screen (0, 0, 360, 720) { state: "Disc" }
-    rect (22, 124, 316, 332) { fill: #19191e radius: 0 }
-    Record shifted (22, 140, 316, 316)
-  }
-}
-
 // 矩阵示例把预设视口与查看倍率分开。固定画面只示意各视口的测试结果。
 region NarrowView (320, 640) {
   layer Example { scale Player paused (0, 0, 320, 640) { state: "Paused" } }
@@ -674,7 +657,7 @@ region EvidenceBase (1100, 720) {
     text (428, 52) "实现截图" { size: 18 weight: 650 color: C.Ink }
     text (792, 54) "验收本次修改" { size: 23 weight: 700 color: C.Ink }
     rect (792, 113, 280, 1) { fill: C.Line radius: 0 }
-    text (792, 161) "shared/wave.lloom" { size: 15 weight: 600 color: C.Ink }
+    text (792, 161) "lib/wave.lloom" { size: 15 weight: 600 color: C.Ink }
     text (792, 201) "Player / Playing    ·    360 × 720" { size: 15 color: C.Sub }
     text (792, 277) "封面    ·    316 × 316    /    Y 124" { size: 14 color: C.Sub }
     rect (792, 311, 280, 1) { fill: C.Line radius: 0 }
@@ -1025,7 +1008,7 @@ region CommitCheck "验收 · 提交前检查" (1100, 720) {
     text (222, 86) "main    /    暂存快照    ·    不含未暂存内容" { size: 14 weight: 500 color: C.Sub }
     rect (222, 128, 846, 395) { fill: C.Paper radius: 14 }
     text (249, 177) "语法与导入" { size: 16 weight: 650 color: C.Ink }
-    text (425, 177) "shared/wave.lloom" { size: 14 weight: 500 color: C.Sub }
+    text (425, 177) "lib/wave.lloom" { size: 14 weight: 500 color: C.Sub }
     rect (246, 204, 795, 1) { fill: C.Line radius: 0 }
     text (249, 253) "渲染覆盖" { size: 16 weight: 650 color: C.Ink }
     text (425, 253) "3 个状态 × 3 个视口" { size: 14 weight: 500 color: C.Sub }
@@ -1043,7 +1026,7 @@ region CommitCheck "验收 · 提交前检查" (1100, 720) {
   }
   layer Syntax {
     text (222, 53) "语法与导入" { size: 24 weight: 700 color: C.Ink }
-    text (222, 86) "S17    /    shared/wave.lloom    /    源码片段示例" { size: 14 color: C.Sub }
+    text (222, 86) "S17    /    lib/wave.lloom    /    源码片段示例" { size: 14 color: C.Sub }
     rect (222, 129, 544, 365) { fill: C.Ink radius: 14 }
     text (250, 186) "region MiniQueue (360, 480) {" { size: 16 color: C.Paper }
     text (273, 229) "layer Content {" { size: 16 color: C.Paper }

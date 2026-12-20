@@ -1,7 +1,6 @@
-import { C, Mark } from "../shared/theme.lloom"
-import { Window, Context, Composer, StageTools, Decision, StatusSteps, Models } from "../shared/shell.lloom"
-import { Player, Cover0, Record } from "../shared/wave.lloom"
-import { Events } from "./events.lloom"
+import { C, Mark } from "./theme.lloom"
+import { Window, Context, Composer, StageTools, Decision, StatusSteps, Models } from "./shell.lloom"
+import { Player, Cover0, Record } from "./wave.lloom"
 
 @gallery("Design")
 @behavior("首次点击选择实例，再次深入才选择内部对象。")
@@ -437,35 +436,4 @@ region Pair "同一画板的双版本" (776, 690) {
     text (701, 17) "草稿" { size: 12 weight: 650 color: C.Brand align: center }
   }
   state Compare "原稿与草稿" { Screens }
-}
-
-
-/// 同一张工作画板包含页面的观察方式、对象交互和设计任务。
-@gallery("Design")
-@page("工作区/画布")
-@viewport("桌面端")
-region PageCanvas "页面工作区" (1440, 900) {
-  layer Canvas {
-    Events screen (0, 0, 1440, 900)
-  }
-  layer Interaction {
-    Events screen (0, 0, 1440, 900) { state: "Bindings" }
-  }
-  layer Task {
-    Design screen (0, 0, 1440, 900)
-  }
-  default state Canvas "画布 · 俯瞰、3D 与状态机" { Canvas }
-  state Interaction "画布 · 编辑交互" { Interaction }
-  state Task "画布 · 设计任务" { Task }
-  on openOverview Canvas.screen -> openOverview
-  on openOverview Interaction.screen -> openOverview
-  on openOverview Task.screen -> openOverview
-  @setState("Task")
-  on openTask Canvas.screen
-  @setState("Task")
-  on openTask Interaction.screen
-  @setState("Canvas")
-  on resumeCanvas Task.screen
-  @setState("Interaction")
-  on editEvents Task.screen
 }

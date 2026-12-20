@@ -1,6 +1,6 @@
-import { C, Mark } from "../shared/theme.lloom"
-import { Discover, Album, Player, Queue, Cover0, Cover1, Cover2, Cover3 } from "../shared/wave.lloom"
-import { Window } from "../shared/shell.lloom"
+import { C, Mark } from "../lib/theme.lloom"
+import { Discover, Album, Player, Queue, Cover0, Cover1, Cover2, Cover3 } from "../lib/wave.lloom"
+import { Window, WindowControls } from "../lib/shell.lloom"
 
 @gallery("Design")
 @entry
@@ -37,9 +37,7 @@ region Home "Design 启动页" (1440, 900) {
   layer Base {
     rect (0, 0, 1440, 900) { fill: C.Paper }
     rect (0, 0, 232, 900) { fill: C.Field }
-    circle (22, 26, 6) { fill: #ff6259 }
-    circle (42, 26, 6) { fill: #ffbe35 }
-    circle (62, 26, 6) { fill: #29c841 }
+    WindowControls (0, 0, 100%, 52)
     scale Mark brand1 (21, 75, 32, 32)
     text (65, 100) "Design" { size: 23 weight: 700 color: C.Ink }
     rect (16, 146, 200, 40) { fill: C.Light radius: 8 }
@@ -59,6 +57,7 @@ region Home "Design 启动页" (1440, 900) {
     icon (26, 848, 18, 18) { name: "settings" color: C.Sub strokeWidth: 1.7 }
     text (28, 798) "登录 lloom" { size: 14 weight: 650 color: C.Brand }
     text (28, 820) "使用官方模型" { size: 13 color: C.Sub }
+    rect login (16, 774, 182, 56) { fill: C.Paper opacity: 0 }
     text (56, 863) "设置" { size: 14 weight: 500 color: C.Sub }
     text (836, 33) "Design" { size: 14 weight: 600 color: C.Ink align: center }
   }
@@ -131,6 +130,7 @@ region Home "Design 启动页" (1440, 900) {
     text (268, 141) "移动端 / 主界面    360 × 720    /    已保存" { size: 14 weight: 500 color: C.Sub }
   }
   default state Welcome "首页" { Base Welcome }
+  on click Base.login in Welcome -> openLogin
   on click Welcome.wave in Welcome -> openWave
   @data("四页起步草稿与完整 Wave 示例独立。")
   @behavior("缺少模型连接时先保留输入再打开设置。")

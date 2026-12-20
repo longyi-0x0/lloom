@@ -1,0 +1,19 @@
+import { LoginForm } from "../lib/login.lloom"
+import { C } from "../lib/theme.lloom"
+import { WindowControls } from "../lib/shell.lloom"
+
+@gallery("Design")
+@page("开始/登录")
+@viewport("桌面端")
+@behavior("跳过登录仍可使用本地工程和个人模型。")
+region DesktopLogin "桌面端 · 登录" {
+  layer Content {
+    LoginForm form (0, 0, 100%, 100%)
+    WindowControls (0, 0, 100%, 52)
+    text (892, 382) "登录后增加官方模型，本地工程仍保存在这台电脑。" { size: 15 color: C.Sub }
+    text (1095, 636) "暂不登录，继续使用本地工程" { size: 14 align: center color: C.Brand }
+    rect skip (892, 608, 406, 44) { fill: C.Paper opacity: 0 }
+  }
+  on requestLink Content.form -> requestLink
+  on click Content.skip -> skipLogin
+}

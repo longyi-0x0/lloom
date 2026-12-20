@@ -236,20 +236,21 @@
 .application-platforms button[aria-pressed="true"] { background: var(--project-tint); }
 .application-rail footer { display: flex; flex-wrap: wrap; gap: 4px; }
 .application-rail footer button { padding: 5px 4px; color: var(--project-muted); font-size: 12px; }
+.application-rail footer .application-condition-trigger,
 .application-rail footer .application-new-page { width: 100%; padding: 8px; background: var(--application-background); color: var(--project-ink); font-size: 13px; font-weight: 650; }
 
 .application-workspace, .application-detail, .application-design-canvas { display: grid; min-width: 0; min-height: 0; position: relative; }
 .application-workspace { grid-template-rows: auto minmax(0, 1fr) auto; padding: 18px 36px; }
 .application-workspace > header, .application-design-canvas > .project-preview-header {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
 }
 .application-workspace > header > div:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .application-workspace h1 { margin: 0; font-size: 24px; overflow-wrap: anywhere; }
 .application-workspace > header span, .application-run-controls span { color: var(--project-muted); font-size: 13px; }
-.application-modes, .application-zoom {
+.application-zoom {
   display: flex;
   align-items: center;
   padding: 3px;
@@ -259,8 +260,6 @@
   background: white;
   white-space: nowrap;
 }
-.application-modes button { padding: 6px clamp(10px, 1.5vw, 25px); font-size: 13px; }
-.application-modes button[aria-pressed="true"] { color: var(--project-accent); font-weight: 650; }
 .application-run-controls { display: flex; align-items: center; justify-content: end; gap: 12px; }
 .design-application .application-run { flex: 0 0 auto; background: var(--project-ink); color: white; font-weight: 650; white-space: nowrap; }
 .application-canvas { overflow: auto; margin-top: 16px; padding: 32px 3px; }
@@ -324,7 +323,7 @@
 
 .application-detail { grid-template-columns: minmax(0, 1fr) 280px; }
 .application-design-canvas { grid-template-rows: auto minmax(0, 1fr); }
-.application-design-canvas > .project-preview-header { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); min-height: 48px; padding: 16px 24px; background: transparent; border: 0; }
+.application-design-canvas > .project-preview-header { grid-template-columns: minmax(0, 1fr) auto; min-height: 48px; padding: 16px 24px; background: transparent; border: 0; }
 .application-design-canvas > header > div:first-child { flex-wrap: wrap; }
 .application-design-canvas > header > h1 { display: none; }
 .application-design-canvas .project-preview { background-image: none; }
@@ -386,13 +385,12 @@
   .application-detail { grid-template-columns: minmax(0, 1fr) 206px; }
   .application-inspector { padding-inline: 12px; }
   .application-design-canvas > .project-preview-header { grid-template-columns: minmax(0, 1fr); padding-inline: 12px; }
-  .application-design-canvas > header > .application-modes { justify-self: start; grid-column: 1; }
 }
 @media (max-width: 700px) {
   .design-application { grid-template-columns: 128px minmax(0, 1fr); }
   .application-mark { display: none; }
-  .application-workspace > header { grid-template-columns: minmax(0, 1fr) auto; }
-  .application-workspace > header > .application-modes { grid-row: 2; grid-column: 1 / -1; justify-self: start; }
+  .application-workspace > header { grid-template-columns: minmax(0, 1fr); }
+  .application-workspace .application-run-controls { flex-wrap: wrap; justify-content: start; }
   .application-detail { grid-template: minmax(220px, 1fr) minmax(130px, 36%) / minmax(0, 1fr); }
   .application-inspector { border-inline-start: 0; border-top: 1px solid var(--project-line); }
   .application-runtime header { justify-content: start; padding-inline: 110px 16px; }
@@ -412,3 +410,19 @@
 .application-dialog fieldset label:has(:checked) { background: var(--project-tint); color: var(--project-accent); }
 .application-dialog fieldset input { margin: 0; accent-color: var(--project-accent); }
 .application-dialog fieldset span { color: var(--project-muted); font-weight: 400; }
+
+.application-rail footer .application-condition-trigger {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.application-conditions { box-sizing: border-box; }
+.application-conditions p, .application-conditions details {
+  color: var(--project-muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.application-conditions details { margin: -4px 0 20px; }
+.application-conditions details div { margin-top: 4px; }
+.application-conditions label { overflow-wrap: anywhere; }

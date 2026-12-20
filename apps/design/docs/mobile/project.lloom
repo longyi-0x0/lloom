@@ -1,0 +1,143 @@
+import { Choice, OffsetReport } from "../lib/controls.lloom"
+import { Shifted } from "../lib/proof.lloom"
+import { C, Mark } from "../lib/theme.lloom"
+import { Player, Discover, Album, Queue, Library, Likes, Recent, Search } from "../lib/wave.lloom"
+import { PageList, Playback } from "../lib/studio.lloom"
+
+/// 单手浏览时，页面列表和预览分屏显示。目标工程仍是 Wave 的桌面主窗口。
+@gallery("Design")
+@entry
+@page("工作区/全景")
+@viewport("移动端")
+@layout("上下操作区避开设备安全区。")
+region MobileProject "移动端 · 浏览工程" {
+  layer Directory {
+    rect (0, 0, 100%, 100%) { fill: C.Paper }
+    scale Mark (24, 46, 30, 30)
+    text (66, 70) "Wave" { size: 24 weight: 700 color: C.Ink }
+    text (364, 68) "桌面端  /  主窗口" { size: 15 color: C.Sub align: end }
+    rect (24, 103, 342, 1) { fill: C.Line }
+    PageList pages (8, 121, 374, 570)
+  }
+  layer Header {
+    rect (0, 0, 100%, 100%) { fill: C.Canvas }
+    path "M33 51 l-8 8 8 8" { fill: none stroke: C.Brand strokeWidth: 2 }
+    text (43, 65) "页面" { size: 16 weight: 550 color: C.Brand }
+    rect back (10, 35, 80, 48) { fill: C.Paper opacity: 0 }
+    text (366, 64) "360 × 720" { size: 13 color: C.Sub align: end }
+  }
+  layer DiscoverPage {
+    text (50%, 65) "发现" { size: 18 weight: 650 align: center color: C.Ink }
+    scale Discover board (center, 102, 300, 600)
+  }
+  layer AlbumPage {
+    text (50%, 65) "专辑" { size: 18 weight: 650 align: center color: C.Ink }
+    scale Album board (center, 102, 300, 600)
+  }
+  layer PlayerPage {
+    text (50%, 65) "正在播放" { size: 18 weight: 650 align: center color: C.Ink }
+    Choice compare (center, 785, 200, 44) { label: "审阅封面试稿" ink: C.Brand bg: C.Canvas }
+    Playback board (center, 102, 300, 672)
+  }
+  layer QueuePage {
+    text (50%, 65) "播放队列" { size: 18 weight: 650 align: center color: C.Ink }
+    scale Queue board (center, 102, 300, 600)
+  }
+  layer LibraryPage {
+    text (50%, 65) "音乐库" { size: 18 weight: 650 align: center color: C.Ink }
+    scale Library board (center, 102, 300, 600)
+  }
+  layer LikesPage {
+    text (50%, 65) "收藏曲目" { size: 18 weight: 650 align: center color: C.Ink }
+    scale Likes board (center, 102, 300, 600)
+  }
+  layer RecentPage {
+    text (50%, 65) "最近播放" { size: 18 weight: 650 align: center color: C.Ink }
+    scale Recent board (center, 102, 300, 600)
+  }
+  layer SearchPage {
+    text (50%, 65) "搜索" { size: 18 weight: 650 align: center color: C.Ink }
+    scale Search board (center, 102, 300, 600)
+  }
+  /// 两版共用取景，切换时仅改变播放器内容。
+  @behavior("移动端审阅不写入工程。")
+  layer Review {
+    rect (0, 0, 100%, 100%) { fill: C.Canvas }
+    Choice back (8, 36, 84, 44) { label: "‹  返回" ink: C.Brand bg: C.Canvas }
+    text (195, 64) "封面审阅" { size: 18 weight: 650 align: center color: C.Ink }
+    Choice verify (292, 36, 84, 44) { label: "验收样例" ink: C.Brand bg: C.Canvas }
+    text (195, 715) "仅此实例 · 三个状态共用封面" { size: 14 color: C.Sub align: center }
+    rect (53, 744, 284, 52) { fill: C.Paper stroke: C.Line radius: 16 }
+  }
+  layer Before {
+    scale Player main (51, 102, 288, 576) { state: "Playing" }
+    Choice active (58, 749, 137, 42) { label: "原稿" bg: C.Ink ink: C.Paper }
+    Choice next (195, 749, 137, 42) { label: "黑胶试稿" bg: C.Paper }
+  }
+  layer After {
+    scale Player main (51, 102, 288, 576) { state: "Disc" }
+    Choice prev (58, 749, 137, 42) { label: "原稿" bg: C.Paper }
+    Choice active (195, 749, 137, 42) { label: "黑胶试稿" bg: C.Ink ink: C.Paper }
+  }
+  layer Check {
+    rect (0, 0, 100%, 100%) { fill: C.Canvas }
+    Choice back (8, 36, 84, 44) { label: "‹  返回" ink: C.Brand bg: C.Canvas }
+    text (195, 64) "验收样例" { size: 18 weight: 650 align: center color: C.Ink }
+    text (23, 122) "设计稿" { size: 14 weight: 600 color: C.Sub }
+    text (207, 122) "实现截图" { size: 14 weight: 600 color: C.Sub }
+    scale Player design (23, 140, 160, 320) { state: "Disc" }
+    scale Shifted actual (207, 140, 160, 320)
+    rect (32, 195, 325, 2) { fill: C.Brand }
+    rect (217, 202, 140, 1) { fill: C.Paper }
+    rect (0, 492, 390, 352) { fill: C.Paper }
+    OffsetReport report (24, 522, 342, 230)
+    text (24, 778) "播放中   /   360 × 720   /   01:24" { size: 14 color: C.Sub }
+  }
+  state Original "原稿" { Review Before }
+  state Trial "黑胶试稿" { Review After }
+  state VerifyOriginal "从原稿查看验收" { Check }
+  state VerifyTrial "从试稿查看验收" { Check }
+  @setState("Trial")
+  on press PlayerPage.compare
+  @setState("Original")
+  on press After.prev
+  @setState("Trial")
+  on press Before.next
+  @setState("VerifyOriginal")
+  on press Review.verify in Original
+  @setState("VerifyTrial")
+  on press Review.verify in Trial
+  @setState("Original")
+  on press Check.back in VerifyOriginal
+  @setState("Trial")
+  on press Check.back in VerifyTrial
+  @setState("Player")
+  on press Review.back
+  state Pages "页面列表" { Directory }
+  @setState("Pages")
+  on click Header.back
+  state Discover { Header DiscoverPage }
+  @setState("Discover")
+  on showDiscover Directory.pages
+  state Album { Header AlbumPage }
+  @setState("Album")
+  on showAlbum Directory.pages
+  default state Player { Header PlayerPage }
+  @setState("Player")
+  on showPlayer Directory.pages
+  state Queue { Header QueuePage }
+  @setState("Queue")
+  on showQueue Directory.pages
+  state Library { Header LibraryPage }
+  @setState("Library")
+  on showLibrary Directory.pages
+  state Likes { Header LikesPage }
+  @setState("Likes")
+  on showLikes Directory.pages
+  state Recent { Header RecentPage }
+  @setState("Recent")
+  on showRecent Directory.pages
+  state Search { Header SearchPage }
+  @setState("Search")
+  on showSearch Directory.pages
+}

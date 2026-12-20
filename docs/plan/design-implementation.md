@@ -2,18 +2,18 @@
 
 让用户在实际宿主中走通近期设计稿描述的工作流。以 `5dc6b25` 的宿主共用画布、`9129d9c` 的状态机和约束，以及 `c774757` 至 `209d53c` 的工程布局与 Codex 协作为起点。已有设计交接和桌面任务计划继续提供细节。 [走查路径](../../apps/design/docs/README.md) · [设计交接](design-handoff.md) · [桌面任务](design-desktop.md)
 
-**首期在 Codex Desktop 全局入口交付。** 用户从 Wave 工程全景打开播放页，在画布内切换俯瞰、3D 和状态机，再把当前选区带到活动会话草稿。首期完成只读浏览与选区交接，约束面板、事件写回和其他宿主随后推进。 [Codex 全局稿](../../apps/design/docs/hosts/codex-desktop.lloom)
+**首期在 Codex Desktop 全局入口交付。** 用户从 Wave 工程全景打开播放页，在画布内切换俯瞰、3D 和状态机，再把当前选区带到活动会话草稿。首期完成只读浏览与选区交接，约束面板、事件写回和其他宿主随后推进。 [Codex 全局稿](../../apps/design/docs/codex/project.lloom)
 
 ## 已有基础
 
 - Design 已有工程索引、工程全景、图层视图和按事件运行的原型。浏览器与 VS Code 工程入口共用 `mountProject`，接入时一起回归。Tauri 独立桌面壳和 Web 云端项目各有前置工作。 [工程视图](../../apps/design/src/project-view.ts) · [Web 入口](../../apps/design/src/project-web.ts) · [VS Code 入口](../../apps/design/src/project-vscode.ts) · [运行器](../../apps/design/src/prototype.mts) · [桌面任务](design-desktop.md)
-- `659ba0b` 已补齐 Core 和 MCP 的设计说明与约束读取。页面工作区的画布状态机、约束定位以及宿主真实行为仍有交付缺口。 [读取验证](../wiki/design-handoff.md) · [约束面板稿](../../apps/design/docs/pages/constraints.lloom)
+- `659ba0b` 已补齐 Core 和 MCP 的设计说明与约束读取。页面工作区的画布状态机、约束定位以及宿主真实行为仍有交付缺口。 [读取验证](../wiki/design-handoff.md) · [约束面板稿](../../apps/design/docs/lib/constraints.lloom)
 - Codex 插件在独立仓库维护。已有全局导航、页面画布和状态刻度，可在既有入口中接入共享全景和画布观察方式。桌面宿主承载、会话交接及审阅和验收仍需按实际安装版本核对。 [插件实现与验证范围](../wiki/codex-plugin-slots.md#插件实现)
 
 ## 首期实施与验收
 
 1. **核对桌面宿主。** 在本机安装插件，记录 Codex Desktop 与插件版本。打开全局入口和 Wave 工程，验证工程授权、画布视口和现有 `host.draft`。用两个会话确认 `ui/message` 的 `target: "active"`、`send: false` 只填入当前草稿，由用户编辑和发送。宿主不支持、拒绝或请求失败时保留选区，显示具体结果，并保留已有「复制引用」入口。复制只能作为临时路径，草稿交接仍待验收。 [宿主规范与夹具验证](../wiki/codex-plugin-slots.md#插件实现)
-2. **接入工程全景与页面画布。** 在 Codex 插件现有 `src/desktop.mjs` 和 `src/project-nav.mjs` 路径接入共享设计。继续由插件管理文件授权、工程导航与会话。用工程、平台、空间、页面、视口和实例路径定位画布上下文。验收从 Wave 全景进入播放页，放大封面后返回，换页及换工程时核对选区与取景恢复。 [全景稿](../../apps/design/docs/pages/project.lloom) · [页面画布稿](../../apps/design/docs/pages/events.lloom)
+2. **接入工程全景与页面画布。** 在 Codex 插件现有 `src/desktop.mjs` 和 `src/project-nav.mjs` 路径接入共享设计。继续由插件管理文件授权、工程导航与会话。用工程、平台、空间、页面、视口和实例路径定位画布上下文。验收从 Wave 全景进入播放页，放大封面后返回，换页及换工程时核对选区与取景恢复。 [全景稿](../../apps/design/docs/lib/project.lloom) · [页面画布稿](../../apps/design/docs/lib/events.lloom)
 3. **接入状态刻度、3D 和只读状态机。** 从实际 `.lloom` 推导图层、缩略图和状态边，沿用 Core 的 `resolveEvents` 与运行器的状态转换规则。俯瞰、3D 和状态机共享预览状态与选区。验收三个播放状态、图节点返回俯瞰、播放队列的普通图层刻度、组件输出、自环及多视口隔离。跨页跳转继续通过现有工程流程运行。 [状态图详细方案](design-handoff.md#3-从事件推导状态图)
 4. **走通选区交接。** 在状态机选择暂停节点，回到俯瞰选中封面，经引用面板加入活动会话草稿。核对文件修订、页面、视口、状态及实例路径，切换会话后检查选区隔离。模拟旧修订或授权失败，核对错误反馈及返回。整个只读路径前后比较工程文件，确认无差异。在桌面真机完成一遍，并保留宿主夹具回归记录。 [Codex 交接走查](../wiki/codex-interaction-review.md)
 
@@ -27,7 +27,7 @@
 | 3. Design 浏览器与 VS Code | 把页面工作区接入现有工程视图，沿用首期的状态与事件推导。 | 在两个入口运行相同的 Wave 画布用例，回归工程全景、宿主背景、流程运行及来源定位。 |
 | 4. 审阅与验收 | 对照、应用和验证同一草稿快照，再接入截图、矩阵及流程回放。 | 先跑组合方案 `ReviewMix → VerifyMix`，确认审批写入与验收指向同一快照。再核对取消、外部修改、断点重跑与恢复。 |
 
-事件编辑依赖首期的状态与绑定定位。浏览器和 VS Code 接入可从稳定的只读工作区开始。独立桌面壳、云项目和模型任务按各自的依赖推进。 [桌面任务](design-desktop.md) · [视觉审阅稿](../../apps/design/docs/hosts/codex-review.lloom) · [验收稿](../../apps/design/docs/hosts/codex-acceptance.lloom)
+事件编辑依赖首期的状态与绑定定位。浏览器和 VS Code 接入可从稳定的只读工作区开始。独立桌面壳、云项目和模型任务按各自的依赖推进。 [桌面任务](design-desktop.md) · [视觉审阅稿](../../apps/design/docs/codex/review.lloom) · [验收稿](../../apps/design/docs/codex/acceptance.lloom)
 
 发布前按仓库指南核对相关设计稿、渲染状态和真实宿主操作。需要向 npm 用户交付的变更同步更新版本和下游发布元数据。 [仓库协作指南](../../AGENTS.md)
 

@@ -1,0 +1,68 @@
+import { Studio } from "../lib/studio.lloom"
+import { Project } from "../lib/project.lloom"
+import { Design } from "../lib/design.lloom"
+import { Events } from "../lib/events.lloom"
+
+@gallery("Design")
+@page("工作区/全景")
+@viewport("网页端")
+region CloudProject "云端工程" (1440, 900) {
+  layer Browse {
+    Studio workspace (0, 0, 100%, 100%) { context: "云端工程" }
+  }
+  layer Overview {
+    Project board (0, 0, 1440, 900) { state: "Cloud" }
+  }
+  default state Browse { Browse }
+  state Overview { Overview }
+  @setState("Overview")
+  on openProject Browse.workspace
+  on hostAction Browse.workspace -> openCanvas
+  on openCanvas Overview.board -> openCanvas
+}
+
+@gallery("Design")
+@page("工作区/画布")
+@viewport("网页端")
+region CloudCanvas "云端画布" (1440, 900) {
+  layer Canvas {
+    Events screen (0, 0, 1440, 900) { desktopChrome: 0 webChrome: 1 }
+  }
+  layer Selected {
+    Design screen (0, 0, 1440, 900) { state: "CloudSelected" model: "官方 · 自动" }
+  }
+  layer Models {
+    Design screen (0, 0, 1440, 900) { state: "CloudModels" model: "官方 · 自动" }
+  }
+  @behavior("关闭页面后云端任务继续运行。")
+  @behavior("重新打开后可从最近任务恢复审阅。")
+  layer Working {
+    Design screen (0, 0, 1440, 900) { state: "CloudWorking" model: "官方 · 自动" }
+  }
+  layer Review {
+    Design screen (0, 0, 1440, 900) { state: "CloudReview" model: "官方 · 自动" }
+  }
+  @behavior("确认草稿且版本核对通过后才写入云端工程。")
+  layer Applied {
+    Design screen (0, 0, 1440, 900) { state: "CloudApplied" model: "官方 · 自动" }
+  }
+  default state Canvas "页面工作区" { Canvas }
+  state Selected "选择封面" { Selected }
+  state Models "官方模型" { Models }
+  state Working "云端执行" { Working }
+  state Review "审阅草稿" { Review }
+  state Applied "已同步" { Applied }
+  on openOverview Canvas.screen -> openOverview
+  @setState("Selected")
+  on openTask Canvas.screen
+  @setState("Canvas")
+  on resumeCanvas Selected.screen
+  @setState("Canvas")
+  on resumeCanvas Models.screen
+  @setState("Canvas")
+  on resumeCanvas Working.screen
+  @setState("Canvas")
+  on resumeCanvas Review.screen
+  @setState("Canvas")
+  on resumeCanvas Applied.screen
+}

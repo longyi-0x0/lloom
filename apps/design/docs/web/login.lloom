@@ -1,0 +1,16 @@
+import { LoginForm } from "../lib/login.lloom"
+import { C } from "../lib/theme.lloom"
+
+@gallery("Design")
+@entry
+@page("开始/登录")
+@viewport("网页端")
+@behavior("完成邮箱验证后才能进入云端工程。")
+region WebLogin "网页端 · 登录" {
+  layer Content {
+    LoginForm form (0, 0, 100%, 100%)
+    text (892, 382) "登录后打开云端工程，使用官方模型。" { size: 16 color: C.Sub }
+    text (892, 616) "在此浏览器中打开邮件里的链接即可继续。" { size: 14 color: C.Sub }
+  }
+  on requestLink Content.form -> requestLink
+}

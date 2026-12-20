@@ -49,7 +49,23 @@ export interface ProjectIndex {
   sizes: Map<string, DocumentOptions>;
 }
 
-export function indexProject(files: ProjectFiles, source: string): ProjectIndex {
+// Core reports the full import graph, including declarations unused by a given state.
+export function projectConditions(boards: Artboard[]) {
+  const groups = new Map<string, { values: Set<string>; paths: Set<string> }>();
+  for (const board of boards) {
+    for (const { document, path } of board.areas) {
+      for (const { name, values } of document.conditions ?? []) {
+        const group = groups.get(name) ?? { values: new Set<string>(), paths: new Set<string>() };
+        group.paths.add(path);
+        for (const value of values) group.values.add(value);
+        groups.set(name, group);
+      }
+    }
+  }
+  return groups;
+}
+
+export function indexProject(files: ProjectFiles, source: string, conditions?: DocumentOptions["conditions"]): ProjectIndex {
   const config = readDesignProject(source);
   const resolveRegionSize = projectSizeResolver(config.platforms);
   const diagnostics = new Set<string>();
@@ -74,7 +90,7 @@ export function indexProject(files: ProjectFiles, source: string): ProjectIndex 
   };
   for (const [path, source] of files.sources) {
     const options: DocumentOptions = {
-      id: assetId(path), resolveImport, resolveRegionSize,
+      id: assetId(path), resolveImport, resolveRegionSize, conditions,
       onRegionSizeError(error, moduleId) { diagnostics.add(assetPath(moduleId) + " · " + error.message); },
     };
     sizes.set(path, options);

@@ -4,7 +4,7 @@
 
 本文面向 Codex 桌面端，整理截至 2026-12-20 的产品目标。已有工具以[仓库工具定义](../../packages/tools/src/index.ts)为准。桌面入口参考 [OpenAI MCP Extensions 支持矩阵](https://github.com/openai/mcp-extensions/blob/8ffe0f651cf6118f666f6c3e76904b1d98a86ae9/docs/spec.md#platform-support)和 [MCP Apps UI 接入指南](https://developers.openai.com/plugins/build/chatgpt-ui)。[宿主能力与验证记录](codex-plugin-slots.md)列出依据和现有稿件。下文的阶段是建议顺序，所有新增界面都需要在目标客户端验证。
 
-[当前交互稿](codex-plugin-slots.md#当前插件设计稿)按宿主位置分为对话预览、文件查看器、会话面板和全局入口。对话中的「加入草稿」止于交接，主动发送由用户在宿主完成。
+[当前交互稿](codex-plugin-slots.md#当前插件设计稿)按宿主位置分为对话预览、文件查看器和全局入口。对话中的「加入草稿」止于交接，主动发送由用户在宿主完成。
 
 ## 一条完整路径
 
@@ -26,7 +26,7 @@ lloom.show({
 
 // 直接引用工程中的定义
 lloom.show({
-  file: "/project/apps/design/docs/shared/wave.lloom",
+  file: "/project/apps/design/docs/lib/wave.lloom",
   target: "Player",
   state: "Playing"
 })
@@ -34,7 +34,7 @@ lloom.show({
 // 在会话里组合已有组件，不写入仓库
 lloom.show({
   baseDir: "/project/apps/design/docs",
-  source: `import { Player } from "./shared/wave.lloom"
+  source: `import { Player } from "./lib/wave.lloom"
 region Compare (760, 720) {
   layer Main {
     Player left (0, 0, 360, 720) { state: "Playing" }
@@ -47,8 +47,8 @@ region Compare (760, 720) {
 - **来源**。首版在 `source`、`file` 中选一。接入审阅后可用 `proposalId` 作为第三种来源。只有包含外部导入的临时源码需要解析基准，建议显式提供已授权工作区内的 `baseDir`。文件内部的导入始终相对该文件解析。缺少基准或越出授权范围时说明原因。
 - **定位**。`target` 指 Region ID。省略时按[文件入口规则](../syntax/file.md)打开首个 Region，无需声明 `@gallery` 或 `@entry`。只含 Token 或 import 的源码没有画布，提示指定来源文件和 Region。用 `file + target` 表达类似具名导入的快捷引用，保留语言本身的导入语义。
 - **上下文**。`state` 选择初始状态，省略时使用默认状态或合成普通层。`width`、`height` 覆盖实例尺寸，其余由声明或[工程宿主](../design-project.md#宿主解析画布尺寸)解析。缺少必要尺寸时提示补齐。缩放查看不改变布局尺寸。实例超限保留实际尺寸并提示。
-- **定义与实例**。直接引用 [Player](../../apps/design/docs/shared/wave.lloom) 可看 360 × 720 的定义。想看三个缩放实例的排布，引用 [BrowserPreview](../../apps/design/docs/hosts/codex-browser.lloom) 的 Gallery 状态。要看包含宿主背景的效果，引用 [Plugins](../../apps/design/docs/index.lloom) 的 Browser 状态。后续可在父画面中按实例路径聚焦对象。
-- **交互**。默认展示画面，允许切换源码、复制、缩放、切换状态、运行事件、在会话画布中放大和另存试稿。解析失败时保留源码、诊断与重试入口。对象丢失时保留旧引用，禁止静默跳到另一个同名实例。
+- **定义与实例**。直接引用 [Player](../../apps/design/docs/lib/wave.lloom) 可看 360 × 720 的定义。想看三个缩放实例的排布，引用 [BrowserPreview](../../apps/design/docs/codex/browser.lloom) 的 Gallery 状态。要看包含宿主背景的效果，引用 [Plugins](../../apps/design/docs/index.lloom) 的 Browser 状态。后续可在父画面中按实例路径聚焦对象。
+- **交互**。默认展示画面，允许切换源码、复制、缩放、切换状态、运行事件、仅在查看图片时全屏放大和另存试稿。解析失败时保留源码、诊断与重试入口。对象丢失时保留旧引用，禁止静默跳到另一个同名实例。
 
 ### 将交付和验稿分开
 
@@ -56,7 +56,7 @@ region Compare (760, 720) {
 | --- | --- | --- |
 | 理解与检查 | `guide`、`outline`、`inspect`、`query`、`icons`、`check`、`analyze` | 诊断定位至画布对象及源码。 |
 | AI 验稿 | `render_source` 接收自包含且显式给出尺寸的源码，拒绝外部导入。`render` 支持文件、提案和多状态对照。两者默认返回 SVG，可请求 PNG。 | 继续按任务检查相关状态和尺寸。视觉验稿可以用图片。 |
-| 用户查看 | 已有图片附件稿和[会话预览原型](../../apps/design/docs/hosts/codex-inline.lloom)，Gallery 已有文件、Region、状态[路由](../../packages/ui/src/gallery.ts)。 | 接通 `show` 后优先直接展示。复用 [Design 的 Canvas 绘制与 SVG 回退](../../apps/design/src/artwork.ts)，无需 AI 转图、拼图或生成截图 HTML。 |
+| 用户查看 | 已有图片附件稿和[会话预览原型](../../apps/design/docs/codex/inline.lloom)，Gallery 已有文件、Region、状态[路由](../../packages/ui/src/gallery.ts)。 | 接通 `show` 后优先直接展示。复用 [Design 的 Canvas 绘制与 SVG 回退](../../apps/design/src/artwork.ts)，无需 AI 转图、拼图或生成截图 HTML。 |
 | 采用与导出 | `layout`、`propose`、`apply` 支持提案与写回。`gallery` 查询收录项，`export` 支持 PNG、SVG 和离线画廊。 | 预览、保存、采用和导出保持独立。保存后提供可编辑文件或工程链接。 |
 
 [设计技能](../../skills/lloom-design/SKILL.md)按客户端能力选择交互预览或 PNG，并附可编辑的设计稿链接。保留无 MCP 时的 CLI 验证路径。普通 Markdown 代码块自动变成画布、组件精确穿插在回复指定段落，尚无已验证的宿主接入方式。
@@ -67,17 +67,17 @@ region Compare (760, 720) {
 
 | 用户任务 | 入口和交互 | 当前基础与待做工作 |
 | --- | --- | --- |
-| 发现和调用 | 插件目录、图标、输入候选、建议提示词、技能和工具结果 | 已有四个[设计场景](../../apps/design/docs/hosts/codex.lloom)。安装引导可检查依赖、工作区及示例能否打开。 |
+| 发现和调用 | 插件目录、图标、输入候选、建议提示词、技能和工具结果 | 已有四个[设计场景](../../apps/design/docs/codex/examples.lloom)。安装引导可检查依赖、工作区及示例能否打开。 |
 | 在对话展示 | 内嵌预览、源码切换、运行、放大 | 已有源码和文件渲染。待接入 MCP Apps UI，验证客户端支持的展示模式及无组件时的图片回退。 |
-| 打开单文件 | `file` 注册 .lloom，查看所有 Region、状态、图层、属性和源码 | 可复用[单文件画廊稿](../../apps/design/docs/hosts/vscode-gallery.lloom)。待接入文件读取、订阅、授权写回和打开本地源码。刷新后保持选区。 |
-| 在会话中工作 | `thread` 在同一面板中切换画布、审阅、验收 | 官方提供每会话独立实例。待开发选区、缩放、取景、草稿恢复与跨会话隔离。 |
+| 打开单文件 | `file` 注册 .lloom，查看所有 Region、状态、图层、属性和源码 | 可复用[单文件画廊稿](../../apps/design/docs/vscode/file.lloom)。待接入文件读取、订阅、授权写回和打开本地源码。刷新后保持选区。 |
+| 在会话中工作 | 在回复卡片中选案、对照、确认和验收 | 设计稿按回复保留任务，客户端全屏、草稿恢复和跨会话隔离待验证。 |
 | 管理工程 | `global` 打开完整 Design，通过应用深链接回到指定页面 | 复用 [Design](../../apps/design/README.md)。补充最近工程、选择工作区、空状态、平台、空间、视口、图层、属性和流程运行。 |
 | 从选区提问 | 单选、多选、框选或打点批注，预览附件，移除或发送 | 待接入模型上下文、批注与消息发送。携带对象路径、状态、尺寸、版本、评论和可选缩略图。 |
 | 从会话找设计 | 输入框提及搜索页面、Region、状态、Token，回复链接定位并高亮 | 待接入 Composer Mentions 和深链接。待开发对象索引、来源定位、过期引用提示与返回路径。 |
 | 协同修改 | 显示读取、生成、检查、待采用、写入、冲突和失败，标记增删改对象 | 已有提案工具。待开发对照界面、放弃、基线变化后重新生成和意见保留。 |
 | 比较方案 | 以相同取景查看 A/B/C，用图片选项作选择，组合局部方案再校验 | 可接入扩展表单。组合方案由 Lloom 生成新草稿，未选方案保持独立。 |
-| 审阅 Git | 会话面板中的审阅视图查看暂存、未暂存、分支或工作树间的变化 | 待开发版本读取、并排、叠加、滑动、差异高亮、属性变化、源码跳转和引用方追踪。 |
-| 验收实现 | 同状态、尺寸、字体、数据和动画时刻，对照设计与运行截图 | [网页稿](../../apps/design/docs/hosts/codex-browser.lloom)已有示意。待开发截图采集、偏差定位、设计与代码双向映射，分别提供修改实现和更新设计入口。 |
+| 审阅 Git | 会话任务中的审阅视图查看暂存、未暂存、分支或工作树间的变化 | 待开发版本读取、并排、叠加、滑动、差异高亮、属性变化、源码跳转和引用方追踪。 |
+| 验收实现 | 同状态、尺寸、字体、数据和动画时刻，对照设计与运行截图 | [网页稿](../../apps/design/docs/codex/browser.lloom)已有示意。待开发截图采集、偏差定位、设计与代码双向映射，分别提供修改实现和更新设计入口。 |
 | 批量检查 | 页面或状态 × 视口，定位异常，预演流程并记录断链 | 已有检查工具。待开发边界尺寸矩阵、未运行标记、流程报告、提交前检查和 PR 报告。可由技能、CLI、受信任的 hooks 或 CI 触发，外发另行授权。 |
 | 让 Agent 操作画布 | 切换状态、定位实例、调整视图、展示修改位置 | 待验证 WebMCP。先提供只影响视图的操作，写入继续使用提案流程。 |
 | 配置插件 | 设置默认视图、预览偏好、默认视窗和保存行为 | 待接入结构化设置。文件授权及默认查看器选择由宿主管理。 |
@@ -93,19 +93,19 @@ region Compare (760, 720) {
 | 阶段 | 范围 | 验收条件 |
 | --- | --- | --- |
 | P0 会话展示 | 先验证一个最小 UI 组件，再接入源码、文件引用、带导入的临时组合 | 上述三个例子都能查看。切换状态无需 AI 再调用工具，预览不写文件，不依赖导出 PNG。 |
-| P1 浏览与协作 | 文件画廊、会话画布、全局 Design、选区引用、批注、提及、深链接 | 从播放状态选中封面，发起讨论，再从回复定位到相同实例。换会话不串选区。 |
+| P1 浏览与协作 | 文件画廊、对话卡片、全局 Design、选区引用、批注、提及、深链接 | 从播放状态选中封面，发起讨论，再从回复定位到相同实例。换会话不串选区。 |
 | P2 修改与审阅 | 多方案、提案写回、Git 对照、历史快照 | 选方案后先对照再采用，模拟导入变化时阻止旧提案覆盖，能查出共享组件的受影响页面。 |
 | P3 验收与自动化 | 实现截图、尺寸矩阵、流程、提交检查、多工作树、画布操作和设置 | 从失败项恢复原场景并重跑，区分未运行和通过。 |
 
-P1 已有[桌面协作交互稿](../../apps/design/docs/hosts/codex-desktop.lloom)。设计走查使用预设选区和版本，客户端接入仍按上表验收。
+P1 已有[桌面协作交互稿](../../apps/design/docs/codex/cards.lloom)。设计走查使用预设选区和版本，客户端接入仍按上表验收。
 
-P2 的[视觉审阅交互稿](../../apps/design/docs/hosts/codex-review.lloom)在会话面板内串联选案、核对、写入和对照。写回、Git 和快照为状态模拟。
+P2 的[视觉审阅交互稿](../../apps/design/docs/codex/review.lloom)保留为独立参考稿。当前主流程使用[会话卡片](../../apps/design/docs/codex/inline.lloom)。写回、Git 和快照为状态模拟。
 
-P3 已有[验收与自动化稿](../../apps/design/docs/hosts/codex-acceptance.lloom)。使用预设状态走查异常定位、重跑、恢复与分享前的选择。真实采集、执行与权限仍待验证。
+P3 已有[验收与自动化稿](../../apps/design/docs/codex/acceptance.lloom)。使用预设状态走查异常定位、重跑、恢复与分享前的选择。真实采集、执行与权限仍待验证。
 
 ### 需要先实测的宿主行为
 
 1. 验证目标桌面版对工具关联 UI、展示位置、资源访问和会话重开的处理。现有网页原型只验证了交互设计。
 2. 分别从会话文件链接与左侧文件树打开 .lloom，检查首次授权、查看器选择和订阅。单独测试复合扩展名 .design.json，避免注册全部 .json。全局入口始终保留手动选工程路径。
 3. 验证应用深链接能否恢复工程和实例。普通本地网页仍可作为预览路径，网页深链接匹配规则排除 localhost 和 IP 地址。
-4. 目前未发现原生 Git Diff 自定义渲染入口。视觉审阅按 lloom 会话面板内的视图规划，保留原生源码审阅。
+4. 目前未发现原生 Git Diff 自定义渲染入口。视觉审阅按 lloom 会话任务内的视图规划，保留原生源码审阅。

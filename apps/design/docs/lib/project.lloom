@@ -1,10 +1,9 @@
-import { C, Mark } from "../shared/theme.lloom"
-import { Window, Composer, StageTools } from "../shared/shell.lloom"
-import { Discover, Album, Player, MiniPlayer, Widget, Queue, MiniQueue, Library, Likes, Recent, Search, Record } from "../shared/wave.lloom"
+import { TreeMenu } from "./navigation.lloom"
+import { C, Mark } from "./theme.lloom"
+import { Window, Composer, StageTools } from "./shell.lloom"
+import { Discover, Album, Player, MiniPlayer, Widget, Queue, MiniQueue, Library, Likes, Recent, Search, Record } from "./wave.lloom"
 
 @gallery("Design")
-@page("工作区/全景")
-@viewport("桌面端")
 @behavior("单击选中画板。")
 @behavior("双击进入画布。")
 @behavior("切换分组时按页面路径、平台和空间恢复选择。")
@@ -40,21 +39,12 @@ region Project "工程工作区" (1440, 900) {
     Composer input (1100, 750, 320, 128) { scope: "整个工程" model: "官方 · 自动" hint: "描述想做的设计，或用 @ 引用页面…" }
   }
   layer Grouping {
-    rect (11, 236, 196, 92) { fill: C.Ink radius: 10 opacity: 0.08 }
-    rect (11, 232, 196, 92) { fill: C.Paper radius: 10 stroke: C.Line }
-    rect (17, 238, 184, 38) { fill: C.Light radius: 7 }
-    text (30, 262) "按页面" { size: 14 weight: 600 color: C.Brand }
-    icon (171, 248, 17, 17) { name: "check" color: C.Brand }
-    text (30, 303) "按平台" { size: 14 color: C.Ink }
+    TreeMenu menu (3, 52, 214, 568)
   }
   @layout("同一页面的不同空间画板并排展示。")
   layer Pages {
     text (252, 111) "Wave" { size: 23 weight: 700 color: C.Ink }
     text (252, 141) "8 个页面    /    桌面端    /    11 张画板" { size: 14 weight: 500 color: C.Sub }
-    rect (832, 87, 213, 34) { fill: C.Field radius: 9 }
-    rect (835, 90, 103.5, 28) { fill: C.Paper radius: 7 stroke: C.Line }
-    text (886.75, 109) "按页面" { size: 13 weight: 650 color: C.Ink align: center }
-    text (990.25, 109) "按平台" { size: 13 weight: 500 color: C.Sub align: center }
     text (255, 194) "发现" { size: 15 weight: 650 color: C.Ink }
     text (377, 194) "专辑" { size: 15 weight: 650 color: C.Ink }
     text (499, 194) "正在播放" { size: 15 weight: 650 color: C.Ink }
@@ -105,10 +95,6 @@ region Project "工程工作区" (1440, 900) {
     Window desktop (0, 0, 1440, 900) { state: "Platform" desktopChrome: desktopChrome projectChrome: projectChrome }
     text (252, 111) "Wave" { size: 23 weight: 700 color: C.Ink }
     text (252, 141) "1 个平台    /    3 个空间    /    11 张画板" { size: 14 weight: 500 color: C.Sub }
-    rect (832, 87, 213, 34) { fill: C.Field radius: 9 }
-    text (886.75, 109) "按页面" { size: 13 weight: 500 color: C.Sub align: center }
-    rect (938.5, 90, 103.5, 28) { fill: C.Paper radius: 7 stroke: C.Line }
-    text (990.25, 109) "按平台" { size: 13 weight: 650 color: C.Ink align: center }
     text (252, 175) "桌面端" { size: 13 weight: 650 color: C.Brand }
     rect (307, 170, 737, 1) { fill: C.Line }
     text (252, 206) "主窗口" { size: 16 weight: 650 color: C.Ink }
@@ -169,6 +155,7 @@ region Project "工程工作区" (1440, 900) {
   }
   layer MapCanvas {
     PlaybackMap map (0, 0, 1440, 900)
+    rect player (698, 323, 126, 252) { fill: C.Paper opacity: 0 }
   }
   layer MapChat {
     text (1100, 96) "检查播放流程" { size: 18 weight: 650 color: C.Ink }
@@ -203,16 +190,24 @@ region Project "工程工作区" (1440, 900) {
     rect (524, 600, 392, 44) { fill: C.Brand radius: 8 }
     text (720, 627) "开始运行" { size: 14 weight: 600 color: C.Paper align: center }
   }
-  on openCanvas Desktop.desktop -> openCanvas
-  on openCanvas Spatial.desktop -> openCanvas
-  on openCanvas Map.desktop -> openCanvas
-  on openCanvas Cloud.web -> openCanvas
+  @behavior("原型点击播放页模拟打开画布，应用中双击画板或聚焦后按回车打开。")
+  on click Pages.player -> openCanvas
+  on click Spatial.player -> openCanvas
+  on click MapCanvas.player -> openCanvas
+  @setState("Overview")
+  on openOverview Map.desktop
   @setState("Flow")
   on openFlow Desktop.desktop
   @setState("Flow")
   on openFlow Spatial.desktop
-  @setState("Flow")
+  @setState("CloudFlow")
   on openFlow Cloud.web
+  @setState("Cloud")
+  on openOverview CloudMap.web
+  layer CloudMap {
+    Window web (0, 0, 1440, 900) { state: "CloudFlow" }
+  }
+  state CloudFlow "云端流程" { CloudMap MapCanvas MapChat }
   default state Overview "按页面分组" { Desktop Pages Idle LocalInput }
   state Grouping "切换分组" { Desktop Pages Idle LocalInput Grouping }
   state Cloud "云端工程" { Cloud Pages Idle RemoteInput }
@@ -222,82 +217,6 @@ region Project "工程工作区" (1440, 900) {
   @behavior("默认从当前画板运行。")
   @behavior("可另选平台、空间、起点、视口和版本。")
   state Run "选择起始页" { Map MapCanvas MapChat Launch }
-}
-
-@gallery("Design")
-@page("工作区/运行")
-@viewport("桌面端")
-@data("底栏仅列出未绑定事件的流程操作。")
-@behavior("退出运行后恢复编辑位置。")
-region Preview "运行预览" (1440, 900) {
-  layer Page0 {
-    Discover screen (540, 80, 360, 720)
-    rect (540, 831, 360, 42) { fill: C.Paper radius: 8 }
-    text (720, 857) "打开专辑" { size: 14 weight: 600 color: C.Ink align: center }
-  }
-  layer Shell {
-    rect (0, 0, 1440, 900) { fill: #1f2025 }
-    circle (22, 26, 6) { fill: #ff6259 }
-    circle (42, 26, 6) { fill: #ffbe35 }
-    circle (62, 26, 6) { fill: #29c841 }
-    text (112, 32) "返回工作区" { size: 14 weight: 600 color: C.Paper }
-    text (720, 33) "Wave    /    桌面端 / 主窗口    ·    360 × 720" { size: 14 weight: 500 color: C.Paper align: center }
-    text (1303, 32) "重新开始" { size: 14 weight: 500 color: C.Paper }
-    icon (1394, 16, 20, 20) { name: "close" color: C.Paper strokeWidth: 1.7 }
-  }
-  layer Page1 {
-    Album screen (540, 80, 360, 720)
-    rect (540, 831, 360, 42) { fill: C.Paper radius: 8 }
-    text (720, 857) "播放歌曲" { size: 14 weight: 600 color: C.Ink align: center }
-  }
-  layer Page2 {
-    Player screen (540, 80, 360, 720) { state: "Playing" }
-    rect (540, 831, 360, 42) { fill: C.Paper radius: 8 }
-    text (720, 857) "查看队列" { size: 14 weight: 600 color: C.Ink align: center }
-  }
-  layer Page3 {
-    Queue screen (540, 80, 360, 720)
-    rect (540, 831, 360, 42) { fill: C.Paper radius: 8 }
-    text (720, 857) "切换歌曲" { size: 14 weight: 600 color: C.Ink align: center }
-  }
-  default state Discover "发现" { Shell Page0 }
-  state Album "专辑" { Shell Page1 }
-  state Player "正在播放" { Shell Page2 }
-  state Queue "播放队列" { Shell Page3 }
-}
-
-@gallery("Design")
-@page("工程/版本")
-@viewport("桌面端")
-@behavior("恢复历史版本先生成反向提案。")
-@behavior("确认恢复后创建新版本。")
-region History "历史版本" (1440, 900) {
-  layer History {
-    Window desktop (0, 0, 1440, 900) { state: "Design" }
-    text (252, 111) "历史版本" { size: 23 weight: 700 color: C.Ink }
-    text (252, 141) "正在播放    /    桌面端 / 主窗口" { size: 14 weight: 500 color: C.Sub }
-    text (280, 181) "保存前" { size: 14 weight: 600 color: C.Sub }
-    text (673, 181) "当前版本" { size: 14 weight: 650 color: C.Brand }
-    scale Player before (280, 202, 304, 608) { state: "Playing" }
-    scale Player current (673, 202, 304, 608) { state: "Disc" }
-    text (1100, 99) "版本记录" { size: 18 weight: 650 color: C.Ink }
-    circle (1120, 150, 4) { fill: C.Muted }
-    text (1139, 155) "探索唱片封面" { size: 15 weight: 600 color: C.Ink }
-    text (1139, 181) "今天  16:42    ·    当前版本" { size: 13 weight: 500 color: C.Sub }
-    rect (1099, 216, 321, 76) { fill: C.Light radius: 9 }
-    circle (1120, 241, 4) { fill: C.Brand }
-    text (1139, 246) "调整播放控件" { size: 15 weight: 600 color: C.Brand }
-    text (1139, 272) "今天  16:15    ·    原稿" { size: 13 weight: 500 color: C.Sub }
-    circle (1120, 332, 4) { fill: C.Muted }
-    text (1139, 337) "创建播放页" { size: 15 weight: 600 color: C.Ink }
-    text (1139, 363) "昨天  14:20" { size: 13 weight: 500 color: C.Sub }
-    rect (1100, 452, 320, 1) { fill: C.Line }
-    text (1100, 490) "恢复会生成一份新提案，保留现有记录。" { size: 14 weight: 500 color: C.Sub }
-    rect (1100, 530, 320, 40) { fill: C.Brand radius: 8 }
-    text (1260, 555) "预览恢复结果" { size: 14 weight: 600 color: C.Paper align: center }
-    rect (1100, 584, 320, 40) { fill: C.Field radius: 8 }
-    text (1260, 609) "返回当前版本" { size: 14 weight: 600 color: C.Ink align: center }
-  }
 }
 
 @behavior("默认聚焦当前空间。")

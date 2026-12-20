@@ -1,18 +1,37 @@
-import { InlinePreview } from "./hosts/codex-inline.lloom"
-import { ThreadPanel, FileGallery, GlobalDesign } from "./hosts/codex-desktop.lloom"
-import { BrowserPreview } from "./hosts/codex-browser.lloom"
-import { PlatformTree } from "./shared/shell.lloom"
-import { Login, CloudProject } from "./hosts/web.lloom"
-import { Design } from "./pages/design.lloom"
-import { Directory, DirectoryDescription, PreviewPrompt, CheckPrompt, Invocation, SkillCandidate, Conversation, Result, ResultData } from "./hosts/codex.lloom"
-import { VSCode, OutlineNavigator, PreviewTools, Launch, WorkspaceModes } from "./hosts/vscode.lloom"
-import { GalleryPreview, SplitPreview } from "./hosts/vscode-gallery.lloom"
-import { Project, Preview, History } from "./pages/project.lloom"
-import { Home, Settings } from "./pages/start.lloom"
-import { Compact, Guard, Search, FileView } from "./pages/workspace.lloom"
+import { C } from "./lib/theme.lloom"
+import { Studio } from "./lib/studio.lloom"
+import { MobileProject } from "./mobile/project.lloom"
+import { InlinePreview, InlineReference, InlineSketch, InlineComposition } from "./codex/inline.lloom"
+import { FileGallery } from "./codex/file.lloom"
+import { CodexBrowse } from "./codex/project.lloom"
+import { BrowserPreview } from "./codex/browser.lloom"
+import { ProjectTree } from "./lib/navigation.lloom"
+import { DesktopLogin } from "./desktop/login.lloom"
+import { WebLogin } from "./web/login.lloom"
+import { Design } from "./lib/design.lloom"
+import { Directory, DirectoryDescription, PreviewPrompt, CheckPrompt, Invocation, SkillCandidate, Conversation, Result, ResultData } from "./codex/examples.lloom"
+import { VSCode, EditorBrowse, OutlineNavigator, PreviewTools, Launch } from "./vscode/project.lloom"
+import { GalleryPreview, SplitPreview } from "./vscode/file.lloom"
+import { Project } from "./lib/project.lloom"
+import { DesktopProject, Preview, History } from "./desktop/project.lloom"
+import { Home, Settings } from "./desktop/start.lloom"
+import { Compact, Guard, Search, FileView } from "./desktop/workspace.lloom"
 
-/// 从一次审阅开始。切换状态浏览桌面与插件，不把演示外框计入宿主视口。
+/// 从同一个播放页对照各端。切换状态浏览桌面与插件，不把演示外框计入宿主视口。
 region Tour "Design · 产品走查" (1440, 900) {
+  layer Desktop { DesktopProject screen (0, 0, 1440, 900) }
+  layer Mobile { MobileProject screen (center, center, 390, 844) }
+  layer Codex { CodexBrowse screen (center, center, 1100, 720) }
+  layer Editor { EditorBrowse screen (0, 0, 1440, 900) }
+  layer Web { Studio screen (0, 0, 1440, 900) { context: "云端工程" } }
+  default state Desktop "桌面 · 页面浏览" { Desktop }
+  state Mobile "移动 · 页面浏览" { Mobile }
+  state Codex "Codex · 页面浏览" { Codex }
+  state Editor "VS Code · 页面浏览" { Editor }
+  state Web "Web · 页面浏览" { Web }
+}
+
+region Tasks "桌面 · 任务与工程" (1440, 900) {
   layer Design_Review {
     Design screen (0, 0, 1440, 900) { state: "Review" }
   }
@@ -55,7 +74,7 @@ region Tour "Design · 产品走查" (1440, 900) {
     Compact screen (170, 70, 1100, 760)
   }
 
-  state Design_Review "桌面 · 审阅唱片提案" { Design_Review }
+  default state Design_Review "桌面 · 审阅唱片提案" { Design_Review }
   state Home_Welcome "桌面 · 首页" { Home_Welcome }
   state Project_Overview "桌面 · 按页面分组" { Project_Overview }
   state Project_Platform "桌面 · 按平台分组" { Project_Platform }
@@ -117,12 +136,20 @@ region Plugins "宿主示例" (1440, 900) {
 region CodexTour "Codex · 插件内容" (1440, 900) {
   layer Mat { rect (0, 0, 1440, 900) { fill: #ebebf0 } }
   layer Inline { InlinePreview card (364, 248, 712, 404) }
+  layer Reference { InlineReference card (364, 248, 712, 404) }
+  layer Sketch { InlineSketch card (364, 248, 712, 404) }
+  layer Composition { InlineComposition card (364, 248, 712, 404) }
   layer File { FileGallery viewer (170, 90, 1100, 720) }
-  layer Thread { ThreadPanel panel (170, 62, 1100, 776) }
-  layer Global { GlobalDesign project (170, 90, 1100, 720) }
-  default state Inline "对话预览" { Mat Inline }
+  layer Global { CodexBrowse project (170, 90, 1100, 720) }
+  default state Inline "封面选案" { Mat Inline }
+  state Reference "工程引用" { Mat Reference }
+  state Sketch "独立试稿" { Mat Sketch }
+  state Composition "组合预览" { Mat Composition }
+  @setState("Reference")
+  on viewProjectReference Inline.card
+  @setState("Inline")
+  on openCoverSelection Reference.card
   state File "文件查看器" { Mat File }
-  state Thread "会话面板 · 画布、审阅与验收" { Mat Thread }
   state Global "全局入口" { Mat Global }
 }
 
@@ -150,7 +177,7 @@ region Account "桌面账号" (1440, 900) {
     Design screen (0, 0, 1440, 900) { state: "PersonalModels" }
   }
   layer SignIn {
-    Login screen (0, 0, 1440, 900) { state: "Desktop" }
+    DesktopLogin screen (0, 0, 1440, 900)
   }
   layer SignedModels {
     Design screen (0, 0, 1440, 900) { state: "SignedModels" }
@@ -162,10 +189,10 @@ region Account "桌面账号" (1440, 900) {
 
 region Browser "Web 工作区" (1440, 900) {
   layer WebLogin {
-    Login screen (0, 0, 1440, 900) { state: "Web" }
+    WebLogin screen (0, 0, 1440, 900)
   }
   layer WebProject {
-    CloudProject screen (0, 0, 1440, 900)
+    Project screen (0, 0, 1440, 900) { state: "Cloud" }
   }
   layer WebSelected {
     Design screen (0, 0, 1440, 900) { state: "CloudSelected" model: "官方 · 自动" }
@@ -191,39 +218,19 @@ region Browser "Web 工作区" (1440, 900) {
   state WebApplied "Web · 已同步" { WebApplied }
 }
 
-region Navigation "应用导航 · 平台" (219, 411) {
-  layer DesktopPages { PlatformTree tree (0, 0, 219, 411) { state: "Desktop" } }
-  layer WebPages { PlatformTree tree (0, 0, 219, 411) { state: "Web" } }
-  layer Multiple { PlatformTree tree (0, 0, 219, 411) { state: "Design" } }
-  layer Single { PlatformTree tree (0, 0, 219, 411) { state: "Wave" } }
-  default state Desktop "桌面端 · 直接显示页面" { DesktopPages }
-  state Web "网页端 · 直接显示页面" { WebPages }
-  state Design "Design · 多平台" { Multiple }
-  state Wave "Wave · 单平台" { Single }
+region Navigation "应用导航" (214, 720) {
+  layer Wave { ProjectTree tree (0, 0, 214, 720) { mainSelection: C.Light } }
+  layer Design { ProjectTree tree (0, 0, 214, 720) { state: "DesignPlatform" projectName: "Design" } }
+  default state Wave "Wave · 多空间" { Wave }
+  state Design "Design · 多平台" { Design }
 }
 
 region Inspector "设计 · 画布左侧状态导航" (1440, 900) {
   layer Base {
     rect (0, 0, 1440, 900) { fill: #f5f6f9 }
-    rect (0, 0, 223, 900) { fill: #f0f0f5 }
-    rect (223, 0, 1, 900) { fill: #e3e5eb }
-    rect (18, 27, 5, 10) { fill: #5746df }
-    rect (26, 27, 5, 10) { fill: #5746df }
-    rect (34, 27, 5, 10) { fill: #5746df }
-    text (49, 36) "Design" { size: 16 weight: 700 color: #20232c }
-    rect (132, 16, 75, 32) { fill: #ffffff radius: 16 stroke: #e3e5eb }
-    text (145, 36) "按平台" { size: 12 color: #20232c }
-    path "M194 29 l4 4 4 -4" { fill: none stroke: #20232c strokeWidth: 1.5 }
-    rect (16, 64, 191, 35) { fill: #ffffff radius: 8 }
-    text (26, 86) "搜索页面" { size: 13 color: #687080 }
-    PlatformTree tree (2, 110, 219, 411) { state: "Editor" }
-    rect (16, 814, 191, 35) { fill: #ffffff radius: 8 }
-    text (112, 837) "＋  新建页面" { size: 13 weight: 650 align: center color: #20232c }
-    text (20, 871) "打开工程…" { size: 12 color: #687080 }
-    text (89, 871) "编辑工程配置" { size: 12 color: #687080 }
+    ProjectTree tree (5, 0, 214, 900) { state: "DesignPage" projectName: "Design" designSelection: C.Paper overviewSelection: C.Light }
     text (260, 44) "‹ 全景" { size: 14 color: #687080 }
     text (318, 44) "工作区 / 全景" { size: 14 weight: 650 color: #20232c }
-    WorkspaceModes modes (722, 18, 220, 38) { state: "Design" }
     Launch run (1286, 19, 118, 37)
   }
   layer Host {

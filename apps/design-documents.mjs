@@ -5,21 +5,22 @@ const repository = new URL("../../", document.baseURI);
 export const designDocuments = {
   variants: new URL("examples/canvas-variants.lloom", repository),
   panel: new URL("packages/ui/docs/panel.lloom", repository),
-  vscode: new URL("apps/design/docs/hosts/vscode.lloom", repository),
-  "vscode-gallery": new URL("apps/design/docs/hosts/vscode-gallery.lloom", repository),
-  application: new URL("apps/design/docs/pages/project.lloom", repository),
+  vscode: new URL("apps/design/docs/vscode/project.lloom", repository),
+  "vscode-gallery": new URL("apps/design/docs/vscode/file.lloom", repository),
+  application: new URL("apps/design/docs/lib/project.lloom", repository),
   design: new URL("apps/design/docs/index.lloom", repository),
   gallery: new URL("apps/gallery-web/docs/gallery.lloom", repository),
 };
 
 const designFiles = (...names) => names.map(name => new URL(name + ".lloom", designDocuments.design));
-const shared = designFiles("shared/theme", "shared/shell", "shared/wave");
+const shared = designFiles("lib/theme", "lib/navigation", "lib/controls", "lib/shell", "lib/wave");
+const studio = designFiles("lib/studio", "lib/proof");
 const dependencies = new Map([
-  [designDocuments.vscode.href, designFiles("shared/wave")],
-  [designDocuments["vscode-gallery"].href, designFiles("shared/panel")],
+  [designDocuments.vscode.href, [...studio, ...designFiles("lib/wave", "lib/theme", "lib/navigation", "lib/controls")]],
+  [designDocuments["vscode-gallery"].href, designFiles("lib/panel")],
   [designDocuments.application.href, shared],
   [designDocuments.design.href, [...shared, designDocuments.application, designDocuments.vscode, designDocuments["vscode-gallery"],
-    ...designFiles("shared/panel", "pages/design", "pages/start", "hosts/codex", "hosts/codex-browser", "hosts/codex-inline", "hosts/codex-desktop", "hosts/codex-review", "hosts/codex-acceptance", "pages/workspace", "hosts/web")]],
+    ...studio, ...designFiles("lib/panel", "lib/events", "mobile/project", "desktop/project", "lib/design", "desktop/start", "lib/login", "desktop/login", "web/login", "codex/examples", "codex/browser", "codex/inline", "codex/cards", "codex/file", "codex/project", "lib/covers", "desktop/workspace", "web/project")]],
   [designDocuments.gallery.href, [new URL("packages/ui/docs/gallery.lloom", repository), designDocuments.panel]],
 ]);
 

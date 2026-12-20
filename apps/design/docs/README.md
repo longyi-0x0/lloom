@@ -2,13 +2,56 @@
 
 从[设计稿索引](../README.md#产品设计稿)找组件。画面和状态切换见对应的 `.lloom`，操作结果、布局和数据要求见声明旁的[约束注解](../../../docs/annotations.md#约束注解)。以下是跨页面的设计约定。实际实现范围见[验证记录](../../../docs/wiki/design-handoff.md)。
 
+## 页面与空间
+
+五个平台共用 16 条页面路径，共 30 张画板。先按用户要做的事确定页面，再按宿主能提供的窗口划分空间。视口只限定 lloom 在窗口里的绘制范围。
+
+- [桌面登录](desktop/login.lloom)与 [Web 登录](web/login.lloom)共用 `开始/登录` 路径和[邮箱表单](lib/login.lloom)。桌面从首页进入，可跳过；Web 从登录开始。发送链接后等待验证，原型用手动流程模拟验证成功。
+- 五端都从 `工作区/全景` 浏览工程。桌面、VS Code 和 Codex 的 `工作区/单文件` 可按页对照。Codex 的文件查看器和全局入口分别提供这两页的视口。
+- 桌面、网页和移动端各自占用完整表面。VS Code 保留编辑器外框。Codex 通过连续的回复卡片完成选案、写入确认和验收，查看图片或预览内容时可以进入全屏。
+- 搜索和发送确认保留为 Tasks 中的临时状态。插件目录、输入候选、图片附件、工具结果与网页设想只在 Plugins 中走查。
+- 平台目录内按用途命名。工程入口用 `project.lloom`，独立文件查看器用 `file.lloom`。跨宿主组件进入 `lib/`。
+
+VS Code 将工程全景和页面画布列为两个任务入口。按页面或平台浏览、查看流程和弹出工程配置留在全景内；设计及图层检查留在画布内。桌面和 Web 已各自提供独立的全景及画布入口。移动端页面列表切换的是工程预览的样例内容，审阅和验收保留在同一浏览任务内。
+
+## 组件与宿主分工
+
+从 [Tour](index.lloom) 对照五端的 Wave 播放页。工程全景先展示当前空间的八张画板，点击缩略图或列表行切换页面。「全部空间」进入原有多空间工作区。详细编辑和审阅保留各自的状态图。
+
+| 公共声明 | 职责 |
+| --- | --- |
+| [navigation](lib/navigation.lloom) | 多空间工作区共用工程名、搜索、分组菜单、页面行和空间树。任务、账号与工程切换由各自外壳提供。 |
+| [theme](lib/theme.lloom) | 品牌图形、文字层级和交互色 |
+| [PageList、Playback](lib/studio.lloom) | 五端共用页面顺序、缩略图和播放状态切换 |
+| [Choice、MetricField、SelectionBox、OffsetReport](lib/controls.lloom) | 按钮、尺寸字段、画布选区与偏移报告 |
+| [Proof、Shifted、OffsetDetail](lib/proof.lloom) | 封面试改、逐状态审阅、截图偏移样例和放大对照 |
+| [Studio、BoardGrid](lib/studio.lloom) | 宽屏的常驻列表、单页预览和八页全景 |
+| [Project](lib/project.lloom)、[Events](lib/events.lloom)、[Design](lib/design.lloom) | 多空间工程、事件画布和任务审阅 |
+
+| 外壳 | 进入浏览区 | 宿主操作 |
+| --- | --- | --- |
+| [desktop](desktop/project.lloom) | DesktopProject.Browse | 本地工程，打开画布 |
+| [web](web/project.lloom) | CloudProject.Browse | 登录后打开云端画布 |
+| [mobile](mobile/project.lloom) | MobileProject.Player | 点左上角「页面」选页，预览下方切状态 |
+| [codex](codex/project.lloom) | GlobalDesign.Recent 选择 Wave 后在画布点击「浏览页面」 | 切换工程，保留宿主自己的侧栏 |
+| [vscode](vscode/project.lloom) | VSCode.Browse | 打开工程配置，窗口控件由编辑器提供 |
+
+Tour 用于视觉对照。宿主操作从对应画板走查。移动端以 390 × 844 作为设计基准，预览仍显示目标画板的设计尺寸。Codex 的全局视口等比容纳 1320 × 864 的工作区。原型中的「打开画布」以播放页为例，其他页面到编辑器的选区交接仍需宿主验证。
+
+## 封面编辑与验收
+
+- 在桌面、Web、VS Code 或 Codex 全局工程中打开「正在播放」，点「编辑封面」。选黑胶或还原，再点「对照原稿」。试稿只覆盖这个播放器实例，三个状态都换封面。尺寸字段只读。
+- 切到暂停或缓冲中，再进「查看验收样例」。样例固定比较播放中状态。点「放大偏差」检查封面上沿，返回后恢复原来的对照状态。所有步骤仅操作预设试稿。
+- [手机](mobile/project.lloom)从「审阅封面试稿」进入，只读切换原稿和黑胶。查看验收后返回原来的版本。
+- [Codex 会话](codex/inline.lloom)单独核对只改播放中的提案。点 A、B、C 或组合方案，先确认引用范围，再进入写回核对。其他播放状态保留原封面。验收时区分 A 的预设偏移与其他方案的待采集状态。
+
 ## 工作区
 
-- 工程顶栏用「全景 / 画布 / 流程」导航。打开页面后，在画布右上角切换「俯瞰 / 3D」，或按「状态机」查看当前页面的状态缩略图和转换连线。三种画面都沿用当前页面、平台、空间与视口。
+- 双击全景中的画板进入画布，点「查看流程」进入流程。两处都可通过「‹ 全景」返回。分组由左侧工程树控制。打开页面后，在画布右上角切换「俯瞰 / 3D」，或按「状态机」查看当前页面的状态缩略图和转换连线。三种画面都沿用当前页面、平台、空间与视口。
 - 俯瞰与 3D 共用左侧状态刻度、图层树和右侧预览状态。选择刻度保留当前视图，并同步更新图层栈和右侧状态。点状态机节点进入该状态的俯瞰。状态机标出初态，也显示没有转换的状态。没有具名状态的页面用一条刻度表示普通图层合成结果。
-- 桌面基准为 1440 × 900。宿主按可用空间选择[紧凑布局](pages/workspace.lloom)，保持设计内容的尺寸与状态。所有画布操作提供菜单或键盘入口，焦点可见，关闭弹窗后焦点回到触发点。按钮标明动作，状态同时用文字与图形区分。
+- 桌面基准为 1440 × 900。宿主按可用空间选择[紧凑布局](desktop/workspace.lloom)，保持设计内容的尺寸与状态。所有画布操作提供菜单或键盘入口，焦点可见，关闭弹窗后焦点回到触发点。按钮标明动作，状态同时用文字与图形区分。
 - 导出时明确版本、状态、尺寸、格式和路径。导出不应用草稿。移动或删除页面、修改引用前先展示受影响的页面和流程。
-- [Wave 示例工程](../../../examples/wave/lloom.design.json)的 8 页在桌面端三个空间组成 11 张画板。新建向导用四页起步稿，[共享组件](shared/wave.lloom)另有审阅用的唱片提案。
+- [Wave 示例工程](../../../examples/wave/lloom.design.json)的 8 页在桌面端三个空间组成 11 张画板。新建向导用四页起步稿，[共享组件](lib/wave.lloom)另有审阅用的唱片提案。
 
 ## 任务与版本
 
@@ -20,25 +63,33 @@
 
 | 起点 | 路径 |
 | --- | --- |
-| [约束面板](pages/constraints.lloom) | Constraints 的 Page → Annotated → Artwork → ArtworkSource → Artwork。另从 Page 和 Annotated 分别打开源码再返回。 |
-| [页面画布](pages/design.lloom) | 工程「工作区/画布」打开 PageCanvas。先用左侧刻度切换状态，再切到 3D，用刻度改选暂停，打开状态机，点缓冲中的俯瞰图。切到播放队列，检查普通图层的单条刻度、3D 和无转换的状态机。 |
-| [事件与运行](pages/events.lloom) | 从画布「交互」进入 Bindings，再走 Graph → Connect → Edit。另走 ComponentGraph 往返、Output → Flow → Choices 和 Run → Paused → Resumed → Queue。热点看 FlashRun、AltRun、PinnedRun、TracePaused。 |
-| [任务](pages/design.lloom) | Selected → Working → Review → States → Applied。另查 Stopped、Offline、Error 和 Conflict。 |
+| [约束面板](lib/constraints.lloom) | Constraints 的 Page → Annotated → Artwork → ArtworkSource → Artwork。另从 Page 和 Annotated 分别打开源码再返回。 |
+| [页面画布](desktop/design.lloom) | 工程「工作区/画布」打开 PageCanvas。先用左侧刻度切换状态，再切到 3D，用刻度改选暂停，打开状态机，点缓冲中的俯瞰图。切到播放队列，检查普通图层的单条刻度、3D 和无转换的状态机。 |
+| [事件与运行](lib/events.lloom) | 从画布「交互」进入 Bindings，再走 Graph → Connect → Edit。另走 ComponentGraph 往返、Output → Flow → Choices 和 Run → Paused → Resumed → Queue。热点看 FlashRun、AltRun、PinnedRun、TracePaused。 |
+| [任务](lib/design.lloom) | Selected → Working → Review → States → Applied。另查 Stopped、Offline、Error 和 Conflict。 |
 
 图与面板使用固定样例。点击连接点模拟拖动，第二次点击空白模拟淡出，点击 Alt 键帽模拟按下和松开。运行器能识别键盘事件类型，声明里无法区分具体按键。自动发现热点、计时、表单写回和日志采集需在真实宿主验收。
 
 ## 宿主与插件
 
-[工程配置](../lloom.design.json)定义视口和背景。切换「显示宿主」与「仅看内容」核对边界，宿主背景不响应操作。VS Code 打开工程配置看[工程画布](hosts/vscode.lloom)，单文件看[画廊](hosts/vscode-gallery.lloom)。
+[工程配置](../lloom.design.json)定义视口和背景。切换「显示宿主」与「仅看内容」核对边界，宿主背景不响应操作。VS Code 打开工程配置看[工程画布](vscode/project.lloom)，单文件看[画廊](vscode/file.lloom)。
 
-桌面、Web 与 Codex 全局入口共用 [Events 页面工作区](pages/events.lloom) 和 [Project 工程全景](pages/project.lloom)。页面状态、状态刻度、图层与属性、封面放大、俯瞰、3D、状态机、绑定编辑、流程和运行沿用同一套声明。改动这些能力时，从三个入口走查同一条路径。
+桌面、Web 与 Codex 全局入口共用 [Events 页面工作区](lib/events.lloom) 和 [Project 工程全景](lib/project.lloom)。页面状态、状态刻度、图层与属性、封面放大、俯瞰、3D、状态机、绑定编辑、流程和运行沿用同一套声明。改动这些能力时，从三个入口走查同一条路径。
 
 | 入口 | 宿主提供 |
 | --- | --- |
-| [桌面 PageCanvas](pages/design.lloom) | 本地工程入口、窗口控件与本地设计任务。 |
-| [Web CloudCanvas](hosts/web.lloom) | 登录、云端工程与账号状态、云端设计任务。 |
-| [Codex GlobalDesign](hosts/codex-desktop.lloom) | 全局工程树、工程切换、宿主视口与会话交接。画布和工程全景按视口等比嵌入。 |
+| [桌面 PageCanvas](desktop/design.lloom) | 本地工程入口、窗口控件与本地设计任务。 |
+| [Web CloudCanvas](web/project.lloom) | 登录、云端工程与账号状态、云端设计任务。 |
+| [Codex GlobalDesign](codex/project.lloom) | 全局工程树、工程切换、宿主视口与会话交接。画布和工程全景按视口等比嵌入。 |
 
-Codex 的[对话预览](hosts/codex-inline.lloom)分别从 Playing、Sketch、Compare 开始。[桌面稿](hosts/codex-desktop.lloom)的文件查看器、会话面板和全局入口独立走查。只有同一次运行中的会话面板共享画布、[审阅](hosts/codex-review.lloom)和[验收](hosts/codex-acceptance.lloom)上下文。用组合方案走 ReviewMix → VerifyMix，检查写入与验收是否对应同一快照。
+[对话预览](codex/inline.lloom)按工程引用、独立试稿、组合预览和多方案对比拆成四张画板，共用同一个对话卡片视口。原型默认从多方案对比开始，可用「查看原稿」和「对比方案」在选案与工程引用之间切换。实际会话按轮次保留回答。卡片布局见 [cards](codex/cards.lloom)。
 
-[宿主示例](hosts/codex.lloom)中的清单、技能描述和结果由插件提供，布局由宿主控制。图片附件不可交互。[网页预览](hosts/codex-browser.lloom)单独走查。预设状态不代表已接入消息发送、文件授权、剪贴板、Git 或截图服务。能力依据和验证范围见[插槽记录](../../../docs/wiki/codex-plugin-slots.md)。
+1. 点击图片进入全屏，再退出，选择保持不变。点方案按钮查看前后对照。查看原稿可切换播放状态，回到播放中时可重新查看方案。
+2. 点「重新选择」回到选案。「补充意见」等待用户在宿主输入框回复。取消不写入，只有「确认写入」授权本次修改。
+3. A 的示例截图显示 16 px 偏差。B、C、组合初始缺少截图，「采集并检查」模拟取得当前版本的匹配截图。「完成」后可回看对应记录。
+
+Codex 全局入口保留最近工程、全景、画布和流程预演。打开工程直接进入画布，浏览页面是画布的内部状态。菜单栏弹窗和桌面小组件是 Wave 工程中的示例空间，Design 是可切换的示例工程。文件查看器分别展示组件总览、状态对照和图层与源码。全屏预览沿用四个对话任务的页面路径，组合全图与封面对照是同一画板内的状态。各画板从对应任务打开，复用原型中的目录选择、播放、引用等交互。
+
+在「对话预览」空间直接打开「独立试稿」或「组合预览」，分别走查源码复制与另存、组合源码与全屏封面对照。[文件查看器](codex/file.lloom)与[全局入口](codex/project.lloom)各自独立。
+
+[宿主示例](codex/examples.lloom)中的清单、技能描述和结果由插件提供，布局由宿主控制。图片附件不可交互。[网页预览](codex/browser.lloom)单独走查。预设状态不代表已接入消息发送、文件授权、剪贴板、Git 或截图服务。能力依据和验证范围见[插槽记录](../../../docs/wiki/codex-plugin-slots.md)。

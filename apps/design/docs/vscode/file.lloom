@@ -1,4 +1,4 @@
-import { Panel, Header, Footer, BuildTrend, BuildTrendLabels, Metric, Badge, Signal, Button } from "../shared/panel.lloom"
+import { Panel, Header, Footer, BuildTrend, BuildTrendLabels, Metric, Badge, Signal, Button } from "../lib/panel.lloom"
 
 /// VS Code Dark Modern。宿主在编辑器标题栏提供返回按钮，Webview 从工具栏开始绘制。
 token Workbench = {
@@ -14,9 +14,9 @@ token Workbench = {
   Focus: #0078d4
 }
 
-@gallery("编辑器")
+@gallery("VS Code")
 @page("工作区/单文件")
-@viewport("编辑器")
+@viewport("VS Code")
 region GalleryPreview "VS Code · 单文件画廊" {
   layer Canvas {
     rect editor (0, 0, 100%, 100%) { fill: Workbench.Editor }
@@ -115,15 +115,18 @@ region GalleryPreview "VS Code · 单文件画廊" {
     path guides "M237 471 L309 819 M882 195 L857 464" { fill: none stroke: Workbench.Line }
     path front "M278 247 L882 195 L1104 378 L237 471 Z" { fill: none stroke: Workbench.Line }
     path dashboard "M286 252 L880 200 L1076 371 L256 460 Z" { fill: #21182d stroke: #4e3d61 }
-    svg contents """<g transform="matrix(1 -.094 .13 .43 292 254)">
-      <text x="16" y="38" fill="#f7f0ff" font-size="32" font-weight="700">Release dashboard</text>
-      <text x="16" y="68" fill="#bcb0cc" font-size="16">lloom / v0.2.0</text>
-      <path d="M16 84H200V180H16Z M224 84H408V180H224Z M432 84H616V180H432Z M16 200H616V328H16Z" fill="#30243e"/>
-      <g fill="#f7f0ff" font-size="28"><text x="34" y="146">24 / 24</text><text x="242" y="146">3m 18s</text><text x="450" y="146">1 / 2</text></g>
-      <path d="M32 300L128 274L224 281L320 251L416 263L512 234L600 223" fill="none" stroke="#d7f59d" stroke-width="4"/>
-      <rect x="522" y="347" width="90" height="36" rx="8" fill="#d7f59d"/>
-      <text x="546" y="372" font-size="18" fill="#21182d">Save</text>
-    </g>"""
+    // 分层示意只投影底板和趋势线，文字保持水平，便于小尺寸阅读。
+    group contents (292, 254) {
+      text (18, 15) "Release dashboard" { size: 17 weight: 700 color: #f7f0ff }
+      text (207, 0) "lloom / v0.2.0" { size: 12 color: #bcb0cc }
+      path "M27 35 L211 17 L223 59 L39 76 Z M235 15 L419 -2 L431 39 L247 56 Z M443 -4 L627 -22 L639 20 L455 37 Z M42 85 L642 28 L659 83 L59 140 Z" { fill: #30243e }
+      text (125, 52) "24 / 24" { size: 16 align: center color: #f7f0ff }
+      text (333, 32) "3m 18s" { size: 16 align: center color: #f7f0ff }
+      text (541, 12) "1 / 2" { size: 16 align: center color: #f7f0ff }
+      path "M71 126 L164 106 L261 100 L353 78 L450 74 L542 53 L629 39" { fill: none stroke: #d7f59d strokeWidth: 3 }
+      path "M567 100 L657 92 L662 108 L572 116 Z" { fill: #d7f59d }
+      text (615, 108) "Save" { size: 11 align: center color: #21182d }
+    }
     text (943, 731) "01  画布背景" { size: 12 color: Workbench.Hint }
   }
   layer EmptyFile {
@@ -160,7 +163,7 @@ region PanelCrumbs (174, 33) {
 }
 
 /// 窄屏隐藏尺寸和分层文字，保留多状态缩略图。
-@gallery("编辑器")
+@gallery("VS Code")
 region SplitPreview "窄屏预览" (400, 570) {
   layer Compact {
     rect (0, 0, 400, 570) { fill: Workbench.Editor }

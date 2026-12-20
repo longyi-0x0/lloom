@@ -1,0 +1,44 @@
+import { C, Mark } from "./theme.lloom"
+import { Player, Record } from "./wave.lloom"
+
+/// 两端共用邮件登录，宿主决定是否允许跳过以及验证成功后的去向。
+region LoginForm "邮箱登录" (1440, 900) {
+  layer Base {
+    rect (0, 0, 1440, 900) { fill: C.Paper }
+    rect (0, 0, 750, 900) { fill: #efecff }
+    scale Mark brand (48, 42, 38, 38)
+    text (97, 70) "lloom Design" { size: 22 weight: 700 color: C.Ink }
+    rect (134, 173, 268, 534) { fill: #291a68 radius: 12 opacity: 0.08 }
+    scale Player original (137, 162, 262, 524) { state: "Playing" }
+    rect (329, 304, 325, 325) { radius: 18 fill: #291a68 opacity: 0.1 }
+    rect (329, 294, 325, 325) { radius: 18 fill: C.Paper }
+    scale Record disc (348, 313, 287, 287)
+    rect (348, 313, 287, 287) { stroke: C.Brand fill: none strokeWidth: 2 }
+    rect (344, 309, 8, 8) { stroke: C.Brand fill: C.Paper }
+    rect (631, 309, 8, 8) { stroke: C.Brand fill: C.Paper }
+    rect (344, 596, 8, 8) { stroke: C.Brand fill: C.Paper }
+    rect (631, 596, 8, 8) { stroke: C.Brand fill: C.Paper }
+    rect (423, 251, 180, 32) { radius: 8 fill: C.Brand }
+    text (513, 272) "试试黑胶唱片的效果" { size: 14 weight: 600 align: center color: C.Paper }
+    text (375, 782) "Wave    /    正在播放    ·    封面提案" { size: 15 align: center color: C.Sub }
+    scale Mark mark (892, 237, 44, 44)
+    text (892, 342) "登录 lloom" { size: 34 weight: 700 color: C.Ink }
+    text (892, 444) "邮箱" { size: 14 weight: 600 color: C.Ink }
+    rect (892, 459, 406, 50) { fill: C.Paper stroke: #d5d2e3 radius: 10 }
+    text (909, 490) "name@example.com" { size: 15 color: C.Muted }
+  }
+  layer Send {
+    rect submit (892, 530, 406, 50) { fill: C.Brand radius: 10 }
+    text (1095, 561) "发送登录链接" { size: 15 weight: 650 align: center color: C.Paper }
+  }
+  layer Sent {
+    rect (892, 530, 406, 50) { fill: C.Light radius: 10 }
+    text (1095, 561) "请查收邮件，打开链接完成登录" { size: 15 weight: 600 align: center color: C.Brand }
+  }
+  default state Email { Base Send }
+  @behavior("收到邮件发送成功的确认后显示提示。")
+  @behavior("等待期间保留未登录状态。")
+  state Waiting { Base Sent }
+  @setState("Waiting")
+  on click Send.submit -> requestLink
+}

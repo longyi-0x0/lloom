@@ -372,19 +372,23 @@ region Widget (360,360) {
   }
 }
 
+/// 同一封面在发现、专辑与播放页共享配色。
+@!cover("橙红") token CoverInk = #ff653d
+@!cover("湖蓝") token CoverInk = #48b9e7
+
 region Cover0 (300,300) {
   layer Print {
-    rect (0,0,300,300) { fill: #ff653d radius: 0 }
+    rect (0,0,300,300) { fill: CoverInk radius: 0 }
     circle (150,150,140) { fill: #19191e }
-    circle (150,161,127) { fill: #ff653d }
+    circle (150,161,127) { fill: CoverInk }
     circle (150,172,114) { fill: #19191e }
-    circle (150,183,101) { fill: #ff653d }
+    circle (150,183,101) { fill: CoverInk }
     circle (150,194,88) { fill: #19191e }
-    circle (150,205,75) { fill: #ff653d }
+    circle (150,205,75) { fill: CoverInk }
     circle (150,216,62) { fill: #19191e }
-    circle (150,227,49) { fill: #ff653d }
+    circle (150,227,49) { fill: CoverInk }
     circle (150,238,36) { fill: #19191e }
-    circle (150,249,23) { fill: #ff653d }
+    circle (150,249,23) { fill: CoverInk }
     text (17,285) "W / 01" { size: 13 weight: 700 color: #ffffff }
   }
 }

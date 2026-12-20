@@ -1,6 +1,7 @@
-import { C } from "../shared/theme.lloom"
-import { CanvasStateRail, PageViewTools, Window } from "../shared/shell.lloom"
-import { Cover0, Player, Queue } from "../shared/wave.lloom"
+import { TreePage } from "./navigation.lloom"
+import { C } from "./theme.lloom"
+import { CanvasStateRail, PageViewTools, Window } from "./shell.lloom"
+import { Cover0, Player, Queue } from "./wave.lloom"
 import { PlaybackMap } from "./project.lloom"
 
 /// 当前页面的俯瞰、3D 层级和状态机共用同一套画布工具。
@@ -13,12 +14,14 @@ region Events "页面画布与交互" (1440, 900) {
   prop desktopChrome = 1
   prop projectChrome = 1
   prop webChrome = 0
+  prop breadcrumb = 0
 
   layer Frame {
     Window window (0, 0, 1440, 900) { state: "Events" desktopChrome: desktopChrome projectChrome: projectChrome webChrome: webChrome }
+    path "M290 22 l5 5 -5 5" { fill: none stroke: C.Muted strokeWidth: 1.4 opacity: breadcrumb }
+    text (308, 32) "正在播放" { size: 16 weight: 550 color: C.Ink opacity: breadcrumb }
     rect design (1184, 3, 64, 47) { fill: C.Paper radius: 0 opacity: 0 }
     rect run (1012, 4, 45, 44) { fill: C.Paper radius: 0 opacity: 0 }
-    rect flow (706, 9, 97, 35) { fill: C.Paper radius: 0 opacity: 0 }
     text (246, 91) "正在播放" { size: 17 weight: 650 color: C.Ink }
     text (347, 91) "桌面端 / 主窗口   ·   360 × 720" { size: 13 weight: 500 color: C.Sub }
     PageViewTools tools (826, 66, 232, 34)
@@ -29,9 +32,11 @@ region Events "页面画布与交互" (1440, 900) {
   @behavior("按画板和实例路径恢复缩放与平移位置。")
   layer Graph {
     Window window (0, 0, 1440, 900) { state: "Events" desktopChrome: desktopChrome projectChrome: projectChrome webChrome: webChrome }
+    path "M290 22 l5 5 -5 5" { fill: none stroke: C.Muted strokeWidth: 1.4 opacity: breadcrumb }
+    text (308, 32) "正在播放" { size: 16 weight: 550 color: C.Ink opacity: breadcrumb }
     PageViewTools tools (826, 66, 232, 34)
     rect run (1012, 4, 45, 44) { fill: C.Paper opacity: 0 }
-    rect queue (12, 380, 195, 34) { fill: C.Paper opacity: 0 }
+    rect queue (13, 292, 194, 32) { fill: C.Paper opacity: 0 }
     text (246, 91) "正在播放" { size: 17 weight: 650 color: C.Ink }
     text (347, 91) "桌面端 / 主窗口   ·   Player" { size: 13 color: C.Sub }
   }
@@ -79,16 +84,16 @@ region Events "页面画布与交互" (1440, 900) {
     text (1100, 225) "可在画布中查看普通图层。" { size: 14 color: C.Sub }
   }
   layer QueuePage {
-    rect (12, 344, 195, 34) { fill: #f0f0f5 }
-    rect (41, 354, 11, 13) { fill: none radius: 2 stroke: C.Muted }
-    text (64, 366) "正在播放" { size: 14 weight: 500 color: C.Sub }
-    rect player (12, 344, 195, 34) { fill: C.Paper opacity: 0 }
-    rect (12, 380, 195, 34) { fill: C.Light radius: 7 }
-    rect (41, 390, 11, 13) { fill: none radius: 2 stroke: C.Brand }
-    text (64, 402) "播放队列" { size: 14 weight: 650 color: C.Brand }
+    rect (304, 8, 140, 36) { fill: C.Paper opacity: breadcrumb }
+    text (308, 32) "播放队列" { size: 16 weight: 550 color: C.Ink opacity: breadcrumb }
+    TreePage (13, 258, 194, 32) { label: "正在播放" }
+    rect player (13, 258, 194, 32) { fill: C.Paper opacity: 0 }
+    TreePage (13, 292, 194, 32) { label: "播放队列" bg: C.Light }
   }
   layer QueueCanvas {
     Window window (0, 0, 1440, 900) { state: "PageInspect" desktopChrome: desktopChrome projectChrome: projectChrome webChrome: webChrome }
+    path "M290 22 l5 5 -5 5" { fill: none stroke: C.Muted strokeWidth: 1.4 opacity: breadcrumb }
+    text (308, 32) "播放队列" { size: 16 weight: 550 color: C.Ink opacity: breadcrumb }
     text (246, 91) "播放队列" { size: 17 weight: 650 color: C.Ink }
     text (345, 91) "桌面端 / 主窗口   ·   360 × 720" { size: 13 color: C.Sub }
     text (1100, 99) "预览状态" { size: 19 weight: 650 color: C.Ink }
@@ -105,10 +110,12 @@ region Events "页面画布与交互" (1440, 900) {
   @behavior("从节点打开画布只改变预览状态，保留声明的初态。")
   layer Node {
     Window window (0, 0, 1440, 900) { state: "PageInspect" desktopChrome: desktopChrome projectChrome: projectChrome webChrome: webChrome }
+    path "M290 22 l5 5 -5 5" { fill: none stroke: C.Muted strokeWidth: 1.4 opacity: breadcrumb }
+    text (308, 32) "正在播放" { size: 16 weight: 550 color: C.Ink opacity: breadcrumb }
     text (246, 91) "正在播放" { size: 17 weight: 650 color: C.Ink }
     text (346, 91) "桌面端 / 主窗口   ·   360 × 720" { size: 13 color: C.Sub }
     rect task (1092, 7, 87, 39) { fill: C.Paper opacity: 0 }
-    rect queue (12, 380, 195, 34) { fill: C.Paper opacity: 0 }
+    rect queue (13, 292, 194, 32) { fill: C.Paper opacity: 0 }
     text (1100, 99) "预览状态" { size: 19 weight: 650 color: C.Ink }
     text (1100, 130) "播放中为初态" { size: 13 color: C.Sub }
     rect (1100, 148, 320, 1) { fill: C.Line }
@@ -711,8 +718,10 @@ region Events "页面画布与交互" (1440, 900) {
   }
   layer Map {
     Window window (0, 0, 1440, 900) { state: "EventFlow" desktopChrome: desktopChrome projectChrome: projectChrome webChrome: webChrome }
+    path "M290 22 l5 5 -5 5" { fill: none stroke: C.Muted strokeWidth: 1.4 opacity: breadcrumb }
+    text (308, 32) "页面流程" { size: 16 weight: 550 color: C.Ink opacity: breadcrumb }
     PlaybackMap map (0, 0, 1440, 900)
-    rect canvas (614, 7, 72, 38) { fill: C.Paper radius: 0 opacity: 0 }
+    rect canvas (698, 323, 126, 252) { fill: C.Paper radius: 0 opacity: 0 }
     text (873, 481) "openQueue" { size: 13 weight: 650 color: C.Brand align: center }
     rect connection (826, 415, 94, 74) { fill: C.Paper radius: 0 opacity: 0 }
     text (1100, 99) "编辑页面跳转" { size: 19 weight: 650 color: C.Ink }
@@ -1033,14 +1042,6 @@ region Events "页面画布与交互" (1440, 900) {
   on click Frame.design in Reverse
   @setState("Run")
   on click Frame.run -> Frame_run
-  @setState("Flow")
-  on click Frame.flow -> Frame_flow
-  @setState("Flow")
-  on openFlow Node.window
-  @setState("Flow")
-  on openFlow Graph.window
-  @setState("Flow")
-  on openFlow QueueCanvas.window
   @setState("Graph")
   on showMachine Frame.tools
   @setState("GraphPaused")
@@ -1707,10 +1708,14 @@ region LayerStack "3D 图层投影" (620, 550) {
 
 /// 供带有自己页面树的宿主嵌入画布与检查器。宿主提供工程入口和页面树。
 @layout("从左边裁去桌面页面树，保留同一页面画布和检查器。")
+@behavior("点击面包屑中的全景返回工程全景，保留缩放和滚动位置。")
 region EmbeddedPageWorkspace "嵌入式页面工作区" (1220, 900) {
   layer Page {
-    Events screen (-220, 0, 1440, 900) { desktopChrome: 0 projectChrome: 0 }
+    Events screen (-220, 0, 1440, 900) { desktopChrome: 0 projectChrome: 0 breadcrumb: 1 }
+    rect (636, 7, 78, 40) { fill: C.Paper }
+    text (26, 32) "全景" { size: 16 weight: 500 color: C.Sub }
+    rect overview (8, 4, 59, 46) { fill: C.Paper opacity: 0 }
   }
-  on openOverview Page.screen -> openOverview
+  on click Page.overview -> openOverview
   on openTask Page.screen -> openTask
 }

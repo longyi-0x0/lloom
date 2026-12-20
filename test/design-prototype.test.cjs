@@ -18,12 +18,19 @@ const { createPrototype } = compiled.exports;
 test("Codex plugin views stay inside host viewports and verify the selected proposal", () => {
   const root = resolve(__dirname, "../apps/design");
   const { platforms } = readDesignProject(readFileSync(resolve(root, "lloom.design.json"), "utf8"));
-  const { surfaces } = platforms.Codex;
-  const views = { 对话预览: "InlinePreview", 文件查看器: "FileGallery", 会话面板: "ThreadPanel", 全局入口: "GlobalDesign" };
-  assert.deepEqual(Object.keys(surfaces).sort(), Object.keys(views).sort());
+  const { surfaces, flows } = platforms.Codex;
+  const views = [
+    ["对话预览", "inline.lloom", "InlinePreview", "插件/多方案对比"],
+    ["对话预览", "inline.lloom", "InlineReference", "插件/工程引用"],
+    ["对话预览", "inline.lloom", "InlineSketch", "插件/独立试稿"],
+    ["对话预览", "inline.lloom", "InlineComposition", "插件/组合预览"],
+    ["文件查看器", "file.lloom", "FileOverview", "工作区/单文件"],
+    ["全局入口", "project.lloom", "GlobalOverview", "工作区/全景"],
+  ];
+  assert.deepEqual(Object.keys(surfaces).sort(), [...new Set(views.map(([slot]) => slot)), "全屏预览"].sort());
   const docs = {};
-  for (const [slot, region] of Object.entries(views)) {
-    const id = resolve(root, "docs/hosts", region === "InlinePreview" ? "codex-inline.lloom" : "codex-desktop.lloom");
+  for (const [slot, file, region, page] of views) {
+    const id = resolve(root, "docs/codex", file);
     const doc = readDocument(readFileSync(id, "utf8"), region, {
       id, resolveRegionSize: projectSizeResolver(platforms),
       resolveImport(specifier, importer) {
@@ -31,6 +38,8 @@ test("Codex plugin views stay inside host viewports and verify the selected prop
         return { id: path, source: readFileSync(path, "utf8") };
       },
     });
+    assert.equal(doc.annotations.find(note => note.name === "page")?.argument, page);
+    assert.equal(doc.annotations.find(note => note.name === "viewport")?.argument, "Codex/" + slot);
     const surface = surfaces[slot];
     const { x, y, width, height } = surface.viewports.default;
     assert.match(readFileSync(resolve(root, surface.background), "utf8"), /<svg/);
@@ -43,7 +52,7 @@ test("Codex plugin views stay inside host viewports and verify the selected prop
     const session = createPrototype(document);
     function find(node, suffix) {
       if (node.id?.endsWith("." + suffix)) return node;
-      for (const child of node.children ?? []) {
+      for (const child of [...(node.children ?? []), ...(node.portals ?? [])]) {
         const match = find(child, suffix);
         if (match) return match;
       }
@@ -57,15 +66,79 @@ test("Codex plugin views stay inside host viewports and verify the selected prop
     }
     return session.scene;
   }
-  assert.equal(run(docs.InlinePreview, "Playing.mode1", "Actions.quote", "Added.back").state, "Paused");
-  for (const variant of ["A", "B", "C", "Mix"]) {
-    const scene = run(docs.ThreadPanel, "Initial.Review", variant === "Mix" ? "Options.mix" : "Options.card" + variant,
-      "Proposal.confirm", "Authorization.write", "Writing.done", "Written.verify");
-    assert.equal(scene.state, "Verify" + variant);
-    const layers = scene.children.flatMap(layer => layer.children);
-    const screen = layers.find(node => node.region === (variant === "A" ? "Acceptance" : "Capture"));
-    assert.equal(screen.state, variant === "A" ? "Compare" : "Pending");
-    if (variant !== "A") assert.ok(layers.some(node => node.region === "Evidence" + variant));
+  assert.equal(run(docs.InlineReference, "Playing.mode1", "Actions.quote", "Added.back",
+    "Actions.action", "Reference.missing", "Missing.retry").state, "Paused");
+  assert.equal(run(docs.InlineSketch, "Unsaved.action", "Source.copy", "Source.back",
+    "Unsaved.save", "Save.cancel", "Unsaved.save", "Save.write", "Saved.back").state, "Sketch");
+  assert.equal(run(docs.InlineComposition, "Composition.action", "CompareSource.back").state, "Compare");
+  for (const [point, state, window] of [
+    [[525, 145], "FullscreenDetail", "DetailWindow"],
+    [[428, 36], "FullscreenCompare", "CompareWindow"],
+  ]) {
+    const reply = createPrototype(docs.InlineComposition);
+    const open = reply.dispatch("click", reply.hit(point, ["click"]));
+    assert.deepEqual(open.diagnostics, []);
+    assert.equal(reply.scene.state, state);
+    assert.equal(reply.scene.portals.length, 1);
+    assert.ok(reply.scene.portals[0].id.endsWith("." + window));
+    const close = reply.dispatch("click", reply.hit([695, -128], ["click"]));
+    assert.deepEqual(close.diagnostics, []);
+    assert.equal(reply.scene.state, "Compare");
+    assert.equal(reply.scene.portals.length, 0);
+  }
+
+  for (const [region, point, initial, destination] of [
+    ["InlinePreview", [630, 40], "Options", "插件/工程引用"],
+    ["InlineReference", [560, 283], "Playing", "插件/多方案对比"],
+  ]) {
+    const reply = createPrototype(docs[region]);
+    const result = reply.dispatch("click", reply.hit(point, ["click"]));
+    const page = docs[region].annotations.find(note => note.name === "page").argument;
+    const flow = flows.find(item => item.event === result.output && item.from.page === page);
+    assert.deepEqual(result.diagnostics, []);
+    assert.equal(reply.scene.state, initial);
+    assert.deepEqual(flow?.to, { surface: "对话预览", page: destination });
+  }
+  const comparison = createPrototype(docs.InlinePreview);
+  for (const [point, state] of [[[500, 40], "Comparison"], [[695, -128], "Options"]]) {
+    const result = comparison.dispatch("click", comparison.hit(point, ["click"]));
+    assert.deepEqual(result.diagnostics, []);
+    assert.equal(comparison.scene.state, state);
+    assert.equal(comparison.scene.portals.length, state === "Comparison" ? 1 : 0);
+  }
+  for (const [variant, x] of [["A", 100], ["B", 270], ["C", 440], ["Mix", 610]]) {
+    const reply = createPrototype(docs.InlinePreview);
+    function click(x, y, state, output) {
+      const result = reply.dispatch("click", reply.hit([x, y], ["click"]));
+      assert.deepEqual(result.diagnostics, []);
+      if (output) assert.equal(result.output, output);
+      else assert.doesNotMatch(result.output ?? "", /confirmWrite|requestCapture|select[A-C]|selectMix/);
+      assert.equal(reply.scene.state, state);
+      assert.equal(reply.scene.portals.length, state.startsWith("Zoom") || state.startsWith("Original") ? 1 : 0);
+    }
+    const confirm = "Confirm" + variant;
+    const result = "Result" + variant;
+    const close = state => click(695, -128, state);
+    click(x, 160, "ZoomOptions" + variant);
+    close("Options");
+    click(x, 273, confirm, "select" + variant);
+    click(110, 160, "Original" + variant);
+    close(confirm);
+    click(296, 160, "Zoom" + confirm);
+    close(confirm);
+    click(184, 365, "Feedback" + confirm, "requestFeedback");
+    click(66, 365, confirm);
+    click(79, 366, "Options");
+    click(x, 273, confirm, "select" + variant);
+    click(488, 366, "Cancelled");
+    click(70, 366, "Options");
+    click(x, 273, confirm, "select" + variant);
+    click(615, 366, result, "confirmWrite" + variant);
+    click(120, 171, "Zoom" + result);
+    close(result);
+    if (variant !== "A") click(500, 366, "Checked" + variant, "requestCapture" + variant);
+    click(620, 366, (variant === "A" ? "Done" : "Closed") + variant);
+    click(300, 290, variant === "A" ? result : "Checked" + variant);
   }
 });
 
@@ -133,4 +206,189 @@ test("reports invalid application state independently of Core parsing", () => {
   assert.equal(result.changed, false);
   assert.equal(result.output, "select");
   assert.match(result.diagnostics[0], /@setState/);
+});
+
+test("Design shells share page selection and playback while keeping their host actions", () => {
+  const root = resolve(__dirname, "../apps/design");
+  const { platforms } = readDesignProject(readFileSync(resolve(root, "lloom.design.json"), "utf8"));
+  function open(file, region) {
+    const id = resolve(root, "docs", file + ".lloom");
+    const doc = readDocument(readFileSync(id, "utf8"), region, {
+      id, resolveRegionSize: projectSizeResolver(platforms),
+      resolveImport(specifier, importer) {
+        const path = resolve(dirname(importer), specifier);
+        return { id: path, source: readFileSync(path, "utf8") };
+      },
+    });
+    const session = createPrototype(doc);
+    function find(node, predicate) {
+      if (predicate(node)) return node;
+      for (const child of node.children ?? []) {
+        const match = find(child, predicate);
+        if (match) return match;
+      }
+    }
+    return {
+      state: name => name === region ? session.scene.state : find(session.scene, node => node.region === name)?.state,
+      clickAt(x, y) {
+        const result = session.dispatch("click", session.hit([x, y], ["click"]));
+        assert.deepEqual(result.diagnostics, []);
+        return result.output;
+      },
+      click(suffix) {
+        const target = find(session.scene, node => node.id?.endsWith("." + suffix));
+        assert.ok(target, region + " " + suffix);
+        const result = session.dispatch("click", target.id);
+        assert.deepEqual(result.diagnostics, []);
+        return result.output;
+      },
+    };
+  }
+
+  assert.equal(open("desktop/start", "Home").clickAt(74, 798), "openLogin");
+  const desktopLogin = open("desktop/login", "DesktopLogin");
+  const webLogin = open("web/login", "WebLogin");
+  for (const login of [desktopLogin, webLogin]) {
+    assert.equal(login.clickAt(910, 542), "requestLink");
+    assert.equal(login.state("LoginForm"), "Waiting");
+  }
+  assert.equal(desktopLogin.clickAt(1095, 635), "skipLogin");
+
+  const project = open("lib/project", "Project");
+  project.clickAt(895, 30);
+  assert.equal(project.state("Project"), "Flow");
+  project.clickAt(895, 30);
+  assert.equal(project.state("Project"), "Overview");
+  assert.equal(project.clickAt(540, 320), "openCanvas");
+
+  const canvas = open("lib/events", "Events");
+  assert.equal(canvas.clickAt(895, 30), "openOverview");
+  canvas.clickAt(78, 308);
+  assert.equal(canvas.state("Events"), "ViewQueue");
+  canvas.clickAt(78, 274);
+  assert.equal(canvas.state("Events"), "ViewPlaying");
+
+  const tree = open("lib/navigation", "ProjectTree");
+  tree.clickAt(160, 28);
+  assert.equal(tree.state("ProjectTree"), "PlatformMenu");
+  tree.clickAt(141, 99);
+  assert.equal(tree.state("ProjectTree"), "Pages");
+  tree.clickAt(160, 28);
+  tree.clickAt(141, 68);
+  assert.equal(tree.state("ProjectTree"), "Platform");
+  assert.equal(tree.clickAt(82, 460), "showMini");
+
+  for (const [file, region, action] of [
+    ["desktop/project", "DesktopProject", "openCanvas"],
+    ["web/project", "CloudProject", "openCanvas"],
+    ["vscode/project", "VSCode", "Config"],
+    ["codex/project", "GlobalDesign", "Player"],
+  ]) {
+    const view = open(file, region);
+    if (region === "GlobalDesign") {
+      view.click("Recent.wave");
+      assert.equal(view.state(region), "Player");
+      view.clickAt(1000, 685);
+      assert.equal(view.state(region), "Discover");
+      view.click("Run0.next");
+      view.click("Run1.next");
+      assert.equal(view.state(region), "RunPlayer");
+      view.click("Run2.exit");
+      assert.equal(view.state(region), "Player");
+      for (const [y, space] of [[460, "Mini"], [550, "Widget"]]) {
+        view.clickAt(82, y);
+        assert.equal(view.state(region), space);
+        view.clickAt(1000, 40);
+        assert.equal(view.state(region), "Discover" + space);
+        view.click("Run0.next");
+        view.click("Run1.exit");
+        assert.equal(view.state(region), space);
+        view.click(space + ".back");
+      }
+      view.clickAt(410, 685);
+      assert.equal(view.state(region), "Overview");
+      view.clickAt(80, 690);
+      view.clickAt(80, 634);
+      assert.equal(view.state(region), "OverviewPicker");
+      view.click("Picker.cancel");
+      assert.equal(view.state(region), "Overview");
+      view.click("Pages.player");
+      assert.equal(view.state(region), "Player");
+      view.clickAt(80, 690);
+      view.clickAt(80, 589);
+      assert.equal(view.state(region), "DesignProject");
+      view.clickAt(80, 690);
+      view.clickAt(80, 550);
+      assert.equal(view.state(region), "Player");
+      view.clickAt(280, 685);
+      assert.equal(view.state(region), "Browse");
+    }
+    view.click("PlayerPage.edit");
+    assert.equal(view.state("Proof"), "Select");
+    view.click("Swatches.vinyl");
+    assert.equal(view.state("Proof"), "Draft");
+    view.click("Edited.undo");
+    assert.equal(view.state("Proof"), "Select");
+    view.click("Selection.replace");
+    view.click("Edited.review");
+    for (const [control, state] of [["paused", "Pause"], ["loading", "Buffer"], ["playing", "Review"]]) {
+      view.click("Controls." + control);
+      assert.equal(view.state("Proof"), state);
+      view.click("Scope.check");
+      view.click("Inspect.detail");
+      view.click("Detail.fit");
+      view.click("Verify.return");
+      assert.equal(view.state("Proof"), state);
+    }
+    view.click("Frame.back");
+    assert.equal(view.state("Studio"), "Player");
+    view.click("Controls.toPaused");
+    assert.equal(view.state("Playback"), "Paused");
+    view.click("Single.open");
+    assert.equal(view.state("Studio"), "Overview");
+    view.click("Boards.pickQueue");
+    assert.equal(view.state("Studio"), "Queue");
+    view.click("Rows.pickPlayer");
+    assert.equal(view.state("Studio"), "Player");
+    // Click the label itself. Codex scales the 1320 × 864 workspace to 1100 × 720.
+    const output = region === "GlobalDesign" ? view.clickAt(925, 33) : view.clickAt(1230, region === "DesktopProject" ? 76 : 40);
+    if (action === "openCanvas") assert.equal(output, action);
+    else assert.equal(view.state(region), action);
+  }
+
+  const mobile = open("mobile/project", "MobileProject");
+  mobile.click("PlayerPage.compare");
+  mobile.click("Review.verify");
+  assert.equal(mobile.state("MobileProject"), "VerifyTrial");
+  mobile.click("Check.back");
+  assert.equal(mobile.state("MobileProject"), "Trial");
+  mobile.click("After.prev");
+  mobile.click("Review.verify");
+  mobile.click("Check.back");
+  assert.equal(mobile.state("MobileProject"), "Original");
+  mobile.click("Review.back");
+  mobile.click("Controls.toLoading");
+  assert.equal(mobile.state("Playback"), "Loading");
+  mobile.click("Header.back");
+  mobile.click("Rows.pickAlbum");
+  assert.equal(mobile.state("MobileProject"), "Album");
+});
+
+test("desktop window controls follow the desktop condition without changing the web tour", () => {
+  const { renderPlan } = require("@lonyi/lloom-renderer-svg");
+  const root = resolve(__dirname, "../apps/design");
+  const { platforms } = readDesignProject(readFileSync(resolve(root, "lloom.design.json"), "utf8"));
+  const id = resolve(root, "docs/index.lloom");
+  const tour = desktop => readDocument(readFileSync(id, "utf8"), "Tour", {
+    id, conditions: { desktop }, resolveRegionSize: projectSizeResolver(platforms),
+    resolveImport(specifier, importer) {
+      const path = resolve(dirname(importer), specifier);
+      return { id: path, source: readFileSync(path, "utf8") };
+    },
+  });
+  const mac = tour("macOS");
+  const windows = tour("Windows");
+  assert.match(renderPlan(mac, { state: "Desktop" }).markup, /#ff6259/);
+  assert.doesNotMatch(renderPlan(windows, { state: "Desktop" }).markup, /#ff6259/);
+  assert.equal(renderPlan(mac, { state: "Web" }).markup, renderPlan(windows, { state: "Web" }).markup);
 });

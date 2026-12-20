@@ -1,0 +1,342 @@
+import { Proof } from "./proof.lloom"
+import { Choice } from "./controls.lloom"
+import { C, Mark } from "./theme.lloom"
+import { Discover, Album, Player, Queue, Library, Likes, Recent, Search } from "./wave.lloom"
+
+/// 把工程级操作留在标题栏。打开详细编辑器之前，只显示页面列表和当前画板。
+@layout("页面列表固定在左侧，预览在剩余区域居中。")
+@data("画板尺寸显示设计尺寸。")
+region Studio "工程浏览" (1320, 864) {
+  prop context = "本地工程"
+  prop secondary = "打开画布"
+  minSize (1240, 864)
+
+  layer Frame {
+    rect (0, 0, 100%, 100%) { fill: C.Canvas }
+    rect (0, 0, 272, 100%) { fill: C.Paper }
+    rect (272, 0, 1, 100%) { fill: C.Line }
+    scale Mark (22, 21, 28, 28)
+    text (61, 42) "Wave" { size: 21 weight: 700 color: C.Ink }
+    text (248, 40) context { size: 13 color: C.Sub align: end }
+    rect (20, 68, 232, 1) { fill: C.Line }
+    text (24, 104) "桌面端  /  主窗口" { size: 16 weight: 650 color: C.Ink }
+    text (248, 103) "8 个页面" { size: 13 color: C.Sub align: end }
+    text (end(210), 40) secondary { size: 14 weight: 550 color: C.Sub align: center }
+    rect extra (end(156), 13, 108, 44) { fill: C.Paper opacity: 0 }
+  }
+  layer Single {
+    rect (end(24), 16, 122, 38) { fill: C.Brand radius: 10 }
+    text (end(85), 40) "工程全景" { size: 14 weight: 600 color: C.Paper align: center }
+    rect open (end(24), 13, 122, 44) { fill: C.Paper opacity: 0 }
+  }
+  layer Overview {
+    text (303, 41) "全景" { size: 18 weight: 650 color: C.Ink }
+    text (396, 40) "8 张画板" { size: 13 color: C.Sub }
+    BoardGrid grid (center(136), center(24), 956, 756)
+    rect (end(24), 16, 122, 38) { fill: C.Brand radius: 10 }
+    text (end(85), 40) "全部空间" { size: 14 weight: 600 color: C.Paper align: center }
+    rect spaces (end(24), 13, 122, 44) { fill: C.Paper opacity: 0 }
+  }
+  layer Navigation {
+    PageList pages (10, 117, 252, 570)
+  }
+  layer DiscoverPage {
+    rect (10, 157, 252, 60) { fill: C.Light radius: 10 }
+    rect (10, 175, 3, 24) { fill: C.Brand radius: 1.5 }
+    text (303, 41) "发现" { size: 18 weight: 650 color: C.Ink }
+    text (396, 40) "360 × 720   /   Discover" { size: 13 color: C.Sub }
+    scale Discover board (center(136), center(27), 360, 720)
+  }
+  layer AlbumPage {
+    rect (10, 217, 252, 60) { fill: C.Light radius: 10 }
+    rect (10, 235, 3, 24) { fill: C.Brand radius: 1.5 }
+    text (303, 41) "专辑" { size: 18 weight: 650 color: C.Ink }
+    text (396, 40) "360 × 720   /   Album" { size: 13 color: C.Sub }
+    scale Album board (center(136), center(27), 360, 720)
+  }
+  layer Work {
+    Proof session (0, 0, 100%, 100%) { context: context }
+  }
+  layer PlayerPage {
+    Choice edit (end(277), 16, 112, 38) { label: "编辑封面" bg: C.Light ink: C.Brand }
+    rect (10, 277, 252, 60) { fill: C.Light radius: 10 }
+    rect (10, 295, 3, 24) { fill: C.Brand radius: 1.5 }
+    text (303, 41) "正在播放" { size: 18 weight: 650 color: C.Ink }
+    text (396, 40) "360 × 720   /   Player" { size: 13 color: C.Sub }
+    Playback board (center(136), center(27), 360, 792)
+  }
+  layer QueuePage {
+    rect (10, 337, 252, 60) { fill: C.Light radius: 10 }
+    rect (10, 355, 3, 24) { fill: C.Brand radius: 1.5 }
+    text (303, 41) "播放队列" { size: 18 weight: 650 color: C.Ink }
+    text (396, 40) "360 × 720   /   Queue" { size: 13 color: C.Sub }
+    scale Queue board (center(136), center(27), 360, 720)
+  }
+  layer LibraryPage {
+    rect (10, 441, 252, 60) { fill: C.Light radius: 10 }
+    rect (10, 459, 3, 24) { fill: C.Brand radius: 1.5 }
+    text (303, 41) "音乐库" { size: 18 weight: 650 color: C.Ink }
+    text (396, 40) "360 × 720   /   Library" { size: 13 color: C.Sub }
+    scale Library board (center(136), center(27), 360, 720)
+  }
+  layer LikesPage {
+    rect (10, 501, 252, 60) { fill: C.Light radius: 10 }
+    rect (10, 519, 3, 24) { fill: C.Brand radius: 1.5 }
+    text (303, 41) "收藏曲目" { size: 18 weight: 650 color: C.Ink }
+    text (396, 40) "360 × 720   /   Likes" { size: 13 color: C.Sub }
+    scale Likes board (center(136), center(27), 360, 720)
+  }
+  layer RecentPage {
+    rect (10, 561, 252, 60) { fill: C.Light radius: 10 }
+    rect (10, 579, 3, 24) { fill: C.Brand radius: 1.5 }
+    text (303, 41) "最近播放" { size: 18 weight: 650 color: C.Ink }
+    text (396, 40) "360 × 720   /   Recent" { size: 13 color: C.Sub }
+    scale Recent board (center(136), center(27), 360, 720)
+  }
+  layer SearchPage {
+    rect (10, 621, 252, 60) { fill: C.Light radius: 10 }
+    rect (10, 639, 3, 24) { fill: C.Brand radius: 1.5 }
+    text (303, 41) "搜索" { size: 18 weight: 650 color: C.Ink }
+    text (396, 40) "360 × 720   /   Search" { size: 13 color: C.Sub }
+    scale Search board (center(136), center(27), 360, 720)
+  }
+  state Edit "编辑与审阅" { Work }
+  @setState("Edit")
+  on press PlayerPage.edit
+  @setState("Player")
+  on close Work.session
+  state Discover { Frame DiscoverPage Navigation Single }
+  @setState("Discover")
+  on showDiscover Navigation.pages
+  state Album { Frame AlbumPage Navigation Single }
+  @setState("Album")
+  on showAlbum Navigation.pages
+  default state Player { Frame PlayerPage Navigation Single }
+  @setState("Player")
+  on showPlayer Navigation.pages
+  state Queue { Frame QueuePage Navigation Single }
+  @setState("Queue")
+  on showQueue Navigation.pages
+  state Library { Frame LibraryPage Navigation Single }
+  @setState("Library")
+  on showLibrary Navigation.pages
+  state Likes { Frame LikesPage Navigation Single }
+  @setState("Likes")
+  on showLikes Navigation.pages
+  state Recent { Frame RecentPage Navigation Single }
+  @setState("Recent")
+  on showRecent Navigation.pages
+  state Search { Frame SearchPage Navigation Single }
+  @setState("Search")
+  on showSearch Navigation.pages
+  on click Frame.extra -> hostAction
+  state Overview "主窗口全景" { Frame Overview Navigation }
+  @setState("Overview")
+  on click Single.open
+  on click Overview.spaces -> openProject
+  @setState("Discover")
+  on showDiscover Overview.grid
+  @setState("Album")
+  on showAlbum Overview.grid
+  @setState("Player")
+  on showPlayer Overview.grid
+  @setState("Queue")
+  on showQueue Overview.grid
+  @setState("Library")
+  on showLibrary Overview.grid
+  @setState("Likes")
+  on showLikes Overview.grid
+  @setState("Recent")
+  on showRecent Overview.grid
+  @setState("Search")
+  on showSearch Overview.grid
+}
+
+/// 页面顺序与工程目录一致。用实际画面帮助辨认页面，序号用于走查时定位。
+@data("缩略图取各画板的初始状态。")
+@layout("列表可独立滚动。")
+region PageList "主窗口页面" (252, 570) {
+  layer Rows {
+    text (18, 26) "探索与播放" { size: 13 weight: 600 color: C.Sub }
+    group rowDiscover (0, 40) {
+      rect (18, 7, 24, 46) { fill: C.Field stroke: C.Line radius: 3 }
+      scale Discover sample (19, 8, 22, 44)
+      text (58, 35) "发现" { size: 15 weight: 550 color: C.Ink }
+    }
+    text (end(20), 75) "01" { size: 12 color: C.Muted align: end }
+    rect pickDiscover (0, 40, 100%, 60) { fill: C.Paper opacity: 0 }
+    group rowAlbum (0, 100) {
+      rect (18, 7, 24, 46) { fill: C.Field stroke: C.Line radius: 3 }
+      scale Album sample (19, 8, 22, 44)
+      text (58, 35) "专辑" { size: 15 weight: 550 color: C.Ink }
+    }
+    text (end(20), 135) "02" { size: 12 color: C.Muted align: end }
+    rect pickAlbum (0, 100, 100%, 60) { fill: C.Paper opacity: 0 }
+    group rowPlayer (0, 160) {
+      rect (18, 7, 24, 46) { fill: C.Field stroke: C.Line radius: 3 }
+      scale Player sample (19, 8, 22, 44) { state: "Playing" }
+      text (58, 35) "正在播放" { size: 15 weight: 550 color: C.Ink }
+    }
+    text (end(20), 195) "03" { size: 12 color: C.Muted align: end }
+    rect pickPlayer (0, 160, 100%, 60) { fill: C.Paper opacity: 0 }
+    group rowQueue (0, 220) {
+      rect (18, 7, 24, 46) { fill: C.Field stroke: C.Line radius: 3 }
+      scale Queue sample (19, 8, 22, 44)
+      text (58, 35) "播放队列" { size: 15 weight: 550 color: C.Ink }
+    }
+    text (end(20), 255) "04" { size: 12 color: C.Muted align: end }
+    rect pickQueue (0, 220, 100%, 60) { fill: C.Paper opacity: 0 }
+    text (18, 310) "个人与搜索" { size: 13 weight: 600 color: C.Sub }
+    group rowLibrary (0, 324) {
+      rect (18, 7, 24, 46) { fill: C.Field stroke: C.Line radius: 3 }
+      scale Library sample (19, 8, 22, 44)
+      text (58, 35) "音乐库" { size: 15 weight: 550 color: C.Ink }
+    }
+    text (end(20), 359) "05" { size: 12 color: C.Muted align: end }
+    rect pickLibrary (0, 324, 100%, 60) { fill: C.Paper opacity: 0 }
+    group rowLikes (0, 384) {
+      rect (18, 7, 24, 46) { fill: C.Field stroke: C.Line radius: 3 }
+      scale Likes sample (19, 8, 22, 44)
+      text (58, 35) "收藏曲目" { size: 15 weight: 550 color: C.Ink }
+    }
+    text (end(20), 419) "06" { size: 12 color: C.Muted align: end }
+    rect pickLikes (0, 384, 100%, 60) { fill: C.Paper opacity: 0 }
+    group rowRecent (0, 444) {
+      rect (18, 7, 24, 46) { fill: C.Field stroke: C.Line radius: 3 }
+      scale Recent sample (19, 8, 22, 44)
+      text (58, 35) "最近播放" { size: 15 weight: 550 color: C.Ink }
+    }
+    text (end(20), 479) "07" { size: 12 color: C.Muted align: end }
+    rect pickRecent (0, 444, 100%, 60) { fill: C.Paper opacity: 0 }
+    group rowSearch (0, 504) {
+      rect (18, 7, 24, 46) { fill: C.Field stroke: C.Line radius: 3 }
+      scale Search sample (19, 8, 22, 44)
+      text (58, 35) "搜索" { size: 15 weight: 550 color: C.Ink }
+    }
+    text (end(20), 539) "08" { size: 12 color: C.Muted align: end }
+    rect pickSearch (0, 504, 100%, 60) { fill: C.Paper opacity: 0 }
+  }
+  on click Rows.pickDiscover -> showDiscover
+  on click Rows.pickAlbum -> showAlbum
+  on click Rows.pickPlayer -> showPlayer
+  on click Rows.pickQueue -> showQueue
+  on click Rows.pickLibrary -> showLibrary
+  on click Rows.pickLikes -> showLikes
+  on click Rows.pickRecent -> showRecent
+  on click Rows.pickSearch -> showSearch
+}
+
+/// 画板缩放和状态控件分离，窄屏仍保留完整的点击区域。
+@behavior("预览状态切换不改写工程初态。")
+@a11y("方向键在三个状态之间移动焦点。")
+region Playback "播放页预览" (360, 792) {
+  layer Switch {
+    rect (center, end, 294, 52) { fill: C.Paper stroke: C.Line radius: 16 }
+  }
+  layer Playing {
+    scale Player art (0, 0, 100%, toEnd(72)) { state: "Playing" }
+    rect (center(-94), end(5), 94, 42) { fill: C.Ink radius: 12 }
+    text (center(-94), end(21)) "播放中" { size: 14 weight: 600 color: C.Paper align: center }
+  }
+  layer Paused {
+    scale Player art (0, 0, 100%, toEnd(72)) { state: "Paused" }
+    rect (center(0), end(5), 94, 42) { fill: C.Ink radius: 12 }
+    text (center(0), end(21)) "暂停" { size: 14 weight: 600 color: C.Paper align: center }
+  }
+  layer Loading {
+    scale Player art (0, 0, 100%, toEnd(72)) { state: "Loading" }
+    rect (center(94), end(5), 94, 42) { fill: C.Ink radius: 12 }
+    text (center(94), end(21)) "缓冲中" { size: 14 weight: 600 color: C.Paper align: center }
+  }
+  layer Labels {
+    text (center(-94), end(21)) "播放中" { size: 14 weight: 550 color: C.Sub align: center }
+    text (center(0), end(21)) "暂停" { size: 14 weight: 550 color: C.Sub align: center }
+    text (center(94), end(21)) "缓冲中" { size: 14 weight: 550 color: C.Sub align: center }
+  }
+  layer Controls {
+    rect toPlaying (center(-94), end(3), 94, 46) { fill: C.Paper opacity: 0 }
+    rect toPaused (center(0), end(3), 94, 46) { fill: C.Paper opacity: 0 }
+    rect toLoading (center(94), end(3), 94, 46) { fill: C.Paper opacity: 0 }
+  }
+  default state Playing { Switch Labels Playing Controls }
+  @setState("Playing")
+  on click Controls.toPlaying
+  state Paused { Switch Labels Paused Controls }
+  @setState("Paused")
+  on click Controls.toPaused
+  state Loading { Switch Labels Loading Controls }
+  @setState("Loading")
+  on click Controls.toLoading
+}
+
+
+/// 全景沿用页面列表的分组顺序。点击缩略图回到单页。
+@behavior("单击缩略图打开对应页面。")
+region BoardGrid "主窗口全景" (956, 756) {
+  layer Boards {
+    group tileDiscover (34, 8) {
+      text (0, 18) "发现" { size: 15 weight: 600 color: C.Ink }
+      text (160, 17) "01" { size: 12 color: C.Muted align: end }
+      rect (-1, 31, 162, 322) { fill: C.Paper stroke: C.Line }
+      scale Discover art (0, 32, 160, 320)
+    }
+    rect pickDiscover (34, 8, 160, 352) { fill: C.Paper opacity: 0 }
+    group tileAlbum (270, 8) {
+      text (0, 18) "专辑" { size: 15 weight: 600 color: C.Ink }
+      text (160, 17) "02" { size: 12 color: C.Muted align: end }
+      rect (-1, 31, 162, 322) { fill: C.Paper stroke: C.Line }
+      scale Album art (0, 32, 160, 320)
+    }
+    rect pickAlbum (270, 8, 160, 352) { fill: C.Paper opacity: 0 }
+    group tilePlayer (506, 8) {
+      text (0, 18) "正在播放" { size: 15 weight: 600 color: C.Ink }
+      text (160, 17) "03" { size: 12 color: C.Muted align: end }
+      rect (-1, 31, 162, 322) { fill: C.Paper stroke: C.Line }
+      scale Player art (0, 32, 160, 320) { state: "Playing" }
+    }
+    rect pickPlayer (506, 8, 160, 352) { fill: C.Paper opacity: 0 }
+    group tileQueue (742, 8) {
+      text (0, 18) "播放队列" { size: 15 weight: 600 color: C.Ink }
+      text (160, 17) "04" { size: 12 color: C.Muted align: end }
+      rect (-1, 31, 162, 322) { fill: C.Paper stroke: C.Line }
+      scale Queue art (0, 32, 160, 320)
+    }
+    rect pickQueue (742, 8, 160, 352) { fill: C.Paper opacity: 0 }
+    group tileLibrary (34, 392) {
+      text (0, 18) "音乐库" { size: 15 weight: 600 color: C.Ink }
+      text (160, 17) "05" { size: 12 color: C.Muted align: end }
+      rect (-1, 31, 162, 322) { fill: C.Paper stroke: C.Line }
+      scale Library art (0, 32, 160, 320)
+    }
+    rect pickLibrary (34, 392, 160, 352) { fill: C.Paper opacity: 0 }
+    group tileLikes (270, 392) {
+      text (0, 18) "收藏曲目" { size: 15 weight: 600 color: C.Ink }
+      text (160, 17) "06" { size: 12 color: C.Muted align: end }
+      rect (-1, 31, 162, 322) { fill: C.Paper stroke: C.Line }
+      scale Likes art (0, 32, 160, 320)
+    }
+    rect pickLikes (270, 392, 160, 352) { fill: C.Paper opacity: 0 }
+    group tileRecent (506, 392) {
+      text (0, 18) "最近播放" { size: 15 weight: 600 color: C.Ink }
+      text (160, 17) "07" { size: 12 color: C.Muted align: end }
+      rect (-1, 31, 162, 322) { fill: C.Paper stroke: C.Line }
+      scale Recent art (0, 32, 160, 320)
+    }
+    rect pickRecent (506, 392, 160, 352) { fill: C.Paper opacity: 0 }
+    group tileSearch (742, 392) {
+      text (0, 18) "搜索" { size: 15 weight: 600 color: C.Ink }
+      text (160, 17) "08" { size: 12 color: C.Muted align: end }
+      rect (-1, 31, 162, 322) { fill: C.Paper stroke: C.Line }
+      scale Search art (0, 32, 160, 320)
+    }
+    rect pickSearch (742, 392, 160, 352) { fill: C.Paper opacity: 0 }
+  }
+  on click Boards.pickDiscover -> showDiscover
+  on click Boards.pickAlbum -> showAlbum
+  on click Boards.pickPlayer -> showPlayer
+  on click Boards.pickQueue -> showQueue
+  on click Boards.pickLibrary -> showLibrary
+  on click Boards.pickLikes -> showLikes
+  on click Boards.pickRecent -> showRecent
+  on click Boards.pickSearch -> showSearch
+}

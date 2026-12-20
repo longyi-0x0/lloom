@@ -1,6 +1,6 @@
-import { C, Mark } from "../shared/theme.lloom"
-import { Window, Context, StageTools } from "../shared/shell.lloom"
-import { Player } from "../shared/wave.lloom"
+import { C, Mark } from "./theme.lloom"
+import { Window, Context, StageTools } from "./shell.lloom"
+import { Player } from "./wave.lloom"
 
 /// 在现有画布检查 Player 的设计意图。切换标注和查看来源不改变播放器状态。
 @gallery("Design")
@@ -42,7 +42,7 @@ region Constraints "设计说明与约束" (1440, 900) {
     text (1104, 438) "播放中可见的图层" { size: 13 weight: 600 color: C.Sub }
     text (1104, 772) "声明来源" { size: 13 weight: 600 color: C.Sub }
     rect (1104, 790, 312, 46) { fill: C.Field radius: 8 }
-    text (1118, 819) "shared/wave.lloom" { size: 14 weight: 550 color: C.Ink }
+    text (1118, 819) "lib/wave.lloom" { size: 14 weight: 550 color: C.Ink }
     text (1402, 819) "查看源码  ›" { size: 14 weight: 600 color: C.Brand align: end }
     rect source (1104, 790, 312, 46) { fill: C.Paper opacity: 0 }
   }
@@ -98,7 +98,7 @@ region Constraints "设计说明与约束" (1440, 900) {
   layer Source {
     text (1104, 99) "‹  返回约束" { size: 15 weight: 600 color: C.Brand }
     rect back (1096, 68, 116, 44) { fill: C.Paper opacity: 0 }
-    text (1104, 151) "shared/wave.lloom" { size: 18 weight: 650 color: C.Ink }
+    text (1104, 151) "lib/wave.lloom" { size: 18 weight: 650 color: C.Ink }
     text (1104, 182) "Player  /  声明摘录" { size: 14 color: C.Sub }
     text (1104, 248) "/// 查看当前曲目，在播放、暂停和缓冲" { size: 14 color: C.Green }
     text (1104, 272) "之间保持上下文。" { size: 14 color: C.Green }

@@ -1,0 +1,132 @@
+import { Studio } from "../lib/studio.lloom"
+import { Project } from "../lib/project.lloom"
+import { C } from "../lib/theme.lloom"
+import { Window, WindowControls } from "../lib/shell.lloom"
+import { Discover, Album, Player, Queue } from "../lib/wave.lloom"
+
+/// 桌面从当前页面进入，跨空间操作集中在工程全景。
+@gallery("Design")
+@page("工作区/全景")
+@viewport("桌面端")
+region DesktopProject "本地工程" (1440, 900) {
+  layer Browse {
+    rect (0, 0, 100%, 36) { fill: C.Paper }
+    WindowControls (0, 0, 100%, 36)
+    Studio workspace (0, 36, 100%, 864)
+  }
+  layer Overview {
+    Project board (0, 0, 100%, 100%)
+  }
+  @behavior("没有可切换条件时隐藏入口。")
+  layer Selector {
+    rect conditions (20, 816, 232, 36) { fill: C.Field radius: 9 }
+    text (136, 839) "预览条件" { size: 13 weight: 600 color: C.Ink align: center }
+  }
+  @behavior("应用后在全景、设计和运行中共享同名选择。")
+  @behavior("切换条件保留仍存在的画板和同名状态。")
+  @behavior("恢复默认时清除工程预览选择，保留源文件。")
+  @behavior("关闭或按 Escape 放弃未应用的选择。")
+  @data("按画板入口文件及导入收集名称和选项，展开文件数查看路径。")
+  layer Conditions {
+    rect (0, 0, 1440, 900) { fill: #20232c opacity: 0.33 }
+    rect (510, 280, 420, 340) { fill: C.Paper radius: 15 stroke: C.Line }
+    text (535, 327) "预览条件" { size: 22 weight: 700 color: C.Ink }
+    text close (889, 324) "×" { size: 16 color: C.Sub }
+    text (535, 364) "同名选择在工程内共享。模块缺少选项时使用首项。" { size: 13 color: C.Sub }
+    text (535, 401) "cover" { size: 13 weight: 600 color: C.Ink }
+    rect (535, 411, 370, 38) { fill: C.Paper stroke: C.Line radius: 8 }
+    text (547, 435) "按文件默认" { size: 14 color: C.Ink }
+    text (883, 435) "⌄" { size: 14 color: C.Sub }
+    text (535, 475) "▸  1 个入口文件" { size: 13 color: C.Sub }
+    text (547, 526) "恢复默认" { size: 14 color: C.Ink }
+    rect apply (535, 553, 370, 42) { fill: C.Brand radius: 9 }
+    text (720, 579) "应用" { size: 14 weight: 650 color: C.Paper align: center }
+  }
+  state Conditions "工程预览条件示例" { Browse Selector Conditions }
+  @setState("Conditions")
+  on click Selector.conditions
+  @setState("Browse")
+  on click Conditions.close
+  @setState("Browse")
+  on click Conditions.apply
+  default state Browse "页面浏览" { Browse Selector }
+  state Overview "工程全景" { Overview }
+  @setState("Overview")
+  on openProject Browse.workspace
+  on hostAction Browse.workspace -> openCanvas
+  on openCanvas Overview.board -> openCanvas
+}
+
+@gallery("Design")
+@page("工作区/运行")
+@viewport("桌面端")
+@data("底栏仅列出未绑定事件的流程操作。")
+@behavior("退出运行后恢复编辑位置。")
+region Preview "运行预览" (1440, 900) {
+  layer Page0 {
+    Discover screen (540, 80, 360, 720)
+    rect (540, 831, 360, 42) { fill: C.Paper radius: 8 }
+    text (720, 857) "打开专辑" { size: 14 weight: 600 color: C.Ink align: center }
+  }
+  layer Shell {
+    rect (0, 0, 1440, 900) { fill: #1f2025 }
+    WindowControls (0, 0, 100%, 52) { ink: #ffffff }
+    text (112, 32) "返回工作区" { size: 14 weight: 600 color: C.Paper }
+    text (720, 33) "Wave    /    桌面端 / 主窗口    ·    360 × 720" { size: 14 weight: 500 color: C.Paper align: center }
+    text (1203, 32) "重新开始" { size: 14 weight: 500 color: C.Paper }
+    icon (1304, 16, 20, 20) { name: "close" color: C.Paper strokeWidth: 1.7 }
+  }
+  layer Page1 {
+    Album screen (540, 80, 360, 720)
+    rect (540, 831, 360, 42) { fill: C.Paper radius: 8 }
+    text (720, 857) "播放歌曲" { size: 14 weight: 600 color: C.Ink align: center }
+  }
+  layer Page2 {
+    Player screen (540, 80, 360, 720) { state: "Playing" }
+    rect (540, 831, 360, 42) { fill: C.Paper radius: 8 }
+    text (720, 857) "查看队列" { size: 14 weight: 600 color: C.Ink align: center }
+  }
+  layer Page3 {
+    Queue screen (540, 80, 360, 720)
+    rect (540, 831, 360, 42) { fill: C.Paper radius: 8 }
+    text (720, 857) "切换歌曲" { size: 14 weight: 600 color: C.Ink align: center }
+  }
+  default state Discover "发现" { Shell Page0 }
+  state Album "专辑" { Shell Page1 }
+  state Player "正在播放" { Shell Page2 }
+  state Queue "播放队列" { Shell Page3 }
+}
+
+@gallery("Design")
+@page("工程/版本")
+@viewport("桌面端")
+@behavior("恢复历史版本先生成反向提案。")
+@behavior("确认恢复后创建新版本。")
+region History "历史版本" (1440, 900) {
+  layer History {
+    Window desktop (0, 0, 1440, 900) { state: "Design" }
+    text (252, 111) "历史版本" { size: 23 weight: 700 color: C.Ink }
+    text (252, 141) "正在播放    /    桌面端 / 主窗口" { size: 14 weight: 500 color: C.Sub }
+    text (280, 181) "保存前" { size: 14 weight: 600 color: C.Sub }
+    text (673, 181) "当前版本" { size: 14 weight: 650 color: C.Brand }
+    scale Player before (280, 202, 304, 608) { state: "Playing" }
+    scale Player current (673, 202, 304, 608) { state: "Disc" }
+    text (1100, 99) "版本记录" { size: 18 weight: 650 color: C.Ink }
+    circle (1120, 150, 4) { fill: C.Muted }
+    text (1139, 155) "探索唱片封面" { size: 15 weight: 600 color: C.Ink }
+    text (1139, 181) "今天  16:42    ·    当前版本" { size: 13 weight: 500 color: C.Sub }
+    rect (1099, 216, 321, 76) { fill: C.Light radius: 9 }
+    circle (1120, 241, 4) { fill: C.Brand }
+    text (1139, 246) "调整播放控件" { size: 15 weight: 600 color: C.Brand }
+    text (1139, 272) "今天  16:15    ·    原稿" { size: 13 weight: 500 color: C.Sub }
+    circle (1120, 332, 4) { fill: C.Muted }
+    text (1139, 337) "创建播放页" { size: 15 weight: 600 color: C.Ink }
+    text (1139, 363) "昨天  14:20" { size: 13 weight: 500 color: C.Sub }
+    rect (1100, 452, 320, 1) { fill: C.Line }
+    text (1100, 490) "恢复会生成一份新提案，保留现有记录。" { size: 14 weight: 500 color: C.Sub }
+    rect (1100, 530, 320, 40) { fill: C.Brand radius: 8 }
+    text (1260, 555) "预览恢复结果" { size: 14 weight: 600 color: C.Paper align: center }
+    rect (1100, 584, 320, 40) { fill: C.Field radius: 8 }
+    text (1260, 609) "返回当前版本" { size: 14 weight: 600 color: C.Ink align: center }
+  }
+}

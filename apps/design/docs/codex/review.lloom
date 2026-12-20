@@ -1,6 +1,7 @@
-import { C } from "../shared/theme.lloom"
-import { Player, Cover0, Record, Discover, Album, MiniPlayer, Widget } from "../shared/wave.lloom"
-import { Choice } from "./codex-inline.lloom"
+import { Sleeve, Jacket, Sunset, Remix } from "../lib/covers.lloom"
+import { C } from "../lib/theme.lloom"
+import { Player, Cover0, Record, Discover, Album, MiniPlayer, Widget } from "../lib/wave.lloom"
+import { Choice } from "../lib/controls.lloom"
 
 /// 审阅工作区。版本、Git 与写回结果都是示例数据，点击仅切换设计状态。
 region ReviewDesk "Codex · 视觉审阅" (1100, 720) {
@@ -8,43 +9,44 @@ region ReviewDesk "Codex · 视觉审阅" (1100, 720) {
     rect (0, 0, 1100, 720) { fill: C.Canvas radius: 0 }
     rect (764, 0, 336, 720) { fill: C.Paper radius: 0 }
   }
+  /// 用同倍率的完整播放页比较三个方案，整张画板都可进入对照。
+  @behavior("选择任一方案只打开预览。")
   layer Options {
-    text (28, 52) "封面方案" { size: 25 weight: 700 color: C.Ink }
-    text (168, 51) "Player   /   Playing     ·     360 × 720" { size: 15 weight: 500 color: C.Sub }
-    rect cardA (24, 88, 228, 550) { fill: C.Paper radius: 14 }
-    scale PlayerA playerA (40, 108, 196, 392)
-    text (42, 547) "A    黑胶唱片" { size: 17 weight: 650 color: C.Ink }
-    rect (40, 582, 196, 32) { fill: C.Light radius: 8 }
-    text (94, 603) "对照原稿  →" { size: 14 weight: 600 color: C.Brand }
-    rect cardB (268, 88, 228, 550) { fill: C.Paper radius: 14 }
-    scale PlayerB playerB (284, 108, 196, 392)
-    text (286, 547) "B    唱片封套" { size: 17 weight: 650 color: C.Ink }
-    rect (284, 582, 196, 32) { fill: C.Light radius: 8 }
-    text (338, 603) "对照原稿  →" { size: 14 weight: 600 color: C.Brand }
-    rect cardC (512, 88, 228, 550) { fill: C.Paper radius: 14 }
-    scale PlayerC playerC (528, 108, 196, 392)
-    text (530, 547) "C    日落声波" { size: 17 weight: 650 color: C.Ink }
-    rect (528, 582, 196, 32) { fill: C.Light radius: 8 }
-    text (582, 603) "对照原稿  →" { size: 14 weight: 600 color: C.Brand }
-    text (792, 54) "播放器封面" { size: 24 weight: 700 color: C.Ink }
-    text (792, 86) "Wave    /    shared/wave.lloom" { size: 14 weight: 500 color: C.Sub }
-    rect (792, 112, 280, 1) { fill: C.Line radius: 0 }
-    scale Cover0 base (792, 144, 76, 76)
-    text (792, 264) "原稿   ·   Player.Artwork.cover" { size: 16 weight: 650 color: C.Ink }
-    text (792, 298) "保留橙色底，只改播放中的封面。" { size: 14 weight: 500 color: C.Sub }
-    rect (792, 333, 280, 1) { fill: C.Line radius: 0 }
-    text (792, 377) "组合试稿" { size: 17 weight: 650 color: C.Ink }
-    text (792, 411) "把 A 的黑胶放进 B 的封套，" { size: 15 weight: 500 color: C.Sub }
-    text (792, 436) "原有三个方案继续保留。" { size: 15 weight: 500 color: C.Sub }
-    Choice mix (792, 472, 280, 32) { label: "组合 A 和 B" bg: C.Brand ink: C.Paper }
-    Choice exit (792, 650, 280, 32) { label: "‹  返回画布" }
+    text (34, 51) "封面方案" { size: 21 weight: 650 color: C.Ink }
+    text (145, 50) "Player   /   Playing   ·   360 × 720" { size: 14 color: C.Sub }
+    scale PlayerA playerA (34, 106, 220, 440)
+    text (34, 582) "A   黑胶唱片" { size: 16 weight: 650 color: C.Ink }
+    text (254, 582) "对照  →" { size: 14 weight: 550 color: C.Brand align: end }
+    rect cardA (34, 106, 220, 497) { fill: C.Paper opacity: 0 }
+    scale PlayerB playerB (272, 106, 220, 440)
+    text (272, 582) "B   唱片封套" { size: 16 weight: 650 color: C.Ink }
+    text (492, 582) "对照  →" { size: 14 weight: 550 color: C.Brand align: end }
+    rect cardB (272, 106, 220, 497) { fill: C.Paper opacity: 0 }
+    scale PlayerC playerC (510, 106, 220, 440)
+    text (510, 582) "C   日落声波" { size: 16 weight: 650 color: C.Ink }
+    text (730, 582) "对照  →" { size: 14 weight: 550 color: C.Brand align: end }
+    rect cardC (510, 106, 220, 497) { fill: C.Paper opacity: 0 }
+    text (792, 51) "审阅试稿" { size: 21 weight: 650 color: C.Ink }
+    text (792, 83) "仅预览 · 尚未写入" { size: 14 color: C.Brand }
+    rect (792, 110, 280, 1) { fill: C.Line }
+    scale Cover0 base (792, 138, 64, 64)
+    text (872, 163) "原稿" { size: 15 weight: 650 color: C.Ink }
+    text (872, 190) "Player.Artwork.cover" { size: 14 color: C.Sub }
+    text (792, 243) "仅替换播放中的封面。" { size: 15 weight: 600 color: C.Ink }
+    text (792, 272) "暂停和缓冲中仍使用原稿。" { size: 14 color: C.Sub }
+    rect (792, 306, 280, 1) { fill: C.Line }
+    text (792, 348) "组合试稿" { size: 16 weight: 650 color: C.Ink }
+    text (792, 383) "把 A 的黑胶放进 B 的封套，" { size: 14 color: C.Sub }
+    text (792, 408) "保留橙色底和三个独立方案。" { size: 14 color: C.Sub }
+    Choice mix (792, 440, 280, 44) { label: "组合 A 和 B" bg: C.Light ink: C.Brand }
+    Choice exit (792, 648, 280, 44) { label: "返回画布" }
   }
   layer Entry {
-    text (42, 682) "基线  8c21fa3     /     3 份独立试稿，尚未写入文件。" { size: 14 weight: 600 color: C.Sub }
-    text (792, 548) "查看已有记录" { size: 13 weight: 600 color: C.Sub }
-    Choice git (792, 565, 84, 32) { label: "Git 对比" }
-    Choice history (886, 565, 84, 32) { label: "快照" }
-    Choice trees (980, 565, 92, 32) { label: "工作树" }
+    text (34, 674) "Wave   /   lib/wave.lloom    ·    基线  8c21fa3" { size: 14 color: C.Sub }
+    text (792, 540) "已有记录" { size: 14 weight: 600 color: C.Ink }
+    Choice git (792, 560, 84, 36) { label: "Git 对比" }
+    Choice history (886, 560, 84, 36) { label: "快照" }
+    Choice trees (980, 560, 92, 36) { label: "工作树" }
   }
   layer Fresh {
     text (42, 682) "依赖已更新到 91bd022，原试稿仅供参考。" { size: 14 weight: 600 color: C.Amber }
@@ -57,10 +59,10 @@ region ReviewDesk "Codex · 视觉审阅" (1100, 720) {
   layer Proposal {
     text (58, 53) "工作区   /   8c21fa3" { size: 16 weight: 650 color: C.Ink }
     text (426, 53) "提案   /   未写入" { size: 16 weight: 650 color: C.Ink }
-    text (792, 53) "审阅提案" { size: 24 weight: 700 color: C.Ink }
-    text (792, 88) "待确认    /    仅预览" { size: 14 weight: 600 color: C.Brand }
+    text (792, 53) "审阅试稿" { size: 21 weight: 650 color: C.Ink }
+    text (792, 88) "仅预览 · 尚未写入" { size: 14 weight: 600 color: C.Brand }
     rect (792, 109, 280, 1) { fill: C.Line radius: 0 }
-    text (792, 141) "shared/wave.lloom" { size: 15 weight: 600 color: C.Ink }
+    text (792, 141) "lib/wave.lloom" { size: 15 weight: 600 color: C.Ink }
     text (792, 180) "Player   /   Playing     ·     360 × 720" { size: 14 weight: 500 color: C.Sub }
     rect (792, 213, 280, 1) { fill: C.Line radius: 0 }
     text (792, 254) "只替换播放中的封面" { size: 17 weight: 650 color: C.Ink }
@@ -72,7 +74,7 @@ region ReviewDesk "Codex · 视觉审阅" (1100, 720) {
     text (792, 488) "1 个文件    ·    1 个状态变化" { size: 14 weight: 500 color: C.Sub }
     Choice changed (792, 534, 280, 32) { label: "演示导入文件变化" }
     Choice cancel (792, 592, 280, 32) { label: "‹  返回方案，保留试稿" }
-    Choice confirm (792, 644, 280, 32) { label: "核对写回范围  →" bg: C.Brand ink: C.Paper }
+    Choice confirm (792, 644, 280, 44) { label: "核对写回范围  →" bg: C.Brand ink: C.Paper }
   }
   @behavior("返回重选方案时不写入文件。")
   layer Impact {
@@ -86,7 +88,7 @@ region ReviewDesk "Codex · 视觉审阅" (1100, 720) {
     text (398, 548) "菜单栏弹窗" { size: 15 weight: 600 color: C.Ink }
     scale Widget use3 (576, 244, 150, 150)
     text (576, 548) "桌面小组件" { size: 15 weight: 600 color: C.Ink }
-    text (42, 682) "引用方来自 shared/wave.lloom 的直接实例。" { size: 14 weight: 600 color: C.Sub }
+    text (42, 682) "引用方来自 lib/wave.lloom 的直接实例。" { size: 14 weight: 600 color: C.Sub }
     text (792, 54) "共享定义" { size: 24 weight: 700 color: C.Ink }
     text (792, 86) "Cover0    /    300 × 300" { size: 14 weight: 500 color: C.Sub }
     rect (792, 112, 280, 1) { fill: C.Line radius: 0 }
@@ -109,7 +111,7 @@ region ReviewDesk "Codex · 视觉审阅" (1100, 720) {
     text (792, 54) "确认写回" { size: 24 weight: 700 color: C.Ink }
     text (792, 86) "只修改本地工作区" { size: 14 weight: 500 color: C.Sub }
     rect (792, 112, 280, 1) { fill: C.Line radius: 0 }
-    text (792, 150) "shared/wave.lloom" { size: 16 weight: 650 color: C.Ink }
+    text (792, 150) "lib/wave.lloom" { size: 16 weight: 650 color: C.Ink }
     text (792, 188) "Player.Playing   ·   封面图层" { size: 15 weight: 500 color: C.Ink }
     text (792, 230) "版本与依赖已核对" { size: 15 weight: 650 color: C.Green }
     rect (792, 266, 280, 1) { fill: C.Line radius: 0 }
@@ -156,9 +158,9 @@ region ReviewDesk "Codex · 视觉审阅" (1100, 720) {
     rect (792, 250, 280, 1) { fill: C.Line radius: 0 }
     text (792, 302) "保留的批注" { size: 16 weight: 650 color: C.Ink }
     text (792, 340) "改成黑胶，保留橙色底。" { size: 15 weight: 500 color: C.Ink }
-    text (792, 403) "shared/wave.lloom   ·   Playing" { size: 15 weight: 500 color: C.Ink }
+    text (792, 403) "lib/wave.lloom   ·   Playing" { size: 15 weight: 500 color: C.Ink }
     Choice cancel (792, 590, 280, 32) { label: "‹  返回方案" }
-    Choice confirm (792, 644, 280, 32) { label: "重新核对写回范围  →" bg: C.Brand ink: C.Paper }
+    Choice confirm (792, 644, 280, 44) { label: "重新核对写回范围  →" bg: C.Brand ink: C.Paper }
   }
   layer Failed {
     text (58, 53) "工作区   /   未修改" { size: 16 weight: 650 color: C.Ink }
@@ -166,7 +168,7 @@ region ReviewDesk "Codex · 视觉审阅" (1100, 720) {
     text (792, 54) "写入失败" { size: 24 weight: 700 color: C.Ink }
     text (792, 86) "未获得目标文件的写入权限。" { size: 14 weight: 500 color: C.Sub }
     rect (792, 112, 280, 1) { fill: C.Line radius: 0 }
-    text (792, 174) "shared/wave.lloom" { size: 16 weight: 650 color: C.Ink }
+    text (792, 174) "lib/wave.lloom" { size: 16 weight: 650 color: C.Ink }
     text (792, 219) "解除只读后，重新检查版本再尝试。" { size: 14 weight: 500 color: C.Sub }
     Choice cancel (792, 590, 280, 32) { label: "返回方案" }
     Choice retry (792, 644, 280, 32) { label: "重新检查" bg: C.Brand ink: C.Paper }
@@ -178,7 +180,7 @@ region ReviewDesk "Codex · 视觉审阅" (1100, 720) {
     text (58, 53) "写入前   /   已留快照" { size: 16 weight: 650 color: C.Ink }
     text (426, 53) "工作区   /   未暂存" { size: 16 weight: 650 color: C.Ink }
     text (792, 54) "已写入工作区" { size: 24 weight: 700 color: C.Ink }
-    text (792, 86) "shared/wave.lloom" { size: 14 weight: 500 color: C.Sub }
+    text (792, 86) "lib/wave.lloom" { size: 14 weight: 500 color: C.Sub }
     rect (792, 112, 280, 1) { fill: C.Line radius: 0 }
     text (792, 164) "✓   1 个文件写入成功" { size: 17 weight: 650 color: C.Green }
     text (792, 211) "Player.Playing 已使用新封面。" { size: 15 weight: 500 color: C.Ink }
@@ -192,7 +194,7 @@ region ReviewDesk "Codex · 视觉审阅" (1100, 720) {
   }
   layer Git {
     text (792, 54) "Git 视觉对比" { size: 24 weight: 700 color: C.Ink }
-    text (792, 86) "main    /    shared/wave.lloom" { size: 14 weight: 500 color: C.Sub }
+    text (792, 86) "main    /    lib/wave.lloom" { size: 14 weight: 500 color: C.Sub }
     rect (792, 112, 280, 1) { fill: C.Line radius: 0 }
     text (792, 212) "Player    /    Playing" { size: 17 weight: 650 color: C.Ink }
     text (792, 245) "360 × 720    ·    封面 316 × 316" { size: 14 weight: 500 color: C.Sub }
@@ -257,7 +259,7 @@ region ReviewDesk "Codex · 视觉审阅" (1100, 720) {
   }
   @behavior("关闭源码后回到原对照模式。")
   layer Code {
-    text (38, 60) "shared/wave.lloom" { size: 21 weight: 650 color: C.Ink }
+    text (38, 60) "lib/wave.lloom" { size: 21 weight: 650 color: C.Ink }
     rect (32, 97, 702, 491) { fill: C.Paper radius: 14 }
     text (60, 149) "Player    /    Playing" { size: 16 weight: 500 color: C.Sub }
     rect (48, 195, 670, 60) { fill: C.Field radius: 6 }
@@ -301,7 +303,7 @@ region ReviewDesk "Codex · 视觉审阅" (1100, 720) {
     text (792, 54) "S01    /    只读" { size: 24 weight: 700 color: C.Ink }
     text (792, 86) "14:32    ·    写入前" { size: 14 weight: 500 color: C.Sub }
     rect (792, 112, 280, 1) { fill: C.Line radius: 0 }
-    text (792, 157) "shared/wave.lloom" { size: 16 weight: 650 color: C.Ink }
+    text (792, 157) "lib/wave.lloom" { size: 16 weight: 650 color: C.Ink }
     text (792, 202) "Player.Artwork.cover" { size: 15 weight: 500 color: C.Ink }
     text (792, 241) "Playing    ·    360 × 720" { size: 15 weight: 500 color: C.Ink }
     rect (792, 287, 280, 1) { fill: C.Line radius: 0 }
@@ -315,7 +317,7 @@ region ReviewDesk "Codex · 视觉审阅" (1100, 720) {
     text (792, 54) "S02    /    只读" { size: 24 weight: 700 color: C.Ink }
     text (792, 86) "14:36    ·    写入后" { size: 14 color: C.Sub }
     rect (792, 112, 280, 1) { fill: C.Line radius: 0 }
-    text (792, 157) "shared/wave.lloom" { size: 16 weight: 650 color: C.Ink }
+    text (792, 157) "lib/wave.lloom" { size: 16 weight: 650 color: C.Ink }
     text (792, 202) "Player.NewCover.cover" { size: 15 color: C.Ink }
     text (792, 241) "Playing    ·    360 × 720" { size: 15 color: C.Ink }
     text (792, 337) "桌面端   /   主窗口   /   正在播放" { size: 15 color: C.Ink }
@@ -329,7 +331,7 @@ region ReviewDesk "Codex · 视觉审阅" (1100, 720) {
     text (792, 54) "确认恢复提案" { size: 24 weight: 700 color: C.Ink }
     text (792, 86) "保留两份历史快照" { size: 14 weight: 500 color: C.Sub }
     rect (792, 112, 280, 1) { fill: C.Line radius: 0 }
-    text (792, 156) "shared/wave.lloom" { size: 16 weight: 650 color: C.Ink }
+    text (792, 156) "lib/wave.lloom" { size: 16 weight: 650 color: C.Ink }
     text (792, 201) "将 Playing 重新绑定到 Artwork。" { size: 15 weight: 500 color: C.Ink }
     text (792, 248) "版本已复核。仅写入本地文件。" { size: 14 weight: 500 color: C.Green }
     text (792, 298) "恢复后新增 S03，不改动 Git 历史。" { size: 14 weight: 500 color: C.Sub }
@@ -367,7 +369,7 @@ region ReviewDesk "Codex · 视觉审阅" (1100, 720) {
     text (792, 86) "文件访问权限已恢复" { size: 14 weight: 500 color: C.Sub }
     rect (792, 112, 280, 1) { fill: C.Line radius: 0 }
     text (792, 168) "依赖和文件版本一致。" { size: 16 weight: 600 color: C.Green }
-    Choice confirm (792, 644, 280, 32) { label: "重新核对写回范围" bg: C.Brand ink: C.Paper }
+    Choice confirm (792, 644, 280, 44) { label: "重新核对写回范围" bg: C.Brand ink: C.Paper }
   }
   layer SavedA {
     scale PlayerA saved (229, 64, 306, 612)
@@ -558,7 +560,7 @@ region ReviewDesk "Codex · 视觉审阅" (1100, 720) {
     text (818, 49) "共享文件冲突" { size: 21 weight: 700 color: C.Ink }
     text (818, 81) "cover-study    →    main" { size: 14 weight: 500 color: C.Sub }
     rect (818, 106, 258, 1) { fill: C.Line radius: 0 }
-    text (818, 153) "shared/wave.lloom" { size: 16 weight: 650 color: C.Ink }
+    text (818, 153) "lib/wave.lloom" { size: 16 weight: 650 color: C.Ink }
     text (818, 191) "两端均修改了 Player。" { size: 14 weight: 500 color: C.Amber }
     text (818, 237) "依赖    Record   ·   已存在" { size: 14 weight: 500 color: C.Ink }
     rect (818, 274, 258, 1) { fill: C.Line radius: 0 }
@@ -611,7 +613,7 @@ region ReviewDesk "Codex · 视觉审阅" (1100, 720) {
     text (426, 53) "目标   /   Player.Playing" { size: 16 weight: 650 color: C.Ink }
     text (792, 54) "正在写入工作区" { size: 23 weight: 700 color: C.Ink }
     text (792, 122) "✓  写入前快照已保存" { size: 15 weight: 600 color: C.Green }
-    text (792, 162) "正在写入 shared/wave.lloom" { size: 14 weight: 500 color: C.Sub }
+    text (792, 162) "正在写入 lib/wave.lloom" { size: 14 weight: 500 color: C.Sub }
     text (792, 200) "写入已开始，请等待文件复核。" { size: 14 weight: 500 color: C.Sub }
     Choice done (792, 644, 280, 32) { label: "查看写入结果" bg: C.Brand ink: C.Paper }
   }
@@ -1237,78 +1239,11 @@ region PlayerMix (360, 720) {
   }
 }
 
-region Sleeve (316, 316) {
-  layer A { Record cover (0, 0, 316, 316) }
-  layer B { Jacket cover (0, 0, 316, 316) }
-  layer C { Sunset cover (0, 0, 316, 316) }
-  layer Mix { Remix cover (0, 0, 316, 316) }
-  default state A { A }
-  state B { B }
-  state C { C }
-  state Mix { Mix }
-}
-
-region Jacket (316, 316) {
-  layer Paper { rect (0, 0, 316, 316) { fill: #ff663d radius: 0 } }
-  layer Type {
-    text (14, 37) "AFTERGLOW" { size: 32 color: #18181e weight: 800 }
-    text (17, 60) "N O V A    L A N E" { size: 12 weight: 700 color: #18181e }
-    path "M16 73H300 M16 279H300" { stroke: #18181e strokeWidth: 2 fill: none }
-    text (16, 301) "STEREO     /     33 RPM" { size: 12 weight: 700 color: #18181e }
-    text (249, 301) "W—01" { size: 12 weight: 700 color: #18181e }
-  }
-  layer Label {
-    circle (158, 176, 92) { fill: #19191e }
-    circle (158, 176, 70) { fill: #ff663d }
-    circle (158, 176, 48) { fill: #19191e }
-    circle (158, 176, 26) { fill: #fff0c1 }
-    circle (158, 176, 6) { fill: #19191e }
-  }
-  default state Artwork { Paper Label Type }
-}
-
-region Sunset (316, 316) {
-  layer Paper { rect (0, 0, 316, 316) { fill: #ff663d radius: 0 } }
-  layer Sunset {
-    circle (158, 146, 102) { fill: #fff0bf }
-    rect (0, 155, 316, 161) { fill: #18181e radius: 0 }
-    path "M0 158 Q40 146 79 158 T158 158 T237 158 T316 158" { fill: none stroke: #ff663d strokeWidth: 9 }
-    path "M0 171 Q40 159 79 171 T158 171 T237 171 T316 171" { fill: none stroke: #ff663d strokeWidth: 8 }
-    path "M0 184 Q40 172 79 184 T158 184 T237 184 T316 184" { fill: none stroke: #ff663d strokeWidth: 7 }
-    path "M0 197 Q40 185 79 197 T158 197 T237 197 T316 197" { fill: none stroke: #ff663d strokeWidth: 6 }
-    path "M0 210 Q40 198 79 210 T158 210 T237 210 T316 210" { fill: none stroke: #ff663d strokeWidth: 5 }
-    path "M0 223 Q40 211 79 223 T158 223 T237 223 T316 223" { fill: none stroke: #ff663d strokeWidth: 4 }
-    path "M0 236 Q40 224 79 236 T158 236 T237 236 T316 236" { fill: none stroke: #ff663d strokeWidth: 3 }
-    path "M0 249 Q40 237 79 249 T158 249 T237 249 T316 249" { fill: none stroke: #ff663d strokeWidth: 2 }
-
-    text (16, 295) "Afterglow" { size: 22 weight: 700 color: #ff663d }
-    text (231, 295) "Nova Lane" { size: 14 color: #ff663d }
-  }
-  default state Artwork { Paper Sunset }
-}
-
-region Remix (316, 316) {
-  layer Paper { rect (0, 0, 316, 316) { fill: #ff663d radius: 0 } }
-  layer Insert {
-    scale Record disc (56, 74, 204, 204)
-    rect (56, 74, 22, 18) { fill: #ff663d radius: 0 }
-    rect (224, 260, 36, 18) { fill: #ff663d radius: 0 }
-  }
-  layer Type {
-    text (14, 37) "AFTERGLOW" { size: 32 color: #18181e weight: 800 }
-    text (17, 60) "N O V A    L A N E" { size: 12 weight: 700 color: #18181e }
-    path "M16 73H300 M16 279H300" { stroke: #18181e strokeWidth: 2 fill: none }
-    text (16, 301) "STEREO     /     33 RPM" { size: 12 weight: 700 color: #18181e }
-    text (249, 301) "W—01" { size: 12 weight: 700 color: #18181e }
-  }
-  default state Artwork { Paper Insert Type }
-}
-
 region CoverSlice (540, 540) {
   layer Original { scale Cover0 cover (0, 0, 540, 540) }
 }
 
-// 与 shared/wave.lloom 的 Cover0.Print 保持一致。
+// 与 lib/wave.lloom 的 Cover0.Print 保持一致。
 region CoverOverlay (300, 300) {
   layer Overlay {
     path "M0 0 H300 V300 H0 Z M10 150 a140 140 0 1 0 280 0 a140 140 0 1 0 -280 0 Z M23 161 a127 127 0 1 1 254 0 a127 127 0 1 1 -254 0 Z M36 172 a114 114 0 1 0 228 0 a114 114 0 1 0 -228 0 Z M49 183 a101 101 0 1 1 202 0 a101 101 0 1 1 -202 0 Z M62 194 a88 88 0 1 0 176 0 a88 88 0 1 0 -176 0 Z M75 205 a75 75 0 1 1 150 0 a75 75 0 1 1 -150 0 Z M88 216 a62 62 0 1 0 124 0 a62 62 0 1 0 -124 0 Z M101 227 a49 49 0 1 1 98 0 a49 49 0 1 1 -98 0 Z M114 238 a36 36 0 1 0 72 0 a36 36 0 1 0 -72 0 Z M127 249 a23 23 0 1 1 46 0 a23 23 0 1 1 -46 0 Z" { fill: #ff653d opacity: 0.5 }

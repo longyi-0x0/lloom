@@ -1,14 +1,10 @@
-import { Sleeve } from "./codex-review.lloom"
-import { C, Mark } from "../shared/theme.lloom"
-import { Player, MiniPlayer, Widget, Record, Cover0 } from "../shared/wave.lloom"
+import { Sleeve } from "../lib/covers.lloom"
+import { C, Mark } from "../lib/theme.lloom"
+import { Player, MiniPlayer, Widget, Record, Cover0 } from "../lib/wave.lloom"
 
 /// 页面只负责本地预览。切换样例不操作文件、Git 或宿主输入框。
-@gallery("宿主示例")
-@entry
-@page("宿主/网页预览")
-@viewport("宿主示例/网页预览")
 @constraint("使用独立网页，不占用宿主的原生 Git 区域。")
-region BrowserPreview "Wave · 网页审阅" {
+region BrowserPreview "Wave · 网页审阅" (1000, 664) {
   layer Shell {
     rect (0, 0, 1000, 664) { fill: C.Canvas radius: 0 }
     rect (0, 0, 1000, 56) { fill: C.Paper radius: 0 }
@@ -39,7 +35,7 @@ region BrowserPreview "Wave · 网页审阅" {
     rect (643, 54, 68, 3) { fill: C.Brand radius: 1 }
   }
   layer Gallery {
-    text (32, 104) "shared/wave.lloom" { size: 24 weight: 700 color: C.Ink }
+    text (32, 104) "lib/wave.lloom" { size: 24 weight: 700 color: C.Ink }
     text (32, 133) "Player    /    360 × 720      ·      选择播放状态，定位封面图层" { size: 14 weight: 500 color: C.Sub }
     rect (32, 157, 304, 460) { fill: C.Paper radius: 14 }
     scale Player view0 (92, 183, 184, 368) { state: "Playing" }
@@ -83,7 +79,7 @@ region BrowserPreview "Wave · 网页审阅" {
   }
   layer Selection {
     text (32, 104) "Player   /   封面" { size: 24 weight: 700 color: C.Ink }
-    text (32, 133) "shared/wave.lloom     ›     Player     ›     Artwork     ›     cover" { size: 14 weight: 500 color: C.Sub }
+    text (32, 133) "lib/wave.lloom     ›     Player     ›     Artwork     ›     cover" { size: 14 weight: 500 color: C.Sub }
     rect (688, 157, 280, 460) { fill: C.Paper radius: 14 }
     text (712, 197) "引用选区" { size: 18 weight: 650 color: C.Ink }
     text (712, 223) "选取下方文字，粘贴到对话" { size: 13 weight: 500 color: C.Sub }
@@ -95,7 +91,7 @@ region BrowserPreview "Wave · 网页审阅" {
     text (712, 350) "尺寸" { size: 13 weight: 500 color: C.Sub }
     text (798, 350) "316 × 316" { size: 14 weight: 600 color: C.Ink }
     rect (712, 379, 232, 1) { fill: C.Line radius: 0 }
-    text (712, 418) "shared/wave.lloom" { size: 14 weight: 650 color: C.Ink }
+    text (712, 418) "lib/wave.lloom" { size: 14 weight: 650 color: C.Ink }
     text (712, 477) "Artwork.cover" { size: 14 weight: 650 color: C.Ink }
     text (712, 520) "试试「把封面换成黑胶唱片」" { size: 13 weight: 500 color: C.Sub }
     Action action (712, 550, 232, 42) { label: "查看提案示例  →" }
@@ -118,7 +114,7 @@ region BrowserPreview "Wave · 网页审阅" {
   }
   layer Diff {
     text (32, 104) "Player   /   播放中" { size: 24 weight: 700 color: C.Ink }
-    text (32, 133) "shared/wave.lloom     ·     HEAD  与工作区     ·     360 × 720" { size: 14 weight: 500 color: C.Sub }
+    text (32, 133) "lib/wave.lloom     ·     HEAD  与工作区     ·     360 × 720" { size: 14 weight: 500 color: C.Sub }
     text (65, 183) "HEAD" { size: 14 weight: 500 color: C.Sub }
     text (381, 183) "工作区" { size: 14 weight: 650 color: C.Green }
     rect (688, 157, 280, 460) { fill: C.Paper radius: 14 }
@@ -145,7 +141,7 @@ region BrowserPreview "Wave · 网页审阅" {
     text (368, 186) "工作区   /   Record" { size: 14 weight: 650 color: C.Green }
     rect (688, 157, 280, 460) { fill: C.Paper radius: 14 }
     text (712, 197) "图层变化" { size: 18 weight: 650 color: C.Ink }
-    text (712, 223) "shared/wave.lloom    /    Player" { size: 13 weight: 500 color: C.Sub }
+    text (712, 223) "lib/wave.lloom    /    Player" { size: 13 weight: 500 color: C.Sub }
     rect (712, 244, 232, 1) { fill: C.Line radius: 0 }
     text (712, 295) "−   Cover0   cover" { size: 16 weight: 650 color: C.Amber }
     text (712, 338) "+   Record   cover" { size: 16 weight: 650 color: C.Green }

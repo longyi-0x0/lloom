@@ -23,18 +23,26 @@
 
 2026-12-20 对照 [MCP Apps UI 接入指南](https://developers.openai.com/plugins/build/chatgpt-ui)和[展示模式规范](https://github.com/openai/mcp-extensions/blob/main/docs/spec.md#display-modes)。工具用 `_meta.ui.resourceUri` 关联可渲染资源。内嵌工具卡片按 `inline` 设计，展示位置和可用模式取决于客户端。公开指南覆盖多个产品，具体 Codex 版本能否渲染卡片、加载资源和访问当前工作区需要实测。没有组件时仍应能查看图片和工具结果。
 
+### 对话卡片与等待回答
+
+2026-12-20 核对 [OpenAI 扩展表单](https://github.com/openai/mcp-extensions/blob/main/docs/spec.md#openai-form-elicitation)、[资源选择](https://github.com/openai/mcp-extensions/blob/main/docs/spec.md#resource-selection)和 [MCP Apps UI](https://developers.openai.com/plugins/build/chatgpt-ui)。Codex Desktop 声明支持扩展表单。工具可请求用户选择带缩略图、预览的资源，收到回答后继续；表单布局由宿主提供。自绘内嵌 UI 可以调用工具，但返回 UI 本身不保证原调用等待答案。按连接协商的能力和协议版本选择机制。现有插件 workspace.mjs 在目录授权时使用普通 elicitInput，尚未实测当前连接的扩展图片选择。选择方案与授权写回是两个决定。
+
 ### 当前插件设计稿
 
-[工程配置](../../apps/design/lloom.design.json)将 **Codex 下的四张画板按承载位置划分**。对话、画布、审阅和验收是任务名称。前者使用工具结果，后三项共用会话面板。文件和全局入口是打开设计的其他路径。所有窗口控件、会话文本、消息气泡、输入框、发送按钮和宿主导航都由 `surface.background` 表示，只有 `viewport` 部分由插件绘制。背景仅示意位置，非客户端截图。
+[工程配置](../../apps/design/lloom.design.json)定义对话预览、全屏预览、文件查看器和全局入口四个空间。[对话卡片](../../apps/design/docs/codex/cards.lloom)在回复内完成选择、对照、写入确认和验收。Design 的「对话预览」空间按工程引用、独立试稿、组合预览和封面选案分四张画板，分别绑定同一个 712 × 404 的视口。运行原型时，「查看原稿」和「查看封面方案」通过画板流程互相跳转。点击封面图片直接进入全屏。组合预览可全屏查看整组播放器，或从「全屏看封面」直接打开两张封面的全屏对照。退出全屏后回到原卡片。文件和全局入口是打开设计的其他路径。所有窗口控件、会话文本、消息气泡、输入框、发送按钮和宿主导航都由 `surface.background` 表示，只有 `viewport` 部分由插件绘制。背景仅示意位置，非客户端截图。
+
+拆分画板时逐一对照了 90 个状态，CLI 输出的 SVG 与拆分前一致。Design 工程索引测试核对四张画板的视口和流程，原型测试覆盖引用恢复、试稿复制与另存、组合对照及封面确认与验收。
 
 | Codex 中拟使用的位置 | 设计稿 | 宿主背景与插件视口 |
 | --- | --- | --- |
-| 当前回复的工具 UI · `inline` | [InlinePreview](../../apps/design/docs/hosts/codex-inline.lloom) | [conversation.svg](../../apps/design/docs/hosts/frames/conversation.svg) · 712 × 404 |
-| 打开 .lloom 文件 · `file` | [FileGallery](../../apps/design/docs/hosts/codex-desktop.lloom) | [file.svg](../../apps/design/docs/hosts/frames/file.svg) · 1100 × 720 |
-| 当前会话旁的内容标签 · `thread` | [ThreadPanel](../../apps/design/docs/hosts/codex-desktop.lloom) 内的画布、[审阅](../../apps/design/docs/hosts/codex-review.lloom)和[验收](../../apps/design/docs/hosts/codex-acceptance.lloom) | [thread.svg](../../apps/design/docs/hosts/frames/thread.svg) · 1100 × 776 |
-| 主侧栏打开的工程 · `global` | [GlobalDesign](../../apps/design/docs/hosts/codex-desktop.lloom) | [global.svg](../../apps/design/docs/hosts/frames/global.svg) · 1100 × 720 |
+| 当前回复的工具 UI · `inline` | [工程引用、独立试稿、组合预览、封面选案](../../apps/design/docs/codex/inline.lloom) | [conversation.svg](../../apps/design/docs/codex/frames/conversation.svg) · 712 × 404 |
+| 宿主确认全屏 · `fullscreen` | [四张全屏画板](../../apps/design/docs/codex/inline.lloom) | 独立画板 · 808 × 676 |
+| 打开 .lloom 文件 · `file` | [四张文件查看器画板](../../apps/design/docs/codex/file.lloom) | [file.svg](../../apps/design/docs/codex/frames/file.svg) · 1100 × 720 |
+| 主侧栏打开的工程 · `global` | [八张全局入口画板](../../apps/design/docs/codex/project.lloom) | [global.svg](../../apps/design/docs/codex/frames/global.svg) · 1100 × 720 |
 
 选区只交给当前草稿。拟使用 [`ui/message` 的目标和发送选项](https://github.com/openai/mcp-extensions/blob/main/docs/spec.md#prompt-target-and-send-behavior)，指定 `target: "active"` 和 `send: false`，由用户在宿主编辑、移除和发送。实际集成需处理不支持、拒绝和请求失败，不能仅凭点击显示成功。会话的批注、Git 视觉对比、工作树和验收报告都由插件在自身区域绘制。
+
+Design 工程为每个任务提供单独的入口画板；同空间内的入口共用宿主视口。原型的页面跳转和返回沿用共用组件的事件。目录选择、源码返回、引用反馈和播放变化仍可从所属任务内走查。
 
 ## 插件实现
 
@@ -47,9 +55,9 @@
 - `thread` 共用画布、审阅及验收数据。提案和写回前基线包含导入，多个方案可在对象范围互不重叠时组合。当前会话的快照可生成恢复提案。Git 对照可读取工作区、暂存区、分支或提交，也可填写两棵已授权工作树的路径。截图对照使用工作区已有 PNG，尺寸矩阵和暂存检查分别保存报告。
 - `global` 可打开工作区工程，浏览平台、空间、视口和页面，读取应用内深链接，运行已配置的流程并恢复进入前的画板。
 
-打开会话面板时，在 Codex 当前会话的内容标签入口选「lloom」。按 0.2.5 源码，面板默认显示「画布」，首次可在「打开会话画布」填入 `.lloom` 路径并点「打开画布」。例如在本仓库打开 [Wave](../../apps/design/docs/shared/wave.lloom)，然后选择 Region `Player` 和状态 `Playing`。桌面宿主的入口控件位置待实测。[会话标签规范](https://github.com/openai/mcp-extensions/blob/8ffe0f651cf6118f666f6c3e76904b1d98a86ae9/docs/spec.md#thread-entrypoint)
+旧版插件实现仍有独立入口。打开会话面板时，在 Codex 当前会话的内容标签入口选「lloom」。按 0.2.5 源码，面板默认显示「画布」，首次可在「打开会话画布」填入 `.lloom` 路径并点「打开画布」。例如在本仓库打开 [Wave](../../apps/design/docs/lib/wave.lloom)，然后选择 Region `Player` 和状态 `Playing`。桌面宿主的入口控件位置待实测。[会话标签规范](https://github.com/openai/mcp-extensions/blob/8ffe0f651cf6118f666f6c3e76904b1d98a86ae9/docs/spec.md#thread-entrypoint)
 
-0.2.2 按设计视口校对插件的画布比例、配色、栏位和控件。内嵌卡片显示前三个状态，更多状态按需展开。文件画廊依据 `@gallery("组名")` 分组，对照后在画板右侧检查图层与引用。Wave 的三个分组来自 [文件中的声明](../../apps/design/docs/shared/wave.lloom)。会话画布保留左侧来源和右侧属性，审阅方案和确认由右栏承载。验收用左栏切换截图、矩阵和流程，截图对照显示真实的「未采集」状态，流程预演读取工程跳转并记录实际经过的页面。
+0.2.2 按设计视口校对插件的画布比例、配色、栏位和控件。内嵌卡片显示前三个状态，更多状态按需展开。文件画廊依据 `@gallery("组名")` 分组，对照后在画板右侧检查图层与引用。Wave 的三个分组来自 [文件中的声明](../../apps/design/docs/lib/wave.lloom)。会话画布保留左侧来源和右侧属性，审阅方案和确认由右栏承载。验收用左栏切换截图、矩阵和流程，截图对照显示真实的「未采集」状态，流程预演读取工程跳转并记录实际经过的页面。
 
 在 Chromium MCP Apps 夹具中使用 712 × 404、1100 × 720 和 1100 × 776 走查视图，与 CLI 渲染的设计状态对照。运行数据来自真实文件和工具，设计示例中的固定版本号、封面偏差数值及文案按实际数据替换。运行截图仍从工作区 PNG 读取。
 
@@ -61,9 +69,11 @@
 
 ### 0.3.0 设计同步
 
-按主仓 `209d53c` 更新全局入口与内嵌卡片。全局文件树默认按平台，支持按页面去重、搜索与折叠。从底栏切换最近项目时恢复该项目最近浏览的页面和状态。取消打开项目回到原画板。工程设置显示项目名称和配置文件。点击「创建」后，空白 `.lloom` 页面绑定当前视口并独占写入工程目录。空工程使用首个视口，同一视口内的同名页面提示冲突。状态刻度按 Region 的声明生成，Wave 工程播放器有三个状态，设计稿共用样例有六个。画布左侧为刻度和点击区预留独立空间，缩小窗口或放大选区时在剩余预览区内取景。选区放大和流程退出可回到原画板状态。[全局入口设计稿](../../apps/design/docs/hosts/codex-desktop.lloom)
+按主仓 `209d53c` 更新全局入口与内嵌卡片。全局文件树默认按平台，支持按页面去重、搜索与折叠。从底栏切换最近项目时恢复该项目最近浏览的页面和状态。取消打开项目回到原画板。工程设置显示项目名称和配置文件。点击「创建」后，空白 `.lloom` 页面绑定当前视口并独占写入工程目录。空工程使用首个视口，同一视口内的同名页面提示冲突。状态刻度按 Region 的声明生成，Wave 工程播放器有三个状态，设计稿共用样例有六个。画布左侧为刻度和点击区预留独立空间，缩小窗口或放大选区时在剩余预览区内取景。选区放大和流程退出可回到原画板状态。[全局入口设计稿](../../apps/design/docs/codex/project.lloom)
 
-内嵌卡片移除品牌栏，工程来源在「查看引用」中核对。全屏使用 MCP Apps 的 `ui/request-display-mode`，按宿主回传的实际模式绘制。回到卡片时保留状态、组合取景和草稿反馈。核对日期为 2026-12-20，验证范围是 MCP Apps 夹具，Codex Desktop 的实际全屏承载待验证。[对话预览设计稿](../../apps/design/docs/hosts/codex-inline.lloom) · [显示模式规范](https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx)
+内嵌卡片移除品牌栏，工程来源在「查看引用」中核对。全屏使用 MCP Apps 的 `ui/request-display-mode`，按宿主回传的实际模式绘制。回到卡片时保留状态、组合取景和草稿反馈。核对日期为 2026-12-20，验证范围是 MCP Apps 夹具，Codex Desktop 的实际全屏承载待验证。[对话预览设计稿](../../apps/design/docs/codex/inline.lloom) · [显示模式规范](https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx)
+
+全屏承载按宿主在当前会话报告的显示模式决定。支持时调用 `ui/request-display-mode`，以返回的 `mode: "fullscreen"` 为准。未提供或未授予全屏时，设计要求将同一预览交给右侧 `thread` 面板。2026-12-20 核对了[官方显示模式说明](https://github.com/openai/mcp-extensions/blob/main/docs/patterns.md)和[会话标签扩展](https://github.com/openai/mcp-extensions/blob/main/docs/spec.md#thread-entrypoint)。会话面板入口已有登记，从卡片自动打开它以及传递取景状态仍待真机验证。
 
 已用 CLI 检查并渲染相关设计状态。在 Chromium MCP Apps 夹具验证了全局文件树、工程切换、同名页冲突、六个状态的选择、选区放大和返回、全屏接受与拒绝，以及 Wave 画廊的三个分组。状态刻度在 1100、760、520、420 px 下与预览区分开。MCP STDIO 测试确认同名并发创建只写入一次。
 
@@ -75,17 +85,17 @@
 
 ## lloom 如何使用这些能力
 
-[Design 工程配置](../../apps/design/lloom.design.json)在「宿主示例」下另存四个内容样例和一个本地网页场景。表中尺寸用于排版和验收，Codex 决定实际布局。这四个空间使用清单字段、技能和工具内容。目录样式、输入框和发送按钮都由宿主绘制。
+[Plugins](../../apps/design/docs/index.lloom)单独演示四个内容样例和一个本地网页场景，均不注册为平台或空间。表中尺寸用于排版和验收，Codex 决定实际布局。这四个样例使用清单字段、技能和工具内容。目录样式、输入框和发送按钮都由宿主绘制。
 
 | 空间与画板 | 设计尺寸 | 对应能力与边界 |
 | --- | --- | --- |
-| 插件目录（四个具名视口） | 宿主 760 × 422 | `Directory` 展示品牌，`DirectoryDescription` 展示简介，`PreviewPrompt` 和 `CheckPrompt` 各展示一条建议。其余界面由[宿主背景](../../apps/design/docs/hosts/frames/directory.svg)提供。 |
+| 插件目录（四个字段） | 宿主 760 × 422 | `Directory` 展示品牌，`DirectoryDescription` 展示简介，`PreviewPrompt` 和 `CheckPrompt` 各展示一条建议。其余界面由[宿主背景](../../apps/design/docs/codex/frames/directory.svg)提供。 |
 | 输入候选 | 宿主 760 × 376 | `Invocation` 使用清单中的图标、名称和短描述，`SkillCandidate` 使用技能的名称和描述。输入框、菜单和选中状态由 Codex 提供。 |
 | 图片附件 `Conversation` | 附件 712 × 404 | 展示可由 lloom 渲染的单图、视窗一览和方案对照图。聊天记录及操作由 Codex 提供。 |
 | 工具结果 | 图片 248 × 512，数据 432 × 512 | `Result` 展示三状态拼图，`ResultData` 展示 [MCP 返回值](../../apps/mcp/src/index.ts)中的结构化数据或错误文本。 |
-| 网页预览 [BrowserPreview](../../apps/design/docs/hosts/codex-browser.lloom) | 网页 1000 × 664 | 从对话进入本地网页的设计示例。浏览器外框仅示意，页面导航和报告由应用提供。 |
+| 网页预览 [BrowserPreview](../../apps/design/docs/codex/browser.lloom) | 网页 1000 × 664 | 从对话进入本地网页的设计示例。浏览器外框仅示意，页面导航和报告由应用提供。 |
 
-[Codex 设计稿](../../apps/design/docs/hosts/codex.lloom)从「宿主示例 → 插件目录」开始。分别查看 Conversation、Result 和 ResultData 的附件与工具结果状态。目录文案取自本机 lloom 0.1.0 清单。该版本没有配置 `onboardingSkill`，因此不展示设置入口。对话示例假定已接入 [lloom MCP](../../apps/mcp/README.md)。缺少 MCP 时，可按技能说明使用 CLI 检查和渲染，不能假定存在提案服务。
+[Codex 设计稿](../../apps/design/docs/codex/examples.lloom)从Directory开始。分别查看 Conversation、Result 和 ResultData 的附件与工具结果状态。目录文案取自本机 lloom 0.1.0 清单。该版本没有配置 `onboardingSkill`，因此不展示设置入口。对话示例假定已接入 [lloom MCP](../../apps/mcp/README.md)。缺少 MCP 时，可按技能说明使用 CLI 检查和渲染，不能假定存在提案服务。
 
 ## 桌面端扩展入口
 
@@ -108,34 +118,34 @@
 
 ### 会话直接展示 Region（提议）
 
-2026-12-20 回查本地「设计 Codex 插槽界面」最后一次交付，四个场景分别链接带宿主和仅内容两张 PNG。「头脑风暴 Lloom 与 Codex 交互」的 Wave 交付把 11 张状态截图嵌入 HTML，回复内展示 6 张。截图用于验稿和用户展示两个环节。[设计技能](../../skills/lloom-design/SKILL.md)将 PNG 用于静态预览，[对话稿](../../apps/design/docs/hosts/codex.lloom)只画了图片附件。
+2026-12-20 回查本地「设计 Codex 插槽界面」最后一次交付，四个场景分别链接带宿主和仅内容两张 PNG。「头脑风暴 Lloom 与 Codex 交互」的 Wave 交付把 11 张状态截图嵌入 HTML，回复内展示 6 张。截图用于验稿和用户展示两个环节。[设计技能](../../skills/lloom-design/SKILL.md)将 PNG 用于静态预览，[对话稿](../../apps/design/docs/codex/examples.lloom)只画了图片附件。
 
 [会话展示方案](codex-plugin.md#会话如何展示设计)同时覆盖直接编写源码、引用已有 Region 和临时组合，记录了现有工具边界与建议接口。
 
 ### 会话预览设计稿
 
-[InlinePreview](../../apps/design/docs/hosts/codex-inline.lloom) 与原图附件分属「设计对话」空间的两个页面。复用同一背景可比较两种回复的可读性。按[走查路径](../../apps/design/docs/hosts/codex-inline.lloom)验证三种来源。已用仓库 CLI 渲染 13 个状态，并用 Design 原型运行器从各状态点击 47 个有效按钮位置，核对目标状态，并从默认页连续走完三种示例再返回试稿。Missing 需单独指定初态。尚未接入 Codex 或实现动态工具结果。
+早期的 `InlinePreview` 将工程引用、独立试稿与组合预览放在同一张画板。图片附件另存为宿主示例。已用仓库 CLI 渲染 13 个状态，并用 Design 原型运行器从各状态点击 47 个有效按钮位置，核对目标状态，并从默认页连续走完三种示例再返回试稿。Missing 需单独指定初态。尚未接入 Codex 或实现动态工具结果。
 
-### P1 桌面协作原型
+### P1 桌面协作原型（历史验证）
 
-[桌面稿](../../apps/design/docs/hosts/codex-desktop.lloom) 用四个空间区分文件、会话、选区消息和全局工程。选区对话单列是为了同时检查附件和目标对象，不代表新增宿主扩展点。两个入口都指向同一 Playing 封面。详见[运行路径和模拟范围](../../apps/design/docs/hosts/codex-desktop.lloom)。
+早期桌面稿用四个空间区分文件、会话、选区消息和全局工程。选区对话单列是为了同时检查附件和目标对象，不代表新增宿主扩展点。两个入口都指向同一 Playing 封面。当前走查见[对话卡片](design-handoff.md#codex-对话卡片)。
 
 四个空间共用单顶栏设计。宿主背景显示窗口和标签信息，内容区取消重复的 64 像素品牌栏。操作留在插件的侧栏或预览区，避免依赖宿主标题栏注入。
 
 仓库 CLI 已渲染四个空间的 45 个状态。Design 工程索引无诊断，原型运行器通过坐标点击到达全部 45 个状态并核对 10 条跨页流程（含会话预览入口）。验证范围限于设计稿。原生文件订阅、发送消息、跨会话隔离和应用深链接仍待实测。
 
-### P2 视觉审阅原型
+### P2 视觉审阅原型（历史验证）
 
-[ReviewDesk](../../apps/design/docs/hosts/codex-review.lloom) 从会话试稿和回复进入独立的视觉审阅标签，保留单顶栏。四种封面选择共用同一组审阅操作，各自保留版本分支和确认路径。将完整稿在 Plugins 中重复展开四次会超过 Core 的 Region 展开上限，因此[总览](../../apps/design/docs/index.lloom)只实例化一次，按[走查说明](../../apps/design/docs/hosts/codex-review.lloom)切换阶段。
+[ReviewDesk](../../apps/design/docs/codex/review.lloom) 从会话试稿和回复进入独立的视觉审阅标签，保留单顶栏。四种封面选择共用同一组审阅操作，各自保留版本分支和确认路径。将完整稿在 Plugins 中重复展开四次会超过 Core 的 Region 展开上限，因此[总览](../../apps/design/docs/index.lloom)只实例化一次，按[走查说明](../../apps/design/docs/codex/review.lloom)切换阶段。
 
 仓库 CLI 已渲染 ReviewDesk 的 94 个状态。Design 工程索引无诊断，原型运行器从 Options 可达全部状态。已从两个 P1 入口连续点击验证导入变化、权限重试、取消写入、分支对比、快照查看及恢复确认。分割位置固定为三档，高亮为对象范围。真实提案写入、Git 差异计算、快照持久化和 Codex 标签接入仍需实现。
 
-### P3 验收与自动化原型
+### P3 验收与自动化原型（历史验证）
 
-[Acceptance](../../apps/design/docs/hosts/codex-acceptance.lloom) 在单顶栏下用左栏切换七项任务。会话画布与写回成功页都打开同一黑胶样例，保证截图偏差、矩阵失败项和 Agent 定位指向同一封面。整套验收稿与现有 Plugins 合并展开会超过 Core 的 Region 规模上限，[总览](../../apps/design/docs/index.lloom)使用独立的 AcceptanceTour。
+[Acceptance](../../apps/design/docs/codex/acceptance.lloom) 在单顶栏下用左栏切换七项任务。会话画布与写回成功页都打开同一黑胶样例，保证截图偏差、矩阵失败项和 Agent 定位指向同一封面。整套验收稿与现有 Plugins 合并展开会超过 Core 的 Region 规模上限，[总览](../../apps/design/docs/index.lloom)使用独立的 AcceptanceTour。
 
-CLI 已渲染 40 个主状态。Design 工程索引无诊断，原型运行器从默认状态可达全部主状态。已验证两条入口、坐标修复的两个方向、断点重跑、暂存快照回查、附件选择、工作树冲突、取景恢复和六个独立偏好开关。结果只覆盖[预设走查路径](../../apps/design/docs/hosts/codex-acceptance.lloom)，未接入真实采集、仓库、Agent 或宿主设置。
+CLI 已渲染 40 个主状态。Design 工程索引无诊断，原型运行器从默认状态可达全部主状态。已验证两条入口、坐标修复的两个方向、断点重跑、暂存快照回查、附件选择、工作树冲突、取景恢复和六个独立偏好开关。结果只覆盖[预设走查路径](../../apps/design/docs/codex/acceptance.lloom)，未接入真实采集、仓库、Agent 或宿主设置。
 
 ### 设计验证
 
-2026-12-20 在本地 Chrome 中加载 Design 工程副本，从「设计 / 审阅」运行网页预览。通过点击走到全部 11 个状态，验证了三种播放状态的选区、主窗口定位、方案比较、Git 放大与返回、尺寸矩阵与异常定位。返回后的画面与进入前一致。选区复制、实际文件读写、Git 计算、运行截图采集与 Codex 集成均未实现。详见[走查路径](../../apps/design/docs/hosts/codex-browser.lloom)和[自建应用备忘](design-app-workflows.md)。
+2026-12-20 在本地 Chrome 中加载 Design 工程副本，从「设计 / 审阅」运行网页预览。通过点击走到全部 11 个状态，验证了三种播放状态的选区、主窗口定位、方案比较、Git 放大与返回、尺寸矩阵与异常定位。返回后的画面与进入前一致。选区复制、实际文件读写、Git 计算、运行截图采集与 Codex 集成均未实现。详见[走查路径](../../apps/design/docs/codex/browser.lloom)和[自建应用备忘](design-app-workflows.md)。

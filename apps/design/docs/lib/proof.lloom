@@ -1,0 +1,227 @@
+import { C, Mark } from "./theme.lloom"
+import { Choice, MetricField, SelectionBox, OffsetReport } from "./controls.lloom"
+import { Player, Record, Cover0 } from "./wave.lloom"
+
+/// 单个播放器实例的三种状态共用一张封面。右侧只保留当前步骤要做的决定。
+@layout("对照双方使用相同的画板尺寸和取景。")
+@behavior("切换封面只修改试稿，退出不写回原文件。")
+@data("验收截图为固定样例，仅比较播放中状态。")
+region Proof "封面编辑与审阅" (1440, 900) {
+  prop context = "本地工程"
+  minSize (1100, 720)
+  layer Frame {
+    rect (0, 0, 100%, 100%) { fill: C.Canvas }
+    rect (end, 0, 336, 100%) { fill: C.Paper }
+    rect (end(336), 0, 1, 100%) { fill: C.Line }
+    rect (0, 0, 100%, 68) { fill: C.Paper }
+    rect (0, 67, 100%, 1) { fill: C.Line }
+    path "M32 27 l-7 7 7 7" { fill: none stroke: C.Sub strokeWidth: 2 }
+    text (46, 40) "页面" { size: 15 weight: 600 color: C.Sub }
+    rect back (10, 10, 84, 48) { fill: C.Paper opacity: 0 }
+    rect (104, 24, 1, 20) { fill: C.Line }
+    text (128, 40) "Wave" { size: 17 weight: 700 color: C.Ink }
+    text (190, 40) "/   正在播放" { size: 15 color: C.Sub }
+    scale Mark (end(144), 22, 24, 24)
+    text (end(28), 40) context { size: 14 weight: 550 color: C.Sub align: end }
+  }
+  @data("位置与尺寸只读，替换后沿用实例外框。")
+  layer Object {
+    group preview (center(-168), center(34)) {
+      text (-139, -291) "Player" { size: 15 weight: 650 color: C.Ink }
+      text (139, -291) "360 × 720" { size: 13 color: C.Sub align: end }
+      scale Player original (-140, -272, 280, 560) { state: "Playing" }
+    }
+    group panel (end(308), 104) {
+      text (0, 20) "专辑封面" { size: 21 weight: 650 color: C.Ink }
+      text (0, 52) "Player  /  Artwork  /  cover" { size: 14 color: C.Sub }
+      rect (0, 78, 280, 1) { fill: C.Line }
+      text (0, 117) "位置与尺寸" { size: 15 weight: 600 color: C.Ink }
+      MetricField x (0, 136, 134, 42)
+      MetricField y (146, 136, 134, 42) { axis: "Y" value: "124 px" }
+      MetricField w (0, 190, 134, 42) { axis: "W" value: "316 px" }
+      MetricField h (146, 190, 134, 42) { axis: "H" value: "316 px" }
+      text (0, 280) "替换封面" { size: 15 weight: 600 color: C.Ink }
+      scale Cover0 art (4, 304, 86, 86)
+      scale Record vinyl (112, 304, 86, 86)
+      text (47, 419) "原稿" { size: 14 align: center color: C.Sub }
+      text (155, 419) "黑胶" { size: 14 align: center color: C.Sub }
+      text (0, 468) "仅此实例 · 影响三个播放状态" { size: 14 color: C.Sub }
+    }
+  }
+  layer Selection {
+    SelectionBox handles (center(-168), center(-18.67), 253.78, 253.78)
+    rect original (end(214), 404, 94, 94) { fill: none stroke: C.Brand radius: 5 strokeWidth: 2 }
+    Choice replace (end(28), end(28), 280, 44) { label: "试用黑胶封面" bg: C.Brand ink: C.Paper }
+  }
+  layer Edited {
+    scale Record disc (center(-168), center(-18.67), 245.78, 245.78)
+    SelectionBox handles (center(-168), center(-18.67), 253.78, 253.78)
+    rect selected (end(106), 404, 94, 94) { fill: none stroke: C.Brand radius: 5 strokeWidth: 2 }
+    Choice undo (end(218), end(28), 90, 44) { label: "还原" }
+    Choice review (end(28), end(28), 178, 44) { label: "对照原稿" bg: C.Brand ink: C.Paper }
+  }
+  layer Swatches {
+    rect art (end(214), 404, 94, 124) { fill: C.Paper opacity: 0 }
+    rect vinyl (end(106), 404, 94, 124) { fill: C.Paper opacity: 0 }
+  }
+  layer Scope {
+    group panel (end(308), 104) {
+      text (0, 20) "审阅试稿" { size: 21 weight: 650 color: C.Ink }
+      text (0, 52) "仅预览 · 尚未写入" { size: 14 color: C.Brand }
+      rect (0, 78, 280, 1) { fill: C.Line }
+      text (0, 117) "封面替换" { size: 15 weight: 650 color: C.Ink }
+      scale Cover0 before (0, 140, 64, 64)
+      path "M80 172 h26 m-7 -7 l7 7 -7 7" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+      scale Record after (122, 140, 64, 64)
+      text (0, 244) "保留橙色背景、曲名和播放控件。" { size: 14 color: C.Sub }
+      text (0, 272) "其他页面仍使用原封面。" { size: 14 color: C.Sub }
+      rect (0, 305, 280, 1) { fill: C.Line }
+      text (0, 344) "受影响的状态" { size: 15 weight: 650 color: C.Ink }
+    }
+    Choice edit (end(218), end(28), 90, 44) { label: "编辑" }
+    Choice check (end(28), end(28), 178, 44) { label: "查看验收样例" bg: C.Brand ink: C.Paper }
+  }
+  layer Playing {
+    group pair (center(-168), center(34)) {
+      text (-304, -289) "原稿" { size: 15 weight: 600 color: C.Sub }
+      text (24, -289) "黑胶试稿" { size: 15 weight: 600 color: C.Brand }
+      scale Player base (-304, -272, 280, 560) { state: "Playing" }
+      scale Player trial (24, -272, 280, 560) { state: "Disc" }
+    }
+    rect (end(218), 474, 88, 40) { fill: C.Ink radius: 9 }
+    text (end(262), 499) "播放中" { size: 14 weight: 600 color: C.Paper align: center }
+  }
+  layer Paused {
+    group pair (center(-168), center(34)) {
+      text (-304, -289) "原稿" { size: 15 weight: 600 color: C.Sub }
+      text (24, -289) "黑胶试稿" { size: 15 weight: 600 color: C.Brand }
+      scale Player base (-304, -272, 280, 560) { state: "Paused" }
+      scale Player trial (24, -272, 280, 560) { state: "DiscPaused" }
+    }
+    rect (end(124), 474, 88, 40) { fill: C.Ink radius: 9 }
+    text (end(168), 499) "暂停" { size: 14 weight: 600 color: C.Paper align: center }
+  }
+  layer Loading {
+    group pair (center(-168), center(34)) {
+      text (-304, -289) "原稿" { size: 15 weight: 600 color: C.Sub }
+      text (24, -289) "黑胶试稿" { size: 15 weight: 600 color: C.Brand }
+      scale Player base (-304, -272, 280, 560) { state: "Loading" }
+      scale Player trial (24, -272, 280, 560) { state: "DiscLoading" }
+    }
+    rect (end(30), 474, 88, 40) { fill: C.Ink radius: 9 }
+    text (end(74), 499) "缓冲中" { size: 14 weight: 600 color: C.Paper align: center }
+  }
+  layer States {
+    rect (end(28), 472, 280, 44) { fill: C.Field radius: 11 }
+    text (end(262), 499) "播放中" { size: 14 weight: 550 color: C.Sub align: center }
+    text (end(168), 499) "暂停" { size: 14 weight: 550 color: C.Sub align: center }
+    text (end(74), 499) "缓冲中" { size: 14 weight: 550 color: C.Sub align: center }
+  }
+  layer Controls {
+    rect playing (end(216), 472, 92, 44) { fill: C.Paper opacity: 0 }
+    rect paused (end(122), 472, 92, 44) { fill: C.Paper opacity: 0 }
+    rect loading (end(28), 472, 92, 44) { fill: C.Paper opacity: 0 }
+  }
+  @behavior("从验收返回时恢复进入前的对照状态。")
+  layer Verify {
+    group pair (center(-168), center(34)) {
+      text (-304, -289) "设计稿" { size: 15 weight: 600 color: C.Sub }
+      text (24, -289) "实现截图" { size: 15 weight: 600 color: C.Sub }
+      scale Player expected (-304, -272, 280, 560) { state: "Disc" }
+      scale Shifted actual (24, -272, 280, 560)
+      rect (-287, -176, 574, 1.5) { fill: C.Brand }
+      rect (41, -163, 246, 1.5) { fill: C.Paper }
+    }
+    text (end(308), 124) "验收样例" { size: 21 weight: 650 color: C.Ink }
+    text (end(308), 156) "播放中   /   360 × 720   /   01:24" { size: 14 color: C.Sub }
+    rect (end(28), 182, 280, 1) { fill: C.Line }
+    OffsetReport report (end(28), 215, 280, 230)
+    Choice return (end(218), end(28), 90, 44) { label: "返回" }
+  }
+  layer Inspect {
+    Choice detail (end(28), end(28), 178, 44) { label: "放大偏差" bg: C.Brand ink: C.Paper }
+  }
+  layer Detail {
+    rect (0, 68, toEnd(337), toEnd) { fill: C.Canvas }
+    OffsetDetail detail (center(-168), center(34), 540, 500)
+    Choice fit (end(28), end(28), 178, 44) { label: "还原对照" bg: C.Brand ink: C.Paper }
+  }
+  default state Select "选中实例" { Frame Object Selection Swatches }
+  state Draft "替换封面" { Frame Object Edited Swatches }
+  state Review "对照播放中" { Frame Scope States Playing Controls }
+  state Pause "对照暂停" { Frame Scope States Paused Controls }
+  state Buffer "对照缓冲中" { Frame Scope States Loading Controls }
+  state Compare "截图偏差" { Frame Verify Inspect }
+  state Zoom "局部对照" { Frame Verify Detail }
+  state ComparePause { Frame Verify Inspect }
+  state ZoomPause { Frame Verify Detail }
+  @setState("ComparePause")
+  on press Scope.check in Pause
+  @setState("Pause")
+  on press Verify.return in ComparePause
+  @setState("Pause")
+  on press Verify.return in ZoomPause
+  @setState("ZoomPause")
+  on press Inspect.detail in ComparePause
+  @setState("ComparePause")
+  on press Detail.fit in ZoomPause
+  state CompareBuffer { Frame Verify Inspect }
+  state ZoomBuffer { Frame Verify Detail }
+  @setState("CompareBuffer")
+  on press Scope.check in Buffer
+  @setState("Buffer")
+  on press Verify.return in CompareBuffer
+  @setState("Buffer")
+  on press Verify.return in ZoomBuffer
+  @setState("ZoomBuffer")
+  on press Inspect.detail in CompareBuffer
+  @setState("CompareBuffer")
+  on press Detail.fit in ZoomBuffer
+  on click Frame.back -> close
+  @setState("Draft")
+  on press Selection.replace
+  @setState("Draft")
+  on click Swatches.vinyl in Select
+  @setState("Select")
+  on click Swatches.art in Draft
+  @setState("Select")
+  on press Edited.undo
+  @setState("Review")
+  on press Edited.review
+  @setState("Draft")
+  on press Scope.edit
+  @setState("Review")
+  on click Controls.playing
+  @setState("Pause")
+  on click Controls.paused
+  @setState("Buffer")
+  on click Controls.loading
+  @setState("Compare")
+  on press Scope.check
+  @setState("Review")
+  on press Verify.return
+  @setState("Zoom")
+  on press Inspect.detail in Compare
+  @setState("Compare")
+  on press Detail.fit
+}
+
+region OffsetDetail "封面上边距" (540, 500) {
+  layer Detail {
+    rect (0, 0, 540, 500) { fill: C.Ink radius: 12 }
+    text (30, 46) "封面上边距   /   100%" { size: 16 weight: 600 color: C.Paper }
+    scale Record vinyl (112, 112, 316, 316)
+    rect (30, 96, 480, 2) { fill: C.Brand }
+    rect (30, 112, 480, 1) { fill: C.Light }
+    text (270, 470) "Y 124    →    Y 140     /     +16 px" { size: 16 weight: 600 color: C.Paper align: center }
+  }
+}
+
+// 设计和实现使用同一曲目与播放时刻。遮掉原封面，在 Y 140 重绘截图样例。
+region Shifted (360, 720) {
+  layer Example {
+    Player screen (0, 0, 360, 720) { state: "Disc" }
+    rect (22, 124, 316, 332) { fill: #19191e radius: 0 }
+    Record shifted (22, 140, 316, 316)
+  }
+}

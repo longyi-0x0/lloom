@@ -1,7 +1,7 @@
-import { C, Mark } from "../shared/theme.lloom"
-import { CanvasStateRail, Window, Composer, Decision, PageViewTools } from "../shared/shell.lloom"
-import { Pair } from "./design.lloom"
-import { Player, Cover0, Record } from "../shared/wave.lloom"
+import { C, Mark } from "../lib/theme.lloom"
+import { CanvasStateRail, WindowControls, Window, Composer, Decision, PageViewTools } from "../lib/shell.lloom"
+import { Pair } from "../lib/design.lloom"
+import { Player, Cover0, Record } from "../lib/wave.lloom"
 
 @gallery("Design")
 @layout("导航收进抽屉后仍保留审阅操作。")
@@ -12,9 +12,6 @@ region Compact "紧凑桌面" (1100, 760) {
     rect (0, 0, 1100, 760) { fill: C.Canvas }
     rect (0, 0, 1100, 54) { fill: C.Paper }
     rect (0, 54, 1100, 1) { fill: C.Line }
-    circle (22, 26, 6) { fill: #ff6259 }
-    circle (42, 26, 6) { fill: #ffbe35 }
-    circle (62, 26, 6) { fill: #29c841 }
     icon (102, 17, 18, 18) { name: "menu" color: C.Sub strokeWidth: 1.7 }
     text (146, 32) "Wave    /    正在播放" { size: 15 weight: 650 color: C.Ink }
     rect (391, 10, 264, 34) { fill: C.Field radius: 9 }
@@ -28,6 +25,7 @@ region Compact "紧凑桌面" (1100, 760) {
     text (370, 729) "主窗口   ·   播放中    /    75%" { size: 14 weight: 500 color: C.Sub align: center }
     rect (740, 0, 360, 760) { fill: C.Paper }
     rect (740, 0, 1, 760) { fill: C.Line }
+    WindowControls (0, 0, 100%, 52)
     scale Mark brand1 (761, 16, 22, 22)
     text (793, 33) "Agent" { size: 15 weight: 650 color: C.Ink }
     text (868, 33) "属性" { size: 14 weight: 500 color: C.Sub }
@@ -48,8 +46,6 @@ region Compact "紧凑桌面" (1100, 760) {
 }
 
 @gallery("Design")
-@page("工程/发送确认")
-@viewport("桌面端")
 @behavior("一次授权仅适用于所示接收方和内容范围。")
 @behavior("更换服务或扩大范围时重新请求授权。")
 @behavior("取消发送后保留输入。")
@@ -81,8 +77,6 @@ region Guard "模型访问确认" (1440, 900) {
 }
 
 @gallery("Design")
-@page("工作区/搜索")
-@viewport("桌面端")
 @data("搜索范围包括页面、对象、组件和任务。")
 @a11y("上下键选择结果。")
 @a11y("回车定位到结果。")
@@ -126,9 +120,6 @@ region FileView "单文件" (1440, 900) {
     rect (0, 0, 1440, 900) { fill: C.Canvas }
     rect (0, 0, 220, 900) { fill: C.Field }
     rect (220, 0, 1220, 54) { fill: C.Paper }
-    circle (22, 26, 6) { fill: #ff6259 }
-    circle (42, 26, 6) { fill: #ffbe35 }
-    circle (62, 26, 6) { fill: #29c841 }
     scale Mark brand1 (20, 73, 23, 23)
     text (52, 91) "player.lloom" { size: 17 weight: 650 color: C.Ink }
     text (22, 156) "组件" { size: 13 weight: 500 color: C.Sub }
@@ -154,6 +145,7 @@ region FileView "单文件" (1440, 900) {
     scale Player screen (470, 115, 360, 720) { state: "Disc" }
     rect (1080, 0, 360, 900) { fill: C.Paper }
     rect (1080, 0, 1, 900) { fill: C.Line }
+    WindowControls (0, 0, 100%, 52)
     scale Mark brand2 (1100, 16, 22, 22)
     text (1131, 33) "Agent" { size: 15 weight: 650 color: C.Ink }
     text (1207, 33) "属性" { size: 14 weight: 500 color: C.Sub }
