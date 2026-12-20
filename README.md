@@ -104,7 +104,13 @@ codex mcp add lloom -- npx -y @lonyi/lloom-mcp
 
 这次修改只需要把 `dates` 的原点从 `(16, 82)` 改为 `(16, 78)`。完整图的两个日期一起上移，摘要图保持原样。
 
-AI 可以用 `outline` 定位 `BuildTrend.ChartDetails.dates`，用 `propose` 生成局部补丁，再用 `check` 和 `render` 验证草稿。确认后用 `apply` 写回。详见[其他客户端配置](apps/mcp/README.md#在-mcp-客户端安装)和 [AI 设计指南](skills/lloom-document/SKILL.md)。
+AI 可以用 `outline` 定位 `BuildTrend.ChartDetails.dates`，用 `propose` 生成局部补丁，再用 `check` 和 `render` 验证草稿。确认后用 `apply` 写回。详见[其他客户端配置](apps/mcp/README.md#在-mcp-客户端安装)。
+
+### 从设计稿到应用
+
+读稿与分析用 [lloom](skills/lloom/SKILL.md)，创建和审阅设计稿用 [lloom-design](skills/lloom-design/SKILL.md)，按稿开发与验收用 [lloom-implement](skills/lloom-implement/SKILL.md)。VS Code 和 Codex 各有一个宿主技能，详见[技能选择与交接](docs/skills.md)。
+
+以[播放队列](examples/10-constraints.lloom)为例，`///` 说明浏览目的，`@layout` 指明只有列表滚动，返回事件上的 `@behavior` 和 `@a11y` 要求恢复列表位置和焦点。这些[约束注解](docs/annotations.md#约束注解)指导实现。要确认滚动有效，还需在应用里滚到最后一首、打开详情并返回。
 
 ## 在浏览器预览
 

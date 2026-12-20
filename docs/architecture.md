@@ -133,6 +133,7 @@ lloom/
 │   ├── design-project.cjs
 │   └── design-project.d.cts
 ├── docs/
+│   ├── plan/
 │   ├── syntax/
 │   │   ├── elements.md
 │   │   ├── file.md
@@ -145,7 +146,8 @@ lloom/
 │   ├── design-project.md
 │   ├── language-design.md
 │   ├── responsive-coordinates.md
-│   └── scene.md
+│   ├── scene.md
+│   └── skills.md
 ├── examples/
 │   ├── 04-imports/
 │   │   ├── actions.lloom
@@ -159,6 +161,7 @@ lloom/
 │   ├── 07-responsive.lloom
 │   ├── 08-schedule.lloom
 │   ├── 09-events.lloom
+│   ├── 10-constraints.lloom
 │   └── README.md
 ├── packages/
 │   ├── core/
@@ -247,13 +250,22 @@ lloom/
 ├── scripts/
 │   └── build-package.mjs
 ├── skills/
-│   └── lloom-document/
-│       ├── references/
-│       │   ├── composition.md
-│       │   ├── design.md
-│       │   ├── editing.md
-│       │   ├── project.md
-│       │   └── verification.md
+│   ├── lloom/
+│   │   ├── agents/openai.yaml
+│   │   ├── references/
+│   │   │   ├── composition.md
+│   │   │   └── project.md
+│   │   └── SKILL.md
+│   ├── lloom-design/
+│   │   ├── agents/openai.yaml
+│   │   ├── references/
+│   │   │   ├── design.md
+│   │   │   ├── editing.md
+│   │   │   └── verification.md
+│   │   └── SKILL.md
+│   └── lloom-implement/
+│       ├── agents/
+│       │   └── openai.yaml
 │       └── SKILL.md
 ├── test/
 │   ├── coordinates.test.cjs

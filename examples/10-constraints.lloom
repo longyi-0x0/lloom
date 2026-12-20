@@ -1,0 +1,83 @@
+/// 浏览接下来要播放的曲目，查看详情后可以继续浏览。
+@gallery("交互")
+@data("队列来自当前播放会话。")
+@data("曲目总数随队列增删更新。")
+@data("每行时长取自对应曲目。")
+@constraint("查看详情不能打断正在播放的曲目。")
+region Queue "播放队列" (360, 416) {
+  minSize (320, 416)
+
+  layer Base {
+    rect paper (0, 0, 100%, 100%) { fill: #f8f7f4 }
+  }
+  @layout("标题固定在顶部。")
+  @layout("播放栏固定在底部。")
+  layer Frame {
+    text title (22, 40) "播放队列" { size: 21 weight: 700 color: #24212c }
+    text count (end(22), 38) "12 首" { size: 13 align: end color: #70697b }
+    rect line (20, 60, toEnd(20), 1) { fill: #e3e0e5 }
+    rect player (14, end(14), toEnd(14), 56) { fill: #262330 radius: 14 }
+    text playing (32, end(37)) "正在播放" { size: 13 color: #c6f691 }
+    text current (end(32), end(36)) "Afterglow" { size: 16 weight: 600 color: #ffffff align: end }
+  }
+  @layout("曲目列表独立纵向滚动。")
+  @layout("滚动到底时末项完整可见。")
+  @layout("内容不足一屏时隐藏滚动条。")
+  layer Tracks {
+    Track sea (14, 72, toEnd(24), 64) { title: "Sea Glass" artist: "Nova Lane" duration: "3:46" tint: #7ec0ba }
+    Track orbit (14, 138, toEnd(24), 64) { title: "Orbit" artist: "Kei" duration: "4:12" tint: #ab96ef }
+    Track drift (14, 204, toEnd(24), 64) { title: "Drift" artist: "Echo Park" duration: "2:55" tint: #e79573 }
+    Track home (14, 270, toEnd(24), 64) { title: "Home Again" artist: "Indigo" duration: "3:08" tint: #e6b85a }
+    rect scrollThumb (end(10), 82, 4, 82) { fill: #aba6b2 radius: 2 }
+  }
+  layer Info {
+    group back (16, 72) {
+      rect hit (0, 0, 112, 44) { fill: #f8f7f4 }
+      path arrow "M16 16L10 22L16 28" { stroke: #6443ac strokeWidth: 2 fill: none }
+      text label (26, 27) "返回队列" { color: #6443ac size: 14 }
+    }
+    Cover art (center, 124, 116, 116) { tint: #ab96ef }
+    text title (50%, 278) "Orbit" { align: center weight: 700 size: 24 color: #24212c }
+    text artist (50%, 306) "Kei    /    4:12" { align: center size: 15 color: #70697b }
+  }
+
+  default state List "接下来" { Base Tracks Frame }
+  @motion("详情从右侧滑入。")
+  @motion("进入详情的动画持续 200 毫秒。")
+  state Detail "曲目详情" { Base Info Frame }
+
+  // 原型用第二首曲目演示打开与返回。
+  @setState("Detail")
+  on press Tracks.orbit in List -> openTrack
+
+  @behavior("返回时恢复列表的滚动位置。")
+  @a11y("焦点回到打开详情的曲目。")
+  @setState("List")
+  on click Info.back in Detail -> closeTrack
+}
+
+region Track (322, 64) {
+  prop title = "Orbit"
+  prop artist = "Kei"
+  prop duration = "4:12"
+  prop tint = #ab96ef
+  layer Row {
+    rect hit (0, 0, 100%, 100%) { fill: #f8f7f4 }
+    scale Cover art (8, 10, 44, 44) { tint: tint }
+    text name (66, 28) title { size: 16 weight: 600 color: #24212c }
+    text by (66, 48) artist { size: 13 color: #70697b }
+    text time (end(8), 37) duration { align: end size: 13 color: #70697b }
+  }
+  on click -> press
+}
+
+region Cover (116, 116) {
+  prop tint = #ab96ef
+  layer Art {
+    rect tile (0, 0, 116, 116) { fill: tint radius: 16 }
+    circle disc (58, 58, 42) { fill: #262330 }
+    circle ring (58, 58, 34) { stroke: #554e65 fill: none }
+    circle label (58, 58, 17) { fill: tint }
+    circle pin (58, 58, 4) { fill: #262330 }
+  }
+}

@@ -62,9 +62,9 @@ region Invocation "Codex · 插件候选" {
 @viewport("宿主示例/输入候选/技能")
 region SkillCandidate "Codex · 技能候选" {
   layer Skill {
-    text name (0, 18) "lloom-document" { size: 16 weight: 600 color: C.Ink }
+    text name (0, 18) "lloom-design" { size: 16 weight: 600 color: C.Ink }
     text description (0, 28, 576, 52) {
-      content: "用 lloom 创建、审阅、重设计、拆分和渲染 .lloom 设计稿或 lloom.design.json 工程。适用于多宿主 UI、组件、默认状态、交互原型、页面跳转、选区修改及视觉验收。"
+      content: "创建、修改、审阅和渲染 .lloom 设计稿或 lloom.design.json 工程。用于多宿主 UI、约束注解、交互原型、状态连线和页面跳转。"
       wrap: true size: 14 lineHeight: 22 color: C.Sub
     }
   }

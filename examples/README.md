@@ -1,6 +1,6 @@
 # lloom 示例
 
-按表中顺序阅读，或在 [Gallery](../apps/gallery-web/README.md) 中选择 `examples/` 目录查看前九个示例。要查看发布面板，请选择 `packages/ui/docs/`。每个入口的 `@gallery` 用于[画廊分组](../docs/annotations.md#画廊注解gallery)。
+按表中顺序阅读，或在 [Gallery](../apps/gallery-web/README.md) 中选择 `examples/` 目录查看编号示例。要查看发布面板，请选择 `packages/ui/docs/`。每个入口的 `@gallery` 用于[画廊分组](../docs/annotations.md#画廊注解gallery)。
 
 | 入口 | 观察重点 | 动手试试 |
 | --- | --- | --- |
@@ -13,6 +13,7 @@
 | [07 本周活动](07-responsive.lloom) | [百分比、锚点与列栅格](../docs/responsive-coordinates.md) | 用 `render` 分别传入 `--width 540` 和 `--width 970`，比较卡片宽度和边距。 |
 | [08 周末放映](08-schedule.lloom) | [行列栅格](../docs/responsive-coordinates.md#行列栅格) | 分别传入 `--height 620` 和 `--width 912`，观察跨行、跨列的场次如何变化。 |
 | [09 播放控制](09-events.lloom) | [原生事件与别名](../docs/syntax/events.md) | 用 `resolveEvents` 比较 `Playing` 和 `Paused` 时同一按钮提供的事件名。 |
+| [10 播放队列](10-constraints.lloom) | [文档说明与约束注解](../docs/annotations.md#约束注解) | 比较 `List` 与 `Detail`，找出返回事件同时携带的滚动位置和焦点要求。 |
 | [发布面板](../packages/ui/docs/panel.lloom) | 复用图表、按钮和指标卡片 | 比较 `Full`、`DashboardOnly` 和 `BackgroundOnly` 三种状态。 |
 
 [Wave](wave/application.lloom) 是 Design 默认打开的音乐工程。选择 `examples/wave/` 目录可加载[工程配置](wave/lloom.design.json)，按页面或 Surface 浏览 11 张画板。详见[工作区说明](../apps/design/docs/guides/application.md)。

@@ -1,9 +1,9 @@
 import type { ToolObject } from "@lonyi/lloom-tools";
-import project from "../../../skills/lloom-document/references/project.md";
-import design from "../../../skills/lloom-document/references/design.md";
-import composition from "../../../skills/lloom-document/references/composition.md";
-import editing from "../../../skills/lloom-document/references/editing.md";
-import verification from "../../../skills/lloom-document/references/verification.md";
+import project from "../../../skills/lloom/references/project.md";
+import design from "../../../skills/lloom-design/references/design.md";
+import composition from "../../../skills/lloom/references/composition.md";
+import editing from "../../../skills/lloom-design/references/editing.md";
+import verification from "../../../skills/lloom-design/references/verification.md";
 
 const references = { project, design, composition, editing, verification };
 const repository = "https://github.com/longyi-0x0/lloom";
@@ -11,7 +11,7 @@ const links = {
   repository,
   syntax: repository + "/tree/main/docs/syntax",
   examples: repository + "/tree/main/examples",
-  skill: repository + "/blob/main/skills/lloom-document/SKILL.md",
+  skill: repository + "/blob/main/skills/lloom/SKILL.md",
 };
 
 export function guide({ topic }: ToolObject): ToolObject {

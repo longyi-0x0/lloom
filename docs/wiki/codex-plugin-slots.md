@@ -14,7 +14,7 @@
 | 对话输入框 | `interface.composerIcon` 和插件名称 | 在支持的客户端输入 `@` 选择 lloom 或技能。CLI 可用 `/plugins` 浏览插件。见 [插件使用指南](https://learn.chatgpt.com/docs/plugins)。 |
 | 建议提示词 | `interface.defaultPrompt` 字符串数组 | 提供「预览这个项目中的 .lloom 设计」「检查 .lloom 文件并定位问题」等任务入口。 |
 | 安装后的设置入口 | `onboardingSkill` 指向包内的 `SKILL.md` | 用户主动运行设置时，可引导检查本地依赖及工作区。见 [上手技能](https://developers.openai.com/plugins/build/plugins#add-an-onboarding-skill)。 |
-| 对话工作流 | `skills/<名称>/SKILL.md` | [lloom-document](../../skills/lloom-document/SKILL.md) 指导定位组件、检查、渲染和审阅修改。 |
+| 对话工作流 | `skills/<名称>/SKILL.md` | [三个通用技能](../skills.md)分别负责读稿、设计和按稿实现，`lloom-codex` 指导插件操作。 |
 | 工具调用与结果 | 根目录 `mcp.json` 声明随包分发的 MCP 服务 | [lloom MCP](../../apps/mcp/README.md) 可返回诊断、预览图和结构化数据。实际结果容器由客户端绘制。 |
 | 已注册服务 | `apps` 指向 `./.app.json` 中的已注册 MCP 服务映射 | 复用已注册的服务。这个字段不能注册侧窗、文件编辑器或前端路由。 |
 | 运行时事件 | `hooks` 指向钩子配置，默认位置为 `hooks/hooks.json` | 本地客户端可在用户审查并信任后运行钩子。钩子处理生命周期事件，没有绘图区域。见 [随包分发的服务与钩子](https://developers.openai.com/plugins/build/plugins#bundled-mcp-servers-and-lifecycle-hooks)。 |
@@ -38,7 +38,7 @@
 
 ## 插件实现
 
-2026-12-20 核对 Codex 插件 0.2.5。实现位于本地 `.lib/lloom-plugin/codex`（[独立插件仓库](https://github.com/longyi-0x0/lloom-codex)）。插件运行自己的本地 MCP 服务，通用 [lloom MCP](../../apps/mcp/README.md) 仍可独立使用。
+2026-12-20 核对 Codex 插件 0.3.0。实现位于本地 `.lib/lloom-plugin/codex`（[独立插件仓库](https://github.com/longyi-0x0/lloom-codex)）。插件运行自己的本地 MCP 服务，通用 [lloom MCP](../../apps/mcp/README.md) 仍可独立使用。
 
 插件仓库的技能同步在自身 `main` 收到推送、每天 UTC 03:17 或手动触发时运行。工作流从已推送的 lloom `main` 镜像技能目录，有差异时提交到插件仓库的 `main`。主仓的本地技能修改需要先进入远端 `main`，才能在同步后保留。[已核对的同步工作流](https://github.com/longyi-0x0/lloom-codex/blob/1f9b3921920494003851b0f81788695c46967059/.github/workflows/sync-lloom-skill.yml)
 
@@ -58,6 +58,14 @@
 0.2.4 修复工作区选择器。列表较长时，点击靠下的工程曾重建列表，滚动回顶部并把选中项移出视口。现在点击只更新选中样式，打开工程失败也保留选中项和滚动位置。已在 Chromium MCP Apps 夹具用四个工程验证选中、打开失败与重试。
 
 2026-12-20 在 Codex Desktop 26.1215.41732 的本机日志中发现，打开 Design 工程时 `lloom.remember_project` 两次返回 `Transport closed`。时间均与 macOS 崩溃报告中 `resvgjs.darwin-arm64.node` 触发 Node 进程 `SIGABRT` 一致。宿主面板显示通用错误页，具体线索在桌面日志和系统崩溃报告中。0.2.5 将 PNG 渲染移到限时子进程。封面渲染失败时仍保存工程记录，首页显示默认图标。对话预览的交互结果与验收工具的错误反馈也能在渲染进程退出后正常返回。
+
+### 0.3.0 设计同步
+
+按主仓 `209d53c` 更新全局入口与内嵌卡片。全局文件树默认按平台，支持按页面去重、搜索与折叠。从底栏切换最近项目时恢复该项目最近浏览的页面和状态。取消打开项目回到原画板。工程设置显示项目名称和配置文件。点击「创建」后，空白 `.lloom` 页面绑定当前视口并独占写入工程目录。空工程使用首个视口，同一视口内的同名页面提示冲突。状态刻度按 Region 的声明生成，Wave 工程播放器有三个状态，设计稿共用样例有六个。画布左侧为刻度和点击区预留独立空间，缩小窗口或放大选区时在剩余预览区内取景。选区放大和流程退出可回到原画板状态。[全局入口设计稿](../../apps/design/docs/hosts/codex-desktop.lloom)
+
+内嵌卡片移除品牌栏，工程来源在「查看引用」中核对。全屏使用 MCP Apps 的 `ui/request-display-mode`，按宿主回传的实际模式绘制。回到卡片时保留状态、组合取景和草稿反馈。核对日期为 2026-12-20，验证范围是 MCP Apps 夹具，Codex Desktop 的实际全屏承载待验证。[对话预览设计稿](../../apps/design/docs/hosts/codex-inline.lloom) · [显示模式规范](https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx)
+
+已用 CLI 检查并渲染相关设计状态。在 Chromium MCP Apps 夹具验证了全局文件树、工程切换、同名页冲突、六个状态的选择、选区放大和返回、全屏接受与拒绝，以及 Wave 画廊的三个分组。状态刻度在 1100、760、520、420 px 下与预览区分开。MCP STDIO 测试确认同名并发创建只写入一次。
 
 工作区范围包含宿主的 MCP Roots、已确认目录及可选预设。文件查看器可直接解析宿主已交付的自包含源码。相对导入、工程配置及通过路径发起的读取需要目录权限。缺少权限时使用 MCP 表单确认项目路径，接受后保存到插件数据目录，拒绝不改变授权范围。Codex 连接不支持确认时仍可使用手动预设。已用实际的 `Drift.lloom` 和带导入的 `Context.lloom` 验证拒绝、确认、重试及跨连接恢复，使用 STDIO 消息测试授权协议。
 
@@ -100,7 +108,7 @@
 
 ### 会话直接展示 Region（提议）
 
-2026-12-20 回查本地「设计 Codex 插槽界面」最后一次交付，四个场景分别链接带宿主和仅内容两张 PNG。「头脑风暴 Lloom 与 Codex 交互」的 Wave 交付把 11 张状态截图嵌入 HTML，回复内展示 6 张。截图用于验稿和用户展示两个环节。[技能](../../skills/lloom-document/SKILL.md)优先推荐 PNG，[对话稿](../../apps/design/docs/hosts/codex.lloom)只画了图片附件。
+2026-12-20 回查本地「设计 Codex 插槽界面」最后一次交付，四个场景分别链接带宿主和仅内容两张 PNG。「头脑风暴 Lloom 与 Codex 交互」的 Wave 交付把 11 张状态截图嵌入 HTML，回复内展示 6 张。截图用于验稿和用户展示两个环节。[设计技能](../../skills/lloom-design/SKILL.md)将 PNG 用于静态预览，[对话稿](../../apps/design/docs/hosts/codex.lloom)只画了图片附件。
 
 [会话展示方案](codex-plugin.md#会话如何展示设计)同时覆盖直接编写源码、引用已有 Region 和临时组合，记录了现有工具边界与建议接口。
 

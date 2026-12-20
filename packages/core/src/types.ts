@@ -104,6 +104,8 @@ export interface ObjectDescription {
   coords?: number[];
   characters?: number;
   name?: string;
+  description?: string;
+  annotations?: Annotation[];
   elements?: number;
   size?: [number, number];
   layers?: number;

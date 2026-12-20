@@ -1,6 +1,6 @@
 # lloom 知识库
 
-这里保存一切项目知识。按主题查阅和更新条目，已有详细文档的主题可直接从索引进入原文。
+这里记录项目现状、决策依据、验证结论和已知限制。按主题查阅和更新条目，已有详细文档的主题可直接从索引进入原文。新提案和后续计划放在 [docs/plan](../plan/README.md)。
 
 ## 宿主与插件
 
@@ -11,9 +11,11 @@
 - [Codex 视觉审阅走查](../../apps/design/docs/guides/interaction.md#codex-视觉审阅) · 方案组合、写回确认、Git、工作树和快照恢复。
 - [Codex 验收与自动化走查](../../apps/design/docs/guides/interaction.md#codex-验收与自动化) · 快照匹配、截图、矩阵、流程与提交前检查。
 - [Codex 插件插槽](codex-plugin-slots.md) · 对话工具 UI 与 file、thread、global 入口的宿主背景和插件视口。
-- [Codex 插件实现](codex-plugin-slots.md#插件实现) · 本地 MCP、四个入口、验证范围和桌面端待测行为。
+- [Codex 插件实现](codex-plugin-slots.md#插件实现) · 本地 MCP、四个入口、[全局导航与对话全屏](codex-plugin-slots.md#030-设计同步)、验证范围和桌面端待测行为。
 - [自建应用中的设计工作流](design-app-workflows.md) · 从文件画廊、选区对话到 Git 视觉对比和多工作树验收的 14 个用法。
 - [Design 事件与交互设计](../../apps/design/docs/guides/interaction.md#事件与交互设计) · 对象绑定、普通注解、状态连线、页面跳转、[运行热点](../../apps/design/docs/guides/interaction.md#运行预览的交互热点)与事件记录的设计稿和验证范围。
+- [设计说明与事件读取验证](design-handoff.md) · Core 和 MCP 读取差异、Design 工程的状态与事件统计。
+- [约束注解](../annotations.md#约束注解) · [技能选择与交接](../skills.md)、[播放队列示例](../../examples/10-constraints.lloom)和[约束面板走查](../../apps/design/docs/guides/interaction.md#设计说明与约束)。
 - [设计工程](../design-project.md) · 平台、空间、视口与页面流程。
 - [lloom MCP](../../apps/mcp/README.md) · 设计文件检查、渲染与提案工具。
 

@@ -113,7 +113,8 @@ test("stdio exposes the local inspect, propose, preview and apply workflow", asy
       const page = await result("guide", { topic });
       assert.equal(page.topic, topic);
       assert.equal(page.starterSource, undefined);
-      const path = resolve(__dirname, "../skills/lloom-document/references", topic + ".md");
+      const skill = ["composition", "project"].includes(topic) ? "lloom" : "lloom-design";
+      const path = resolve(__dirname, "../skills", skill, "references", topic + ".md");
       assert.equal(page.reference, await readFile(path, "utf8"));
       references[topic] = page.reference;
     }
@@ -175,6 +176,40 @@ test("stdio exposes the local inspect, propose, preview and apply workflow", asy
   const projectCheck = await result("check", { file: projectFile });
   const projectRender = await result("render", { file: projectFile, viewport: "design" });
   assert.deepEqual([projectRender.width, projectRender.height], [240, 120]);
+
+  const annotatedFile = join(directory, "annotated.lloom");
+  await writeFile(annotatedFile, `/// Queue documentation
+@layout("page") @layout("page") @unknown({"scope":"queue"})
+region Queue (100, 100) {
+  @layout("list") @layout("list") @future layer Tracks {}
+  @layout("portal") portal Menu (0, 0, 20, 20) {}
+  @stateHint("state") state List { Tracks }
+  @eventHint("event") on submit
+}`);
+  const annotated = await result("inspect", { file: annotatedFile, target: "Queue" });
+  assert.equal(annotated.object.description, "Queue documentation");
+  assert.deepEqual(annotated.object.annotations, [
+    { name: "layout", argument: "page" },
+    { name: "layout", argument: "page" },
+    { name: "unknown", argument: { scope: "queue" } },
+  ]);
+  const tracks = await result("inspect", { file: annotatedFile, target: "Queue.Tracks" });
+  assert.deepEqual(tracks.object.annotations.map(annotation => annotation.name), ["layout", "layout", "future"]);
+  const menu = await result("inspect", { file: annotatedFile, target: "Queue.Menu" });
+  assert.deepEqual(menu.object.annotations, [{ name: "layout", argument: "portal" }]);
+  assert.deepEqual(annotated.object.states[0].annotations, [{ name: "stateHint", argument: "state" }]);
+  assert.deepEqual(annotated.object.events[0].annotations, [{ name: "eventHint", argument: "event" }]);
+  assert.equal((await result("inspect", { file: annotatedFile, target: "Queue", sourceOffset: 0 })).nextOffset, null);
+  const chunkedFile = join(directory, "chunked.lloom");
+  const elements = Array.from({ length: 300 }, (_, index) => `rect item${index} (${index % 100}, ${Math.floor(index / 100)}, 1, 1)`).join(" ");
+  await writeFile(chunkedFile, `region Large (100, 100) { layer Main { ${elements} } }`);
+  const chunks = [];
+  for (let sourceOffset = 0; sourceOffset !== null;) {
+    const page = await result("inspect", { file: chunkedFile, target: "Large", sourceOffset });
+    chunks.push(page.source);
+    sourceOffset = page.nextOffset;
+  }
+  assert.ok(chunks.length > 1);
   const projectProposal = await result("propose", {
     file: projectFile, baseRevision: projectCheck.revision, includeSource: true,
     operations: [{ op: "update", target: "Project.Main.box", dx: 5 }],

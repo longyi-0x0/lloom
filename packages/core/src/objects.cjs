@@ -74,8 +74,16 @@ function referenceMap(doc) {
 
 function describe(r, l, e, i, target = address(r, l, e, i)) {
   if (e) return { target, type: e.type, coords: e.coords, characters: e.source?.length };
-  if (l) return { target, name: l.name, elements: l.elements.length, ...(l.portal && { type: "portal", coords: l.portal }) };
-  return { target, ...(r.name && { name: r.name }), size: [r.width, r.height], layers: r.layers.length, states: r.states.map((s) => s.id) };
+  if (l) return {
+    target, name: l.name, elements: l.elements.length,
+    ...(l.annotations && { annotations: l.annotations }),
+    ...(l.portal && { type: "portal", coords: l.portal }),
+  };
+  return {
+    target, ...(r.name && { name: r.name }), ...(r.description !== undefined && { description: r.description }),
+    ...(r.annotations && { annotations: r.annotations }),
+    size: [r.width, r.height], layers: r.layers.length, states: r.states.map((s) => s.id),
+  };
 }
 
 function inspect(doc, target) {

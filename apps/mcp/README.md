@@ -43,7 +43,7 @@ node apps/mcp/server.mjs
 
 ## 工具使用工作流
 
-1. 调用 `guide` 获取单文件模板和验证步骤。也可直接传入 `{"topic":"project"}` 获取含配置、页面和共享组件的多文件工程示例。其他主题包括 `design`（设计走查）、`composition`（语法组合）、`editing`（修改范围和补丁）及 `verification`（批量预览与验收）。按主题调用时，`reference` 返回构建时打包的 [lloom-document](../../skills/lloom-document/SKILL.md) 对应参考全文，无需联网。
+1. 调用 `guide` 获取单文件模板和验证步骤。也可直接传入 `{"topic":"project"}` 获取含配置、页面和共享组件的多文件工程示例。其他主题包括 `design`（设计走查）、`composition`（语法组合）、`editing`（修改范围和补丁）及 `verification`（批量预览与验收）。按主题调用时，`reference` 返回构建时打包的 [lloom](../../skills/lloom/SKILL.md)（工程与组合）或 [lloom-design](../../skills/lloom-design/SKILL.md)（设计、修改与验收）的对应参考全文，无需联网。
 2. 使用 `outline` 或 `query` 定位对象，再用 `inspect` 读取属性和分段源码，保留返回的 `revision` 和对象 `target`。
 3. 使用 `propose` 提交 1 至 100 个有序操作。默认返回 `proposalId` 和操作摘要，设置 `includeSource: true` 可同时返回完整草稿。
 4. 向 `check` 和 `render` 传入 `proposalId` 查看草稿（也可传入 `file` 查看当前文件）。`render` 默认返回 SVG。指定 `format: "png"` 时返回 MCP 图片（预览最长边 1600 像素）。两者都可传入 `width` 和 `height`，按相同的[画布尺寸](../../docs/responsive-coordinates.md)检查和预览。超出 `minSize` 或 `maxSize` 时，`check` 返回警告，`render` 仍按传入的尺寸绘制。
@@ -53,6 +53,20 @@ node apps/mcp/server.mjs
 8. 使用 `gallery` 查询带 `@gallery` 的 Region，或生成分页联系表。使用 `export` 时显式指定输出路径，单文件可以导出 SVG 或 PNG，按 `targets: "gallery"` 批量导出图片，或导出独立 HTML 画廊。
 9. 使用 `analyze` 检查重叠、间距、对齐、遮挡和文本溢出。使用 `layout` 生成对齐或等距分布提案，仍需通过 `check`、`render` 和用户授权后 `apply` 写回。
 10. 使用 `icons` 查询内置图标。用 `connector` 元素通过同一图层或编组内的元素锚点连接节点，支持直线、正交线、曲线、箭头和虚线。
+
+## 读取设计说明与约束
+
+按稿开发或审查已有应用时，可直接使用只读工具。以[播放队列](../../examples/10-constraints.lloom)为例，将 `file` 换成实际绝对路径，向 `lloom.inspect` 传入以下参数。
+
+```json
+{"file":"/path/to/examples/10-constraints.lloom","target":"Queue","sourceOffset":0}
+```
+
+1. 从 `object.states` 和 `object.events` 读取初态、触发对象、状态范围和事件注解。找到 `closeTrack`，核对它同时携带的返回位置、焦点和 `@setState`。
+2. 默认对象没有完整的 Region 说明和图层注解。从返回的 `source` 读取 `///`、`@data` 和 `Tracks` 前的三条 `@layout`。逐条保留同名要求及顺序。若 `nextOffset` 非空，把它作为下一次的 `sourceOffset`，保持文件与目标不变。版本变化时重新读取。这里返回规范化源码，普通注释和精确行号以原文件为准。
+3. 实例还要核对父级和共享定义。例如 `Queue.Tracks.orbit` 的定义是 `Track`。该组件发出 `press`，父级在 `List` 中接收并切换到 `Detail`。列表滚动要求写在父图层上，只检查实例会漏掉它。
+
+详见[约束注解](../../docs/annotations.md#约束注解)和[实现验收技能](../../skills/lloom-implement/SKILL.md)。`lloom.layout` 是对齐和分布工具，与文本约束 `@layout` 用途不同。
 
 ## 自定义工具服务端
 

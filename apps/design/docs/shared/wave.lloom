@@ -56,8 +56,12 @@ region Album (360,720) {
   }
 }
 
+/// 查看当前曲目，在播放、暂停和缓冲之间保持上下文。
 @gallery("主窗口")
+@data("封面、歌名和时长来自同一首曲目。")
 region Player (360,720) {
+  @behavior("暂停时保留进度。")
+  @behavior("继续播放时从原位开始。")
   layer Content {
 
     text (22,491) "Afterglow" { size: 30 weight: 700 color: #ffffff }
@@ -91,6 +95,8 @@ region Player (360,720) {
     text (22,84) "正在播放" { size: 29 weight: 750 color: #ffffff }
     text (307,78) "•••" { size: 16 weight: 500 color: #ffffff }
   }
+  @layout("封面保持正方形。")
+  @layout("窄屏时封面等比缩小。")
   layer Artwork { scale Cover0 cover (22,124,316,316) }
   layer Vinyl { Record disc (22,124,316,316) }
   state Playing "播放中" { Frame Content Artwork Home }

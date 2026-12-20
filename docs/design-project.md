@@ -47,6 +47,8 @@ Design 运行模式从画板及组件声明的状态开始。无显式状态时�
 
 事件上的 `@setState("状态ID")` 更新声明该绑定的当前实例。多个实例分别保留各自的预览状态。切换后重新绘制并重新解析可用事件。进入下一页或退出运行后，本页的运行状态结束。无效的目标状态在运行预览中报告。运行原型期间，操作不写入设计稿。
 
+事件可同时携带[约束注解](annotations.md#约束注解)。例如返回时用 `@setState("List")` 切回列表，用 `@behavior("恢复列表位置。")` 告知实现者要保留的上下文。运行器只执行已支持的动作。局部切换与页面出口如何展示，见 [Design 状态图设计](../apps/design/docs/guides/interaction.md#从当前选区查看状态图)。
+
 打开[山野行迹工程](../examples/design-project/lloom.design.json)，以桌面画板运行「发现路线」。点击「探索路线」进入详情页，点击「收藏」切换状态。
 
 Wave 工程演示了主窗口、菜单栏弹窗和桌面小组件。 [工程配置](../examples/wave/lloom.design.json) · [页面与流程设计](../apps/design/docs/guides/application.md)

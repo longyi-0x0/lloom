@@ -59,7 +59,7 @@ region Compare (760, 720) {
 | 用户查看 | 已有图片附件稿和[会话预览原型](../../apps/design/docs/hosts/codex-inline.lloom)，Gallery 已有文件、Region、状态[路由](../../packages/ui/src/gallery.ts)。 | 接通 `show` 后优先直接展示。复用 [Design 的 Canvas 绘制与 SVG 回退](../../apps/design/src/artwork.ts)，无需 AI 转图、拼图或生成截图 HTML。 |
 | 采用与导出 | `layout`、`propose`、`apply` 支持提案与写回。`gallery` 查询收录项，`export` 支持 PNG、SVG 和离线画廊。 | 预览、保存、采用和导出保持独立。保存后提供可编辑文件或工程链接。 |
 
-现有 [技能](../../skills/lloom-document/SKILL.md)推荐 PNG 预览。等工具可用后，技能应按客户端能力选择直接展示、可打开的设计链接或静态预览。保留无 MCP 时的 CLI 验证路径。普通 Markdown 代码块自动变成画布、组件精确穿插在回复指定段落，尚无已验证的宿主接入方式。
+[设计技能](../../skills/lloom-design/SKILL.md)按客户端能力选择交互预览或 PNG，并附可编辑的设计稿链接。保留无 MCP 时的 CLI 验证路径。普通 Markdown 代码块自动变成画布、组件精确穿插在回复指定段落，尚无已验证的宿主接入方式。
 
 ## 功能与入口
 

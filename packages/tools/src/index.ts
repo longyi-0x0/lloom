@@ -96,6 +96,17 @@ const layoutSize = {
 };
 const layoutChecks = ["overlap", "spacing", "alignment", "occlusion", "text-overflow"];
 const guideTopic = { enum: ["project", "design", "composition", "editing", "verification"] };
+const annotation = { type: "object", properties: {
+  name: string, argument: { type: ["string", "object"] }, conditional: { type: "boolean" },
+}, required: ["name"], additionalProperties: false };
+const stateDescription = object({
+  id: string, name: string, default: { const: true }, layers: { type: "array", items: string },
+  annotations: { type: "array", items: annotation },
+}, ["id", "name", "layers"]);
+const eventDescription = { type: "object", properties: {
+  type: string, target: string, state: string, alias: string,
+  annotations: { type: "array", items: annotation },
+}, required: ["type"], additionalProperties: false };
 
 const outlineRow = object({
   target,
@@ -103,6 +114,8 @@ const outlineRow = object({
   coords: { type: "array", items: number },
   characters: index,
   name: string,
+  description: string,
+  annotations: { type: "array", items: annotation },
   elements: index,
   size: { type: "array", items: number, minItems: 2, maxItems: 2 },
   layers: index,
@@ -161,7 +174,21 @@ export const toolDefinitions = {
     inputSchema: object({ file, target, sourceOffset: { ...index, description: "Omit for properties only. Start at 0 and repeat with nextOffset." } }, ["file", "target"]),
     outputSchema: object({
       revision: string,
-      object: { type: "object", required: ["target"], properties: { target } },
+      object: object({
+        target, type: string, coords: { type: "array", items: number }, characters: index,
+        name: string, description: string,
+        annotations: { type: "array", items: annotation },
+        elements: index, size: { type: "array", items: number, minItems: 2, maxItems: 2 }, layers: index,
+        states: { type: "array", items: { oneOf: [string, stateDescription] } },
+        via: string, definitionReferences: index, sites: { type: "array", items: string },
+        events: { type: "array", items: eventDescription },
+        props: { type: "object", additionalProperties: { type: ["string", "number", "object"] } },
+        minSize: { type: "array", items: { type: ["number", "null"] }, minItems: 2, maxItems: 2 },
+        maxSize: { type: "array", items: { type: ["number", "null"] }, minItems: 2, maxItems: 2 },
+        attrs: { type: "object", additionalProperties: { type: ["string", "number", "object"] } },
+        content: { type: ["string", "number", "object"] }, bounds: { ...rectangle },
+        definition: string, sharedBy: index,
+      }, ["target"]),
       source: string,
       nextOffset: { type: ["integer", "null"] },
     }, ["revision", "object"]),

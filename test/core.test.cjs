@@ -90,6 +90,37 @@ test("round-trips nested regions and finds declaration sites", () => {
   assert.equal(outline(document, { depth: 0 }).length, 9);
 });
 
+test("inspect preserves region and layer metadata in declaration order", () => {
+  const source = `/// Queue documentation
+@layout("page") @layout("page") @unknown({"scope":"queue"})
+region Queue (100, 100) {
+  @layout("list") @layout("list") @future
+  layer Tracks {}
+  @layout("portal")
+  portal Menu (0, 0, 20, 20) {}
+  @stateHint("state") state List { Tracks }
+  @eventHint("event") on submit
+}`;
+  const document = readDocument(source);
+  assert.deepEqual(inspect(document, "Queue").description, "Queue documentation");
+  assert.deepEqual(inspect(document, "Queue").annotations, [
+    { name: "layout", argument: "page" },
+    { name: "layout", argument: "page" },
+    { name: "unknown", argument: { scope: "queue" } },
+  ]);
+  assert.deepEqual(inspect(document, "Queue.Tracks").annotations, [
+    { name: "layout", argument: "list" },
+    { name: "layout", argument: "list" },
+    { name: "future" },
+  ]);
+  assert.deepEqual(inspect(document, "Queue.Menu").annotations, [{ name: "layout", argument: "portal" }]);
+  assert.equal(inspect(readDocument("region Plain (10, 10) { layer Main {} }"), "Plain").description, undefined);
+  const full = inspect(document, "Queue");
+  assert.deepEqual(full.states.map(state => state.id), ["List"]);
+  assert.deepEqual(full.states[0].annotations, [{ name: "stateHint", argument: "state" }]);
+  assert.deepEqual(full.events[0].annotations, [{ name: "eventHint", argument: "event" }]);
+});
+
 test("renders an instance and state comparison repeatedly without a DOM", () => {
   const document = readDocument(source);
   const first = renderPlan(document, { target: "Panel.Dashboard.build" });

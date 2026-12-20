@@ -49,6 +49,8 @@ lloom Design 把画布、手动编辑和 Agent 审阅放在同一个工作区。
 | 启动、从零创作、模型与工程设置 | [start.lloom](docs/pages/start.lloom) | Home、Settings |
 | 页面和平台全景、流程、运行、历史 | [project.lloom](docs/pages/project.lloom) | Project、Preview、History |
 | 选区、执行、提案、批注、手动编辑与异常恢复 | [design.lloom](docs/pages/design.lloom) | Design 的 Selected → Working → Review → States → Applied |
+| 设计说明、图层约束与源码定位 | [constraints.lloom](docs/pages/constraints.lloom) | [Constraints 的标注与返回路径](docs/guides/interaction.md#设计说明与约束) |
+| 事件、状态图和页面跳转 | [events.lloom](docs/pages/events.lloom) | [Events 的 Graph、Connect 与 Flow](docs/guides/interaction.md#事件与交互设计) |
 | 紧凑桌面、授权、搜索、单文件 | [workspace.lloom](docs/pages/workspace.lloom) | Compact、Guard、Search、FileView |
 | Codex 对话预览 | [codex-inline.lloom](docs/hosts/codex-inline.lloom) | [工程引用、会话试稿和临时组合](docs/guides/interaction.md#会话预览) |
 | Codex 文件、会话与全局入口 | [codex-desktop.lloom](docs/hosts/codex-desktop.lloom) | [FileGallery、ThreadPanel、GlobalDesign](docs/guides/interaction.md#codex-桌面协作) |

@@ -1,0 +1,151 @@
+import { C, Mark } from "../shared/theme.lloom"
+import { Window, Context, StageTools } from "../shared/shell.lloom"
+import { Player } from "../shared/wave.lloom"
+
+/// 在现有画布检查 Player 的设计意图。切换标注和查看来源不改变播放器状态。
+@gallery("Design")
+@constraint("原型运行时隐藏编辑标注。")
+@constraint("导出画面不包含编辑标注。")
+region Constraints "设计说明与约束" (1440, 900) {
+  layer Workspace {
+    Window window (0, 0, 1440, 900) { state: "Events" }
+    Context context (220, 55, 860, 58)
+    scale Player player (470, 115, 360, 720) { state: "Playing" }
+    StageTools tools (220, 847, 860, 52) { zoom: "100%" }
+    rect tabs (1081, 0, 359, 54) { fill: C.Paper }
+    scale Mark mark (1101, 16, 21, 21)
+    text (1129, 32) "Agent" { size: 15 weight: 600 color: C.Sub }
+    text (1194, 32) "属性" { size: 14 color: C.Sub }
+    text (1250, 32) "约束" { size: 14 weight: 650 color: C.Brand }
+    rect (1244, 52, 40, 2) { fill: C.Brand }
+    text (1306, 32) "交互" { size: 14 color: C.Sub }
+    text (1392, 30) "•••" { size: 14 color: C.Sub }
+  }
+  @layout("右栏内容独立纵向滚动。")
+  @layout("滚动右栏时画布保持原位。")
+  @layout("右栏顶部标签固定。")
+  layer Panel {
+    text (1104, 100) "正在播放" { size: 20 weight: 650 color: C.Ink }
+    text (1416, 99) "Player" { size: 14 color: C.Sub align: end }
+    text (1104, 128, 310, 52) { content: "查看当前曲目，在播放、暂停和缓冲之间保持上下文。" size: 15 lineHeight: 24 color: C.Sub wrap: true }
+    rect (1104, 198, 312, 1) { fill: C.Line }
+    text (1104, 236) "在画布上显示标注" { size: 15 weight: 550 color: C.Ink }
+    rect (1104, 262, 312, 1) { fill: C.Line }
+    text (1104, 302) "当前画板" { size: 13 weight: 600 color: C.Sub }
+    text (1104, 338) "数据" { size: 15 weight: 650 color: C.Ink }
+    text (1152, 338) "@data" { size: 13 color: C.Sub }
+    text (1104, 370) "封面、歌名和时长来自同一首曲目。" { size: 15 color: C.Ink }
+    rect (1104, 398, 312, 1) { fill: C.Line }
+    text (1104, 438) "播放中可见的图层" { size: 13 weight: 600 color: C.Sub }
+    text (1104, 772) "声明来源" { size: 13 weight: 600 color: C.Sub }
+    rect (1104, 790, 312, 46) { fill: C.Field radius: 8 }
+    text (1118, 819) "shared/wave.lloom" { size: 14 weight: 550 color: C.Ink }
+    text (1402, 819) "查看源码  ›" { size: 14 weight: 600 color: C.Brand align: end }
+    rect source (1104, 790, 312, 46) { fill: C.Paper opacity: 0 }
+  }
+  layer Off {
+    rect (1376, 218, 40, 24) { fill: C.Muted radius: 12 }
+    circle (1388, 230, 9) { fill: C.Paper }
+    rect show (1098, 207, 324, 48) { fill: C.Paper opacity: 0 }
+  }
+  layer On {
+    rect (1376, 218, 40, 24) { fill: C.Brand radius: 12 }
+    circle (1404, 230, 9) { fill: C.Paper }
+    rect hide (1098, 207, 324, 48) { fill: C.Paper opacity: 0 }
+  }
+  layer Marks {
+    path "M830 264H854 M830 751H854" { stroke: C.Brand fill: none strokeWidth: 1.5 }
+    rect (854, 247, 86, 34) { fill: C.Paper stroke: C.Brand radius: 9 }
+    text (897, 269) "01   布局" { size: 14 weight: 600 color: C.Brand align: center }
+    rect artwork (854, 247, 86, 34) { fill: C.Paper opacity: 0 }
+    rect (854, 734, 86, 34) { fill: C.Paper stroke: C.Brand radius: 9 }
+    text (897, 756) "02   行为" { size: 14 weight: 600 color: C.Brand align: center }
+    rect content (854, 734, 86, 34) { fill: C.Paper opacity: 0 }
+  }
+  layer Cover {
+    rect (491, 238, 318, 318) { fill: none stroke: C.Brand strokeWidth: 2 }
+    rect (1096, 456, 328, 100) { fill: C.Light radius: 10 }
+  }
+  layer Controls {
+    rect (490, 579, 320, 212) { fill: none stroke: C.Brand strokeWidth: 2 }
+    rect (1096, 567, 328, 116) { fill: C.Light radius: 10 }
+  }
+  layer Items {
+    text (1110, 487) "01   布局" { size: 15 weight: 650 color: C.Brand }
+    text (1410, 487) "Player.Artwork" { size: 13 color: C.Sub align: end }
+    text (1110, 516) "•  封面保持正方形。" { size: 15 color: C.Ink }
+    text (1110, 540) "•  窄屏时封面等比缩小。" { size: 15 color: C.Ink }
+    rect artwork (1096, 456, 328, 100) { fill: C.Paper opacity: 0 }
+    text (1110, 598) "02   行为" { size: 15 weight: 650 color: C.Brand }
+    text (1410, 598) "Player.Content" { size: 13 color: C.Sub align: end }
+    text (1110, 627) "•  暂停时保留进度。" { size: 15 color: C.Ink }
+    text (1110, 651) "•  继续播放时从原位开始。" { size: 15 color: C.Ink }
+    rect content (1096, 567, 328, 116) { fill: C.Paper opacity: 0 }
+  }
+  layer SourcePaper {
+    rect (1081, 55, 359, 845) { fill: C.Paper }
+  }
+  @behavior("关闭源码预览后恢复原选区。")
+  @behavior("关闭源码预览后保留标注开关状态。")
+  @behavior("关闭源码预览后恢复画布位置。")
+  layer Source {
+    text (1104, 99) "‹  返回约束" { size: 15 weight: 600 color: C.Brand }
+    rect back (1096, 68, 116, 44) { fill: C.Paper opacity: 0 }
+    text (1104, 151) "shared/wave.lloom" { size: 18 weight: 650 color: C.Ink }
+    text (1104, 182) "Player  /  声明摘录" { size: 14 color: C.Sub }
+    text (1104, 248) "/// 查看当前曲目，在播放、暂停和缓冲" { size: 14 color: C.Green }
+    text (1104, 272) "之间保持上下文。" { size: 14 color: C.Green }
+    text (1104, 308) "@gallery(\"主窗口\")" { size: 14 color: C.Sub }
+    text (1104, 344) "@data(\"封面、歌名和时长来自同一首曲目。\")" { size: 14 color: C.Brand }
+    text (1104, 380) "region Player (360,720) {" { size: 14 color: C.Ink }
+    text (1120, 432) "@behavior(\"暂停时保留进度。\")" { size: 14 color: C.Brand }
+    text (1120, 456) "@behavior(\"继续播放时从原位开始。\")" { size: 14 color: C.Brand }
+    text (1120, 484) "layer Content { … }" { size: 14 color: C.Ink }
+    text (1120, 532) "…" { size: 14 color: C.Sub }
+    text (1120, 582) "@layout(\"封面保持正方形。\")" { size: 14 color: C.Brand }
+    text (1120, 606) "@layout(\"窄屏时封面等比缩小。\")" { size: 14 color: C.Brand }
+    text (1120, 634) "layer Artwork { … }" { size: 14 color: C.Ink }
+    text (1120, 678) "…" { size: 14 color: C.Sub }
+    text (1104, 718) "}" { size: 14 color: C.Ink }
+  }
+  layer LocateCover { rect (1096, 558, 328, 91) { fill: C.Light radius: 8 } }
+  layer LocateControls { rect (1096, 408, 328, 91) { fill: C.Light radius: 8 } }
+
+  default state Page "页面说明" { Workspace Panel Off Items }
+  state Annotated "显示标注" { Workspace Panel On Marks Items }
+  state Artwork "封面布局" { Workspace Panel On Marks Cover Items }
+  state Content "播放行为" { Workspace Panel On Marks Controls Items }
+  state PageSource "页面源码" { Workspace SourcePaper Source }
+  state MarkedSource "标注模式下的源码" { Workspace Marks SourcePaper Source }
+  state ArtworkSource "定位布局" { Workspace Marks Cover SourcePaper LocateCover Source }
+  state ContentSource "定位行为" { Workspace Marks Controls SourcePaper LocateControls Source }
+
+  @setState("Annotated")
+  on click Off.show
+  @setState("Page")
+  on click On.hide
+  @setState("Artwork")
+  on click Marks.artwork
+  @setState("Content")
+  on click Marks.content
+  @setState("Artwork")
+  on click Items.artwork
+  @setState("Content")
+  on click Items.content
+  @setState("PageSource")
+  on click Panel.source in Page
+  @setState("MarkedSource")
+  on click Panel.source in Annotated
+  @setState("ArtworkSource")
+  on click Panel.source in Artwork
+  @setState("ContentSource")
+  on click Panel.source in Content
+  @setState("Page")
+  on click Source.back in PageSource
+  @setState("Annotated")
+  on click Source.back in MarkedSource
+  @setState("Artwork")
+  on click Source.back in ArtworkSource
+  @setState("Content")
+  on click Source.back in ContentSource
+}
