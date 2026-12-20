@@ -3,9 +3,10 @@ import { Player, Cover0, Record } from "../shared/wave.lloom"
 
 // 拟议的工具结果。三个样例各自展示一个根实例，切换只影响本条回复。
 @gallery("Codex")
-@page("设计/会话预览")
-@viewport("Codex/设计对话")
-region InlinePreview "Codex · 会话预览" {
+@entry
+@page("插件/对话预览")
+@viewport("Codex/对话预览")
+region InlinePreview "对话 · 工具卡片" {
   layer Shell {
     rect (1, 1, 710, 402) { fill: C.Paper stroke: C.Line radius: 16 }
     scale Mark logo (16, 13, 28, 28)
@@ -14,19 +15,13 @@ region InlinePreview "Codex · 会话预览" {
     rect (16, 70, 418, 316) { fill: C.Canvas radius: 10 }
   }
   layer Tabs0 {
-    Choice tab0 (404, 11, 94, 32) { label: "临时试稿" bg: C.Light ink: C.Brand }
-    Choice tab1 (502, 11, 94, 32) { label: "工程引用" }
-    Choice tab2 (600, 11, 94, 32) { label: "临时组合" }
+    text (568, 32) "会话试稿" { size: 14 weight: 600 color: C.Brand }
   }
   layer Tabs1 {
-    Choice tab0 (404, 11, 94, 32) { label: "临时试稿" }
-    Choice tab1 (502, 11, 94, 32) { label: "工程引用" bg: C.Light ink: C.Brand }
-    Choice tab2 (600, 11, 94, 32) { label: "临时组合" }
+    text (568, 32) "工程引用" { size: 14 weight: 600 color: C.Brand }
   }
   layer Tabs2 {
-    Choice tab0 (404, 11, 94, 32) { label: "临时试稿" }
-    Choice tab1 (502, 11, 94, 32) { label: "工程引用" }
-    Choice tab2 (600, 11, 94, 32) { label: "临时组合" bg: C.Light ink: C.Brand }
+    text (568, 32) "临时组合" { size: 14 weight: 600 color: C.Brand }
   }
   layer Sketch {
     Now sample (65, 148, 320, 160)
@@ -36,10 +31,11 @@ region InlinePreview "Codex · 会话预览" {
     text (458, 131) "320 × 160   ·   100%" { size: 13 weight: 500 color: C.Sub }
     text (458, 176) "来源" { size: 13 weight: 500 color: C.Sub }
     text (458, 201) "本条回复中的源码" { size: 15 weight: 600 color: C.Ink }
-    Choice action (458, 351, 232, 32) { label: "查看源码" bg: C.Light ink: C.Brand }
   }
   layer Unsaved {
-    text (458, 256) "仅在会话中预览，未创建文件。" { size: 14 weight: 500 color: C.Sub }
+    Choice action (458, 351, 232, 32) { label: "查看源码" bg: C.Light ink: C.Brand }
+    Choice save (458, 309, 232, 32) { label: "另存试稿…" bg: C.Brand ink: C.Paper }
+    text (458, 256) "可预览或另存为独立文件。" { size: 14 weight: 500 color: C.Sub }
   }
   layer Source {
     rect (16, 70, 680, 316) { fill: #24232e radius: 10 }
@@ -53,17 +49,24 @@ region InlinePreview "Codex · 会话预览" {
     text (72, 261) "text (160,106) \"Nova Lane\" { size: 16 color: #bfc0ca }" { size: 14 weight: 500 color: C.Paper }
     text (54, 284) "}" { size: 14 weight: 500 color: C.Paper }
     text (36, 307) "}" { size: 14 weight: 500 color: C.Light }
+    Choice copy (446, 338, 108, 32) { label: "复制源码" bg: C.Light ink: C.Brand }
     Choice back (568, 338, 108, 32) { label: "返回预览" }
   }
   layer File {
     text (458, 104) "Player" { size: 23 weight: 700 color: C.Ink }
     text (458, 131) "360 × 720   ·   40%" { size: 13 weight: 500 color: C.Sub }
-    text (458, 176) "来源" { size: 13 weight: 500 color: C.Sub }
+    text (458, 176) "原稿   ·   8c21fa3" { size: 13 weight: 500 color: C.Sub }
     text (458, 201) "shared/wave.lloom" { size: 15 weight: 600 color: C.Ink }
-    Choice action (458, 351, 232, 32) { label: "查看引用" bg: C.Light ink: C.Brand }
+  }
+  layer Actions {
+    Choice quote (458, 309, 232, 32) { label: "将封面加入对话草稿" bg: C.Brand ink: C.Paper }
+    Choice action (458, 351, 232, 32) { label: "查看引用" }
+  }
+  layer Added {
+    text (458, 329) "✓ 已交给 Codex，等待发送" { size: 14 weight: 600 color: C.Green }
+    Choice back (458, 351, 232, 32) { label: "返回预览" }
   }
   layer Playing {
-    Choice canvas (458, 309, 232, 32) { label: "在会话画布查看封面  ↗" bg: C.Brand ink: C.Paper }
     scale Player player (153, 84, 144, 288) { state: "Playing" }
     text (458, 252) "状态" { size: 13 weight: 500 color: C.Sub }
     Choice mode0 (458, 266, 74, 32) { label: "播放中" bg: C.Light ink: C.Brand }
@@ -76,6 +79,7 @@ region InlinePreview "Codex · 会话预览" {
     text (36, 123) "file = shared/wave.lloom" { size: 14 weight: 500 color: C.Light }
     text (36, 146) "target = Player" { size: 14 weight: 500 color: C.Light }
     text (36, 192) "width = 360" { size: 14 weight: 500 color: C.Light }
+    Choice missing (36, 338, 128, 32) { label: "模拟引用失效" }
     text (36, 215) "height = 720" { size: 14 weight: 500 color: C.Light }
     Choice back (568, 338, 108, 32) { label: "返回预览" }
   }
@@ -141,47 +145,86 @@ region InlinePreview "Codex · 会话预览" {
     text (44, 162) "shared/wave.lloom 中找不到这个 Region。" { size: 14 weight: 500 color: C.Ink }
     text (44, 193) "已保留原引用，请确认文件和名称后重试。" { size: 14 weight: 500 color: C.Sub }
     text (458, 104) "Player" { size: 23 weight: 700 color: C.Ink }
-    text (458, 132) "Playing   ·   360 × 720" { size: 14 weight: 500 color: C.Sub }
     Choice retry (458, 351, 232, 32) { label: "重新加载" bg: C.Light ink: C.Brand }
   }
 
-  default state Sketch "源码 · 即时试稿" { Shell Tabs0 Sketch Local Unsaved }
+  layer Copy {
+    text (36, 361) "✓  已复制源码" { size: 14 weight: 600 color: C.Paper }
+  }
+  layer Save {
+    text (458, 257) "将创建 Now.lloom · 当前工作区" { size: 13 weight: 500 color: C.Sub }
+    Choice cancel (458, 309, 92, 32) { label: "取消" }
+    Choice write (558, 309, 132, 32) { label: "确认另存" bg: C.Brand ink: C.Paper }
+  }
+  layer Saved {
+    text (458, 253) "✓  已另存为 Now.lloom" { size: 15 weight: 650 color: C.Green }
+    Choice back (458, 309, 232, 32) { label: "返回试稿" }
+  }
+  state Copy "复制完成" { Shell Tabs0 Source Copy }
+  state Save "另存前确认" { Shell Tabs0 Sketch Local Save }
+  state Saved "已另存" { Shell Tabs0 Sketch Local Saved }
+  layer LostPlaying {
+    text (458, 132) "Playing   ·   360 × 720" { size: 14 weight: 500 color: C.Sub }
+  }
+  layer LostPaused {
+    text (458, 132) "Paused   ·   360 × 720" { size: 14 weight: 500 color: C.Sub }
+  }
+  layer LostLoading {
+    text (458, 132) "Loading   ·   360 × 720" { size: 14 weight: 500 color: C.Sub }
+  }
+  state Sketch "源码 · 即时试稿" { Shell Tabs0 Sketch Local Unsaved }
   state Source "试稿 · 完整源码" { Shell Tabs0 Source }
-  state Playing "工程 · 播放中" { Shell Tabs1 File Playing }
+  default state Playing "工程 · 播放中" { Shell Tabs1 File Playing Actions }
+  state AddedPlaying "已添加 · Playing" { Shell Tabs1 File Playing Added }
   state RefPlaying "引用 · 播放中" { Shell Tabs1 Reference RefPlaying }
-  state Paused "工程 · 暂停" { Shell Tabs1 File Paused }
+  state Paused "工程 · 暂停" { Shell Tabs1 File Paused Actions }
+  state AddedPaused "已添加 · Paused" { Shell Tabs1 File Paused Added }
   state RefPaused "引用 · 暂停" { Shell Tabs1 Reference RefPaused }
-  state Loading "工程 · 缓冲中" { Shell Tabs1 File Loading }
+  state Loading "工程 · 缓冲中" { Shell Tabs1 File Loading Actions }
+  state AddedLoading "已添加 · Loading" { Shell Tabs1 File Loading Added }
   state RefLoading "引用 · 缓冲中" { Shell Tabs1 Reference RefLoading }
   state Compare "组合 · 同一组件的两种状态" { Shell Tabs2 Pair Composition Legend }
   state Detail "组合 · 封面对照" { Shell Tabs2 Composition Detail }
   state CompareSource "组合源码 · 返回全图" { Shell Tabs2 CompareSource }
   state DetailSource "组合源码 · 返回封面" { Shell Tabs2 CompareSource }
-  state Missing "异常 · 引用已失效" { Shell Tabs1 Missing }
+  state Missing "引用失效 · Playing" { Shell Tabs1 Missing LostPlaying }
+  state MissingPaused "引用失效 · Paused" { Shell Tabs1 Missing LostPaused }
+  state MissingLoading "引用失效 · Loading" { Shell Tabs1 Missing LostLoading }
 
-  @setState("Playing")
-  on press Tabs0.tab1 -> showPlaying0
-  @setState("Compare")
-  on press Tabs0.tab2 -> showCompare1
+
+  @setState("Save")
+  on press Unsaved.save -> press_Unsaved_save
   @setState("Sketch")
-  on press Tabs1.tab0 -> showSketch2
-  @setState("Compare")
-  on press Tabs1.tab2 -> showCompare3
+  on press Save.cancel -> press_Save_cancel
+  @setState("Saved")
+  on press Save.write -> press_Save_write
   @setState("Sketch")
-  on press Tabs2.tab0 -> showSketch4
-  @setState("Playing")
-  on press Tabs2.tab1 -> showPlaying5
+  on press Saved.back -> press_Saved_back
+  @setState("Copy")
+  on press Source.copy -> press_Source_copy
   @setState("Source")
-  on press Local.action -> showSource6
+  on press Unsaved.action -> showSource6
   @setState("Sketch")
   on press Source.back -> showSketch7
-  on press Playing.canvas -> inspectCover
+  @setState("AddedPlaying")
+  on press Actions.quote in Playing -> press_Actions_quote_in_Playing
+  @setState("Playing")
+  on press Added.back in AddedPlaying -> press_Added_back_in_AddedPlaying
+  @setState("AddedPaused")
+  on press Actions.quote in Paused -> press_Actions_quote_in_Paused
+  @setState("Paused")
+  on press Added.back in AddedPaused -> press_Added_back_in_AddedPaused
+  @setState("AddedLoading")
+  on press Actions.quote in Loading -> press_Actions_quote_in_Loading
+  @setState("Loading")
+  on press Added.back in AddedLoading -> press_Added_back_in_AddedLoading
+
   @setState("Paused")
   on press Playing.mode1 -> showPaused8
   @setState("Loading")
   on press Playing.mode2 -> showLoading9
   @setState("RefPlaying")
-  on press File.action in Playing -> showRefPlaying10
+  on press Actions.action in Playing -> showRefPlaying10
   @setState("Playing")
   on press Reference.back in RefPlaying -> showPlaying11
   @setState("Playing")
@@ -189,7 +232,7 @@ region InlinePreview "Codex · 会话预览" {
   @setState("Loading")
   on press Paused.mode2 -> showLoading13
   @setState("RefPaused")
-  on press File.action in Paused -> showRefPaused14
+  on press Actions.action in Paused -> showRefPaused14
   @setState("Paused")
   on press Reference.back in RefPaused -> showPaused15
   @setState("Playing")
@@ -197,7 +240,7 @@ region InlinePreview "Codex · 会话预览" {
   @setState("Paused")
   on press Loading.mode1 -> showPaused17
   @setState("RefLoading")
-  on press File.action in Loading -> showRefLoading18
+  on press Actions.action in Loading -> showRefLoading18
   @setState("Loading")
   on press Reference.back in RefLoading -> showLoading19
   @setState("Detail")
@@ -212,8 +255,19 @@ region InlinePreview "Codex · 会话预览" {
   on press Composition.action in Detail -> showDetailSource24
   @setState("Detail")
   on press CompareSource.back in DetailSource -> showDetail25
+  @setState("Missing")
+  on press Reference.missing in RefPlaying -> press_Reference_missing_in_Playing
   @setState("Playing")
-  on press Missing.retry -> showPlaying26
+  on press Missing.retry in Missing -> press_Missing_retry_in_Missing
+  @setState("MissingPaused")
+  on press Reference.missing in RefPaused -> press_Reference_missing_in_Paused
+  @setState("Paused")
+  on press Missing.retry in MissingPaused -> press_Missing_retry_in_MissingPaused
+  @setState("MissingLoading")
+  on press Reference.missing in RefLoading -> press_Reference_missing_in_Loading
+  @setState("Loading")
+  on press Missing.retry in MissingLoading -> press_Missing_retry_in_MissingLoading
+
 }
 
 region Choice (94, 32) {

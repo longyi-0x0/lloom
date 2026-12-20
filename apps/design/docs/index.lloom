@@ -1,8 +1,6 @@
 import { Events } from "./pages/events.lloom"
-import { Acceptance } from "./hosts/codex-acceptance.lloom"
-import { ReviewDesk } from "./hosts/codex-review.lloom"
-import { FileGallery, ThreadCanvas, SelectionChat, GlobalDesign } from "./hosts/codex-desktop.lloom"
 import { InlinePreview } from "./hosts/codex-inline.lloom"
+import { ThreadPanel, FileGallery, GlobalDesign } from "./hosts/codex-desktop.lloom"
 import { BrowserPreview } from "./hosts/codex-browser.lloom"
 import { PlatformTree } from "./shared/shell.lloom"
 import { Login, CloudProject } from "./hosts/web.lloom"
@@ -73,7 +71,7 @@ region Tour "Design · 产品走查" (1440, 900) {
   state Compact "桌面 · 紧凑布局" { Compact }
 }
 
-region Plugins "插件插槽" (1440, 900) {
+region Plugins "宿主示例" (1440, 900) {
   layer Mat {
     rect (0, 0, 1440, 900) { fill: #ebebf0 }
   }
@@ -94,24 +92,6 @@ region Plugins "插件插槽" (1440, 900) {
   layer Slot3 {
     Conversation screen (364, 248, 712, 404)
   }
-  layer InlineSlot {
-    InlinePreview screen (364, 248, 712, 404)
-  }
-  layer ReviewSlot {
-    ReviewDesk screen (170, 90, 1100, 720) { state: "Options" }
-  }
-  layer FileGallerySlot {
-    FileGallery screen (170, 90, 1100, 720)
-  }
-  layer ThreadCanvasSlot {
-    ThreadCanvas screen (170, 90, 1100, 720)
-  }
-  layer SelectionChatSlot {
-    SelectionChat screen (170, 90, 1100, 720)
-  }
-  layer GlobalDesignSlot {
-    GlobalDesign screen (170, 90, 1100, 720)
-  }
   layer BrowserSlot {
     BrowserPreview screen (220, 118, 1000, 664)
   }
@@ -127,25 +107,24 @@ region Plugins "插件插槽" (1440, 900) {
   default state Directory "Codex · 插件目录" { Mat Slot0 }
   state Result "Codex · 工具结果" { Mat Slot1 }
   state Invocation "Codex · 输入候选" { Mat Slot2 }
-  state Conversation "Codex · 设计对话" { Mat Slot3 }
-  state Inline "Codex · 会话预览" { Mat InlineSlot }
-  state Review "Codex · 视觉审阅" { Mat ReviewSlot }
-  state FileGallery "Codex · 文件画廊" { Mat FileGallerySlot }
-  state ThreadCanvas "Codex · 会话画布" { Mat ThreadCanvasSlot }
-  state SelectionChat "Codex · 选区对话" { Mat SelectionChatSlot }
-  state GlobalDesign "Codex · 全局 Design" { Mat GlobalDesignSlot }
+  state Conversation "Codex · 图片附件" { Mat Slot3 }
   state Browser "Codex · 网页预览" { Mat BrowserSlot }
   state EditorHost "编辑器 · 工程全景" { Mat Slot4 }
   state EditorGallery "编辑器 · 单文件画廊" { Mat Slot5 }
   state EditorGalleryCompact "编辑器 · 单文件窄屏" { Mat Slot6 }
 }
 
-// 验收独立展开，避免与 Plugins 的其他宿主累计超出实例规模限制。
-region AcceptanceTour "Codex · 验收" (1440, 900) {
-  layer Preview {
-    rect (0, 0, 1440, 900) { fill: #ebebf0 }
-    Acceptance screen (170, 90, 1100, 720)
-  }
+// 这里只看插件内容。宿主框架由 lloom.design.json 中各自的 surface 提供。
+region CodexTour "Codex · 插件内容" (1440, 900) {
+  layer Mat { rect (0, 0, 1440, 900) { fill: #ebebf0 } }
+  layer Inline { InlinePreview card (364, 248, 712, 404) }
+  layer File { FileGallery viewer (170, 90, 1100, 720) }
+  layer Thread { ThreadPanel panel (170, 62, 1100, 776) }
+  layer Global { GlobalDesign project (170, 90, 1100, 720) }
+  default state Inline "对话预览" { Mat Inline }
+  state File "文件查看器" { Mat File }
+  state Thread "会话面板 · 画布、审阅与验收" { Mat Thread }
+  state Global "全局入口" { Mat Global }
 }
 
 region Editing "手动编辑" (1440, 900) {

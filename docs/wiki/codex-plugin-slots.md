@@ -21,21 +21,36 @@
 
 ## 交互界面能放在哪里
 
-支持 MCP Apps 的客户端可以把工具关联的 `ui://` 资源渲染成交互组件。OpenAI 的 [UI 参考](https://developers.openai.com/plugins/reference) 列出内嵌（`inline`）、全屏（`fullscreen`）和画中画（`pip`）三种展示模式。组件声明可用模式，具体展示取决于宿主。接入前应在目标 Codex 客户端验证可用模式、工具调用和工作区文件访问。全屏模式本身不提供原生独立窗口。
+2026-12-20 对照 [MCP Apps UI 接入指南](https://developers.openai.com/plugins/build/chatgpt-ui)和[展示模式规范](https://github.com/openai/mcp-extensions/blob/main/docs/spec.md#display-modes)。工具用 `_meta.ui.resourceUri` 关联可渲染资源。内嵌工具卡片按 `inline` 设计，展示位置和可用模式取决于客户端。公开指南覆盖多个产品，具体 Codex 版本能否渲染卡片、加载资源和访问当前工作区需要实测。没有组件时仍应能查看图片和工具结果。
+
+### 当前插件设计稿
+
+[工程配置](../../apps/design/lloom.design.json)将 **Codex 下的四张画板按承载位置划分**。对话、画布、审阅和验收是任务名称。前者使用工具结果，后三项共用会话面板。文件和全局入口是打开设计的其他路径。所有窗口控件、会话文本、消息气泡、输入框、发送按钮和宿主导航都由 `surface.background` 表示，只有 `viewport` 部分由插件绘制。背景仅示意位置，非客户端截图。
+
+| Codex 中拟使用的位置 | 设计稿 | 宿主背景与插件视口 |
+| --- | --- | --- |
+| 当前回复的工具 UI · `inline` | [InlinePreview](../../apps/design/docs/hosts/codex-inline.lloom) | [conversation.svg](../../apps/design/docs/hosts/frames/conversation.svg) · 712 × 404 |
+| 打开 .lloom 文件 · `file` | [FileGallery](../../apps/design/docs/hosts/codex-desktop.lloom) | [file.svg](../../apps/design/docs/hosts/frames/file.svg) · 1100 × 720 |
+| 当前会话旁的内容标签 · `thread` | [ThreadPanel](../../apps/design/docs/hosts/codex-desktop.lloom) 内的画布、[审阅](../../apps/design/docs/hosts/codex-review.lloom)和[验收](../../apps/design/docs/hosts/codex-acceptance.lloom) | [thread.svg](../../apps/design/docs/hosts/frames/thread.svg) · 1100 × 776 |
+| 主侧栏打开的工程 · `global` | [GlobalDesign](../../apps/design/docs/hosts/codex-desktop.lloom) | [global.svg](../../apps/design/docs/hosts/frames/global.svg) · 1100 × 720 |
+
+选区只交给当前草稿。拟使用 [`ui/message` 的目标和发送选项](https://github.com/openai/mcp-extensions/blob/main/docs/spec.md#prompt-target-and-send-behavior)，指定 `target: "active"` 和 `send: false`，由用户在宿主编辑、移除和发送。实际集成需处理不支持、拒绝和请求失败，不能仅凭点击显示成功。会话的批注、Git 视觉对比、工作树和验收报告都由插件在自身区域绘制。
+
+**实现边界**。本次只验证 [Design 原型](../../apps/design/docs/guides/interaction.md#作为插件)。检查仓库的 [MCP 服务](../../apps/mcp/src/index.ts) 与 [工具包](../../packages/tools/src/index.ts)，尚未注册上述 UI 资源和入口。下文的桌面能力来自公开规范，未在目标 Codex 客户端装载 lloom 做端到端验证。
 
 ## lloom 如何使用这些能力
 
-[Design 工程配置](../../apps/design/lloom.design.json)包含四个插件场景和一个本地网页场景。表中尺寸用于排版和验收，Codex 决定实际布局。这四个空间使用清单字段、技能和工具内容。目录样式、输入框和发送按钮都由宿主绘制。
+[Design 工程配置](../../apps/design/lloom.design.json)在「宿主示例」下另存四个内容样例和一个本地网页场景。表中尺寸用于排版和验收，Codex 决定实际布局。这四个空间使用清单字段、技能和工具内容。目录样式、输入框和发送按钮都由宿主绘制。
 
 | 空间与画板 | 设计尺寸 | 对应能力与边界 |
 | --- | --- | --- |
 | 插件目录（四个具名视口） | 宿主 760 × 422 | `Directory` 展示品牌，`DirectoryDescription` 展示简介，`PreviewPrompt` 和 `CheckPrompt` 各展示一条建议。其余界面由[宿主背景](../../apps/design/docs/hosts/frames/directory.svg)提供。 |
 | 输入候选 | 宿主 760 × 376 | `Invocation` 使用清单中的图标、名称和短描述，`SkillCandidate` 使用技能的名称和描述。输入框、菜单和选中状态由 Codex 提供。 |
-| 设计对话 `Conversation` | 附件 712 × 404 | 展示可由 lloom 渲染的单图、视窗一览和方案对照图。聊天记录及操作由 Codex 提供。 |
+| 图片附件 `Conversation` | 附件 712 × 404 | 展示可由 lloom 渲染的单图、视窗一览和方案对照图。聊天记录及操作由 Codex 提供。 |
 | 工具结果 | 图片 248 × 512，数据 432 × 512 | `Result` 展示三状态拼图，`ResultData` 展示 [MCP 返回值](../../apps/mcp/src/index.ts)中的结构化数据或错误文本。 |
 | 网页预览 [BrowserPreview](../../apps/design/docs/hosts/codex-browser.lloom) | 网页 1000 × 664 | 从对话进入本地网页的设计示例。浏览器外框仅示意，页面导航和报告由应用提供。 |
 
-[Codex 设计稿](../../apps/design/docs/hosts/codex.lloom)从「插件目录 → 发现/插件」开始。[交互说明](../../apps/design/docs/guides/interaction.md#作为插件)列出了附件示例和工具结果状态。目录文案取自本机 lloom 0.1.0 清单。该版本没有配置 `onboardingSkill`，因此不展示设置入口。对话示例假定已接入 [lloom MCP](../../apps/mcp/README.md)。缺少 MCP 时，可按技能说明使用 CLI 检查和渲染，不能假定存在提案服务。
+[Codex 设计稿](../../apps/design/docs/hosts/codex.lloom)从「宿主示例 → 插件目录」开始。[交互说明](../../apps/design/docs/guides/interaction.md#作为插件)列出了附件示例和工具结果状态。目录文案取自本机 lloom 0.1.0 清单。该版本没有配置 `onboardingSkill`，因此不展示设置入口。对话示例假定已接入 [lloom MCP](../../apps/mcp/README.md)。缺少 MCP 时，可按技能说明使用 CLI 检查和渲染，不能假定存在提案服务。
 
 ## 桌面端扩展入口
 
@@ -44,7 +59,7 @@
 | 入口或能力 | lloom 候选用途 |
 | --- | --- |
 | `global` 与应用深链接 | 从全局侧栏打开全屏 Design，定位页面。 |
-| `thread` | 在会话旁打开画布或独立视觉对照标签。 |
+| `thread` | 在会话旁打开 lloom 面板，插件内部切换画布、审阅、验收。 |
 | [文件入口](https://github.com/openai/mcp-extensions/blob/main/docs/spec.md#file-extension-entrypoint) | 桌面端注册 `extensions: [".lloom"]`。用户手动打开时可允许一次或在当前宿主记住选择。支持读取、订阅和写回当前文件。本地 MCP 工具可根据宿主传入的路径解析相对导入。 |
 | 模型上下文、批注和输入框提及 | 将选区、缩略图和评论附到对话，搜索设计对象。 |
 
@@ -52,9 +67,9 @@
 
 2026-12-20 核对桌面端规范。[会话入口](https://github.com/openai/mcp-extensions/blob/main/docs/spec.md#thread-entrypoint)每个会话有独立实例。[应用内深链接](https://github.com/openai/mcp-extensions/blob/main/docs/spec.md#deep-links)定位全局入口内的页面。[网页深链接](https://github.com/openai/mcp-extensions/blob/main/docs/spec.md#deep-link-entrypoint)不匹配 localhost 或 IP 地址。
 
-## 桌面端下一轮设计建议
+## 历史设计记录
 
-完整清单见[插件功能规划](codex-plugin.md#功能与入口)，按[交付顺序](codex-plugin.md#建议交付顺序)列出验收条件。
+以下为改稿前的阶段记录，旧入口、状态数与交互路径仅供追溯。当前走查以[插件位置](#当前插件设计稿)为准。完整清单见[插件功能规划](codex-plugin.md#功能与入口)，按[交付顺序](codex-plugin.md#建议交付顺序)列出验收条件。
 
 ### 会话直接展示 Region（提议）
 

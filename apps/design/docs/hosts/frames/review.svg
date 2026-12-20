@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="772" viewBox="0 0 1100 772" font-family="system-ui, sans-serif" font-size="14" fill="#27272d">
-  <rect width="1100" height="772" fill="#f4f4f6"/>
-  <path d="M24 19h17v14H24zm5 0v14" stroke="#575760" stroke-width="1.5" fill="none"/>
-  <text x="61" y="31" font-weight="600">Codex　 /　 播放器封面</text>
-  <rect x="444" y="8" width="212" height="36" rx="10" fill="#fff"/>
-  <text x="550" y="31" text-anchor="middle" font-weight="600">lloom　·　视觉审阅</text>
-  <path d="M1025 20h16v13h-16zm10 0v13m25-12 10 10m0-10-10 10" fill="none" stroke="#70707a" stroke-width="1.6"/>
-</svg>
