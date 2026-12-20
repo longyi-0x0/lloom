@@ -1,3 +1,4 @@
+import { Events } from "./pages/events.lloom"
 import { Acceptance } from "./hosts/codex-acceptance.lloom"
 import { ReviewDesk } from "./hosts/codex-review.lloom"
 import { FileGallery, ThreadCanvas, SelectionChat, GlobalDesign } from "./hosts/codex-desktop.lloom"
@@ -160,6 +161,12 @@ region Editing "手动编辑" (1440, 900) {
   layer Inspect {
     Design screen (0, 0, 1440, 900) { state: "Inspect" }
   }
+  layer Interaction {
+    Events screen (0, 0, 1440, 900)
+  }
+  @setState("Interaction")
+  on editEvents Inspect.screen
+  state Interaction "画布 · 编辑交互" { Interaction }
   state Group "桌面 · 切换分组" { Group }
   state Compare "画布 · 对照原稿" { Compare }
   state Layers "画布 · 检查封面" { Layers }

@@ -1,0 +1,1161 @@
+import { C } from "../shared/theme.lloom"
+import { Window } from "../shared/shell.lloom"
+import { Player, Queue } from "../shared/wave.lloom"
+import { PlaybackMap } from "./project.lloom"
+
+/// Wave 的交互编辑走查。示例动作只改变演示状态。
+@gallery("Design")
+@page("工作区/交互")
+@viewport("桌面端")
+region Events "交互设计" (1440, 900) {
+  layer Frame {
+    Window window (0, 0, 1440, 900) { state: "Events" }
+    rect design (1184, 3, 64, 47) { fill: C.Paper radius: 0 opacity: 0 }
+    rect run (1012, 4, 45, 44) { fill: C.Paper radius: 0 opacity: 0 }
+    rect flow (688, 9, 74, 35) { fill: C.Paper radius: 0 opacity: 0 }
+    text (246, 91) "正在播放" { size: 17 weight: 650 color: C.Ink }
+    text (347, 91) "桌面端 / 主窗口   ·   360 × 720" { size: 13 weight: 500 color: C.Sub }
+  }
+  layer Object {
+    rect (850, 67, 204, 34) { fill: C.Paper radius: 9 stroke: C.Line }
+    rect (853, 70, 99, 28) { fill: C.Light radius: 7 }
+    text (902, 89) "对象事件" { size: 13 weight: 600 color: C.Brand align: center }
+    rect Object (854, 68, 96, 32) { fill: C.Paper radius: 0 opacity: 0 }
+    text (1001, 89) "状态连线" { size: 13 weight: 600 color: C.Sub align: center }
+    rect Graph (953, 68, 96, 32) { fill: C.Paper radius: 0 opacity: 0 }
+  }
+  layer Graph {
+    rect (850, 67, 204, 34) { fill: C.Paper radius: 9 stroke: C.Line }
+    rect (952, 70, 99, 28) { fill: C.Light radius: 7 }
+    text (902, 89) "对象事件" { size: 13 weight: 600 color: C.Sub align: center }
+    rect Object (854, 68, 96, 32) { fill: C.Paper radius: 0 opacity: 0 }
+    text (1001, 89) "状态连线" { size: 13 weight: 600 color: C.Brand align: center }
+    rect Graph (953, 68, 96, 32) { fill: C.Paper radius: 0 opacity: 0 }
+  }
+  layer Art {
+    Player art (470, 115, 360, 720) { state: "Playing" }
+    rect (770, 165, 45, 39) { fill: none radius: 7 stroke: C.Brand }
+    rect queue (766, 161, 54, 48) { fill: C.Paper radius: 0 opacity: 0 }
+    rect (609, 711, 82, 82) { fill: none radius: 41 stroke: C.Brand strokeWidth: 2 }
+    rect press (846, 696, 119, 36) { fill: C.Brand radius: 8 }
+    text (905, 719) "press   ·   2" { size: 14 weight: 600 color: C.Paper align: center }
+    path "M684 729 Q694 714 712 714 H846" { fill: none stroke: C.Brand strokeWidth: 1.6 }
+    rect button (606, 708, 88, 88) { fill: C.Paper radius: 0 opacity: 0 }
+    text (650, 875) "选择标记查看绑定，运行时可触发事件" { size: 13 weight: 500 color: C.Sub align: center }
+  }
+  layer List {
+    text (1100, 99) "播放按钮" { size: 19 weight: 650 color: C.Ink }
+    text (1100, 128) "Player   /   Content   /   button" { size: 13 weight: 500 color: C.Sub }
+    rect (1100, 151, 320, 1) { fill: C.Line radius: 0 }
+    text (1100, 190) "Control 实例" { size: 15 weight: 650 color: C.Ink }
+    text (1420, 190) "查看定义  →" { size: 13 weight: 600 color: C.Brand align: end }
+    rect definition (1310, 164, 110, 40) { fill: C.Paper radius: 0 opacity: 0 }
+    text (1100, 220) "组件输出     press" { size: 14 weight: 500 color: C.Sub }
+    rect (1100, 246, 320, 1) { fill: C.Line radius: 0 }
+    text (1100, 283) "事件绑定   2" { size: 15 weight: 650 color: C.Ink }
+    text (1420, 283) "＋  添加事件" { size: 14 weight: 600 color: C.Brand align: end }
+    rect add (1310, 255, 110, 40) { fill: C.Paper radius: 0 opacity: 0 }
+    rect (1100, 306, 320, 122) { fill: C.Light radius: 10 }
+    text (1116, 336) "press   →   pause" { size: 16 weight: 650 color: C.Ink }
+    text (1404, 336) "编辑" { size: 13 weight: 550 color: C.Brand align: end }
+    text (1116, 371) "生效状态      Playing" { size: 14 weight: 500 color: C.Sub }
+    text (1116, 402) "切换状态      Paused" { size: 14 weight: 600 color: C.Brand }
+    rect pause (1100, 306, 320, 122) { fill: C.Paper radius: 0 opacity: 0 }
+    rect (1100, 447, 320, 122) { fill: C.Canvas radius: 10 }
+    text (1116, 477) "press   →   play" { size: 16 weight: 650 color: C.Ink }
+    text (1404, 477) "编辑" { size: 13 weight: 550 color: C.Brand align: end }
+    text (1116, 512) "生效状态      Paused" { size: 14 weight: 500 color: C.Sub }
+    text (1116, 543) "切换状态      Playing" { size: 14 weight: 600 color: C.Brand }
+    rect play (1100, 447, 320, 122) { fill: C.Paper radius: 0 opacity: 0 }
+    rect (1100, 605, 320, 1) { fill: C.Line radius: 0 }
+    text (1100, 643) "查看 Player 的全部输出  →" { size: 14 weight: 600 color: C.Brand }
+    rect outputs (1098, 620, 320, 36) { fill: C.Paper radius: 0 opacity: 0 }
+    rect preview (1100, 837, 320, 38) { fill: C.Brand radius: 8 }
+    text (1260, 861) "运行当前画板" { size: 14 weight: 600 color: C.Paper align: center }
+  }
+  layer Form {
+    text (1100, 99) "编辑事件" { size: 19 weight: 650 color: C.Ink }
+    text (1100, 128) "Player   /   Content   /   button" { size: 13 weight: 500 color: C.Sub }
+    rect (1100, 151, 320, 1) { fill: C.Line radius: 0 }
+    text (1100, 202) "触发对象" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 178, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 202) "Content.button" { size: 14 weight: 550 color: C.Ink }
+    path "M1394 195 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    text (1100, 252) "触发事件" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 228, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 252) "press" { size: 14 weight: 550 color: C.Ink }
+    path "M1394 245 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    text (1100, 302) "生效状态" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 278, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 302) "Playing" { size: 14 weight: 550 color: C.Ink }
+    path "M1394 295 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    text (1100, 352) "对外名称" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 328, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 352) "pause" { size: 14 weight: 550 color: C.Ink }
+    rect (1100, 390, 320, 1) { fill: C.Line radius: 0 }
+    text (1100, 426) "动作与注解" { size: 15 weight: 650 color: C.Ink }
+    text (1420, 426) "＋  添加注解" { size: 14 weight: 600 color: C.Brand align: end }
+    text (1100, 472) "切换状态" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 448, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 472) "Paused" { size: 14 weight: 550 color: C.Ink }
+    path "M1394 465 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    text (1190, 511) "仅切换当前 Player 实例" { size: 13 weight: 500 color: C.Sub }
+    text (1100, 560) "源码" { size: 14 weight: 650 color: C.Ink }
+    rect (1100, 577, 320, 72) { fill: C.Canvas radius: 8 }
+    text (1112, 603) "@setState(\"Paused\")" { size: 13 weight: 500 color: C.Brand }
+    text (1112, 627) "on press Content.button in Playing -> pause" { size: 13 weight: 500 color: C.Ink }
+    rect notes (1300, 399, 120, 39) { fill: C.Paper radius: 0 opacity: 0 }
+    rect target (1190, 448, 230, 38) { fill: C.Paper radius: 0 opacity: 0 }
+    rect scope (1190, 278, 230, 38) { fill: C.Paper radius: 0 opacity: 0 }
+    text (1100, 768) "删除绑定" { size: 14 weight: 600 color: C.Amber }
+    rect delete (1100, 740, 100, 42) { fill: C.Paper radius: 0 opacity: 0 }
+    rect (1100, 814, 320, 1) { fill: C.Line radius: 0 }
+    rect cancel (1100, 837, 100, 38) { fill: C.Paper radius: 8 stroke: C.Line }
+    text (1150, 861) "取消" { size: 14 weight: 600 color: C.Ink align: center }
+    rect save (1212, 837, 208, 38) { fill: C.Brand radius: 8 }
+    text (1316, 861) "保存绑定" { size: 14 weight: 600 color: C.Paper align: center }
+  }
+  layer BackForm {
+    text (1100, 99) "编辑事件" { size: 19 weight: 650 color: C.Ink }
+    text (1100, 128) "Player   /   Content   /   button" { size: 13 weight: 500 color: C.Sub }
+    rect (1100, 151, 320, 1) { fill: C.Line radius: 0 }
+    text (1100, 202) "触发对象" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 178, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 202) "Content.button" { size: 14 weight: 550 color: C.Ink }
+    path "M1394 195 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    text (1100, 252) "触发事件" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 228, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 252) "press" { size: 14 weight: 550 color: C.Ink }
+    path "M1394 245 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    text (1100, 302) "生效状态" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 278, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 302) "Paused" { size: 14 weight: 550 color: C.Ink }
+    path "M1394 295 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    text (1100, 352) "对外名称" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 328, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 352) "play" { size: 14 weight: 550 color: C.Ink }
+    rect (1100, 390, 320, 1) { fill: C.Line radius: 0 }
+    text (1100, 426) "动作与注解" { size: 15 weight: 650 color: C.Ink }
+    text (1420, 426) "＋  添加注解" { size: 14 weight: 600 color: C.Brand align: end }
+    text (1100, 472) "切换状态" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 448, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 472) "Playing" { size: 14 weight: 550 color: C.Ink }
+    path "M1394 465 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    text (1190, 511) "仅切换当前 Player 实例" { size: 13 weight: 500 color: C.Sub }
+    text (1100, 560) "源码" { size: 14 weight: 650 color: C.Ink }
+    rect (1100, 577, 320, 72) { fill: C.Canvas radius: 8 }
+    text (1112, 603) "@setState(\"Playing\")" { size: 13 weight: 500 color: C.Brand }
+    text (1112, 627) "on press Content.button in Paused -> play" { size: 13 weight: 500 color: C.Ink }
+    rect (1100, 814, 320, 1) { fill: C.Line radius: 0 }
+    rect cancel (1100, 837, 100, 38) { fill: C.Paper radius: 8 stroke: C.Line }
+    text (1150, 861) "取消" { size: 14 weight: 600 color: C.Ink align: center }
+    rect save (1212, 837, 208, 38) { fill: C.Brand radius: 8 }
+    text (1316, 861) "保存绑定" { size: 14 weight: 600 color: C.Paper align: center }
+  }
+  layer New {
+    text (1100, 99) "添加事件" { size: 19 weight: 650 color: C.Ink }
+    text (1100, 128) "Player   /   Content   /   button" { size: 13 weight: 500 color: C.Sub }
+    rect (1100, 151, 320, 1) { fill: C.Line radius: 0 }
+    text (1100, 202) "触发对象" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 178, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 202) "Content.button" { size: 14 weight: 550 color: C.Ink }
+    path "M1394 195 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    text (1100, 252) "触发事件" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 228, 230, 38) { fill: C.Paper radius: 7 stroke: C.Brand }
+    text (1203, 252) "选择事件" { size: 14 weight: 550 color: C.Brand }
+    path "M1394 245 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    rect (1190, 273, 230, 203) { fill: C.Paper radius: 9 stroke: C.Line }
+    text (1204, 301) "Control 的输出" { size: 13 weight: 500 color: C.Sub }
+    text (1204, 333) "press" { size: 15 weight: 600 color: C.Brand }
+    text (1404, 333) "已有 2 条" { size: 12 weight: 500 color: C.Sub align: end }
+    text (1204, 373) "宿主输入" { size: 13 weight: 500 color: C.Sub }
+    text (1204, 407) "pointerEnter" { size: 15 weight: 500 color: C.Ink }
+    text (1204, 443) "pointerLeave" { size: 15 weight: 500 color: C.Ink }
+    rect select (1190, 387, 230, 38) { fill: C.Paper radius: 0 opacity: 0 }
+    rect press (1190, 310, 230, 40) { fill: C.Paper radius: 0 opacity: 0 }
+    text (1100, 527) "取消添加" { size: 14 weight: 600 color: C.Brand }
+    rect cancel (1098, 504, 320, 36) { fill: C.Paper radius: 0 opacity: 0 }
+  }
+  layer Draft {
+    text (1100, 99) "添加事件" { size: 19 weight: 650 color: C.Ink }
+    text (1100, 128) "Player   /   Content   /   button" { size: 13 weight: 500 color: C.Sub }
+    rect (1100, 151, 320, 1) { fill: C.Line radius: 0 }
+    text (1100, 202) "触发对象" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 178, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 202) "Content.button" { size: 14 weight: 550 color: C.Ink }
+    path "M1394 195 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    text (1100, 252) "触发事件" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 228, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 252) "pointerEnter" { size: 14 weight: 550 color: C.Ink }
+    path "M1394 245 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    text (1100, 302) "生效状态" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 278, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 302) "全部状态" { size: 14 weight: 550 color: C.Ink }
+    path "M1394 295 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    text (1100, 352) "对外名称" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 328, 230, 38) { fill: C.Paper radius: 7 stroke: C.Brand }
+    text (1203, 352) "highlight" { size: 14 weight: 550 color: C.Brand }
+    rect (1100, 392, 320, 1) { fill: C.Line radius: 0 }
+    text (1100, 433) "动作与注解" { size: 15 weight: 650 color: C.Ink }
+    text (1100, 476) "仅对外提供事件" { size: 14 weight: 500 color: C.Sub }
+    text (1420, 433) "＋  添加动作" { size: 14 weight: 600 color: C.Brand align: end }
+    rect action (1300, 408, 120, 40) { fill: C.Paper radius: 0 opacity: 0 }
+    text (1100, 551) "源码" { size: 14 weight: 650 color: C.Ink }
+    rect (1100, 568, 320, 48) { fill: C.Canvas radius: 8 }
+    text (1112, 594) "on pointerEnter Content.button -> highlight" { size: 13 weight: 500 color: C.Ink }
+    rect (1100, 814, 320, 1) { fill: C.Line radius: 0 }
+    rect cancel (1100, 837, 100, 38) { fill: C.Paper radius: 8 stroke: C.Line }
+    text (1150, 861) "取消" { size: 14 weight: 600 color: C.Ink align: center }
+    rect save (1212, 837, 208, 38) { fill: C.Brand radius: 8 }
+    text (1316, 861) "添加绑定" { size: 14 weight: 600 color: C.Paper align: center }
+  }
+  layer Actions {
+    rect (1189, 446, 231, 153) { fill: C.Paper radius: 9 stroke: C.Line }
+    text (1204, 478) "Design 预览" { size: 13 weight: 500 color: C.Sub }
+    text (1204, 514) "切换状态   @setState" { size: 14 weight: 600 color: C.Brand }
+    text (1204, 573) "自定义普通注解…" { size: 14 weight: 500 color: C.Ink }
+    rect switchState (1190, 490, 230, 42) { fill: C.Paper radius: 0 opacity: 0 }
+  }
+  layer ActionDraft {
+    text (1100, 99) "添加事件" { size: 19 weight: 650 color: C.Ink }
+    text (1100, 128) "Player   /   Content   /   button" { size: 13 weight: 500 color: C.Sub }
+    rect (1100, 151, 320, 1) { fill: C.Line radius: 0 }
+    text (1100, 202) "触发对象" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 178, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 202) "Content.button" { size: 14 weight: 550 color: C.Ink }
+    path "M1394 195 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    text (1100, 252) "触发事件" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 228, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 252) "pointerEnter" { size: 14 weight: 550 color: C.Ink }
+    path "M1394 245 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    text (1100, 302) "生效状态" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 278, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 302) "全部状态" { size: 14 weight: 550 color: C.Ink }
+    path "M1394 295 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    text (1100, 352) "对外名称" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 328, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 352) "highlight" { size: 14 weight: 550 color: C.Ink }
+    rect (1100, 392, 320, 1) { fill: C.Line radius: 0 }
+    text (1100, 433) "动作与注解" { size: 15 weight: 650 color: C.Ink }
+    text (1100, 476) "切换状态" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 452, 230, 38) { fill: C.Paper radius: 7 stroke: C.Brand }
+    text (1203, 476) "Playing" { size: 14 weight: 550 color: C.Brand }
+    path "M1394 469 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    text (1100, 536) "移除动作，保留事件" { size: 14 weight: 600 color: C.Brand }
+    rect remove (1098, 513, 320, 36) { fill: C.Paper radius: 0 opacity: 0 }
+    text (1100, 600) "源码" { size: 14 weight: 650 color: C.Ink }
+    rect (1100, 617, 320, 96) { fill: C.Canvas radius: 8 }
+    text (1112, 643) "@setState(\"Playing\")" { size: 13 weight: 500 color: C.Brand }
+    text (1112, 667) "on pointerEnter Content.button -> highlight" { size: 13 weight: 500 color: C.Ink }
+    rect (1100, 814, 320, 1) { fill: C.Line radius: 0 }
+    rect cancel (1100, 837, 100, 38) { fill: C.Paper radius: 8 stroke: C.Line }
+    text (1150, 861) "取消" { size: 14 weight: 600 color: C.Ink align: center }
+    rect save (1212, 837, 208, 38) { fill: C.Brand radius: 8 }
+    text (1316, 861) "添加绑定" { size: 14 weight: 600 color: C.Paper align: center }
+  }
+  layer ActionSaved {
+    rect total (846, 696, 119, 36) { fill: C.Brand radius: 8 }
+    text (905, 719) "事件   ·   3" { size: 14 weight: 600 color: C.Paper align: center }
+    rect (1090, 592, 340, 218) { fill: C.Paper radius: 8 }
+    rect (1100, 258, 130, 40) { fill: C.Paper radius: 8 }
+    text (1100, 283) "事件绑定   3" { size: 15 weight: 650 color: C.Ink }
+    rect (1100, 592, 320, 122) { fill: C.Canvas radius: 10 }
+    text (1116, 625) "pointerEnter   →   highlight" { size: 15 weight: 650 color: C.Ink }
+    text (1116, 661) "生效状态      全部状态" { size: 14 weight: 500 color: C.Sub }
+    text (1116, 692) "切换状态      Playing" { size: 14 weight: 600 color: C.Brand }
+    text (1100, 760) "已添加绑定    撤销" { size: 14 weight: 600 color: C.Brand }
+    rect undo (1098, 737, 320, 36) { fill: C.Paper radius: 0 opacity: 0 }
+  }
+  layer Added {
+    rect total (846, 696, 119, 36) { fill: C.Brand radius: 8 }
+    text (905, 719) "事件   ·   3" { size: 14 weight: 600 color: C.Paper align: center }
+    rect (1090, 592, 340, 218) { fill: C.Paper radius: 8 }
+    rect (1100, 258, 130, 40) { fill: C.Paper radius: 8 }
+    text (1100, 283) "事件绑定   3" { size: 15 weight: 650 color: C.Ink }
+    rect (1100, 592, 320, 122) { fill: C.Canvas radius: 10 }
+    text (1116, 625) "pointerEnter   →   highlight" { size: 15 weight: 650 color: C.Ink }
+    text (1116, 661) "全部状态    ·    仅输出事件" { size: 14 weight: 500 color: C.Sub }
+    text (1100, 760) "已添加绑定    撤销" { size: 14 weight: 600 color: C.Brand }
+    rect undo (1098, 737, 320, 36) { fill: C.Paper radius: 0 opacity: 0 }
+  }
+  layer Definition {
+    text (1100, 99) "Control" { size: 19 weight: 650 color: C.Ink }
+    text (1100, 128) "组件定义   /   当前 Region" { size: 13 weight: 500 color: C.Sub }
+    rect (1100, 151, 320, 1) { fill: C.Line radius: 0 }
+    text (1100, 202) "触发对象" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 178, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 202) "Control 本身" { size: 14 weight: 550 color: C.Ink }
+    path "M1394 195 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    text (1100, 252) "触发事件" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 228, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 252) "click" { size: 14 weight: 550 color: C.Ink }
+    path "M1394 245 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    text (1100, 302) "生效状态" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 278, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 302) "全部状态" { size: 14 weight: 550 color: C.Ink }
+    path "M1394 295 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    text (1100, 352) "对外名称" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 328, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 352) "press" { size: 14 weight: 550 color: C.Ink }
+    text (1100, 428) "源码" { size: 14 weight: 650 color: C.Ink }
+    rect (1100, 445, 320, 48) { fill: C.Canvas radius: 8 }
+    text (1112, 471) "on click -> press" { size: 13 weight: 500 color: C.Ink }
+    text (1100, 559) "父组件通过实例接收 press。" { size: 14 weight: 500 color: C.Sub }
+    rect back (1100, 837, 320, 38) { fill: C.Brand radius: 8 }
+    text (1260, 861) "返回 Player 实例" { size: 14 weight: 600 color: C.Paper align: center }
+  }
+  layer TargetMenu {
+    rect (1189, 491, 232, 168) { fill: C.Paper radius: 8 stroke: C.Line }
+    text (1204, 517) "Playing" { size: 14 weight: 500 color: C.Ink }
+    rect item0 (1190, 491, 230, 39) { fill: C.Paper radius: 0 opacity: 0 }
+    text (1204, 557) "Paused" { size: 14 weight: 500 color: C.Brand }
+    rect item1 (1190, 531, 230, 39) { fill: C.Paper radius: 0 opacity: 0 }
+    text (1204, 597) "Loading" { size: 14 weight: 500 color: C.Ink }
+    rect item2 (1190, 571, 230, 39) { fill: C.Paper radius: 0 opacity: 0 }
+    text (1204, 637) "Missing   ·   已移除" { size: 14 weight: 500 color: C.Amber }
+    rect item3 (1190, 611, 230, 39) { fill: C.Paper radius: 0 opacity: 0 }
+  }
+  layer ScopeMenu {
+    rect (1189, 321, 232, 168) { fill: C.Paper radius: 8 stroke: C.Line }
+    text (1204, 347) "全部状态" { size: 14 weight: 500 color: C.Ink }
+    rect item0 (1190, 321, 230, 39) { fill: C.Paper radius: 0 opacity: 0 }
+    text (1204, 387) "Playing" { size: 14 weight: 500 color: C.Brand }
+    rect item1 (1190, 361, 230, 39) { fill: C.Paper radius: 0 opacity: 0 }
+    text (1204, 427) "Paused" { size: 14 weight: 500 color: C.Ink }
+    rect item2 (1190, 401, 230, 39) { fill: C.Paper radius: 0 opacity: 0 }
+    text (1204, 467) "Loading" { size: 14 weight: 500 color: C.Ink }
+    rect item3 (1190, 441, 230, 39) { fill: C.Paper radius: 0 opacity: 0 }
+  }
+  layer Problem {
+    rect (1090, 275, 340, 112) { fill: C.Paper radius: 8 }
+    text (1100, 302) "生效状态" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 278, 230, 38) { fill: C.Paper radius: 7 stroke: C.Brand }
+    text (1203, 302) "Paused" { size: 14 weight: 550 color: C.Brand }
+    path "M1394 295 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    text (1100, 352) "对外名称" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 328, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 352) "pause" { size: 14 weight: 550 color: C.Ink }
+    text (1190, 385) "与已有的 press → play 重复" { size: 13 weight: 600 color: C.Amber }
+    rect (1090, 530, 340, 200) { fill: C.Paper radius: 8 }
+    text (1100, 560) "源码" { size: 14 weight: 650 color: C.Ink }
+    rect (1100, 577, 320, 72) { fill: C.Canvas radius: 8 }
+    text (1112, 603) "@setState(\"Paused\")" { size: 13 weight: 500 color: C.Brand }
+    text (1112, 627) "on press Content.button in Paused -> pause" { size: 13 weight: 500 color: C.Ink }
+    rect (1090, 820, 340, 75) { fill: C.Paper radius: 8 }
+    rect repair (1100, 837, 320, 38) { fill: C.Light radius: 8 }
+    text (1260, 861) "返回修改生效状态" { size: 14 weight: 600 color: C.Brand align: center }
+  }
+  layer Invalid {
+    rect (1090, 442, 340, 280) { fill: C.Paper radius: 8 }
+    text (1100, 472) "切换状态" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 448, 230, 38) { fill: C.Paper radius: 7 stroke: C.Brand }
+    text (1203, 472) "Missing" { size: 14 weight: 550 color: C.Brand }
+    path "M1394 465 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    text (1100, 518) "Player 中找不到状态 Missing。" { size: 14 weight: 600 color: C.Amber }
+    text (1100, 560) "源码" { size: 14 weight: 650 color: C.Ink }
+    rect (1100, 577, 320, 72) { fill: C.Canvas radius: 8 }
+    text (1112, 603) "@setState(\"Missing\")" { size: 13 weight: 500 color: C.Brand }
+    text (1112, 627) "on press Content.button in Playing -> pause" { size: 13 weight: 500 color: C.Ink }
+    rect (1090, 820, 340, 75) { fill: C.Paper radius: 8 }
+    rect repair (1100, 837, 320, 38) { fill: C.Light radius: 8 }
+    text (1260, 861) "重新选择状态" { size: 14 weight: 600 color: C.Brand align: center }
+  }
+  layer Note {
+    text (1100, 99) "添加普通注解" { size: 19 weight: 650 color: C.Ink }
+    text (1100, 128) "press   →   pause   /   Playing" { size: 13 weight: 500 color: C.Sub }
+    rect (1100, 151, 320, 1) { fill: C.Line radius: 0 }
+    text (1100, 203) "已有动作" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 179, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 203) "切换状态   ·   Paused" { size: 14 weight: 550 color: C.Ink }
+    path "M1394 196 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    text (1100, 264) "注解名称" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 240, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 264) "analytics" { size: 14 weight: 550 color: C.Ink }
+    text (1100, 314) "字符串参数" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 290, 230, 38) { fill: C.Paper radius: 7 stroke: C.Brand }
+    text (1203, 314) "pause_tap" { size: 14 weight: 550 color: C.Brand }
+    text (1100, 372) "当前宿主未注册此注解。" { size: 14 weight: 600 color: C.Amber }
+    text (1100, 402) "保留名称、参数与顺序，预览时跳过。" { size: 14 weight: 500 color: C.Sub }
+    text (1100, 467) "源码" { size: 14 weight: 650 color: C.Ink }
+    rect (1100, 484, 320, 96) { fill: C.Canvas radius: 8 }
+    text (1112, 510) "@setState(\"Paused\")" { size: 13 weight: 500 color: C.Brand }
+    text (1112, 534) "@analytics(\"pause_tap\")" { size: 13 weight: 500 color: C.Brand }
+    text (1112, 558) "on press Content.button in Playing -> pause" { size: 13 weight: 500 color: C.Ink }
+    rect (1100, 814, 320, 1) { fill: C.Line radius: 0 }
+    rect cancel (1100, 837, 100, 38) { fill: C.Paper radius: 8 stroke: C.Line }
+    text (1150, 861) "取消" { size: 14 weight: 600 color: C.Ink align: center }
+    rect save (1212, 837, 208, 38) { fill: C.Brand radius: 8 }
+    text (1316, 861) "保留注解" { size: 14 weight: 600 color: C.Paper align: center }
+  }
+  layer Annotated {
+    rect (1090, 516, 340, 208) { fill: C.Paper radius: 8 }
+    text (1100, 546) "@analytics(\"pause_tap\")" { size: 14 weight: 550 color: C.Ink }
+    text (1420, 546) "编辑" { size: 13 weight: 550 color: C.Brand align: end }
+    text (1100, 590) "源码" { size: 14 weight: 650 color: C.Ink }
+    rect (1100, 607, 320, 96) { fill: C.Canvas radius: 8 }
+    text (1112, 633) "@setState(\"Paused\")" { size: 13 weight: 500 color: C.Brand }
+    text (1112, 657) "@analytics(\"pause_tap\")" { size: 13 weight: 500 color: C.Brand }
+    text (1112, 681) "on press Content.button in Playing -> pause" { size: 13 weight: 500 color: C.Ink }
+    rect edit (1100, 522, 320, 36) { fill: C.Paper radius: 0 opacity: 0 }
+  }
+  layer Confirm {
+    rect (1090, 536, 340, 360) { fill: C.Paper radius: 8 }
+    text (1100, 581) "删除 press → pause？" { size: 17 weight: 650 color: C.Ink }
+    text (1100, 623) "同时移除这条声明上的 @setState。" { size: 14 weight: 500 color: C.Sub }
+    text (1100, 654) "保留 Paused 下的 play 绑定。" { size: 14 weight: 500 color: C.Sub }
+    rect (1100, 814, 320, 1) { fill: C.Line radius: 0 }
+    rect cancel (1100, 837, 100, 38) { fill: C.Paper radius: 8 stroke: C.Line }
+    text (1150, 861) "取消" { size: 14 weight: 600 color: C.Ink align: center }
+    rect save (1212, 837, 208, 38) { fill: C.Brand radius: 8 }
+    text (1316, 861) "删除绑定" { size: 14 weight: 600 color: C.Paper align: center }
+  }
+  layer Removed {
+    rect (1090, 255, 340, 507) { fill: C.Paper radius: 8 }
+    text (1100, 283) "事件绑定   1" { size: 15 weight: 650 color: C.Ink }
+    rect (1100, 306, 320, 122) { fill: C.Canvas radius: 10 }
+    text (1116, 338) "press   →   play" { size: 16 weight: 650 color: C.Ink }
+    text (1116, 375) "生效状态      Paused" { size: 14 weight: 500 color: C.Sub }
+    text (1116, 405) "切换状态      Playing" { size: 14 weight: 500 color: C.Brand }
+    rect editPlay (1100, 306, 320, 122) { fill: C.Paper radius: 0 opacity: 0 }
+    text (1100, 487) "已删除 pause    撤销" { size: 14 weight: 600 color: C.Brand }
+    rect undo (1098, 464, 320, 36) { fill: C.Paper radius: 0 opacity: 0 }
+    rect remaining (846, 696, 119, 36) { fill: C.Brand radius: 8 }
+    text (905, 719) "press   ·   1" { size: 14 weight: 600 color: C.Paper align: center }
+  }
+  layer Diagram {
+    text (302, 216) "播放中" { size: 16 weight: 650 color: C.Ink }
+    text (542, 216) "Playing" { size: 14 weight: 500 color: C.Sub align: end }
+    scale Player Playing (302, 236, 240, 480) { state: "Playing" }
+    rect (395, 634, 54, 54) { fill: none radius: 27 stroke: C.Brand strokeWidth: 2 }
+    text (758, 216) "暂停" { size: 16 weight: 650 color: C.Ink }
+    text (998, 216) "Paused" { size: 14 weight: 500 color: C.Sub align: end }
+    scale Player Paused (758, 236, 240, 480) { state: "Paused" }
+    rect (851, 634, 54, 54) { fill: none radius: 27 stroke: C.Brand strokeWidth: 2 }
+    path "M447 650 Q460 632 480 632 H518 Q530 632 530 620 V415 Q530 403 542 403 H757 m-8 -6 l8 6 -8 6" { fill: none stroke: C.Brand strokeWidth: 2 }
+    path "M853 650 Q840 632 820 632 H786 Q774 632 774 620 V553 Q774 541 762 541 H543 m8 -6 l-8 6 8 6" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    circle (447, 650, 5) { fill: C.Brand stroke: C.Paper }
+    circle (853, 650, 5) { fill: C.Brand stroke: C.Paper }
+    rect pause (575, 352, 150, 34) { fill: C.Light radius: 8 }
+    text (650, 374) "press  →  pause" { size: 14 weight: 600 color: C.Brand align: center }
+    rect play (575, 490, 150, 34) { fill: C.Paper radius: 8 stroke: C.Line }
+    text (650, 512) "press  →  play" { size: 14 weight: 600 color: C.Ink align: center }
+    rect drag (430, 636, 45, 50) { fill: C.Paper radius: 0 opacity: 0 }
+    text (650, 799) "从按钮连接到目标状态，或选择连线编辑绑定" { size: 14 weight: 500 color: C.Sub align: center }
+  }
+  layer Outputs {
+    text (1100, 99) "Player 的对外事件" { size: 19 weight: 650 color: C.Ink }
+    text (1100, 128) "2 条状态连线   ·   1 个页面事件" { size: 13 weight: 500 color: C.Sub }
+    rect (1100, 151, 320, 1) { fill: C.Line radius: 0 }
+    text (1100, 201) "pause" { size: 16 weight: 650 color: C.Ink }
+    text (1100, 233) "Playing   →   Paused" { size: 14 weight: 500 color: C.Sub }
+    path "M1404 204 l5 5 -5 5" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    rect (1100, 259, 320, 1) { fill: C.Line radius: 0 }
+    rect pause (1100, 173, 320, 82) { fill: C.Paper radius: 0 opacity: 0 }
+    text (1100, 308) "play" { size: 16 weight: 650 color: C.Ink }
+    text (1100, 340) "Paused   →   Playing" { size: 14 weight: 500 color: C.Sub }
+    path "M1404 311 l5 5 -5 5" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    rect (1100, 366, 320, 1) { fill: C.Line radius: 0 }
+    rect play (1100, 280, 320, 82) { fill: C.Paper radius: 0 opacity: 0 }
+    text (1100, 415) "openQueue" { size: 16 weight: 650 color: C.Ink }
+    text (1100, 447) "全部状态   ·   仅输出" { size: 14 weight: 500 color: C.Sub }
+    path "M1404 418 l5 5 -5 5" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    rect (1100, 473, 320, 1) { fill: C.Line radius: 0 }
+    rect openQueue (1100, 387, 320, 82) { fill: C.Paper radius: 0 opacity: 0 }
+    text (1100, 563) "未连接的状态" { size: 14 weight: 600 color: C.Sub }
+    text (1100, 602) "Loading   ·   缓冲中" { size: 15 weight: 500 color: C.Ink }
+    rect flow (1100, 837, 320, 38) { fill: C.Brand radius: 8 }
+    text (1260, 861) "查看页面流程" { size: 14 weight: 600 color: C.Paper align: center }
+  }
+  layer Connect {
+    text (1100, 99) "连接到暂停" { size: 19 weight: 650 color: C.Ink }
+    text (1100, 128) "从播放中的按钮拖到 Paused" { size: 13 weight: 500 color: C.Sub }
+    rect (1100, 151, 320, 1) { fill: C.Line radius: 0 }
+    text (1100, 204) "触发对象" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 180, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 204) "Content.button" { size: 14 weight: 550 color: C.Ink }
+    path "M1394 197 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    text (1100, 254) "触发事件" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 230, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 254) "press" { size: 14 weight: 550 color: C.Ink }
+    path "M1394 247 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    text (1100, 304) "生效状态" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 280, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 304) "Playing" { size: 14 weight: 550 color: C.Ink }
+    path "M1394 297 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    text (1100, 354) "对外名称" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 330, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 354) "pause" { size: 14 weight: 550 color: C.Ink }
+    text (1100, 404) "切换状态" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 380, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 404) "Paused" { size: 14 weight: 550 color: C.Ink }
+    path "M1394 397 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    text (1100, 475) "此连线已有绑定，可直接编辑。" { size: 14 weight: 500 color: C.Sub }
+    rect (1100, 814, 320, 1) { fill: C.Line radius: 0 }
+    rect cancel (1100, 837, 100, 38) { fill: C.Paper radius: 8 stroke: C.Line }
+    text (1150, 861) "取消" { size: 14 weight: 600 color: C.Ink align: center }
+    rect save (1212, 837, 208, 38) { fill: C.Brand radius: 8 }
+    text (1316, 861) "编辑已有绑定" { size: 14 weight: 600 color: C.Paper align: center }
+  }
+  layer Output {
+    text (1100, 99) "队列入口" { size: 19 weight: 650 color: C.Ink }
+    text (1100, 128) "Player   /   Frame   /   queue" { size: 13 weight: 500 color: C.Sub }
+    rect (1100, 151, 320, 1) { fill: C.Line radius: 0 }
+    text (1100, 202) "触发对象" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 178, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 202) "Frame.queue" { size: 14 weight: 550 color: C.Ink }
+    path "M1394 195 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    text (1100, 252) "触发事件" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 228, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 252) "click" { size: 14 weight: 550 color: C.Ink }
+    path "M1394 245 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    text (1100, 302) "生效状态" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 278, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 302) "全部状态" { size: 14 weight: 550 color: C.Ink }
+    path "M1394 295 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    text (1100, 352) "对外名称" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 328, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 352) "openQueue" { size: 14 weight: 550 color: C.Ink }
+    text (1100, 434) "源码" { size: 14 weight: 650 color: C.Ink }
+    rect (1100, 451, 320, 48) { fill: C.Canvas radius: 8 }
+    text (1112, 477) "on click Frame.queue -> openQueue" { size: 13 weight: 500 color: C.Ink }
+    text (1100, 566) "不切换 Player 状态。" { size: 14 weight: 500 color: C.Sub }
+    text (1100, 596) "在工程流程中设置目标页面。" { size: 14 weight: 500 color: C.Sub }
+    rect edit (1100, 837, 320, 38) { fill: C.Brand radius: 8 }
+    text (1260, 861) "编辑页面跳转" { size: 14 weight: 600 color: C.Paper align: center }
+    rect (770, 165, 45, 39) { fill: none radius: 7 stroke: C.Brand strokeWidth: 2 }
+    rect flow (846, 167, 143, 36) { fill: C.Light radius: 8 }
+    text (917, 190) "click → openQueue" { size: 14 weight: 600 color: C.Brand align: center }
+  }
+  layer Map {
+    Window window (0, 0, 1440, 900) { state: "EventFlow" }
+    PlaybackMap map (0, 0, 1440, 900)
+    rect canvas (614, 7, 72, 38) { fill: C.Paper radius: 0 opacity: 0 }
+    text (873, 481) "openQueue" { size: 13 weight: 650 color: C.Brand align: center }
+    rect connection (826, 415, 94, 74) { fill: C.Paper radius: 0 opacity: 0 }
+    text (1100, 99) "编辑页面跳转" { size: 19 weight: 650 color: C.Ink }
+    text (1100, 128) "桌面端   /   主窗口" { size: 13 weight: 500 color: C.Sub }
+    rect (1100, 151, 320, 1) { fill: C.Line radius: 0 }
+    text (1100, 202) "出发页面" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 178, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 202) "正在播放" { size: 14 weight: 550 color: C.Ink }
+    path "M1394 195 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    text (1100, 252) "根事件" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 228, 230, 38) { fill: C.Paper radius: 7 stroke: C.Brand }
+    text (1203, 252) "openQueue" { size: 14 weight: 550 color: C.Brand }
+    path "M1394 245 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    text (1100, 302) "目标页面" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 278, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 302) "播放队列" { size: 14 weight: 550 color: C.Ink }
+    path "M1394 295 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    text (1100, 352) "流程名称" { size: 14 weight: 500 color: C.Sub }
+    rect (1190, 328, 230, 38) { fill: C.Field radius: 7 }
+    text (1203, 352) "查看队列" { size: 14 weight: 550 color: C.Ink }
+    text (1100, 430) "源码" { size: 14 weight: 650 color: C.Ink }
+    rect (1100, 447, 320, 72) { fill: C.Canvas radius: 8 }
+    text (1112, 473) "\"event\": \"openQueue\"," { size: 13 weight: 500 color: C.Ink }
+    text (1112, 497) "\"label\": \"查看队列\"" { size: 13 weight: 500 color: C.Ink }
+    text (1100, 572) "保存到 lloom.design.json" { size: 14 weight: 500 color: C.Sub }
+    text (1100, 608) "不选事件时，在运行底栏显示流程按钮。" { size: 13 weight: 500 color: C.Sub }
+    rect choose (1190, 228, 230, 38) { fill: C.Paper radius: 0 opacity: 0 }
+    text (1100, 705) "查看事件声明  →" { size: 14 weight: 600 color: C.Brand }
+    rect source (1098, 682, 320, 36) { fill: C.Paper radius: 0 opacity: 0 }
+    rect (1100, 814, 320, 1) { fill: C.Line radius: 0 }
+    rect cancel (1100, 837, 100, 38) { fill: C.Paper radius: 8 stroke: C.Line }
+    text (1150, 861) "取消" { size: 14 weight: 600 color: C.Ink align: center }
+    rect save (1212, 837, 208, 38) { fill: C.Brand radius: 8 }
+    text (1316, 861) "保存并试跑" { size: 14 weight: 600 color: C.Paper align: center }
+  }
+  layer Choices {
+    rect (1189, 272, 232, 164) { fill: C.Paper radius: 9 stroke: C.Line }
+    text (1203, 299) "openQueue" { size: 14 weight: 500 color: C.Brand }
+    text (1203, 338) "pause" { size: 14 weight: 500 color: C.Ink }
+    text (1203, 377) "play" { size: 14 weight: 500 color: C.Ink }
+    text (1203, 416) "不绑定事件" { size: 14 weight: 500 color: C.Ink }
+    rect pick (1190, 272, 230, 123) { fill: C.Paper radius: 0 opacity: 0 }
+    rect manual (1190, 395, 230, 41) { fill: C.Paper radius: 0 opacity: 0 }
+  }
+  layer Manual {
+    rect (826, 462, 94, 30) { fill: C.Canvas }
+    text (873, 481) "底栏按钮" { size: 13 weight: 600 color: C.Sub align: center }
+    rect (1194, 232, 184, 30) { fill: C.Paper }
+    text (1203, 252) "不绑定事件" { size: 14 weight: 550 color: C.Brand }
+    rect (1100, 447, 320, 72) { fill: C.Canvas radius: 8 }
+    text (1112, 481) "\"label\": \"查看队列\"" { size: 13 weight: 500 color: C.Ink }
+    rect (1092, 665, 330, 68) { fill: C.Paper }
+    rect test (1212, 837, 208, 38) { fill: C.Brand radius: 8 }
+    text (1316, 861) "保存并试跑" { size: 14 weight: 600 color: C.Paper align: center }
+  }
+  layer Bottom {
+    rect queue (756, 846, 132, 40) { fill: C.Brand radius: 8 }
+    text (822, 871) "查看队列" { size: 14 weight: 600 color: C.Paper align: center }
+    text (1100, 113) "未绑定页面事件" { size: 17 weight: 650 color: C.Ink }
+    text (1100, 154) "从底栏进入播放队列。" { size: 14 color: C.Sub }
+  }
+  layer ButtonLog {
+    rect (1090, 135, 340, 101) { fill: C.Paper }
+    text (1100, 169) "底栏按钮   ·   查看队列" { size: 14 color: C.Ink }
+  }
+  layer Live {
+    rect (0, 0, 1440, 900) { fill: C.Canvas radius: 0 }
+    rect (0, 0, 1440, 59) { fill: C.Paper radius: 0 }
+    rect (1080, 60, 360, 840) { fill: C.Paper radius: 0 }
+    text (28, 37) "Wave    /    主窗口" { size: 16 weight: 650 color: C.Ink }
+    text (540, 37) "运行预览" { size: 15 weight: 650 color: C.Green align: center }
+    rect reset (860, 11, 91, 38) { fill: C.Paper radius: 8 stroke: C.Line }
+    text (905, 35) "重新开始" { size: 14 weight: 600 color: C.Ink align: center }
+    rect exit (961, 11, 99, 38) { fill: C.Brand radius: 8 }
+    text (1010, 35) "退出运行" { size: 14 weight: 600 color: C.Paper align: center }
+    text (1100, 38) "事件记录" { size: 17 weight: 650 color: C.Ink }
+    text (1416, 38) "仅本次运行" { size: 13 weight: 500 color: C.Sub align: end }
+    text (1100, 859) "预览操作不会写回设计稿" { size: 13 weight: 500 color: C.Sub }
+  }
+  // 热点位于演示内容上方。点击仍由 Content 接收，提示框放在画板外。
+  layer Reveal {
+    rect blank (360, 110, 360, 720) { fill: C.Paper opacity: 0 }
+  }
+  layer HintOff {
+    rect toggle (691, 11, 157, 38) { fill: C.Paper radius: 8 stroke: C.Line }
+    text (704, 35) "显示交互热点" { size: 14 weight: 550 color: C.Ink }
+    rect (802, 21, 33, 18) { fill: #c9cad4 radius: 9 }
+    circle (811, 30, 7) { fill: C.Paper }
+  }
+  layer HintOn {
+    rect toggle (691, 11, 157, 38) { fill: C.Light radius: 8 }
+    text (704, 35) "显示交互热点" { size: 14 weight: 600 color: C.Brand }
+    rect (802, 21, 33, 18) { fill: C.Brand radius: 9 }
+    circle (826, 30, 7) { fill: C.Paper }
+  }
+  layer Shortcut {
+    rect alt (28, 844, 44, 28) { fill: C.Paper radius: 6 stroke: C.Line }
+    text (50, 863) "Alt" { size: 13 weight: 650 color: C.Ink align: center }
+    text (84, 863) "按住查看交互热点" { size: 13 weight: 500 color: C.Sub }
+  }
+  layer Held {
+    rect alt (28, 844, 44, 28) { fill: C.Brand radius: 6 }
+    text (50, 863) "Alt" { size: 13 weight: 650 color: C.Paper align: center }
+    text (84, 863) "松开隐藏热点" { size: 13 weight: 600 color: C.Brand }
+  }
+  layer Count {
+    circle (36, 858, 5) { fill: C.Brand }
+    text (52, 863) "2 个交互热点" { size: 14 weight: 600 color: C.Brand }
+  }
+  layer Empty {
+    text (28, 863) "当前页面没有可用的指针事件" { size: 14 weight: 500 color: C.Sub }
+  }
+  layer Spots {
+    circle button (540, 747, 34) { fill: C.Brand opacity: 0.12 }
+    circle (540, 747, 38) { fill: none stroke: #a58aff strokeWidth: 1 }
+    circle (567, 720, 4) { fill: C.Brand stroke: C.Paper strokeWidth: 1 }
+    rect queue (660, 153, 54, 52) { fill: C.Brand radius: 10 opacity: 0.12 }
+    rect (660, 153, 54, 52) { fill: none radius: 10 stroke: #a58aff strokeWidth: 1 }
+    circle (710, 156, 4) { fill: C.Brand stroke: C.Paper strokeWidth: 1 }
+  }
+  layer ButtonTip {
+    circle (540, 747, 34) { fill: C.Brand opacity: 0.16 }
+    circle (540, 747, 38) { fill: none stroke: #a58aff strokeWidth: 2 }
+    path "M567 720 Q578 712 597 712 H732" { fill: none stroke: #a58aff strokeWidth: 1.5 }
+    rect (732, 692, 153, 40) { fill: C.Ink radius: 8 }
+    text (808, 717) "click  →  press" { size: 14 weight: 600 color: C.Paper align: center }
+  }
+  layer QueueTip {
+    rect (660, 153, 54, 52) { fill: C.Brand radius: 10 opacity: 0.16 }
+    rect (660, 153, 54, 52) { fill: none radius: 10 stroke: #bcaaff strokeWidth: 2 }
+    path "M714 179 h18" { fill: none stroke: #a58aff strokeWidth: 1.5 }
+    rect (732, 159, 187, 40) { fill: C.Ink radius: 8 }
+    text (825, 184) "click  →  openQueue" { size: 14 weight: 600 color: C.Paper align: center }
+  }
+  layer Trace {
+    rect row (1096, 185, 328, 44) { fill: C.Brand radius: 8 opacity: 0.10 }
+    circle (540, 747, 34) { fill: C.Brand opacity: 0.18 }
+    circle (540, 747, 38) { fill: none stroke: #a58aff strokeWidth: 2 }
+    path "M567 720 Q578 712 597 712 H732" { fill: none stroke: #a58aff strokeWidth: 1.5 }
+    rect (732, 692, 153, 40) { fill: C.Brand radius: 8 }
+    text (808, 717) "Content.button" { size: 14 weight: 600 color: C.Paper align: center }
+  }
+  layer Playing {
+    Player art (360, 110, 360, 720) { state: "Playing" }
+    text (540, 874) "正在播放    /    播放中" { size: 14 weight: 550 color: C.Sub align: center }
+  }
+  layer Paused {
+    Player art (360, 110, 360, 720) { state: "Paused" }
+    text (540, 874) "正在播放    /    暂停" { size: 14 weight: 550 color: C.Sub align: center }
+  }
+  layer Content {
+    Control button (506, 713, 68, 68)
+    rect queue (660, 153, 54, 52) { fill: C.Paper radius: 0 opacity: 0 }
+  }
+  layer Ready {
+    text (1100, 113) "等待输入" { size: 17 weight: 650 color: C.Ink }
+    text (1100, 154) "点击播放按钮切换状态，" { size: 14 weight: 500 color: C.Sub }
+    text (1100, 183) "或点击右上角的 ••• 打开队列。" { size: 14 weight: 500 color: C.Sub }
+  }
+  layer PauseLog {
+    rect origin (1096, 185, 328, 44) { fill: C.Paper opacity: 0 }
+    text (1100, 110) "最近一次操作" { size: 14 weight: 500 color: C.Sub }
+    text (1100, 151) "Playing  →  Paused" { size: 21 weight: 650 color: C.Ink }
+    path "M1111 206 V416" { fill: none stroke: C.Line strokeWidth: 2 }
+    circle (1111, 207, 5) { fill: C.Brand }
+    text (1131, 213) "click" { size: 15 weight: 600 color: C.Ink }
+    text (1420, 213) "Content.button" { size: 13 weight: 500 color: C.Sub align: end }
+    circle (1111, 277, 5) { fill: C.Brand }
+    text (1131, 283) "press" { size: 15 weight: 600 color: C.Ink }
+    text (1420, 283) "Control" { size: 13 weight: 500 color: C.Sub align: end }
+    circle (1111, 347, 5) { fill: C.Brand }
+    text (1131, 353) "pause" { size: 15 weight: 600 color: C.Ink }
+    text (1420, 353) "Player" { size: 13 weight: 500 color: C.Sub align: end }
+    circle (1111, 417, 5) { fill: C.Brand }
+    text (1131, 423) "@setState(\"Paused\")" { size: 15 weight: 600 color: C.Brand }
+    text (1420, 423) "Player" { size: 13 weight: 500 color: C.Sub align: end }
+    rect (1100, 465, 320, 1) { fill: C.Line radius: 0 }
+    text (1100, 511) "定位事件声明  →" { size: 14 weight: 600 color: C.Brand }
+    rect source (1098, 488, 320, 36) { fill: C.Paper radius: 0 opacity: 0 }
+  }
+  layer ResumeLog {
+    rect origin (1096, 185, 328, 44) { fill: C.Paper opacity: 0 }
+    text (1100, 110) "最近一次操作" { size: 14 weight: 500 color: C.Sub }
+    text (1100, 151) "Paused  →  Playing" { size: 21 weight: 650 color: C.Ink }
+    path "M1111 206 V416" { fill: none stroke: C.Line strokeWidth: 2 }
+    circle (1111, 207, 5) { fill: C.Brand }
+    text (1131, 213) "click" { size: 15 weight: 600 color: C.Ink }
+    text (1420, 213) "Content.button" { size: 13 weight: 500 color: C.Sub align: end }
+    circle (1111, 277, 5) { fill: C.Brand }
+    text (1131, 283) "press" { size: 15 weight: 600 color: C.Ink }
+    text (1420, 283) "Control" { size: 13 weight: 500 color: C.Sub align: end }
+    circle (1111, 347, 5) { fill: C.Brand }
+    text (1131, 353) "play" { size: 15 weight: 600 color: C.Ink }
+    text (1420, 353) "Player" { size: 13 weight: 500 color: C.Sub align: end }
+    circle (1111, 417, 5) { fill: C.Brand }
+    text (1131, 423) "@setState(\"Playing\")" { size: 15 weight: 600 color: C.Brand }
+    text (1420, 423) "Player" { size: 13 weight: 500 color: C.Sub align: end }
+    rect (1100, 465, 320, 1) { fill: C.Line radius: 0 }
+    text (1100, 511) "定位事件声明  →" { size: 14 weight: 600 color: C.Brand }
+    rect source (1098, 488, 320, 36) { fill: C.Paper radius: 0 opacity: 0 }
+    text (1100, 591) "上一次     pause     Playing → Paused" { size: 14 weight: 500 color: C.Sub }
+  }
+  layer Queue {
+    Queue art (360, 110, 360, 720)
+    text (540, 874) "播放队列" { size: 14 weight: 550 color: C.Sub align: center }
+    text (1100, 112) "页面跳转" { size: 16 weight: 650 color: C.Ink }
+    text (1100, 160) "click    ·    Frame.queue" { size: 14 weight: 500 color: C.Ink }
+    text (1100, 205) "Player   →   openQueue" { size: 15 weight: 600 color: C.Brand }
+    text (1100, 265) "正在播放   →   播放队列" { size: 18 weight: 650 color: C.Ink }
+    text (1100, 335) "定位流程连线  →" { size: 14 weight: 600 color: C.Brand }
+    rect source (1098, 312, 320, 36) { fill: C.Paper radius: 0 opacity: 0 }
+  }
+
+  default state Bindings "按钮的事件" { Frame Object Art List }
+  state Edit "编辑播放中绑定" { Frame Object Art Form }
+  state Reverse "编辑暂停绑定" { Frame Object Art BackForm }
+  state Add "选择组件或宿主事件" { Frame Object Art New }
+  state Draft "仅输出事件" { Frame Object Art Draft }
+  state Actions "选择动作" { Frame Object Art Draft Actions }
+  state ActionDraft "添加状态动作" { Frame Object Art ActionDraft }
+  state ActionSaved "带动作的绑定" { Frame Object Art List ActionSaved }
+  state Added "新增后撤销" { Frame Object Art List Added }
+  state Definition "组件对外声明" { Frame Object Art Definition }
+  state Targets "动作目标" { Frame Object Art Form TargetMenu }
+  state Scopes "条件范围" { Frame Object Art Form ScopeMenu }
+  state Conflict "重复绑定" { Frame Object Art Form Problem }
+  state Invalid "目标失效" { Frame Object Art Form Invalid }
+  state Note "添加自定义注解" { Frame Object Art Note }
+  state Annotated "保留注解顺序" { Frame Object Art Form Annotated }
+  state Delete "删除确认" { Frame Object Art Form Confirm }
+  state Removed "删除后撤销" { Frame Object Art List Removed }
+  state Graph "状态与输出" { Frame Graph Diagram Outputs }
+  state Connect "连接已有目标" { Frame Graph Diagram Connect }
+  state Output "页面根事件" { Frame Object Art Output }
+  state Flow "页面连线" { Map }
+  state Choices "选择页面事件" { Map Choices }
+  state Manual "省略流程事件" { Map Manual }
+  state Bottom "底栏流程按钮" { Live Playing Bottom }
+  state ViaButton "手动跳转记录" { Live Queue ButtonLog }
+  state Run "播放中 · 原型" { Live Playing Reveal Content Ready HintOff Shortcut }
+  state FlashRun "播放中 · 短暂提示" { Live Playing Reveal Content Ready HintOff Spots Count }
+  state AltRun "播放中 · 按住 Alt" { Live Playing Content Ready HintOff Spots Held }
+  state PinnedRun "播放中 · 常驻热点" { Live Playing Content Ready HintOn Spots Count }
+  state HoverRun "播放中 · 悬停按钮" { Live Playing Content Ready HintOn Spots Count ButtonTip }
+  state MoreRun "播放中 · 悬停队列" { Live Playing Content Ready HintOn Spots Count QueueTip }
+  state Paused "暂停 · 原型" { Live Paused Reveal Content PauseLog HintOff Shortcut }
+  state FlashPaused "暂停 · 短暂提示" { Live Paused Reveal Content PauseLog HintOff Spots Count }
+  state AltPaused "暂停 · 按住 Alt" { Live Paused Content PauseLog HintOff Spots Held }
+  state PinnedPaused "暂停 · 常驻热点" { Live Paused Content PauseLog HintOn Spots Count }
+  state HoverPaused "暂停 · 悬停按钮" { Live Paused Content PauseLog HintOn Spots Count ButtonTip }
+  state MorePaused "暂停 · 悬停队列" { Live Paused Content PauseLog HintOn Spots Count QueueTip }
+  state TracePaused "暂停 · 回查触发对象" { Live Paused Content PauseLog HintOff Shortcut Trace }
+  state TracePinnedPaused "暂停 · 回查触发对象" { Live Paused Content PauseLog HintOn Spots Count Trace }
+  state Resumed "继续播放 · 原型" { Live Playing Reveal Content ResumeLog HintOff Shortcut }
+  state FlashResumed "继续播放 · 短暂提示" { Live Playing Reveal Content ResumeLog HintOff Spots Count }
+  state AltResumed "继续播放 · 按住 Alt" { Live Playing Content ResumeLog HintOff Spots Held }
+  state PinnedResumed "继续播放 · 常驻热点" { Live Playing Content ResumeLog HintOn Spots Count }
+  state HoverResumed "继续播放 · 悬停按钮" { Live Playing Content ResumeLog HintOn Spots Count ButtonTip }
+  state MoreResumed "继续播放 · 悬停队列" { Live Playing Content ResumeLog HintOn Spots Count QueueTip }
+  state TraceResumed "继续播放 · 回查触发对象" { Live Playing Content ResumeLog HintOff Shortcut Trace }
+  state TracePinnedResumed "继续播放 · 回查触发对象" { Live Playing Content ResumeLog HintOn Spots Count Trace }
+  state Queue "跳转结果" { Live Queue HintOff }
+  state PinnedQueue "队列 · 无交互热点" { Live Queue HintOn Empty }
+
+  on click Frame.design -> backToCanvas
+  @setState("Run")
+  on click Frame.run -> Frame_run
+  @setState("Flow")
+  on click Frame.flow -> Frame_flow
+  @setState("Bindings")
+  on click Object.Object -> Object_Object
+  @setState("Graph")
+  on click Object.Graph -> Object_Graph
+  @setState("Bindings")
+  on click Graph.Object -> Graph_Object
+  @setState("Graph")
+  on click Graph.Graph -> Graph_Graph
+  @setState("Output")
+  on click Art.queue -> Art_queue
+  @setState("Bindings")
+  on click Art.press -> Art_press
+  @setState("Bindings")
+  on click Art.button -> Art_button
+  @setState("Definition")
+  on click List.definition -> List_definition
+  @setState("Add")
+  on click List.add -> List_add
+  @setState("Edit")
+  on click List.pause -> List_pause
+  @setState("Reverse")
+  on click List.play -> List_play
+  @setState("Graph")
+  on click List.outputs -> List_outputs
+  @setState("Run")
+  on click List.preview -> List_preview
+  @setState("Note")
+  on click Form.notes -> Form_notes
+  @setState("Targets")
+  on click Form.target -> Form_target
+  @setState("Scopes")
+  on click Form.scope -> Form_scope
+  @setState("Delete")
+  on click Form.delete -> Form_delete
+  @setState("Bindings")
+  on click Form.cancel -> Form_cancel
+  @setState("Bindings")
+  on click Form.save -> Form_save
+  @setState("Bindings")
+  on click BackForm.cancel -> BackForm_cancel
+  @setState("Bindings")
+  on click BackForm.save -> BackForm_save
+  @setState("Draft")
+  on click New.select -> New_select
+  @setState("Scopes")
+  on click New.press -> New_press
+  @setState("Bindings")
+  on click New.cancel -> New_cancel
+  @setState("Actions")
+  on click Draft.action -> Draft_action
+  @setState("Bindings")
+  on click Draft.cancel -> Draft_cancel
+  @setState("Added")
+  on click Draft.save -> Draft_save
+  @setState("ActionDraft")
+  on click Actions.switchState -> Actions_switchState
+  @setState("Draft")
+  on click ActionDraft.remove -> ActionDraft_remove
+  @setState("Draft")
+  on click ActionDraft.cancel -> ActionDraft_cancel
+  @setState("ActionSaved")
+  on click ActionDraft.save -> ActionDraft_save
+  @setState("Bindings")
+  on click ActionSaved.total -> ActionSaved_total
+  @setState("Bindings")
+  on click ActionSaved.undo -> ActionSaved_undo
+  @setState("Bindings")
+  on click Added.total -> Added_total
+  @setState("Bindings")
+  on click Added.undo -> Added_undo
+  @setState("Bindings")
+  on click Definition.back -> Definition_back
+  @setState("Edit")
+  on click TargetMenu.item0 -> TargetMenu_item0
+  @setState("Edit")
+  on click TargetMenu.item1 -> TargetMenu_item1
+  @setState("Edit")
+  on click TargetMenu.item2 -> TargetMenu_item2
+  @setState("Invalid")
+  on click TargetMenu.item3 -> TargetMenu_item3
+  @setState("Edit")
+  on click ScopeMenu.item0 -> ScopeMenu_item0
+  @setState("Edit")
+  on click ScopeMenu.item1 -> ScopeMenu_item1
+  @setState("Conflict")
+  on click ScopeMenu.item2 -> ScopeMenu_item2
+  @setState("Edit")
+  on click ScopeMenu.item3 -> ScopeMenu_item3
+  @setState("Scopes")
+  on click Problem.repair -> Problem_repair
+  @setState("Targets")
+  on click Invalid.repair -> Invalid_repair
+  @setState("Edit")
+  on click Note.cancel -> Note_cancel
+  @setState("Annotated")
+  on click Note.save -> Note_save
+  @setState("Note")
+  on click Annotated.edit -> Annotated_edit
+  @setState("Edit")
+  on click Confirm.cancel -> Confirm_cancel
+  @setState("Removed")
+  on click Confirm.save -> Confirm_save
+  @setState("Reverse")
+  on click Removed.editPlay -> Removed_editPlay
+  @setState("Bindings")
+  on click Removed.undo -> Removed_undo
+  @setState("Reverse")
+  on click Removed.remaining -> Removed_remaining
+  @setState("Edit")
+  on click Diagram.pause -> Diagram_pause
+  @setState("Reverse")
+  on click Diagram.play -> Diagram_play
+  @setState("Connect")
+  on click Diagram.drag -> Diagram_drag
+  @setState("Edit")
+  on click Outputs.pause -> Outputs_pause
+  @setState("Reverse")
+  on click Outputs.play -> Outputs_play
+  @setState("Output")
+  on click Outputs.openQueue -> Outputs_openQueue
+  @setState("Flow")
+  on click Outputs.flow -> Outputs_flow
+  @setState("Graph")
+  on click Connect.cancel -> Connect_cancel
+  @setState("Edit")
+  on click Connect.save -> Connect_save
+  @setState("Flow")
+  on click Output.edit -> Output_edit
+  @setState("Flow")
+  on click Output.flow -> Output_flow
+  @setState("Bindings")
+  on click Map.canvas -> Map_canvas
+  @setState("Choices")
+  on click Map.connection -> Map_connection
+  @setState("Choices")
+  on click Map.choose -> Map_choose
+  @setState("Output")
+  on click Map.source -> Map_source
+  @setState("Graph")
+  on click Map.cancel -> Map_cancel
+  @setState("Run")
+  on click Map.save -> Map_save
+  @setState("Flow")
+  on click Choices.pick -> Choices_pick
+  @setState("Manual")
+  on click Choices.manual -> useButton
+  @setState("Bottom")
+  on click Manual.test -> testButton
+  @setState("ViaButton")
+  on click Bottom.queue -> followButton
+  @setState("Bottom")
+  on click Live.reset in Bottom -> restartManual
+  @setState("Bottom")
+  on click Live.reset in ViaButton -> replayManual
+  @setState("Manual")
+  on click Queue.source in ViaButton -> locateManual
+  @setState("Run")
+  on click Live.reset -> Live_reset
+  @setState("Bindings")
+  on click Live.exit -> Live_exit
+  @setState("Paused")
+  on press Content.button -> pause
+  @setState("Resumed")
+  on press Content.button in Paused -> play
+  @setState("Queue")
+  on click Content.queue -> openQueue
+  @setState("FlashRun")
+  on click Reveal.blank in Run
+  @setState("AltRun")
+  on click Shortcut.alt in Run
+  @setState("PinnedRun")
+  on click HintOff.toggle in Run
+  @setState("Run")
+  on click Reveal.blank in FlashRun
+  @setState("PinnedRun")
+  on click HintOff.toggle in FlashRun
+  @setState("Run")
+  on click Held.alt in AltRun
+  @setState("PinnedRun")
+  on click HintOff.toggle in AltRun
+  @setState("Run")
+  on click HintOn.toggle in PinnedRun
+  @setState("PinnedPaused")
+  on press Content.button in PinnedRun -> pause
+  @setState("PinnedQueue")
+  on click Content.queue in PinnedRun -> openQueue
+  @setState("PinnedRun")
+  on click Live.reset in PinnedRun
+  @setState("HoverRun")
+  on pointerEnter Spots.button in PinnedRun
+  @setState("HoverRun")
+  on pointerEnter Spots.button in MoreRun
+  @setState("MoreRun")
+  on pointerEnter Spots.queue in HoverRun
+  @setState("MoreRun")
+  on pointerEnter Spots.queue in PinnedRun
+  @setState("Run")
+  on click HintOn.toggle in HoverRun
+  @setState("PinnedPaused")
+  on press Content.button in HoverRun -> pause
+  @setState("PinnedQueue")
+  on click Content.queue in HoverRun -> openQueue
+  @setState("PinnedRun")
+  on click Live.reset in HoverRun
+  @setState("PinnedRun")
+  on pointerLeave Spots.button in HoverRun
+  @setState("Run")
+  on click HintOn.toggle in MoreRun
+  @setState("PinnedPaused")
+  on press Content.button in MoreRun -> pause
+  @setState("PinnedQueue")
+  on click Content.queue in MoreRun -> openQueue
+  @setState("PinnedRun")
+  on click Live.reset in MoreRun
+  @setState("PinnedRun")
+  on pointerLeave Spots.queue in MoreRun
+  @setState("FlashPaused")
+  on click Reveal.blank in Paused
+  @setState("AltPaused")
+  on click Shortcut.alt in Paused
+  @setState("PinnedPaused")
+  on click HintOff.toggle in Paused
+  @setState("Paused")
+  on click Reveal.blank in FlashPaused
+  @setState("PinnedPaused")
+  on click HintOff.toggle in FlashPaused
+  @setState("Resumed")
+  on press Content.button in FlashPaused -> play
+  @setState("Paused")
+  on click Held.alt in AltPaused
+  @setState("PinnedPaused")
+  on click HintOff.toggle in AltPaused
+  @setState("Resumed")
+  on press Content.button in AltPaused -> play
+  @setState("Paused")
+  on click HintOn.toggle in PinnedPaused
+  @setState("PinnedResumed")
+  on press Content.button in PinnedPaused -> play
+  @setState("PinnedQueue")
+  on click Content.queue in PinnedPaused -> openQueue
+  @setState("PinnedRun")
+  on click Live.reset in PinnedPaused
+  @setState("HoverPaused")
+  on pointerEnter Spots.button in PinnedPaused
+  @setState("HoverPaused")
+  on pointerEnter Spots.button in MorePaused
+  @setState("MorePaused")
+  on pointerEnter Spots.queue in HoverPaused
+  @setState("MorePaused")
+  on pointerEnter Spots.queue in PinnedPaused
+  @setState("Paused")
+  on click HintOn.toggle in HoverPaused
+  @setState("PinnedResumed")
+  on press Content.button in HoverPaused -> play
+  @setState("PinnedQueue")
+  on click Content.queue in HoverPaused -> openQueue
+  @setState("PinnedRun")
+  on click Live.reset in HoverPaused
+  @setState("PinnedPaused")
+  on pointerLeave Spots.button in HoverPaused
+  @setState("Paused")
+  on click HintOn.toggle in MorePaused
+  @setState("PinnedResumed")
+  on press Content.button in MorePaused -> play
+  @setState("PinnedQueue")
+  on click Content.queue in MorePaused -> openQueue
+  @setState("PinnedRun")
+  on click Live.reset in MorePaused
+  @setState("PinnedPaused")
+  on pointerLeave Spots.queue in MorePaused
+  @setState("TracePaused")
+  on pointerEnter PauseLog.origin in Paused
+  @setState("Paused")
+  on pointerLeave PauseLog.origin in TracePaused
+  @setState("Resumed")
+  on press Content.button in TracePaused -> play
+  @setState("TracePinnedPaused")
+  on pointerEnter PauseLog.origin in PinnedPaused
+  @setState("PinnedPaused")
+  on pointerLeave PauseLog.origin in TracePinnedPaused
+  @setState("PinnedResumed")
+  on press Content.button in TracePinnedPaused -> play
+  @setState("FlashResumed")
+  on click Reveal.blank in Resumed
+  @setState("AltResumed")
+  on click Shortcut.alt in Resumed
+  @setState("PinnedResumed")
+  on click HintOff.toggle in Resumed
+  @setState("Resumed")
+  on click Reveal.blank in FlashResumed
+  @setState("PinnedResumed")
+  on click HintOff.toggle in FlashResumed
+  @setState("Resumed")
+  on click Held.alt in AltResumed
+  @setState("PinnedResumed")
+  on click HintOff.toggle in AltResumed
+  @setState("Resumed")
+  on click HintOn.toggle in PinnedResumed
+  @setState("PinnedPaused")
+  on press Content.button in PinnedResumed -> pause
+  @setState("PinnedQueue")
+  on click Content.queue in PinnedResumed -> openQueue
+  @setState("PinnedRun")
+  on click Live.reset in PinnedResumed
+  @setState("HoverResumed")
+  on pointerEnter Spots.button in PinnedResumed
+  @setState("HoverResumed")
+  on pointerEnter Spots.button in MoreResumed
+  @setState("MoreResumed")
+  on pointerEnter Spots.queue in HoverResumed
+  @setState("MoreResumed")
+  on pointerEnter Spots.queue in PinnedResumed
+  @setState("Resumed")
+  on click HintOn.toggle in HoverResumed
+  @setState("PinnedPaused")
+  on press Content.button in HoverResumed -> pause
+  @setState("PinnedQueue")
+  on click Content.queue in HoverResumed -> openQueue
+  @setState("PinnedRun")
+  on click Live.reset in HoverResumed
+  @setState("PinnedResumed")
+  on pointerLeave Spots.button in HoverResumed
+  @setState("Resumed")
+  on click HintOn.toggle in MoreResumed
+  @setState("PinnedPaused")
+  on press Content.button in MoreResumed -> pause
+  @setState("PinnedQueue")
+  on click Content.queue in MoreResumed -> openQueue
+  @setState("PinnedRun")
+  on click Live.reset in MoreResumed
+  @setState("PinnedResumed")
+  on pointerLeave Spots.queue in MoreResumed
+  @setState("TraceResumed")
+  on pointerEnter ResumeLog.origin in Resumed
+  @setState("Resumed")
+  on pointerLeave ResumeLog.origin in TraceResumed
+  @setState("TracePinnedResumed")
+  on pointerEnter ResumeLog.origin in PinnedResumed
+  @setState("PinnedResumed")
+  on pointerLeave ResumeLog.origin in TracePinnedResumed
+  @setState("PinnedQueue")
+  on click HintOff.toggle in Queue
+  @setState("Queue")
+  on click HintOn.toggle in PinnedQueue
+  @setState("PinnedRun")
+  on click Live.reset in PinnedQueue
+  @setState("Edit")
+  on click PauseLog.source -> PauseLog_source
+  @setState("Reverse")
+  on click ResumeLog.source -> ResumeLog_source
+  @setState("Flow")
+  on click Queue.source -> Queue_source
+}
+
+region Control "播放按钮的输入区域" (68, 68) {
+  layer Face {
+    circle hit (34, 34, 34) { fill: C.Paper opacity: 0 }
+  }
+  on click -> press
+}

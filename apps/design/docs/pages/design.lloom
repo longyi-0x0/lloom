@@ -357,6 +357,8 @@ region Design "设计任务" (1440, 900) {
     rect (523, 849, 254, 38) { fill: C.Ink radius: 8 }
     text (650, 873) "选择      矩形      文字      完成" { size: 13 weight: 600 color: C.Paper align: center }
   }
+  on editEvents Frame.desktop -> editEvents
+  on editEvents Editor.desktop -> editEvents
   default state Selected "选择对象并提出要求" { Frame Original Selected Pick }
   state PersonalModels "桌面 · 我的模型" { Frame Original Selected Pick PersonalMenu }
   state SignedModels "桌面 · 官方与我的模型" { SignedIn Original Selected Pick SignedMenu }

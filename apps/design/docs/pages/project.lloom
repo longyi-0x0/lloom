@@ -157,35 +157,11 @@ region Project "工程工作区" (1440, 900) {
   }
   layer Map {
     Window desktop (0, 0, 1440, 900) { state: "Flow" }
-    text (252, 111) "播放流程" { size: 23 weight: 700 color: C.Ink }
-    text (252, 141) "桌面端 / 主窗口    ·    4 个页面" { size: 14 weight: 500 color: C.Sub }
-    rect (892, 84, 150, 36) { fill: C.Paper radius: 8 stroke: C.Line }
-    text (957, 107) "桌面端 / 主窗口" { size: 14 weight: 600 color: C.Ink align: center }
-    path "M1014 100 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
-    text (250, 310) "发现" { size: 12 weight: 550 color: C.Sub }
-    rect (249, 322, 128, 254) { fill: C.Line radius: 3 }
-    scale Discover discover (250, 323, 126, 252)
-    path "M377 450 h95 m-6 -5 l6 5 -6 5" { fill: none stroke: C.Brand strokeWidth: 1.5 }
-    text (425, 433) "打开专辑" { size: 13 weight: 500 color: C.Brand align: center }
-    text (474, 310) "专辑" { size: 12 weight: 550 color: C.Sub }
-    rect (473, 322, 128, 254) { fill: C.Line radius: 3 }
-    scale Album album (474, 323, 126, 252)
-    path "M601 450 h95 m-6 -5 l6 5 -6 5" { fill: none stroke: C.Brand strokeWidth: 1.5 }
-    text (649, 433) "播放歌曲" { size: 13 weight: 500 color: C.Brand align: center }
-    text (698, 310) "正在播放" { size: 12 weight: 550 color: C.Sub }
-    rect (697, 322, 128, 254) { fill: C.Line radius: 3 }
-    scale Player player (698, 323, 126, 252) { state: "Playing" }
-    path "M825 450 h95 m-6 -5 l6 5 -6 5" { fill: none stroke: C.Brand strokeWidth: 1.5 }
-    text (873, 433) "查看队列" { size: 13 weight: 500 color: C.Brand align: center }
-    text (922, 310) "播放队列" { size: 12 weight: 550 color: C.Sub }
-    rect (921, 322, 128, 254) { fill: C.Line radius: 3 }
-    scale Queue queue (922, 323, 126, 252)
-    rect (250, 210, 126, 30) { fill: C.Light radius: 8 }
-    text (313, 230) "起始页" { size: 13 weight: 600 color: C.Brand align: center }
-    path "M313 240 v42 m-5 -6 l5 6 5 -6" { fill: none stroke: C.Brand strokeWidth: 1.5 }
-    path "M985 576 v74 H761 v-72 m-5 6 l5 -6 5 6" { fill: none stroke: C.Brand strokeWidth: 1.5 }
-    text (873, 677) "切换歌曲" { size: 13 weight: 500 color: C.Brand align: center }
-    StageTools tools (220, 847, 860, 52) { zoom: "35%" }
+  }
+  layer MapCanvas {
+    PlaybackMap map (0, 0, 1440, 900)
+  }
+  layer MapChat {
     text (1100, 96) "检查播放流程" { size: 18 weight: 650 color: C.Ink }
     rect (1151, 133, 269, 51) { fill: C.Field radius: 12 }
     text (1170, 164) "从发现页到播放队列，能走通吗？" { size: 14 weight: 500 color: C.Ink }
@@ -218,13 +194,16 @@ region Project "工程工作区" (1440, 900) {
     rect (524, 600, 392, 44) { fill: C.Brand radius: 8 }
     text (720, 627) "开始运行" { size: 14 weight: 600 color: C.Paper align: center }
   }
+  on editEvents Desktop.desktop -> editEvents
+  on editEvents Spatial.desktop -> editEvents
+  on editEvents Map.desktop -> editEvents
   default state Overview "按页面分组" { Desktop Pages Idle LocalInput }
   state Grouping "切换分组" { Desktop Pages Idle LocalInput Grouping }
   state Cloud "云端工程" { Cloud Pages Idle RemoteInput }
   state Platform "按平台分组" { Spatial Idle LocalInput }
   state Changes "查看提案影响范围" { Desktop Pages Changes }
-  state Flow "查看与检查流程" { Map }
-  state Run "选择起始页" { Map Launch }
+  state Flow "查看与检查流程" { Map MapCanvas MapChat }
+  state Run "选择起始页" { Map MapCanvas MapChat Launch }
 }
 
 @gallery("Design")
@@ -296,5 +275,39 @@ region History "历史版本" (1440, 900) {
     text (1260, 555) "预览恢复结果" { size: 14 weight: 600 color: C.Paper align: center }
     rect (1100, 584, 320, 40) { fill: C.Field radius: 8 }
     text (1260, 609) "返回当前版本" { size: 14 weight: 600 color: C.Ink align: center }
+  }
+}
+
+region PlaybackMap "播放流程画布" (1440, 900) {
+  layer MapCanvas {
+    text (252, 111) "播放流程" { size: 23 weight: 700 color: C.Ink }
+    text (252, 141) "桌面端 / 主窗口    ·    4 个页面" { size: 14 weight: 500 color: C.Sub }
+    rect (892, 84, 150, 36) { fill: C.Paper radius: 8 stroke: C.Line }
+    text (957, 107) "桌面端 / 主窗口" { size: 14 weight: 600 color: C.Ink align: center }
+    path "M1014 100 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    text (250, 310) "发现" { size: 12 weight: 550 color: C.Sub }
+    rect (249, 322, 128, 254) { fill: C.Line radius: 3 }
+    scale Discover discover (250, 323, 126, 252)
+    path "M377 450 h95 m-6 -5 l6 5 -6 5" { fill: none stroke: C.Brand strokeWidth: 1.5 }
+    text (425, 433) "打开专辑" { size: 13 weight: 500 color: C.Brand align: center }
+    text (474, 310) "专辑" { size: 12 weight: 550 color: C.Sub }
+    rect (473, 322, 128, 254) { fill: C.Line radius: 3 }
+    scale Album album (474, 323, 126, 252)
+    path "M601 450 h95 m-6 -5 l6 5 -6 5" { fill: none stroke: C.Brand strokeWidth: 1.5 }
+    text (649, 433) "播放歌曲" { size: 13 weight: 500 color: C.Brand align: center }
+    text (698, 310) "正在播放" { size: 12 weight: 550 color: C.Sub }
+    rect (697, 322, 128, 254) { fill: C.Line radius: 3 }
+    scale Player player (698, 323, 126, 252) { state: "Playing" }
+    path "M825 450 h95 m-6 -5 l6 5 -6 5" { fill: none stroke: C.Brand strokeWidth: 1.5 }
+    text (873, 433) "查看队列" { size: 13 weight: 500 color: C.Brand align: center }
+    text (922, 310) "播放队列" { size: 12 weight: 550 color: C.Sub }
+    rect (921, 322, 128, 254) { fill: C.Line radius: 3 }
+    scale Queue queue (922, 323, 126, 252)
+    rect (250, 210, 126, 30) { fill: C.Light radius: 8 }
+    text (313, 230) "起始页" { size: 13 weight: 600 color: C.Brand align: center }
+    path "M313 240 v42 m-5 -6 l5 6 5 -6" { fill: none stroke: C.Brand strokeWidth: 1.5 }
+    path "M985 576 v74 H761 v-72 m-5 6 l5 -6 5 6" { fill: none stroke: C.Brand strokeWidth: 1.5 }
+    text (873, 677) "切换歌曲" { size: 13 weight: 500 color: C.Brand align: center }
+    StageTools tools (220, 847, 860, 52) { zoom: "35%" }
   }
 }

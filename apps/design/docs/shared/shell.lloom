@@ -132,14 +132,27 @@ region Window "Design 主窗口" (1440, 900) {
     icon (382, 19, 16, 16) { name: "check" color: C.Green }
     text (403, 32) "已同步到云端" { size: 13 color: C.Green }
   }
+  layer Events {
+    scale Mark brand (1101, 16, 21, 21)
+    text (1129, 32) "Agent" { size: 15 weight: 600 color: C.Sub }
+    text (1203, 32) "属性" { size: 14 weight: 500 color: C.Sub }
+    text (1272, 32) "交互" { size: 14 weight: 650 color: C.Ink }
+    rect (1266, 52, 40, 2) { fill: C.Brand }
+  }
+  layer EventTab {
+    text events (1272, 32) "交互" { size: 14 weight: 500 color: C.Sub }
+  }
+  on click EventTab.events -> editEvents
+  state Events "编辑交互" { Base Local Pages Active Canvas Events }
+  state EventFlow "流程连线" { Base Local Pages Flow Events }
   state CloudOverview "云端全景" { Base Cloud Pages Overview Agent }
   state CloudDesign "云端画布" { Base Cloud Pages Active Canvas Agent }
   state SignedIn "登录后的本地画布" { Base Online Pages Active Canvas Agent }
-  state Overview "工程全景" { Base Local Pages Overview Agent }
-  state Platform "平台分组" { Base Local ByPlatform Overview Agent }
-  state Design "设计任务" { Base Local Pages Active Canvas Agent }
-  state Inspect "手动调整" { Base Local Pages Active Canvas Inspect }
-  state Flow "页面流程" { Base Local Pages Flow Agent }
+  state Overview "工程全景" { Base Local Pages Overview Agent EventTab }
+  state Platform "平台分组" { Base Local ByPlatform Overview Agent EventTab }
+  state Design "设计任务" { Base Local Pages Active Canvas Agent EventTab }
+  state Inspect "手动调整" { Base Local Pages Active Canvas Inspect EventTab }
+  state Flow "页面流程" { Base Local Pages Flow Agent EventTab }
 }
 
 region Composer "任务输入框" (320, 128) {

@@ -1,6 +1,6 @@
 # Design 工作区
 
-从 [index.lloom](../index.lloom) 选择走查场景。桌面和 Web 复用 [Window、Composer、Models](../shared/shell.lloom)，中间展示工程或画板，左侧保持工程导航与最近任务，右侧切换 Agent 和属性。桌面标记「本地工程」，网页显示云端同步状态。切换模型不改变工程的存放位置。
+从 [index.lloom](../index.lloom) 选择走查场景。桌面和 Web 复用 [Window、Composer、Models](../shared/shell.lloom)，中间展示工程或画板，左侧保持工程导航与最近任务，右侧切换 Agent 和属性。桌面工程另有[交互](interaction.md#事件与交互设计)标签，用于编辑对象事件、查看状态连线和配置页面跳转。桌面标记「本地工程」，网页显示云端同步状态。切换模型不改变工程的存放位置。
 
 ## 登录和模型
 
