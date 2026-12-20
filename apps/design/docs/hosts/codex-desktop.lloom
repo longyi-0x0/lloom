@@ -961,63 +961,38 @@ region GlobalDesign "全局入口 · 设计工程" {
     rect (0, 0, 1100, 720) { fill: C.Canvas radius: 0 }
   }
   layer Tree {
-    rect (0, 0, 214, 720) { fill: C.Paper radius: 0 }
-    text (20, 44) "Wave" { size: 20 weight: 700 color: C.Ink }
-    text (20, 80) "lloom.design.json" { size: 13 weight: 500 color: C.Sub }
-    rect (20, 101, 174, 1) { fill: C.Line radius: 0 }
-    text (20, 142) "⌄   桌面端" { size: 15 weight: 650 color: C.Ink }
-    text (36, 187) "⌄   主窗口" { size: 15 weight: 650 color: C.Ink }
-    text (56, 230) "发现" { size: 14 weight: 500 color: C.Ink }
-    text (56, 270) "专辑" { size: 14 weight: 500 color: C.Ink }
-    text (56, 350) "播放队列" { size: 14 weight: 500 color: C.Ink }
-    text (56, 389) "其余 4 页" { size: 14 weight: 500 color: C.Sub }
-    text (20, 571) "工作区   ·   本地" { size: 14 weight: 500 color: C.Sub }
-    Choice recent (20, 600, 174, 32) { label: "最近工程" }
+    GlobalProjectTree files (0, 0, 214, 720) { mainSelection: C.Light }
+  }
+  layer MiniTree {
+    GlobalProjectTree files (0, 0, 214, 720) { miniSelection: C.Light }
+  }
+  layer WidgetTree {
+    GlobalProjectTree files (0, 0, 214, 720) { widgetSelection: C.Light }
+  }
+  layer Footer {
+    GlobalProjectFooter project (0, 0, 1100, 720)
+  }
+  layer DesignTree {
+    GlobalProjectTree files (0, 0, 214, 720) { state: "DesignPlatform" }
+  }
+  layer DesignFooter {
+    GlobalProjectFooter project (0, 0, 1100, 720) {
+      projectName: "Design" projectInitial: "D" projectTile: C.Light projectInk: C.Brand
+      waveActive: C.Paper designActive: C.Field waveCheck: "none" designCheck: C.Sub
+    }
+  }
+  layer DesignCanvas {
+    text (244, 41) "Codex / 会话面板" { size: 14 weight: 500 color: C.Sub }
+    scale Acceptance panel (270, 97, 774.6, 507)
   }
   layer RunAction {
     Choice run (963, 24, 114, 32) { label: "▷  运行流程" bg: C.Light ink: C.Brand }
   }
-  layer MainSpace {
-    Choice player (40, 288, 154, 32) { label: "正在播放" bg: C.Light ink: C.Brand }
-    Choice mini (20, 426, 174, 32) { label: "菜单栏弹窗" }
-    Choice widget (20, 474, 174, 32) { label: "桌面小组件" }
-  }
-  layer Inspector {
-    rect (794, 0, 306, 720) { fill: C.Paper radius: 0 }
-    text (818, 46) "正在播放" { size: 21 weight: 700 color: C.Ink }
-    text (818, 89) "视口" { size: 14 weight: 500 color: C.Sub }
-    text (818, 128) "主窗口    /    360 × 720" { size: 16 weight: 600 color: C.Ink }
-    rect (818, 158, 258, 1) { fill: C.Line radius: 0 }
-    text (818, 201) "图层" { size: 14 weight: 500 color: C.Sub }
-    text (835, 239) "◇    Frame" { size: 14 weight: 500 color: C.Ink }
-    text (835, 280) "◇    Content" { size: 14 weight: 500 color: C.Ink }
-    text (835, 321) "⌄    Artwork" { size: 14 weight: 500 color: C.Ink }
-    Choice cover (836, 337, 240, 32) { label: "cover    /    Cover0" bg: C.Light ink: C.Brand }
-    text (835, 406) "◇    Home" { size: 14 weight: 500 color: C.Ink }
-    rect (818, 436, 258, 1) { fill: C.Line radius: 0 }
-    text (818, 481) "属性" { size: 14 weight: 500 color: C.Sub }
-    text (818, 521) "X     22                 Y     124" { size: 14 weight: 500 color: C.Ink }
-    text (818, 560) "W   316               H     316" { size: 14 weight: 500 color: C.Ink }
-    text (818, 606) "Playing    ·    8c21fa3" { size: 14 weight: 500 color: C.Sub }
-  }
   layer Main {
-    scale Player player (360, 72, 288, 576) { state: "Playing" }
-    rect (377.6, 171.2, 252.8, 252.8) { fill: none stroke: C.Brand strokeWidth: 2 }
-    rect (373.6, 167.2, 8, 8) { fill: C.Brand radius: 0 }
-    rect (373.6, 420, 8, 8) { fill: C.Brand radius: 0 }
-    rect (626.4, 167.2, 8, 8) { fill: C.Brand radius: 0 }
-    rect (626.4, 420, 8, 8) { fill: C.Brand radius: 0 }
-    text (234, 38) "Player   /   Playing" { size: 14 weight: 500 color: C.Sub }
-    text (728, 38) "80%" { size: 14 weight: 500 color: C.Sub }
+    GlobalPlayerWorkspace workspace (214, 0, 886, 720)
   }
   layer Focus {
-    scale Cover0 cover (267, 125, 474, 474)
-    rect (267, 125, 474, 474) { fill: none stroke: C.Brand strokeWidth: 2 }
-    rect (263, 121, 8, 8) { fill: C.Brand radius: 0 }
-    rect (263, 595, 8, 8) { fill: C.Brand radius: 0 }
-    rect (737, 121, 8, 8) { fill: C.Brand radius: 0 }
-    rect (737, 595, 8, 8) { fill: C.Brand radius: 0 }
-    Choice back (400, 623, 208, 32) { label: "返回主窗口" bg: C.Paper ink: C.Ink }
+    GlobalPlayerWorkspace workspace (214, 0, 886, 720) { state: "FocusPlaying" }
   }
   layer Mini {
     scale MiniPlayer art (324, 120, 360, 480)
@@ -1026,9 +1001,6 @@ region GlobalDesign "全局入口 · 设计工程" {
     text (818, 101) "MiniPlayer" { size: 16 weight: 600 color: C.Ink }
     text (818, 147) "360 × 480    /    100%" { size: 14 weight: 500 color: C.Ink }
     Choice back (818, 642, 258, 32) { label: "返回主窗口" bg: C.Light ink: C.Brand }
-    Choice current (20, 426, 174, 32) { label: "菜单栏弹窗" bg: C.Light ink: C.Brand }
-    Choice main (40, 288, 154, 32) { label: "正在播放" bg: C.Paper ink: C.Ink }
-    Choice widget (20, 474, 174, 32) { label: "桌面小组件" }
   }
   layer Widget {
     scale Widget art (324, 180, 360, 360)
@@ -1037,9 +1009,6 @@ region GlobalDesign "全局入口 · 设计工程" {
     text (818, 101) "Widget" { size: 16 weight: 600 color: C.Ink }
     text (818, 147) "360 × 360    /    100%" { size: 14 weight: 500 color: C.Ink }
     Choice back (818, 642, 258, 32) { label: "返回主窗口" bg: C.Light ink: C.Brand }
-    Choice current (20, 474, 174, 32) { label: "桌面小组件" bg: C.Light ink: C.Brand }
-    Choice main (40, 288, 154, 32) { label: "正在播放" bg: C.Paper ink: C.Ink }
-    Choice mini (20, 426, 174, 32) { label: "菜单栏弹窗" }
   }
   layer Recent {
     rect (0, 0, 1100, 720) { fill: C.Paper radius: 0 }
@@ -1101,10 +1070,16 @@ region GlobalDesign "全局入口 · 设计工程" {
     Choice exit (888, 34, 172, 32) { label: "退出运行" }
   }
 
-  state Player "深链接 · 主窗口封面" { Base Tree MainSpace Main Inspector RunAction }
-  state Focus "图层 · 检查封面" { Base Tree MainSpace Inspector Focus RunAction }
-  state Mini "空间 · 菜单栏弹窗" { Base Tree Mini RunAction }
-  state Widget "空间 · 桌面小组件" { Base Tree Widget RunAction }
+  state Player "深链接 · 主窗口封面" { Base Tree Main RunAction Footer }
+  state Focus "图层 · 检查封面" { Base Tree Focus RunAction Footer }
+  state Mini "空间 · 菜单栏弹窗" { Base MiniTree Mini RunAction Footer }
+  state Widget "空间 · 桌面小组件" { Base WidgetTree Widget RunAction Footer }
+  state DesignProject "Design · 会话面板" { Base DesignTree DesignCanvas DesignFooter }
+  state PlayerPicker "主窗口 · 打开项目" { Base Picker }
+  state FocusPicker "封面 · 打开项目" { Base Picker }
+  state MiniPicker "菜单栏弹窗 · 打开项目" { Base Picker }
+  state WidgetPicker "桌面小组件 · 打开项目" { Base Picker }
+  state DesignPicker "Design · 打开项目" { Base Picker }
   default state Recent "全局入口 · 最近工程" { Base Recent }
   state Empty "空工作区 · 手动打开" { Base Empty }
   state Picker "手动打开 · 工程目录" { Base Picker }
@@ -1164,32 +1139,52 @@ region GlobalDesign "全局入口 · 设计工程" {
   on press Run2.next in RunPlayerFocus -> press_Run2_next_in_RunPlayerFocus
   @setState("Focus")
   on press Run2.exit in RunPlayerFocus -> press_Run2_exit_in_RunPlayerFocus
-  @setState("Recent")
-  on press Tree.recent -> viewRecentFromTree_recent
+  @setState("DesignProject")
+  on chooseDesign Footer.project -> switchToDesign
+  @setState("Player")
+  on chooseWave DesignFooter.project -> switchToWave
+  @setState("PlayerPicker")
+  on openProject Footer.project in Player -> chooseProjectFromPlayer
+  @setState("Player")
+  on press Picker.cancel in PlayerPicker -> cancelPickerToPlayer
+  @setState("FocusPicker")
+  on openProject Footer.project in Focus -> chooseProjectFromFocus
+  @setState("Focus")
+  on press Picker.cancel in FocusPicker -> cancelPickerToFocus
+  @setState("MiniPicker")
+  on openProject Footer.project in Mini -> chooseProjectFromMini
+  @setState("Mini")
+  on press Picker.cancel in MiniPicker -> cancelPickerToMini
+  @setState("WidgetPicker")
+  on openProject Footer.project in Widget -> chooseProjectFromWidget
+  @setState("Widget")
+  on press Picker.cancel in WidgetPicker -> cancelPickerToWidget
+  @setState("DesignPicker")
+  on openProject DesignFooter.project in DesignProject -> chooseProjectFromDesignProject
+  @setState("DesignProject")
+  on press Picker.cancel in DesignPicker -> cancelPickerToDesignProject
   @setState("Discover")
   on press RunAction.run -> viewDiscoverFromRunAction_run
   @setState("Player")
-  on press MainSpace.player -> viewPlayerFromMainSpace_player
+  on showMain Tree.files -> viewPlayerFromMainSpace_player
   @setState("Mini")
-  on press MainSpace.mini -> viewMiniFromMainSpace_mini
+  on showMini Tree.files -> viewMiniFromMainSpace_mini
   @setState("Widget")
-  on press MainSpace.widget -> viewWidgetFromMainSpace_widget
-  @setState("Focus")
-  on press Inspector.cover in Player -> viewFocusFromPlayer
+  on showWidget Tree.files -> viewWidgetFromMainSpace_widget
   @setState("Player")
-  on press Focus.back -> viewPlayerFromFocus_back
+  on leaveFocus Focus.workspace -> viewPlayerFromFocus_back
   @setState("Widget")
-  on press Mini.widget -> viewWidgetFromMini_widget
+  on showWidget MiniTree.files -> viewWidgetFromMini_widget
   @setState("Player")
   on press Mini.back -> viewPlayerFromMini_back
   @setState("Player")
-  on press Mini.main -> viewPlayerFromMini_main
+  on showMain MiniTree.files -> viewPlayerFromMini_main
   @setState("Mini")
-  on press Widget.mini -> viewMiniFromWidget_mini
+  on showMini WidgetTree.files -> viewMiniFromWidget_mini
   @setState("Player")
   on press Widget.back -> viewPlayerFromWidget_back
   @setState("Player")
-  on press Widget.main -> viewPlayerFromWidget_main
+  on showMain WidgetTree.files -> viewPlayerFromWidget_main
   @setState("Player")
   on press Recent.wave -> viewPlayerFromRecent_wave
   @setState("Picker")
@@ -1403,4 +1398,533 @@ region Preference (308, 32) {
   on press First.other -> selectSecond
   @setState("First")
   on press Second.other -> selectFirst
+}
+
+region GlobalProjectTree "工程文件树" (214, 720) {
+  prop mainSelection = C.Paper
+  prop miniSelection = C.Paper
+  prop widgetSelection = C.Paper
+
+  layer Shell {
+    rect (0, 0, 214, 100%) { fill: C.Paper }
+    rect (end(1), 0, 1, 100%) { fill: C.Line }
+    scale Mark logo (10, 18, 20, 20)
+    text (37, 34) "lloom" { size: 16 weight: 700 color: C.Ink }
+    rect (10, 58, 194, 35) { fill: C.Field radius: 8 }
+    path "M29 81l-3.5 -3.5 M26.5 75a4 4 0 1 1 -8 0a4 4 0 1 1 8 0" { fill: none stroke: C.Sub strokeWidth: 1.2 }
+  }
+  layer AddPage {
+    GlobalTreeAdd button (178, 104, 26, 26)
+  }
+  layer PlatformMode {
+    GlobalTreeMode button (126, 12, 78, 32) { label: "按平台" }
+    text (38, 80) "搜索平台、空间或页面" { size: 13 color: C.Sub }
+    text (10, 123) "平台" { size: 13 weight: 650 color: C.Sub }
+  }
+  layer Expanded {
+    rect platform (10, 134, 194, 28) { fill: C.Paper }
+    path "M14 145h8l-4 5Z" { fill: C.Ink }
+    text (28, 153) "桌面端" { size: 14 weight: 650 color: C.Ink }
+    text (197, 152) "11" { size: 12 color: C.Sub align: end }
+
+    text (28, 182) "主窗口" { size: 13 weight: 600 color: C.Sub }
+    text (197, 182) "8" { size: 12 color: C.Sub align: end }
+    GlobalTreePage (30, 190, 174, 28) { label: "发现" }
+    GlobalTreePage (30, 218, 174, 28) { label: "专辑" }
+    GlobalTreePage main (30, 246, 174, 28) { label: "正在播放" bg: mainSelection }
+    GlobalTreePage (30, 274, 174, 28) { label: "播放队列" }
+    GlobalTreePage (30, 302, 174, 28) { label: "音乐库" }
+    GlobalTreePage (30, 330, 174, 28) { label: "收藏曲目" }
+    GlobalTreePage (30, 358, 174, 28) { label: "最近播放" }
+    GlobalTreePage (30, 386, 174, 28) { label: "搜索" }
+
+    text (28, 441) "菜单栏弹窗" { size: 13 weight: 600 color: C.Sub }
+    text (197, 441) "2" { size: 12 color: C.Sub align: end }
+    GlobalTreePage mini (30, 449, 174, 28) { label: "正在播放" bg: miniSelection }
+    GlobalTreePage (30, 477, 174, 28) { label: "播放队列" }
+
+    text (28, 532) "桌面小组件" { size: 13 weight: 600 color: C.Sub }
+    text (197, 532) "1" { size: 12 color: C.Sub align: end }
+    GlobalTreePage widget (30, 540, 174, 28) { label: "正在播放" bg: widgetSelection }
+  }
+  layer Collapsed {
+    rect platform (10, 134, 194, 28) { fill: C.Paper }
+    path "M16 143v8l5 -4Z" { fill: C.Ink }
+    text (28, 153) "桌面端" { size: 14 weight: 650 color: C.Ink }
+    text (197, 152) "11" { size: 12 color: C.Sub align: end }
+  }
+  layer PageMode {
+    GlobalTreeMode button (126, 12, 78, 32) { label: "按页面" }
+    text (38, 80) "搜索页面" { size: 13 color: C.Sub }
+    text (10, 123) "页面" { size: 13 weight: 650 color: C.Sub }
+  }
+  layer PageRows {
+    GlobalTreePage (10, 138, 194, 32) { label: "发现" }
+    GlobalTreePage (10, 172, 194, 32) { label: "专辑" }
+    GlobalTreePage (10, 206, 194, 32) { label: "正在播放" bg: C.Light }
+    GlobalTreePage (10, 240, 194, 32) { label: "播放队列" }
+    GlobalTreePage (10, 274, 194, 32) { label: "音乐库" }
+    GlobalTreePage (10, 308, 194, 32) { label: "收藏曲目" }
+    GlobalTreePage (10, 342, 194, 32) { label: "最近播放" }
+    GlobalTreePage (10, 376, 194, 32) { label: "搜索" }
+  }
+  layer DesignPlatforms {
+    path "M14 145h8l-4 5Z" { fill: C.Ink }
+    text (28, 153) "Codex" { size: 14 weight: 650 color: C.Ink }
+    GlobalTreePage (28, 170, 176, 28) { label: "对话预览" }
+    GlobalTreePage (28, 198, 176, 28) { label: "文件查看器" }
+    GlobalTreePage (28, 226, 176, 28) { label: "会话面板" bg: C.Light }
+    GlobalTreePage (28, 254, 176, 28) { label: "全局入口" }
+  }
+  layer DesignPages {
+    GlobalTreePage (10, 138, 194, 32) { label: "对话预览" }
+    GlobalTreePage (10, 172, 194, 32) { label: "文件查看器" }
+    GlobalTreePage (10, 206, 194, 32) { label: "会话面板" bg: C.Light }
+    GlobalTreePage (10, 240, 194, 32) { label: "全局入口" }
+  }
+  layer Create {
+    rect dismiss (0, 0, 213, 100%) { fill: C.Paper opacity: 0 }
+    rect panel (10, 138, 194, 149) { fill: C.Paper stroke: C.Line radius: 12 }
+    text (22, 165) "新建页面" { size: 14 weight: 650 color: C.Ink }
+    rect (22, 180, 170, 34) { fill: C.Field radius: 7 }
+    text (32, 202) "页面名称" { size: 13 color: C.Sub }
+    Choice cancel (22, 237, 78, 32) { label: "取消" ink: C.Ink }
+    Choice (112, 237, 80, 32) { label: "创建" ink: C.Muted }
+  }
+  layer Menu {
+    rect dismiss (0, 0, 213, 100%) { fill: C.Paper opacity: 0 }
+    rect (97, 49, 107, 69) { fill: C.Paper stroke: C.Line radius: 10 }
+    rect platforms (102, 54, 97, 28) { fill: C.Paper radius: 6 }
+    text (114, 73) "按平台" { size: 13 color: C.Ink }
+    rect pages (102, 85, 97, 28) { fill: C.Paper radius: 6 }
+    text (114, 104) "按页面" { size: 13 color: C.Ink }
+  }
+  layer MenuPlatformSelected {
+    path "M178 68l3 3 6 -6" { fill: none stroke: C.Brand strokeWidth: 1.6 }
+  }
+  layer MenuPageSelected {
+    path "M178 99l3 3 6 -6" { fill: none stroke: C.Brand strokeWidth: 1.6 }
+  }
+
+  default state Platform "按平台" { Shell PlatformMode AddPage Expanded }
+  state PlatformMenu "按平台 · 视图菜单" { Shell PlatformMode AddPage Expanded Menu MenuPlatformSelected }
+  state Folded "按平台 · 已折叠" { Shell PlatformMode AddPage Collapsed }
+  state FoldedMenu "按平台 · 已折叠 · 视图菜单" { Shell PlatformMode AddPage Collapsed Menu MenuPlatformSelected }
+  state Pages "按页面" { Shell PageMode AddPage PageRows }
+  state PagesMenu "按页面 · 视图菜单" { Shell PageMode AddPage PageRows Menu MenuPageSelected }
+  state CreatePlatform "按平台 · 新建页面" { Shell PlatformMode AddPage Expanded Create }
+  state CreateFolded "已折叠平台 · 新建页面" { Shell PlatformMode AddPage Collapsed Create }
+  state CreatePages "按页面 · 新建页面" { Shell PageMode AddPage PageRows Create }
+
+  state DesignPlatform "Design · 按平台" { Shell PlatformMode AddPage DesignPlatforms }
+  state DesignPlatformMenu "Design · 按平台 · 视图菜单" { Shell PlatformMode AddPage DesignPlatforms Menu MenuPlatformSelected }
+  state DesignPage "Design · 按页面" { Shell PageMode AddPage DesignPages }
+  state DesignPageMenu "Design · 按页面 · 视图菜单" { Shell PageMode AddPage DesignPages Menu MenuPageSelected }
+  state CreateDesignPlatform "Design · 按平台 · 新建页面" { Shell PlatformMode AddPage DesignPlatforms Create }
+  state CreateDesignPage "Design · 按页面 · 新建页面" { Shell PageMode AddPage DesignPages Create }
+
+  @setState("PlatformMenu")
+  on press PlatformMode.button in Platform -> openModeMenu
+  @setState("FoldedMenu")
+  on press PlatformMode.button in Folded -> openFoldedModeMenu
+  @setState("PagesMenu")
+  on press PageMode.button in Pages -> openPageModeMenu
+  @setState("Platform")
+  on click Menu.dismiss in PlatformMenu -> dismissPlatformMenu
+  @setState("Folded")
+  on click Menu.dismiss in FoldedMenu -> dismissFoldedMenu
+  @setState("Pages")
+  on click Menu.dismiss in PagesMenu -> dismissPageMenu
+  @setState("Platform")
+  on click Menu.platforms -> showPlatforms
+  @setState("Folded")
+  on click Menu.platforms in FoldedMenu -> keepPlatformFolded
+  @setState("Pages")
+  on click Menu.pages -> showPages
+  @setState("Folded")
+  on click Expanded.platform -> collapsePlatform
+  @setState("Platform")
+  on click Collapsed.platform -> expandPlatform
+
+  on press Expanded.main -> showMain
+  on press Expanded.mini -> showMini
+  on press Expanded.widget -> showWidget
+  @setState("DesignPlatformMenu")
+  on press PlatformMode.button in DesignPlatform -> openDesignPlatformMenu
+  @setState("DesignPageMenu")
+  on press PageMode.button in DesignPage -> openDesignPageMenu
+  @setState("DesignPlatform")
+  on click Menu.dismiss in DesignPlatformMenu -> dismissDesignPlatformMenu
+  @setState("DesignPage")
+  on click Menu.dismiss in DesignPageMenu -> dismissDesignPageMenu
+  @setState("DesignPlatform")
+  on click Menu.platforms in DesignPlatformMenu -> keepDesignPlatform
+  @setState("DesignPlatform")
+  on click Menu.platforms in DesignPageMenu -> showDesignPlatforms
+  @setState("DesignPage")
+  on click Menu.pages in DesignPlatformMenu -> showDesignPages
+  @setState("DesignPage")
+  on click Menu.pages in DesignPageMenu -> keepDesignPages
+
+  @setState("CreatePlatform")
+  on press AddPage.button in Platform -> newPlatformPage
+  @setState("CreateFolded")
+  on press AddPage.button in Folded -> newFoldedPlatformPage
+  @setState("CreatePages")
+  on press AddPage.button in Pages -> newPage
+  @setState("CreateDesignPlatform")
+  on press AddPage.button in DesignPlatform -> newDesignPlatformPage
+  @setState("CreateDesignPage")
+  on press AddPage.button in DesignPage -> newDesignPage
+  @setState("Platform")
+  on press Create.cancel in CreatePlatform -> cancelPlatformPage
+  @setState("Folded")
+  on press Create.cancel in CreateFolded -> cancelFoldedPlatformPage
+  @setState("Pages")
+  on press Create.cancel in CreatePages -> cancelPage
+  @setState("DesignPlatform")
+  on press Create.cancel in CreateDesignPlatform -> cancelDesignPlatformPage
+  @setState("DesignPage")
+  on press Create.cancel in CreateDesignPage -> cancelDesignPage
+  @setState("Platform")
+  on click Create.dismiss in CreatePlatform -> dismissCreatePlatform
+  @setState("Folded")
+  on click Create.dismiss in CreateFolded -> dismissCreateFolded
+  @setState("Pages")
+  on click Create.dismiss in CreatePages -> dismissCreatePages
+  @setState("DesignPlatform")
+  on click Create.dismiss in CreateDesignPlatform -> dismissCreateDesignPlatform
+  @setState("DesignPage")
+  on click Create.dismiss in CreateDesignPage -> dismissCreateDesignPage
+  on click Create.panel -> keepCreatePanel
+}
+
+region GlobalTreeMode (78, 32) {
+  prop label = ""
+  layer Control {
+    rect (0.5, 0.5, 77, 31) { fill: C.Field stroke: C.Line radius: 16 }
+    text (13, 21) label { size: 12 color: C.Ink }
+    path "M61 14l3.5 4 3.5 -4" { fill: none stroke: C.Ink strokeWidth: 1.4 }
+  }
+  on click -> press
+}
+
+region GlobalTreeAdd (26, 26) {
+  layer Hover {
+    rect (0, 0, 26, 26) { fill: C.Field radius: 6 }
+  }
+  layer Control {
+    rect area (0, 0, 26, 26) { fill: C.Paper opacity: 0 }
+    icon (7, 7, 12, 12) { name: "add" color: C.Sub strokeWidth: 1.5 }
+  }
+  default state Idle { Control }
+  state Hovered { Hover Control }
+  @setState("Hovered")
+  on pointerEnter Control.area in Idle -> enter
+  @setState("Idle")
+  on pointerLeave Control.area in Hovered -> leave
+  on click -> press
+}
+
+region GlobalTreePage (174, 28) {
+  prop label = ""
+  prop bg = C.Paper
+  layer Row {
+    rect (0, 0, 100%, 100%) { fill: bg radius: 7 }
+    path "M8 8h5l3 3v9H8Z M13 8v3h3" { fill: none stroke: C.Sub strokeWidth: 1 }
+    text (24, 19) label { size: 14 color: C.Ink }
+  }
+  on click -> press
+}
+
+region GlobalProjectFooter "项目切换与工程设置" (214, 720) {
+  prop projectName = "Wave"
+  prop projectInitial = "W"
+  prop projectTile = #ffe9dd
+  prop projectInk = #8b442b
+  prop waveActive = C.Field
+  prop designActive = C.Paper
+  prop waveCheck = C.Sub
+  prop designCheck = "none"
+
+  layer Bar {
+    rect project (8, end(8), 152, 40) { fill: C.Paper opacity: 0 }
+    circle (24, 692, 9) { fill: projectTile }
+    text (24, end(24.5)) projectInitial { size: 9 weight: 650 color: projectInk align: center }
+    text (40, end(23.5)) projectName { size: 13 weight: 500 color: C.Sub }
+    rect settings (167, end(8), 38, 40) { fill: C.Paper opacity: 0 }
+    group gear (178, 684) {
+      path "M6.6 1.2h2.8l.4 1.9 1.4.8 1.8-.6 1.4 2.5-1.4 1.2v1.7l1.4 1.2-1.4 2.5-1.8-.6-1.4.8-.4 1.9H6.6l-.4-1.9-1.4-.8-1.8.6-1.4-2.5L3 8.7V7l-1.4-1.2L3 3.3l1.8.6 1.4-.8Z" { fill: none stroke: C.Sub strokeWidth: 1.25 }
+      circle (8, 7.9, 2) { fill: none stroke: C.Sub strokeWidth: 1.25 }
+    }
+  }
+  layer Menu {
+    rect dismiss (0, 0, 100%, 100%) { fill: C.Paper opacity: 0 }
+    rect (8, end(61), 197, 150) { fill: C.Ink radius: 12 opacity: 0.04 }
+    rect panel (8, end(63), 197, 150) { fill: C.Paper stroke: C.Line radius: 12 }
+    text (20, end(191)) "最近项目" { size: 12 weight: 500 color: C.Sub }
+    rect wave (13, end(151), 187, 34) { fill: waveActive radius: 7 }
+    rect (21, end(157), 22, 22) { fill: #ffe9dd radius: 6 }
+    text (32, end(163)) "W" { size: 11 weight: 700 color: #8b442b align: center }
+    text (52, end(163)) "Wave" { size: 13 weight: 500 color: C.Ink }
+    icon (177, end(161), 14, 14) { name: "check" color: waveCheck }
+    rect design (13, end(115), 187, 34) { fill: designActive radius: 7 }
+    rect (21, end(121), 22, 22) { fill: C.Light radius: 6 }
+    text (32, end(127)) "D" { size: 11 weight: 700 color: C.Brand align: center }
+    text (52, end(127)) "Design" { size: 13 weight: 500 color: C.Ink }
+    icon (177, end(125), 14, 14) { name: "check" color: designCheck }
+    rect (18, end(109), 177, 1) { fill: C.Line }
+    rect open (13, end(69), 187, 34) { fill: C.Paper radius: 7 }
+    icon (24, end(78), 16, 16) { name: "folder" color: C.Sub strokeWidth: 1.6 }
+    text (52, end(81)) "打开项目…" { size: 13 color: C.Ink }
+  }
+  layer Settings {
+    rect dismiss (0, 0, 100%, 100%) { fill: C.Paper opacity: 0 }
+    rect (8, end(61), 197, 206) { fill: C.Ink radius: 12 opacity: 0.04 }
+    rect panel (8, end(63), 197, 206) { fill: C.Paper stroke: C.Line radius: 12 }
+    text (21, end(243)) "工程设置" { size: 14 weight: 700 color: C.Ink }
+    text (21, end(211)) "项目名称" { size: 12 color: C.Sub }
+    rect (20, end(171), 173, 34) { fill: C.Field radius: 7 }
+    text (30, end(182)) projectName { size: 13 color: C.Ink }
+    text (21, end(151)) "配置文件" { size: 12 color: C.Sub }
+    rect (20, end(111), 173, 34) { fill: C.Field radius: 7 }
+    text (30, end(122)) "lloom.design.json" { size: 13 color: C.Ink }
+    Choice close (111, end(72), 82, 32) { label: "完成" ink: C.Ink }
+  }
+
+  layer ProjectActive {
+    rect (8, end(12), 152, 32) { fill: C.Field radius: 7 }
+    path "M142 694l3.5 -3.5 3.5 3.5" { fill: none stroke: C.Sub strokeWidth: 1.2 }
+  }
+  layer SettingsActive {
+    rect (170, end(12), 32, 32) { fill: C.Field radius: 7 }
+  }
+
+  default state Closed { Bar }
+  state HoverProject { ProjectActive Bar }
+  state HoverSettings { SettingsActive Bar }
+  state Projects "最近项目" { Menu ProjectActive Bar }
+  state ProjectSettings "工程设置" { Settings SettingsActive Bar }
+
+  @setState("HoverProject")
+  on pointerEnter Bar.project in Closed -> highlightProject
+  @setState("Closed")
+  on pointerLeave Bar.project in HoverProject -> clearProjectHighlight
+  @setState("HoverSettings")
+  on pointerEnter Bar.settings in Closed -> highlightSettings
+  @setState("Closed")
+  on pointerLeave Bar.settings in HoverSettings -> clearSettingsHighlight
+  @setState("Projects")
+  on click Bar.project -> showProjects
+  @setState("Closed")
+  on click Bar.project in Projects -> hideProjects
+  @setState("ProjectSettings")
+  on click Bar.settings -> showSettings
+  @setState("Closed")
+  on click Bar.settings in ProjectSettings -> hideSettings
+  @setState("Closed")
+  on click Menu.dismiss -> dismissProjects
+  @setState("Closed")
+  on click Menu.wave -> chooseWave
+  @setState("Closed")
+  on click Menu.design -> chooseDesign
+  @setState("Closed")
+  on click Menu.open -> openProject
+  @setState("Closed")
+  on click Settings.dismiss -> dismissSettings
+  @setState("Closed")
+  on press Settings.close -> closeSettings
+  on click Menu.panel -> keepProjects
+  on click Settings.panel -> keepSettings
+}
+
+region GlobalPlayerWorkspace "播放器状态与检查器" (886, 720) {
+  layer Inspect {
+    rect (580, 0, 306, 720) { fill: C.Paper }
+    text (604, 47) "正在播放" { size: 21 weight: 650 color: C.Ink }
+    text (604, 82) "主窗口" { size: 13 color: C.Sub }
+    text (862, 82) "360 × 720" { size: 13 color: C.Sub align: end }
+    rect (604, 104, 258, 1) { fill: C.Line }
+
+    text (604, 135) "图层" { size: 13 weight: 650 color: C.Sub }
+    text (616, 170) "◇    Frame" { size: 14 color: C.Ink }
+    text (616, 204) "◇    Content" { size: 14 color: C.Ink }
+    text (616, 238) "⌄" { size: 14 color: C.Ink }
+    text (616, 306) "◇    Home" { size: 14 color: C.Ink }
+    rect (604, 352, 258, 1) { fill: C.Line }
+
+    text (604, 381) "属性" { size: 13 weight: 650 color: C.Sub }
+    text (604, 414) "X" { size: 12 color: C.Sub }
+    text (648, 414) "22" { size: 14 color: C.Ink align: end }
+    text (747, 414) "Y" { size: 12 color: C.Sub }
+    text (793, 414) "124" { size: 14 color: C.Ink align: end }
+    text (604, 446) "W" { size: 12 color: C.Sub }
+    text (648, 446) "316" { size: 14 color: C.Ink align: end }
+    text (747, 446) "H" { size: 12 color: C.Sub }
+    text (793, 446) "316" { size: 14 color: C.Ink align: end }
+    rect (604, 470, 258, 1) { fill: C.Line }
+    text (862, 498) "8c21fa3" { size: 12 color: C.Sub align: end }
+  }
+  layer CoverLayer {
+    text (638, 238) "Artwork" { size: 14 color: C.Ink }
+    Choice cover (630, 251, 232, 32) { label: "cover  /  Cover0" bg: C.Light ink: C.Brand }
+  }
+  layer VinylLayer {
+    text (638, 238) "Vinyl" { size: 14 color: C.Ink }
+    Choice cover (630, 251, 232, 32) { label: "disc  /  Record" bg: C.Light ink: C.Brand }
+  }
+  layer Selection {
+    rect (163.6, 171.2, 252.8, 252.8) { fill: none stroke: C.Brand strokeWidth: 2 }
+    rect (159.6, 167.2, 8, 8) { fill: C.Brand }
+    rect (159.6, 420, 8, 8) { fill: C.Brand }
+    rect (412.4, 167.2, 8, 8) { fill: C.Brand }
+    rect (412.4, 420, 8, 8) { fill: C.Brand }
+    text (548, 38) "80%" { size: 13 color: C.Sub align: end }
+  }
+  layer CoverFocus {
+    scale Cover0 cover (53, 125, 474, 474)
+  }
+  layer VinylFocus {
+    scale Record cover (53, 125, 474, 474)
+  }
+  layer FocusSelection {
+    rect (53, 125, 474, 474) { fill: none stroke: C.Brand strokeWidth: 2 }
+    rect (49, 121, 8, 8) { fill: C.Brand }
+    rect (49, 595, 8, 8) { fill: C.Brand }
+    rect (523, 121, 8, 8) { fill: C.Brand }
+    rect (523, 595, 8, 8) { fill: C.Brand }
+    Choice back (186, 623, 208, 32) { label: "返回播放器" bg: C.Paper ink: C.Ink }
+  }
+  layer Rail {
+    GlobalStateTick playing (11, 318, 31, 14) { label: "播放中" }
+    GlobalStateTick paused (11, 332, 31, 14) { label: "暂停" }
+    GlobalStateTick loading (11, 346, 31, 14) { label: "缓冲中" }
+    GlobalStateTick disc (11, 360, 31, 14) { label: "黑胶 · 播放中" }
+    GlobalStateTick discPaused (11, 374, 31, 14) { label: "黑胶 · 暂停" }
+    GlobalStateTick discLoading (11, 388, 31, 14) { label: "黑胶 · 缓冲中" }
+  }
+  layer ViewPlaying {
+    scale Player player (146, 72, 288, 576) { state: "Playing" }
+  }
+  layer MarkPlaying {
+    rect (16, 324, 20, 2) { fill: C.Brand radius: 1 }
+    text (20, 38) "Player / Playing" { size: 13 color: C.Sub }
+    text (604, 498) "Playing" { size: 13 weight: 550 color: C.Sub }
+  }
+  layer ViewPaused {
+    scale Player player (146, 72, 288, 576) { state: "Paused" }
+  }
+  layer MarkPaused {
+    rect (16, 338, 20, 2) { fill: C.Brand radius: 1 }
+    text (20, 38) "Player / Paused" { size: 13 color: C.Sub }
+    text (604, 498) "Paused" { size: 13 weight: 550 color: C.Sub }
+    text (616, 337) "◇    Pause" { size: 14 color: C.Ink }
+  }
+  layer ViewLoading {
+    scale Player player (146, 72, 288, 576) { state: "Loading" }
+  }
+  layer MarkLoading {
+    rect (16, 352, 20, 2) { fill: C.Brand radius: 1 }
+    text (20, 38) "Player / Loading" { size: 13 color: C.Sub }
+    text (604, 498) "Loading" { size: 13 weight: 550 color: C.Sub }
+    text (616, 337) "◇    Wait" { size: 14 color: C.Ink }
+  }
+  layer ViewDisc {
+    scale Player player (146, 72, 288, 576) { state: "Disc" }
+  }
+  layer MarkDisc {
+    rect (16, 366, 20, 2) { fill: C.Brand radius: 1 }
+    text (20, 38) "Player / Disc" { size: 13 color: C.Sub }
+    text (604, 498) "Disc" { size: 13 weight: 550 color: C.Sub }
+  }
+  layer ViewDiscPaused {
+    scale Player player (146, 72, 288, 576) { state: "DiscPaused" }
+  }
+  layer MarkDiscPaused {
+    rect (16, 380, 20, 2) { fill: C.Brand radius: 1 }
+    text (20, 38) "Player / DiscPaused" { size: 13 color: C.Sub }
+    text (604, 498) "DiscPaused" { size: 13 weight: 550 color: C.Sub }
+    text (616, 337) "◇    Pause" { size: 14 color: C.Ink }
+  }
+  layer ViewDiscLoading {
+    scale Player player (146, 72, 288, 576) { state: "DiscLoading" }
+  }
+  layer MarkDiscLoading {
+    rect (16, 394, 20, 2) { fill: C.Brand radius: 1 }
+    text (20, 38) "Player / DiscLoading" { size: 13 color: C.Sub }
+    text (604, 498) "DiscLoading" { size: 13 weight: 550 color: C.Sub }
+    text (616, 337) "◇    Wait" { size: 14 color: C.Ink }
+  }
+
+  default state Playing "播放中" { Inspect CoverLayer Rail ViewPlaying Selection MarkPlaying }
+  state FocusPlaying "播放中 · 封面" { Inspect CoverLayer Rail CoverFocus FocusSelection MarkPlaying }
+  state Paused "暂停" { Inspect CoverLayer Rail ViewPaused Selection MarkPaused }
+  state FocusPaused "暂停 · 封面" { Inspect CoverLayer Rail CoverFocus FocusSelection MarkPaused }
+  state Loading "缓冲中" { Inspect CoverLayer Rail ViewLoading Selection MarkLoading }
+  state FocusLoading "缓冲中 · 封面" { Inspect CoverLayer Rail CoverFocus FocusSelection MarkLoading }
+  state Disc "黑胶 · 播放中" { Inspect VinylLayer Rail ViewDisc Selection MarkDisc }
+  state FocusDisc "黑胶 · 播放中 · 封面" { Inspect VinylLayer Rail VinylFocus FocusSelection MarkDisc }
+  state DiscPaused "黑胶 · 暂停" { Inspect VinylLayer Rail ViewDiscPaused Selection MarkDiscPaused }
+  state FocusDiscPaused "黑胶 · 暂停 · 封面" { Inspect VinylLayer Rail VinylFocus FocusSelection MarkDiscPaused }
+  state DiscLoading "黑胶 · 缓冲中" { Inspect VinylLayer Rail ViewDiscLoading Selection MarkDiscLoading }
+  state FocusDiscLoading "黑胶 · 缓冲中 · 封面" { Inspect VinylLayer Rail VinylFocus FocusSelection MarkDiscLoading }
+
+  @setState("Playing")
+  on press Rail.playing -> selectPlaying
+  @setState("FocusPlaying")
+  on press CoverLayer.cover in Playing -> inspectPlaying
+  @setState("Playing")
+  on press FocusSelection.back in FocusPlaying -> leaveFocus
+  @setState("Paused")
+  on press Rail.paused -> selectPaused
+  @setState("FocusPaused")
+  on press CoverLayer.cover in Paused -> inspectPaused
+  @setState("Paused")
+  on press FocusSelection.back in FocusPaused -> leaveFocus
+  @setState("Loading")
+  on press Rail.loading -> selectLoading
+  @setState("FocusLoading")
+  on press CoverLayer.cover in Loading -> inspectLoading
+  @setState("Loading")
+  on press FocusSelection.back in FocusLoading -> leaveFocus
+  @setState("Disc")
+  on press Rail.disc -> selectDisc
+  @setState("FocusDisc")
+  on press VinylLayer.cover in Disc -> inspectDisc
+  @setState("Disc")
+  on press FocusSelection.back in FocusDisc -> leaveFocus
+  @setState("DiscPaused")
+  on press Rail.discPaused -> selectDiscPaused
+  @setState("FocusDiscPaused")
+  on press VinylLayer.cover in DiscPaused -> inspectDiscPaused
+  @setState("DiscPaused")
+  on press FocusSelection.back in FocusDiscPaused -> leaveFocus
+  @setState("DiscLoading")
+  on press Rail.discLoading -> selectDiscLoading
+  @setState("FocusDiscLoading")
+  on press VinylLayer.cover in DiscLoading -> inspectDiscLoading
+  @setState("DiscLoading")
+  on press FocusSelection.back in FocusDiscLoading -> leaveFocus
+}
+
+region GlobalStateTick "状态刻度" (31, 14) {
+  prop label = ""
+
+  layer Control {
+    rect target (0, 0, 31, 14) { fill: C.Canvas opacity: 0 }
+    rect (5, 6, 9, 2) { fill: #9996a4 radius: 1 }
+  }
+  portal Hint (34, -10, 100, 34) {
+    rect (0.5, 0.5, 99, 32) { fill: C.Paper stroke: C.Line radius: 8 }
+    text (11, 21) label { size: 13 weight: 550 color: C.Ink }
+  }
+
+  default state Idle { Control }
+  state Hovered { Control Hint }
+
+  @setState("Hovered")
+  on pointerEnter Control.target in Idle -> showLabel
+  @setState("Idle")
+  on pointerLeave Control.target in Hovered -> hideLabel
+  on click -> press
 }

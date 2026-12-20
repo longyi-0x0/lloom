@@ -1,4 +1,4 @@
-import { C, Mark } from "../shared/theme.lloom"
+import { C } from "../shared/theme.lloom"
 import { Player, Cover0, Record } from "../shared/wave.lloom"
 
 // 拟议的工具结果。三个样例各自展示一个根实例，切换只影响本条回复。
@@ -8,189 +8,261 @@ import { Player, Cover0, Record } from "../shared/wave.lloom"
 @viewport("Codex/对话预览")
 region InlinePreview "对话 · 工具卡片" {
   layer Shell {
-    rect (1, 1, 710, 402) { fill: C.Paper stroke: C.Line radius: 16 }
-    scale Mark logo (16, 13, 28, 28)
-    text (52, 33) "lloom" { size: 17 weight: 700 color: C.Ink }
-    rect (16, 54, 680, 1) { fill: C.Line radius: 0 }
-    rect (16, 70, 418, 316) { fill: C.Canvas radius: 10 }
+    rect (0.5, 0.5, 711, 403) { fill: C.Paper stroke: C.Line radius: 14 }
   }
-  layer Tabs0 {
-    text (568, 32) "会话试稿" { size: 14 weight: 600 color: C.Brand }
+  layer PreviewWell {
+    rect (14, 14, 440, 376) { fill: C.Canvas radius: 10 }
   }
-  layer Tabs1 {
-    text (568, 32) "工程引用" { size: 14 weight: 600 color: C.Brand }
-  }
-  layer Tabs2 {
-    text (568, 32) "临时组合" { size: 14 weight: 600 color: C.Brand }
+  layer FullscreenButton {
+    rect expand (412, 22, 32, 32) { fill: C.Canvas opacity: 0 }
+    path "M421 35v-4h4m6 0h4v4m0 6v4h-4m-6 0h-4v-4" { fill: none stroke: C.Sub strokeWidth: 1.45 }
   }
   layer Sketch {
-    Now sample (65, 148, 320, 160)
+    Now sample (74, 122, 320, 160)
   }
   layer Local {
-    text (458, 104) "Now" { size: 23 weight: 700 color: C.Ink }
-    text (458, 131) "320 × 160   ·   100%" { size: 13 weight: 500 color: C.Sub }
-    text (458, 176) "来源" { size: 13 weight: 500 color: C.Sub }
-    text (458, 201) "本条回复中的源码" { size: 15 weight: 600 color: C.Ink }
+    text (474, 31) "Now" { size: 23 weight: 700 color: C.Ink }
+    text (474, 53) "320 × 160 · 100%" { size: 13 weight: 500 color: C.Sub }
+    text (474, 86) "本条回复中的源码" { size: 13 color: C.Sub }
   }
   layer Unsaved {
-    Choice action (458, 351, 232, 32) { label: "查看源码" bg: C.Light ink: C.Brand }
-    Choice save (458, 309, 232, 32) { label: "另存试稿…" bg: C.Brand ink: C.Paper }
-    text (458, 256) "可预览或另存为独立文件。" { size: 14 weight: 500 color: C.Sub }
+    Choice action (594, 120, 100, 32) { label: "查看源码" }
+    Choice save (474, 120, 112, 32) { label: "另存试稿…" ink: C.Ink }
   }
   layer Source {
-    rect (16, 70, 680, 316) { fill: #24232e radius: 10 }
-    text (36, 100) "region Now (320, 160) {" { size: 14 weight: 500 color: C.Light }
-    text (54, 123) "layer Music {" { size: 14 weight: 500 color: C.Paper }
-    text (72, 146) "rect (0,0,320,160) { fill: #23222c radius: 20 }" { size: 14 weight: 500 color: C.Paper }
-    text (72, 169) "circle (80,80,60) { fill: #dafe65 }" { size: 14 weight: 500 color: C.Paper }
-    text (72, 192) "circle (80,80,22) { fill: #23222c }" { size: 14 weight: 500 color: C.Paper }
-    text (72, 215) "circle (80,80,5) { fill: #ffffff }" { size: 14 weight: 500 color: C.Paper }
-    text (72, 238) "text (160,80) \"Afterglow\" { size: 24 color: #ffffff }" { size: 14 weight: 500 color: C.Paper }
-    text (72, 261) "text (160,106) \"Nova Lane\" { size: 16 color: #bfc0ca }" { size: 14 weight: 500 color: C.Paper }
-    text (54, 284) "}" { size: 14 weight: 500 color: C.Paper }
-    text (36, 307) "}" { size: 14 weight: 500 color: C.Light }
+    rect (14, 14, 684, 376) { fill: #24232e radius: 10 }
+    text (36, 44) "region Now (320, 160) {" { size: 14 weight: 500 color: C.Light }
+    text (54, 67) "layer Music {" { size: 14 weight: 500 color: C.Paper }
+    text (72, 90) "rect (0,0,320,160) { fill: #23222c radius: 20 }" { size: 14 weight: 500 color: C.Paper }
+    text (72, 113) "circle (80,80,60) { fill: #dafe65 }" { size: 14 weight: 500 color: C.Paper }
+    text (72, 136) "circle (80,80,22) { fill: #23222c }" { size: 14 weight: 500 color: C.Paper }
+    text (72, 159) "circle (80,80,5) { fill: #ffffff }" { size: 14 weight: 500 color: C.Paper }
+    text (72, 182) "text (160,80) \"Afterglow\" { size: 24 color: #ffffff }" { size: 14 weight: 500 color: C.Paper }
+    text (72, 205) "text (160,106) \"Nova Lane\" { size: 16 color: #bfc0ca }" { size: 14 weight: 500 color: C.Paper }
+    text (54, 228) "}" { size: 14 weight: 500 color: C.Paper }
+    text (36, 251) "}" { size: 14 weight: 500 color: C.Light }
     Choice copy (446, 338, 108, 32) { label: "复制源码" bg: C.Light ink: C.Brand }
     Choice back (568, 338, 108, 32) { label: "返回预览" }
   }
   layer File {
-    text (458, 104) "Player" { size: 23 weight: 700 color: C.Ink }
-    text (458, 131) "360 × 720   ·   40%" { size: 13 weight: 500 color: C.Sub }
-    text (458, 176) "原稿   ·   8c21fa3" { size: 13 weight: 500 color: C.Sub }
-    text (458, 201) "shared/wave.lloom" { size: 15 weight: 600 color: C.Ink }
+    text (474, 31) "Player" { size: 22 weight: 650 color: C.Ink }
+    text (474, 53) "360 × 720 · 44%" { size: 13 color: C.Sub }
   }
   layer Actions {
-    Choice quote (458, 309, 232, 32) { label: "将封面加入对话草稿" bg: C.Brand ink: C.Paper }
-    Choice action (458, 351, 232, 32) { label: "查看引用" }
+    Choice quote (474, 120, 140, 32) { label: "将封面加入草稿" bg: C.Field ink: C.Ink }
+    rect action (622, 120, 72, 32) { fill: C.Paper opacity: 0 }
+    text (658, 141) "查看引用" { size: 13 color: C.Sub align: center }
   }
   layer Added {
-    text (458, 329) "✓ 已交给 Codex，等待发送" { size: 14 weight: 600 color: C.Green }
-    Choice back (458, 351, 232, 32) { label: "返回预览" }
+    text (474, 141) "✓ 已加入草稿" { size: 13 weight: 550 color: C.Green }
+    Choice back (606, 120, 88, 32) { label: "返回预览" }
   }
   layer Playing {
-    scale Player player (153, 84, 144, 288) { state: "Playing" }
-    text (458, 252) "状态" { size: 13 weight: 500 color: C.Sub }
-    Choice mode0 (458, 266, 74, 32) { label: "播放中" bg: C.Light ink: C.Brand }
-    Choice mode1 (537, 266, 74, 32) { label: "暂停" }
-    Choice mode2 (616, 266, 74, 32) { label: "缓冲中" }
+    scale Player player (155, 44, 158, 316) { state: "Playing" }
+    Choice mode0 (474, 72, 72, 32) { label: "播放中" bg: C.Light ink: C.Brand }
+    Choice mode1 (548, 72, 72, 32) { label: "暂停" }
+    Choice mode2 (622, 72, 72, 32) { label: "缓冲中" }
   }
   layer Reference {
-    rect (16, 70, 680, 316) { fill: #24232e radius: 10 }
-    text (36, 100) "// 相对 apps/design/docs 的引用信息" { size: 14 weight: 500 color: C.Light }
-    text (36, 123) "file = shared/wave.lloom" { size: 14 weight: 500 color: C.Light }
-    text (36, 146) "target = Player" { size: 14 weight: 500 color: C.Light }
-    text (36, 192) "width = 360" { size: 14 weight: 500 color: C.Light }
+    rect (14, 14, 684, 376) { fill: #24232e radius: 10 }
+    text (36, 44) "工程引用" { size: 14 weight: 500 color: C.Light }
+    text (36, 67) "file = shared/wave.lloom" { size: 14 weight: 500 color: C.Light }
+    text (36, 90) "target = Player" { size: 14 weight: 500 color: C.Light }
+    text (36, 136) "width = 360" { size: 14 weight: 500 color: C.Light }
     Choice missing (36, 338, 128, 32) { label: "模拟引用失效" }
-    text (36, 215) "height = 720" { size: 14 weight: 500 color: C.Light }
+    text (36, 181) "revision = 8c21fa3" { size: 14 weight: 500 color: C.Light }
+    text (36, 159) "height = 720" { size: 14 weight: 500 color: C.Light }
     Choice back (568, 338, 108, 32) { label: "返回预览" }
   }
   layer RefPlaying {
-    text (36, 169) "state = Playing" { size: 14 weight: 500 color: C.Light }
+    text (36, 113) "state = Playing" { size: 14 weight: 500 color: C.Light }
   }
   layer RefPaused {
-    text (36, 169) "state = Paused" { size: 14 weight: 500 color: C.Light }
+    text (36, 113) "state = Paused" { size: 14 weight: 500 color: C.Light }
   }
   layer RefLoading {
-    text (36, 169) "state = Loading" { size: 14 weight: 500 color: C.Light }
+    text (36, 113) "state = Loading" { size: 14 weight: 500 color: C.Light }
   }
   layer Paused {
-    scale Player player (153, 84, 144, 288) { state: "Paused" }
-    text (458, 252) "状态" { size: 13 weight: 500 color: C.Sub }
-    Choice mode0 (458, 266, 74, 32) { label: "播放中" }
-    Choice mode1 (537, 266, 74, 32) { label: "暂停" bg: C.Light ink: C.Brand }
-    Choice mode2 (616, 266, 74, 32) { label: "缓冲中" }
+    scale Player player (155, 44, 158, 316) { state: "Paused" }
+    Choice mode0 (474, 72, 72, 32) { label: "播放中" }
+    Choice mode1 (548, 72, 72, 32) { label: "暂停" bg: C.Light ink: C.Brand }
+    Choice mode2 (622, 72, 72, 32) { label: "缓冲中" }
   }
   layer Loading {
-    scale Player player (153, 84, 144, 288) { state: "Loading" }
-    text (458, 252) "状态" { size: 13 weight: 500 color: C.Sub }
-    Choice mode0 (458, 266, 74, 32) { label: "播放中" }
-    Choice mode1 (537, 266, 74, 32) { label: "暂停" }
-    Choice mode2 (616, 266, 74, 32) { label: "缓冲中" bg: C.Light ink: C.Brand }
+    scale Player player (155, 44, 158, 316) { state: "Loading" }
+    Choice mode0 (474, 72, 72, 32) { label: "播放中" }
+    Choice mode1 (548, 72, 72, 32) { label: "暂停" }
+    Choice mode2 (622, 72, 72, 32) { label: "缓冲中" bg: C.Light ink: C.Brand }
   }
   layer Pair {
-    scale Compare pair (73, 84, 304, 288)
+    scale Compare pair (67.2222, 44, 333.5556, 316)
   }
   layer Composition {
-    text (458, 104) "Compare" { size: 23 weight: 700 color: C.Ink }
-    text (458, 131) "760 × 720   ·   40%" { size: 13 weight: 500 color: C.Sub }
-    text (458, 176) "临时导入" { size: 13 weight: 500 color: C.Sub }
-    text (458, 201) "Player   ×   2" { size: 15 weight: 600 color: C.Ink }
-    Choice action (458, 351, 232, 32) { label: "查看组合源码" bg: C.Light ink: C.Brand }
+    text (474, 31) "Compare" { size: 23 weight: 700 color: C.Ink }
+    text (474, 53) "760 × 720 · 44%" { size: 13 weight: 500 color: C.Sub }
+    Choice action (594, 130, 100, 32) { label: "组合源码" }
   }
   layer Legend {
-    text (458, 247) "左侧     Playing   ·   原封面" { size: 14 weight: 500 color: C.Ink }
-    text (458, 274) "右侧     Disc         ·   黑胶唱片" { size: 14 weight: 500 color: C.Ink }
-    Choice detail (458, 307, 232, 32) { label: "放大封面" }
+    text (474, 85) "左侧     Playing   ·   原封面" { size: 14 weight: 500 color: C.Ink }
+    text (474, 109) "右侧     Disc         ·   黑胶唱片" { size: 14 weight: 500 color: C.Ink }
+    Choice detail (474, 130, 112, 32) { label: "放大封面" }
   }
   layer Detail {
-    scale Cover0 original (34, 134, 184, 184)
-    scale Record vinyl (232, 134, 184, 184)
-    text (458, 247) "左侧     原封面" { size: 14 weight: 500 color: C.Ink }
-    text (458, 274) "右侧     黑胶唱片" { size: 14 weight: 500 color: C.Ink }
-    Choice back (458, 307, 232, 32) { label: "查看完整播放器" }
+    scale Cover0 original (42, 110, 184, 184)
+    scale Record vinyl (242, 110, 184, 184)
+    text (474, 85) "左侧     原封面" { size: 14 weight: 500 color: C.Ink }
+    text (474, 109) "右侧     黑胶唱片" { size: 14 weight: 500 color: C.Ink }
+    Choice back (474, 130, 112, 32) { label: "返回播放器" }
   }
   layer CompareSource {
-    rect (16, 70, 680, 316) { fill: #24232e radius: 10 }
-    text (36, 100) "import { Player } from \"./shared/wave.lloom\"" { size: 14 weight: 500 color: C.Light }
-    text (36, 123) "// baseDir: apps/design/docs" { size: 14 weight: 500 color: C.Light }
-    text (36, 146) "region Compare (760, 720) {" { size: 14 weight: 500 color: C.Light }
-    text (54, 169) "layer Main {" { size: 14 weight: 500 color: C.Paper }
-    text (72, 192) "Player left (0, 0, 360, 720) { state: \"Playing\" }" { size: 14 weight: 500 color: C.Paper }
-    text (72, 215) "Player right (400, 0, 360, 720) { state: \"Disc\" }" { size: 14 weight: 500 color: C.Paper }
-    text (54, 238) "}" { size: 14 weight: 500 color: C.Paper }
-    text (36, 261) "}" { size: 14 weight: 500 color: C.Light }
+    rect (14, 14, 684, 376) { fill: #24232e radius: 10 }
+    text (36, 44) "import { Player } from \"./shared/wave.lloom\"" { size: 14 weight: 500 color: C.Light }
+    text (36, 67) "// baseDir: apps/design/docs" { size: 14 weight: 500 color: C.Light }
+    text (36, 90) "region Compare (760, 720) {" { size: 14 weight: 500 color: C.Light }
+    text (54, 113) "layer Main {" { size: 14 weight: 500 color: C.Paper }
+    text (72, 136) "Player left (0, 0, 360, 720) { state: \"Playing\" }" { size: 14 weight: 500 color: C.Paper }
+    text (72, 159) "Player right (400, 0, 360, 720) { state: \"Disc\" }" { size: 14 weight: 500 color: C.Paper }
+    text (54, 182) "}" { size: 14 weight: 500 color: C.Paper }
+    text (36, 205) "}" { size: 14 weight: 500 color: C.Light }
     Choice back (568, 338, 108, 32) { label: "返回预览" }
   }
   layer Missing {
+    rect (14, 14, 440, 376) { fill: C.Canvas radius: 10 }
     text (44, 124) "无法定位 Player" { size: 20 weight: 650 color: C.Amber }
     text (44, 162) "shared/wave.lloom 中找不到这个 Region。" { size: 14 weight: 500 color: C.Ink }
     text (44, 193) "已保留原引用，请确认文件和名称后重试。" { size: 14 weight: 500 color: C.Sub }
-    text (458, 104) "Player" { size: 23 weight: 700 color: C.Ink }
-    Choice retry (458, 351, 232, 32) { label: "重新加载" bg: C.Light ink: C.Brand }
+    text (474, 31) "Player" { size: 23 weight: 700 color: C.Ink }
+    Choice retry (474, 92, 108, 32) { label: "重新加载" bg: C.Light ink: C.Brand }
   }
 
   layer Copy {
-    text (36, 361) "✓  已复制源码" { size: 14 weight: 600 color: C.Paper }
+    text (36, 360) "✓  已复制源码" { size: 14 weight: 600 color: C.Paper }
   }
   layer Save {
-    text (458, 257) "将创建 Now.lloom · 当前工作区" { size: 13 weight: 500 color: C.Sub }
-    Choice cancel (458, 309, 92, 32) { label: "取消" }
-    Choice write (558, 309, 132, 32) { label: "确认另存" bg: C.Brand ink: C.Paper }
+    text (474, 86) "将创建 Now.lloom · 当前工作区" { size: 13 weight: 500 color: C.Sub }
+    Choice cancel (474, 120, 104, 32) { label: "取消" }
+    Choice write (586, 120, 108, 32) { label: "确认另存" bg: C.Brand ink: C.Paper }
   }
   layer Saved {
-    text (458, 253) "✓  已另存为 Now.lloom" { size: 15 weight: 650 color: C.Green }
-    Choice back (458, 309, 232, 32) { label: "返回试稿" }
+    text (474, 86) "✓ 已另存为 Now.lloom" { size: 15 weight: 650 color: C.Green }
+    Choice back (474, 120, 112, 32) { label: "返回试稿" }
   }
-  state Copy "复制完成" { Shell Tabs0 Source Copy }
-  state Save "另存前确认" { Shell Tabs0 Sketch Local Save }
-  state Saved "已另存" { Shell Tabs0 Sketch Local Saved }
+  // 对话卡片的视口原点是窗口内的 (48, 156)。
+  portal PlayingWindow (-48, -156, 808, 676) {
+    InlineFullscreenChrome chrome (0, 0, 808, 676)
+    scale Player artwork (254, 38, 300, 600) { state: "Playing" }
+  }
+  portal PausedWindow (-48, -156, 808, 676) {
+    InlineFullscreenChrome chrome (0, 0, 808, 676)
+    scale Player artwork (254, 38, 300, 600) { state: "Paused" }
+  }
+  portal LoadingWindow (-48, -156, 808, 676) {
+    InlineFullscreenChrome chrome (0, 0, 808, 676)
+    scale Player artwork (254, 38, 300, 600) { state: "Loading" }
+  }
+  portal SketchWindow (-48, -156, 808, 676) {
+    InlineFullscreenChrome chrome (0, 0, 808, 676)
+    scale Now artwork (84, 178, 640, 320)
+  }
+  portal CompareWindow (-48, -156, 808, 676) {
+    InlineFullscreenChrome chrome (0, 0, 808, 676)
+    scale Compare artwork (91.5556, 42, 624.8889, 592)
+  }
+  portal DetailWindow (-48, -156, 808, 676) {
+    InlineFullscreenChrome chrome (0, 0, 808, 676)
+    scale Cover0 original (67, 175, 326, 326)
+    scale Record vinyl (415, 175, 326, 326)
+  }
+
+  state Copy "复制完成" { Shell Source Copy }
+  state Save "另存前确认" { Shell PreviewWell Sketch Local Save FullscreenButton }
+  state Saved "已另存" { Shell PreviewWell Sketch Local Saved FullscreenButton }
   layer LostPlaying {
-    text (458, 132) "Playing   ·   360 × 720" { size: 14 weight: 500 color: C.Sub }
+    text (474, 53) "Playing   ·   360 × 720" { size: 14 weight: 500 color: C.Sub }
   }
   layer LostPaused {
-    text (458, 132) "Paused   ·   360 × 720" { size: 14 weight: 500 color: C.Sub }
+    text (474, 53) "Paused   ·   360 × 720" { size: 14 weight: 500 color: C.Sub }
   }
   layer LostLoading {
-    text (458, 132) "Loading   ·   360 × 720" { size: 14 weight: 500 color: C.Sub }
+    text (474, 53) "Loading   ·   360 × 720" { size: 14 weight: 500 color: C.Sub }
   }
-  state Sketch "源码 · 即时试稿" { Shell Tabs0 Sketch Local Unsaved }
-  state Source "试稿 · 完整源码" { Shell Tabs0 Source }
-  default state Playing "工程 · 播放中" { Shell Tabs1 File Playing Actions }
-  state AddedPlaying "已添加 · Playing" { Shell Tabs1 File Playing Added }
-  state RefPlaying "引用 · 播放中" { Shell Tabs1 Reference RefPlaying }
-  state Paused "工程 · 暂停" { Shell Tabs1 File Paused Actions }
-  state AddedPaused "已添加 · Paused" { Shell Tabs1 File Paused Added }
-  state RefPaused "引用 · 暂停" { Shell Tabs1 Reference RefPaused }
-  state Loading "工程 · 缓冲中" { Shell Tabs1 File Loading Actions }
-  state AddedLoading "已添加 · Loading" { Shell Tabs1 File Loading Added }
-  state RefLoading "引用 · 缓冲中" { Shell Tabs1 Reference RefLoading }
-  state Compare "组合 · 同一组件的两种状态" { Shell Tabs2 Pair Composition Legend }
-  state Detail "组合 · 封面对照" { Shell Tabs2 Composition Detail }
-  state CompareSource "组合源码 · 返回全图" { Shell Tabs2 CompareSource }
-  state DetailSource "组合源码 · 返回封面" { Shell Tabs2 CompareSource }
-  state Missing "引用失效 · Playing" { Shell Tabs1 Missing LostPlaying }
-  state MissingPaused "引用失效 · Paused" { Shell Tabs1 Missing LostPaused }
-  state MissingLoading "引用失效 · Loading" { Shell Tabs1 Missing LostLoading }
+  state Sketch "源码 · 即时试稿" { Shell PreviewWell Sketch Local Unsaved FullscreenButton }
+  state Source "试稿 · 完整源码" { Shell Source }
+  default state Playing "工程 · 播放中" { Shell PreviewWell File Playing Actions FullscreenButton }
+  state AddedPlaying "已添加 · Playing" { Shell PreviewWell File Playing Added FullscreenButton }
+  state RefPlaying "引用 · 播放中" { Shell Reference RefPlaying }
+  state Paused "工程 · 暂停" { Shell PreviewWell File Paused Actions FullscreenButton }
+  state AddedPaused "已添加 · Paused" { Shell PreviewWell File Paused Added FullscreenButton }
+  state RefPaused "引用 · 暂停" { Shell Reference RefPaused }
+  state Loading "工程 · 缓冲中" { Shell PreviewWell File Loading Actions FullscreenButton }
+  state AddedLoading "已添加 · Loading" { Shell PreviewWell File Loading Added FullscreenButton }
+  state RefLoading "引用 · 缓冲中" { Shell Reference RefLoading }
+  state Compare "组合 · 同一组件的两种状态" { Shell PreviewWell Pair Composition Legend FullscreenButton }
+  state Detail "组合 · 封面对照" { Shell PreviewWell Composition Detail FullscreenButton }
+  state CompareSource "组合源码 · 返回全图" { Shell CompareSource }
+  state DetailSource "组合源码 · 返回封面" { Shell CompareSource }
+  state Missing "引用失效 · Playing" { Shell Missing LostPlaying }
+  state MissingPaused "引用失效 · Paused" { Shell Missing LostPaused }
+  state MissingLoading "引用失效 · Loading" { Shell Missing LostLoading }
 
+
+  state FullscreenPlaying "全屏 · 播放中" { Shell PlayingWindow }
+  state FullscreenPaused "全屏 · 暂停" { Shell PausedWindow }
+  state FullscreenLoading "全屏 · 缓冲中" { Shell LoadingWindow }
+  state FullscreenAddedPlaying "全屏 · 播放中" { Shell PlayingWindow }
+  state FullscreenAddedPaused "全屏 · 暂停" { Shell PausedWindow }
+  state FullscreenAddedLoading "全屏 · 缓冲中" { Shell LoadingWindow }
+  state FullscreenSketch "全屏 · 试稿" { Shell SketchWindow }
+  state FullscreenSave "全屏 · 试稿" { Shell SketchWindow }
+  state FullscreenSaved "全屏 · 试稿" { Shell SketchWindow }
+  state FullscreenCompare "全屏 · 组合" { Shell CompareWindow }
+  state FullscreenDetail "全屏 · 封面对照" { Shell DetailWindow }
+
+  @setState("FullscreenPlaying")
+  on click FullscreenButton.expand in Playing -> expandPlaying
+  @setState("Playing")
+  on close PlayingWindow.chrome in FullscreenPlaying -> exitFullscreenPlaying
+  @setState("FullscreenPaused")
+  on click FullscreenButton.expand in Paused -> expandPaused
+  @setState("Paused")
+  on close PausedWindow.chrome in FullscreenPaused -> exitFullscreenPaused
+  @setState("FullscreenLoading")
+  on click FullscreenButton.expand in Loading -> expandLoading
+  @setState("Loading")
+  on close LoadingWindow.chrome in FullscreenLoading -> exitFullscreenLoading
+  @setState("FullscreenAddedPlaying")
+  on click FullscreenButton.expand in AddedPlaying -> expandAddedPlaying
+  @setState("AddedPlaying")
+  on close PlayingWindow.chrome in FullscreenAddedPlaying -> exitFullscreenAddedPlaying
+  @setState("FullscreenAddedPaused")
+  on click FullscreenButton.expand in AddedPaused -> expandAddedPaused
+  @setState("AddedPaused")
+  on close PausedWindow.chrome in FullscreenAddedPaused -> exitFullscreenAddedPaused
+  @setState("FullscreenAddedLoading")
+  on click FullscreenButton.expand in AddedLoading -> expandAddedLoading
+  @setState("AddedLoading")
+  on close LoadingWindow.chrome in FullscreenAddedLoading -> exitFullscreenAddedLoading
+  @setState("FullscreenSketch")
+  on click FullscreenButton.expand in Sketch -> expandSketch
+  @setState("Sketch")
+  on close SketchWindow.chrome in FullscreenSketch -> exitFullscreenSketch
+  @setState("FullscreenSave")
+  on click FullscreenButton.expand in Save -> expandSave
+  @setState("Save")
+  on close SketchWindow.chrome in FullscreenSave -> exitFullscreenSave
+  @setState("FullscreenSaved")
+  on click FullscreenButton.expand in Saved -> expandSaved
+  @setState("Saved")
+  on close SketchWindow.chrome in FullscreenSaved -> exitFullscreenSaved
+  @setState("FullscreenCompare")
+  on click FullscreenButton.expand in Compare -> expandCompare
+  @setState("Compare")
+  on close CompareWindow.chrome in FullscreenCompare -> exitFullscreenCompare
+  @setState("FullscreenDetail")
+  on click FullscreenButton.expand in Detail -> expandDetail
+  @setState("Detail")
+  on close DetailWindow.chrome in FullscreenDetail -> exitFullscreenDetail
 
   @setState("Save")
   on press Unsaved.save -> press_Unsaved_save
@@ -224,7 +296,7 @@ region InlinePreview "对话 · 工具卡片" {
   @setState("Loading")
   on press Playing.mode2 -> showLoading9
   @setState("RefPlaying")
-  on press Actions.action in Playing -> showRefPlaying10
+  on click Actions.action in Playing -> showRefPlaying10
   @setState("Playing")
   on press Reference.back in RefPlaying -> showPlaying11
   @setState("Playing")
@@ -232,7 +304,7 @@ region InlinePreview "对话 · 工具卡片" {
   @setState("Loading")
   on press Paused.mode2 -> showLoading13
   @setState("RefPaused")
-  on press Actions.action in Paused -> showRefPaused14
+  on click Actions.action in Paused -> showRefPaused14
   @setState("Paused")
   on press Reference.back in RefPaused -> showPaused15
   @setState("Playing")
@@ -240,7 +312,7 @@ region InlinePreview "对话 · 工具卡片" {
   @setState("Paused")
   on press Loading.mode1 -> showPaused17
   @setState("RefLoading")
-  on press Actions.action in Loading -> showRefLoading18
+  on click Actions.action in Loading -> showRefLoading18
   @setState("Loading")
   on press Reference.back in RefLoading -> showLoading19
   @setState("Detail")
@@ -297,4 +369,14 @@ region Compare (760, 720) {
     Player left (0, 0, 360, 720) { state: "Playing" }
     Player right (400, 0, 360, 720) { state: "Disc" }
   }
+}
+
+region InlineFullscreenChrome "全屏预览控件" (808, 676) {
+  layer Window {
+    rect backdrop (0, 0, 100%, 100%) { fill: #202127 radius: 14 }
+    rect close (end(12), 12, 96, 32) { fill: #33343c radius: 7 }
+    icon (end(86), 21, 14, 14) { name: "close" color: #f0eff4 strokeWidth: 1.7 }
+    text (end(24), 33) "退出全屏" { size: 12 color: #f0eff4 align: end }
+  }
+  on click Window.close -> close
 }
