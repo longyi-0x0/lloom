@@ -57,6 +57,15 @@ region Album (360,720) {
   }
 }
 
+region PlaybackControl (68,68) {
+  layer Button {
+    circle face (34,34,34) { fill: #dafe65 }
+    rect (25,22,6,24) { fill: #19191e radius: 0 }
+    rect (37,22,6,24) { fill: #19191e radius: 0 }
+  }
+  on click Button.face -> press
+}
+
 @page("探索与播放/正在播放")
 @viewport("桌面端/主窗口")
 region Player (360,720) {
@@ -69,9 +78,7 @@ region Player (360,720) {
     rect (22,553,124,4) { fill: #dafe65 radius: 2 }
     text (22,581) "1:24" { size: 13 weight: 500 color: #ffffff }
     text (303,581) "3:36" { size: 13 weight: 500 color: #ffffff }
-    circle (180,637,34) { fill: #dafe65 }
-    rect (171,625,6,24) { fill: #19191e radius: 0 }
-    rect (183,625,6,24) { fill: #19191e radius: 0 }
+    PlaybackControl playback (146,603,68,68)
     text (76,645) "◀◀" { size: 17 weight: 500 color: #ffffff align: center }
     text (284,645) "▶▶" { size: 17 weight: 500 color: #ffffff align: center }
   }
@@ -96,6 +103,10 @@ region Player (360,720) {
   default state Playing "播放中" { Frame Content Home }
   state Paused "暂停" { Frame Content Home Pause }
   state Loading "缓冲中" { Frame Content Home Wait }
+  @setState("Paused")
+  on press Content.playback in Playing -> pause
+  @setState("Playing")
+  on press Content.playback in Paused -> play
 }
 
 @page("探索与播放/播放队列")
