@@ -1,10 +1,9 @@
 import { C, Mark } from "../shared/theme.lloom"
 import { Window, Context, Composer, StageTools, Decision, StatusSteps, Models } from "../shared/shell.lloom"
 import { Player, Cover0, Record } from "../shared/wave.lloom"
+import { Events } from "./events.lloom"
 
 @gallery("Design")
-@page("工作区/画布")
-@viewport("桌面端")
 @behavior("首次点击选择实例，再次深入才选择内部对象。")
 @behavior("框选保留多个对象引用。")
 region Design "设计任务" (1440, 900) {
@@ -64,6 +63,7 @@ region Design "设计任务" (1440, 900) {
   }
   layer Frame {
     Window desktop (0, 0, 1440, 900) { state: "Design" }
+    rect resume (594, 10, 112, 34) { fill: C.Paper opacity: 0 }
   }
   layer Thread {
     text (1100, 95) "探索唱片封面" { size: 18 weight: 650 color: C.Ink }
@@ -83,6 +83,7 @@ region Design "设计任务" (1440, 900) {
   }
   layer Cloud {
     Window web (0, 0, 1440, 900) { state: "CloudDesign" }
+    rect resume (594, 10, 112, 34) { fill: C.Paper opacity: 0 }
   }
   layer PersonalMenu {
     Models picker (1136, 476, 268, 340) { state: "Personal" }
@@ -319,6 +320,7 @@ region Design "设计任务" (1440, 900) {
   }
   layer Editor {
     Window desktop (0, 0, 1440, 900) { state: "Inspect" }
+    rect resume (594, 10, 112, 34) { fill: C.Paper opacity: 0 }
   }
   layer Properties {
     text (1100, 95) "专辑封面" { size: 18 weight: 650 color: C.Ink }
@@ -374,10 +376,13 @@ region Design "设计任务" (1440, 900) {
     rect (523, 849, 254, 38) { fill: C.Ink radius: 8 }
     text (650, 873) "选择      矩形      文字      完成" { size: 13 weight: 600 color: C.Paper align: center }
   }
-  on openMachine Frame.desktop -> openMachine
-  on openMachine Editor.desktop -> openMachine
-  on openMachine SignedIn.desktop -> openMachine
-  on openMachine Cloud.web -> openMachine
+  on openOverview Frame.desktop -> openOverview
+  on openOverview Editor.desktop -> openOverview
+  on openOverview SignedIn.desktop -> openOverview
+  on openOverview Cloud.web -> openOverview
+  on click Editor.resume -> resumeCanvas
+  on click Frame.resume -> resumeCanvas
+  on click Cloud.resume -> resumeCanvas
   on editEvents Frame.desktop -> editEvents
   on editEvents Editor.desktop -> editEvents
   default state Selected "选择对象并提出要求" { Frame Original Selected Pick }
@@ -432,4 +437,35 @@ region Pair "同一画板的双版本" (776, 690) {
     text (701, 17) "草稿" { size: 12 weight: 650 color: C.Brand align: center }
   }
   state Compare "原稿与草稿" { Screens }
+}
+
+
+/// 同一张工作画板包含页面的观察方式、对象交互和设计任务。
+@gallery("Design")
+@page("工作区/画布")
+@viewport("桌面端")
+region PageCanvas "页面工作区" (1440, 900) {
+  layer Canvas {
+    Events screen (0, 0, 1440, 900)
+  }
+  layer Interaction {
+    Events screen (0, 0, 1440, 900) { state: "Bindings" }
+  }
+  layer Task {
+    Design screen (0, 0, 1440, 900)
+  }
+  default state Canvas "画布 · 俯瞰、3D 与状态机" { Canvas }
+  state Interaction "画布 · 编辑交互" { Interaction }
+  state Task "画布 · 设计任务" { Task }
+  on openOverview Canvas.screen -> openOverview
+  on openOverview Interaction.screen -> openOverview
+  on openOverview Task.screen -> openOverview
+  @setState("Task")
+  on openTask Canvas.screen
+  @setState("Task")
+  on openTask Interaction.screen
+  @setState("Canvas")
+  on resumeCanvas Task.screen
+  @setState("Interaction")
+  on editEvents Task.screen
 }

@@ -2,6 +2,7 @@ import { C, Mark } from "../shared/theme.lloom"
 import { Player, Record } from "../shared/wave.lloom"
 import { Project } from "../pages/project.lloom"
 import { Design } from "../pages/design.lloom"
+import { Events } from "../pages/events.lloom"
 
 @gallery("Design")
 @entry
@@ -54,12 +55,16 @@ region CloudProject "云端工程" (1440, 900) {
   layer Overview {
     Project board (0, 0, 1440, 900) { state: "Cloud" }
   }
+  on openCanvas Overview.board -> openCanvas
 }
 
 @gallery("Design")
 @page("工作区/画布")
 @viewport("网页端")
 region CloudCanvas "云端画布" (1440, 900) {
+  layer Canvas {
+    Events screen (0, 0, 1440, 900) { desktopChrome: 0 webChrome: 1 }
+  }
   layer Selected {
     Design screen (0, 0, 1440, 900) { state: "CloudSelected" model: "官方 · 自动" }
   }
@@ -78,9 +83,23 @@ region CloudCanvas "云端画布" (1440, 900) {
   layer Applied {
     Design screen (0, 0, 1440, 900) { state: "CloudApplied" model: "官方 · 自动" }
   }
+  default state Canvas "页面工作区" { Canvas }
   state Selected "选择封面" { Selected }
   state Models "官方模型" { Models }
   state Working "云端执行" { Working }
   state Review "审阅草稿" { Review }
   state Applied "已同步" { Applied }
+  on openOverview Canvas.screen -> openOverview
+  @setState("Selected")
+  on openTask Canvas.screen
+  @setState("Canvas")
+  on resumeCanvas Selected.screen
+  @setState("Canvas")
+  on resumeCanvas Models.screen
+  @setState("Canvas")
+  on resumeCanvas Working.screen
+  @setState("Canvas")
+  on resumeCanvas Review.screen
+  @setState("Canvas")
+  on resumeCanvas Applied.screen
 }

@@ -1,33 +1,35 @@
 import { C } from "../shared/theme.lloom"
-import { Window } from "../shared/shell.lloom"
-import { Player, Queue } from "../shared/wave.lloom"
+import { CanvasStateRail, PageViewTools, Window } from "../shared/shell.lloom"
+import { Cover0, Player, Queue } from "../shared/wave.lloom"
 import { PlaybackMap } from "./project.lloom"
 
-/// Wave 的交互编辑走查。示例动作只改变演示状态。
+/// 当前页面的俯瞰、3D 层级和状态机共用同一套画布工具。
 @gallery("Design")
-@page("工作区/交互")
-@viewport("桌面端")
-region Events "交互设计" (1440, 900) {
+@behavior("切换页面观察方式时保留当前画板、视口和仍有效的选区。")
+@behavior("预览状态只改变编辑器的画面。")
+@data("状态机节点包含当前画板每个状态的俯瞰缩略图。")
+@data("状态转换来自当前页面根实例的有效事件与状态动作。")
+region Events "页面画布与交互" (1440, 900) {
+  prop desktopChrome = 1
+  prop projectChrome = 1
+  prop webChrome = 0
+
   layer Frame {
-    Window window (0, 0, 1440, 900) { state: "Events" }
+    Window window (0, 0, 1440, 900) { state: "Events" desktopChrome: desktopChrome projectChrome: projectChrome webChrome: webChrome }
     rect design (1184, 3, 64, 47) { fill: C.Paper radius: 0 opacity: 0 }
     rect run (1012, 4, 45, 44) { fill: C.Paper radius: 0 opacity: 0 }
-    rect flow (762, 9, 74, 35) { fill: C.Paper radius: 0 opacity: 0 }
+    rect flow (706, 9, 97, 35) { fill: C.Paper radius: 0 opacity: 0 }
     text (246, 91) "正在播放" { size: 17 weight: 650 color: C.Ink }
     text (347, 91) "桌面端 / 主窗口   ·   360 × 720" { size: 13 weight: 500 color: C.Sub }
-  }
-  layer Object {
-    text (1054, 91) "在状态机图中查看  →" { size: 14 weight: 600 color: C.Brand align: end }
-    rect Graph (880, 65, 174, 38) { fill: C.Paper opacity: 0 }
+    PageViewTools tools (826, 66, 232, 34)
   }
   @behavior("切换视图时保留当前画板和视口。")
   @behavior("在页面树切换页面后仍显示状态机图。")
   @layout("图可平移和缩放，顶部导航与右侧检查区固定。")
   @behavior("按画板和实例路径恢复缩放与平移位置。")
   layer Graph {
-    Window window (0, 0, 1440, 900) { state: "Machine" }
-    rect canvas (613, 10, 74, 34) { fill: C.Paper opacity: 0 }
-    rect flow (761, 10, 74, 34) { fill: C.Paper opacity: 0 }
+    Window window (0, 0, 1440, 900) { state: "Events" desktopChrome: desktopChrome projectChrome: projectChrome webChrome: webChrome }
+    PageViewTools tools (826, 66, 232, 34)
     rect run (1012, 4, 45, 44) { fill: C.Paper opacity: 0 }
     rect queue (12, 380, 195, 34) { fill: C.Paper opacity: 0 }
     text (246, 91) "正在播放" { size: 17 weight: 650 color: C.Ink }
@@ -35,15 +37,8 @@ region Events "交互设计" (1440, 900) {
   }
   @data("示例描述 Wave 原稿，唱片提案的状态不计入原稿。")
   layer Summary {
-    text (1054, 91) "3 个状态    /    2 条转换" { size: 13 weight: 600 color: C.Sub align: end }
-    rect (367, 197, 48, 25) { fill: C.Light radius: 7 }
-    text (391, 214) "初态" { size: 12 weight: 600 color: C.Brand align: center }
-    rect leftNode (302, 236, 240, 380) { fill: C.Paper opacity: 0 }
-    rect rightNode (758, 236, 240, 380) { fill: C.Paper opacity: 0 }
-    text (302, 748) "在画布中打开  ↗" { size: 14 weight: 600 color: C.Brand }
-    text (758, 748) "在画布中打开  ↗" { size: 14 weight: 600 color: C.Brand }
-    rect playing (302, 716, 240, 48) { fill: C.Paper opacity: 0 }
-    rect paused (758, 716, 240, 48) { fill: C.Paper opacity: 0 }
+    text (246, 162) "状态机" { size: 20 weight: 650 color: C.Ink }
+    text (326, 162) "3 个状态 · 2 条转换" { size: 14 color: C.Sub }
   }
   @behavior("按完整实例路径查看组件，返回父级时恢复原图位置。")
   layer Child {
@@ -70,11 +65,13 @@ region Events "交互设计" (1440, 900) {
   }
   @behavior("没有具名状态时展示普通图层合成结果。")
   layer QueueOverview {
-    rect (230, 61, 830, 48) { fill: C.Canvas }
+    rect (230, 61, 580, 48) { fill: C.Canvas }
     text (246, 91) "播放队列" { size: 17 weight: 650 color: C.Ink }
     text (347, 91) "桌面端 / 主窗口   ·   Queue" { size: 13 color: C.Sub }
+    text (246, 162) "状态机" { size: 20 weight: 650 color: C.Ink }
     text (530, 216) "普通图层" { size: 16 weight: 650 color: C.Ink }
     scale Queue art (530, 236, 240, 480)
+    rect artboard (530, 236, 240, 480) { fill: C.Paper opacity: 0 }
     text (1100, 99) "播放队列" { size: 19 weight: 650 color: C.Ink }
     text (1100, 130) "0 个具名状态   ·   0 条转换" { size: 14 color: C.Sub }
     rect (1100, 151, 320, 1) { fill: C.Line }
@@ -91,32 +88,105 @@ region Events "交互设计" (1440, 900) {
     text (64, 402) "播放队列" { size: 14 weight: 650 color: C.Brand }
   }
   layer QueueCanvas {
-    Window window (0, 0, 1440, 900) { state: "Events" }
-    text (246, 91) "播放队列    /    普通图层" { size: 17 weight: 650 color: C.Ink }
+    Window window (0, 0, 1440, 900) { state: "PageInspect" desktopChrome: desktopChrome projectChrome: projectChrome webChrome: webChrome }
+    text (246, 91) "播放队列" { size: 17 weight: 650 color: C.Ink }
+    text (345, 91) "桌面端 / 主窗口   ·   360 × 720" { size: 13 color: C.Sub }
+    text (1100, 99) "预览状态" { size: 19 weight: 650 color: C.Ink }
+    text (1100, 140) "普通图层" { size: 14 color: C.Sub }
+    CanvasStateRail rail (231, 433, 31, 42) { state: "Ordinary" }
+    LayerTree layers (246, 141, 180, 288) { state: "Queue" }
+  }
+  layer QueueArt {
     scale Queue art (470, 115, 360, 720)
-    text (1100, 99) "播放队列" { size: 19 weight: 650 color: C.Ink }
-    text (1100, 140) "暂无事件绑定" { size: 14 color: C.Sub }
+  }
+  layer QueueDepth {
+    LayerStack stack (410, 170, 620, 550) { state: "Queue" }
   }
   @behavior("从节点打开画布只改变预览状态，保留声明的初态。")
   layer Node {
-    Window window (0, 0, 1440, 900) { state: "Events" }
-    text (246, 91) "正在播放    /    状态预览" { size: 17 weight: 650 color: C.Ink }
+    Window window (0, 0, 1440, 900) { state: "PageInspect" desktopChrome: desktopChrome projectChrome: projectChrome webChrome: webChrome }
+    text (246, 91) "正在播放" { size: 17 weight: 650 color: C.Ink }
+    text (346, 91) "桌面端 / 主窗口   ·   360 × 720" { size: 13 color: C.Sub }
+    rect task (1092, 7, 87, 39) { fill: C.Paper opacity: 0 }
+    rect queue (12, 380, 195, 34) { fill: C.Paper opacity: 0 }
     text (1100, 99) "预览状态" { size: 19 weight: 650 color: C.Ink }
-    text (1100, 189) "初态    Playing" { size: 14 color: C.Sub }
-    text (1100, 238) "←  返回状态机图" { size: 14 weight: 600 color: C.Brand }
-    rect back (1100, 210, 180, 44) { fill: C.Paper opacity: 0 }
+    text (1100, 130) "播放中为初态" { size: 13 color: C.Sub }
+    rect (1100, 148, 320, 1) { fill: C.Line }
+    text (1132, 191) "播放中" { size: 14 color: C.Ink }
+    text (1398, 191) "Playing" { size: 13 align: end color: C.Sub }
+    text (1132, 239) "暂停" { size: 14 color: C.Ink }
+    text (1398, 239) "Paused" { size: 13 align: end color: C.Sub }
+    text (1132, 287) "缓冲中" { size: 14 color: C.Ink }
+    text (1398, 287) "Loading" { size: 13 align: end color: C.Sub }
+    rect playing (1100, 166, 320, 41) { fill: C.Paper opacity: 0 }
+    rect paused (1100, 214, 320, 41) { fill: C.Paper opacity: 0 }
+    rect loading (1100, 262, 320, 41) { fill: C.Paper opacity: 0 }
+  }
+  layer PlayingChoice {
+    rect (1103, 169, 314, 35) { fill: C.Brand radius: 7 opacity: 0.08 }
+    circle (1116, 186, 3) { fill: C.Brand }
+    CanvasStateRail rail (231, 433, 31, 42) { state: "Playing" }
+    LayerTree layers (246, 141, 180, 288)
+  }
+  layer PausedChoice {
+    rect (1103, 217, 314, 35) { fill: C.Brand radius: 7 opacity: 0.08 }
+    circle (1116, 234, 3) { fill: C.Brand }
+    CanvasStateRail rail (231, 433, 31, 42) { state: "Paused" }
+    LayerTree layers (246, 141, 180, 288) { state: "Paused" }
+  }
+  layer LoadingChoice {
+    rect (1103, 265, 314, 35) { fill: C.Brand radius: 7 opacity: 0.08 }
+    circle (1116, 282, 3) { fill: C.Brand }
+    CanvasStateRail rail (231, 433, 31, 42) { state: "Loading" }
+    LayerTree layers (246, 141, 180, 288) { state: "Loading" }
+  }
+  layer OverheadTools {
+    PageViewTools tools (826, 66, 232, 34)
+  }
+  layer SpatialTools {
+    PageViewTools tools (826, 66, 232, 34) { state: "Spatial" }
+  }
+  layer MachineTools {
+    PageViewTools tools (826, 66, 232, 34) { state: "Machine" }
   }
   layer ShowPlaying {
     scale Player art (470, 115, 360, 720) { state: "Playing" }
-    text (1100, 141) "播放中   ·   Playing" { size: 16 weight: 600 color: C.Brand }
+    rect artwork (492, 239, 316, 316) { fill: C.Paper opacity: 0 }
   }
   layer ShowPaused {
     scale Player art (470, 115, 360, 720) { state: "Paused" }
-    text (1100, 141) "暂停   ·   Paused" { size: 16 weight: 600 color: C.Brand }
+    rect artwork (492, 239, 316, 316) { fill: C.Paper opacity: 0 }
   }
   layer ShowLoading {
     scale Player art (470, 115, 360, 720) { state: "Loading" }
-    text (1100, 141) "缓冲中   ·   Loading" { size: 16 weight: 600 color: C.Brand }
+    rect artwork (492, 239, 316, 316) { fill: C.Paper opacity: 0 }
+  }
+  @behavior("返回播放器后恢复进入封面前的取景。")
+  layer ArtworkFocus {
+    scale Cover0 cover (443, 146, 524, 524)
+    rect (443, 146, 524, 524) { fill: none stroke: C.Brand strokeWidth: 2 }
+    rect (439, 142, 8, 8) { fill: C.Brand }
+    rect (963, 142, 8, 8) { fill: C.Brand }
+    rect (439, 666, 8, 8) { fill: C.Brand }
+    rect (963, 666, 8, 8) { fill: C.Brand }
+    rect back (610, 695, 190, 34) { fill: C.Paper radius: 8 stroke: C.Line }
+    text (705, 717) "返回播放器" { size: 14 weight: 600 align: center color: C.Ink }
+    text (1100, 352) "封面属性" { size: 15 weight: 650 color: C.Ink }
+    text (1100, 382) "Artwork / cover / Cover0" { size: 13 color: C.Sub }
+    rect (1100, 403, 320, 1) { fill: C.Line }
+    text (1100, 441) "X     22" { size: 14 color: C.Sub }
+    text (1265, 441) "Y     124" { size: 14 color: C.Sub }
+    text (1100, 479) "W     316" { size: 14 color: C.Sub }
+    text (1265, 479) "H     316" { size: 14 color: C.Sub }
+  }
+  layer StackPlaying {
+    LayerStack stack (410, 170, 620, 550)
+  }
+  layer StackPaused {
+    LayerStack stack (410, 170, 620, 550) { state: "Paused" }
+  }
+  layer StackLoading {
+    LayerStack stack (410, 170, 620, 550) { state: "Loading" }
   }
   layer Art {
     Player art (470, 115, 360, 720) { state: "Playing" }
@@ -514,24 +584,45 @@ region Events "交互设计" (1440, 900) {
     text (905, 719) "press   ·   1" { size: 14 weight: 600 color: C.Paper align: center }
   }
   layer Diagram {
-    text (302, 216) "播放中" { size: 16 weight: 650 color: C.Ink }
-    text (542, 216) "Playing" { size: 14 weight: 500 color: C.Sub align: end }
-    scale Player Playing (302, 236, 240, 480) { state: "Playing" }
-    rect (395, 634, 54, 54) { fill: none radius: 27 stroke: C.Brand strokeWidth: 2 }
-    text (758, 216) "暂停" { size: 16 weight: 650 color: C.Ink }
-    text (998, 216) "Paused" { size: 14 weight: 500 color: C.Sub align: end }
-    scale Player Paused (758, 236, 240, 480) { state: "Paused" }
-    rect (851, 634, 54, 54) { fill: none radius: 27 stroke: C.Brand strokeWidth: 2 }
-    path "M447 650 Q460 632 480 632 H518 Q530 632 530 620 V415 Q530 403 542 403 H757 m-8 -6 l8 6 -8 6" { fill: none stroke: C.Brand strokeWidth: 2 }
-    path "M853 650 Q840 632 820 632 H786 Q774 632 774 620 V553 Q774 541 762 541 H543 m8 -6 l-8 6 8 6" { fill: none stroke: C.Sub strokeWidth: 1.6 }
-    circle (447, 650, 5) { fill: C.Brand stroke: C.Paper }
-    circle (853, 650, 5) { fill: C.Brand stroke: C.Paper }
-    rect pause (575, 352, 150, 34) { fill: C.Light radius: 8 }
-    text (650, 374) "press  →  pause" { size: 14 weight: 600 color: C.Brand align: center }
-    rect play (575, 490, 150, 34) { fill: C.Paper radius: 8 stroke: C.Line }
-    text (650, 512) "press  →  play" { size: 14 weight: 600 color: C.Ink align: center }
-    rect drag (430, 636, 45, 50) { fill: C.Paper radius: 0 opacity: 0 }
-    text (650, 799) "从按钮连接到目标状态，或选择连线编辑绑定" { size: 14 weight: 500 color: C.Sub align: center }
+    text (253, 236) "播放中" { size: 15 weight: 650 color: C.Ink }
+    rect (306, 217, 42, 24) { fill: C.Light radius: 6 }
+    text (327, 234) "初态" { size: 12 weight: 600 align: center color: C.Brand }
+    text (434, 236) "Playing" { size: 12 align: end color: C.Sub }
+    scale Player playing (253, 255, 181, 362) { state: "Playing" }
+    text (560, 236) "暂停" { size: 15 weight: 650 color: C.Ink }
+    text (741, 236) "Paused" { size: 12 align: end color: C.Sub }
+    scale Player paused (560, 255, 181, 362) { state: "Paused" }
+    text (867, 236) "缓冲中" { size: 15 weight: 650 color: C.Ink }
+    text (1048, 236) "Loading" { size: 12 align: end color: C.Sub }
+    scale Player loading (867, 255, 181, 362) { state: "Loading" }
+    rect playingNode (253, 255, 181, 362) { fill: C.Paper opacity: 0 }
+    rect pausedNode (560, 255, 181, 362) { fill: C.Paper opacity: 0 }
+    rect loadingNode (867, 255, 181, 362) { fill: C.Paper opacity: 0 }
+    text (343.5, 649) "俯瞰  ↗" { size: 13 weight: 600 color: C.Brand align: center }
+    text (650.5, 649) "俯瞰  ↗" { size: 13 weight: 600 color: C.Brand align: center }
+    text (957.5, 649) "俯瞰  ↗" { size: 13 weight: 600 color: C.Brand align: center }
+    rect playingView (253, 618, 181, 44) { fill: C.Paper opacity: 0 }
+    rect pausedView (560, 618, 181, 44) { fill: C.Paper opacity: 0 }
+    rect loadingView (867, 618, 181, 44) { fill: C.Paper opacity: 0 }
+    text (957.5, 682) "无局部转换" { size: 13 color: C.Sub align: center }
+    path "M433 402 H559 m-7 -6 l7 6 -7 6" { fill: none stroke: C.Brand strokeWidth: 2 }
+    path "M560 505 H435 m7 -6 l-7 6 7 6" { fill: none stroke: C.Sub strokeWidth: 1.6 }
+    rect pause (444, 364, 106, 30) { fill: C.Light radius: 7 }
+    text (497, 384) "press → pause" { size: 12 weight: 650 color: C.Brand align: center }
+    rect play (444, 468, 106, 30) { fill: C.Paper radius: 7 stroke: C.Line }
+    text (497, 488) "press → play" { size: 12 weight: 600 color: C.Ink align: center }
+    circle (343.5, 575, 20) { fill: none stroke: C.Brand strokeWidth: 2 }
+    rect drag (324, 555, 40, 40) { fill: C.Paper opacity: 0 }
+    text (650, 755) "选择状态打开俯瞰，选择连线编辑绑定" { size: 14 color: C.Sub align: center }
+  }
+  layer ActivePlaying {
+    rect (249, 251, 189, 370) { fill: none stroke: C.Brand strokeWidth: 2 radius: 5 }
+  }
+  layer ActivePaused {
+    rect (556, 251, 189, 370) { fill: none stroke: C.Brand strokeWidth: 2 radius: 5 }
+  }
+  layer ActiveLoading {
+    rect (863, 251, 189, 370) { fill: none stroke: C.Brand strokeWidth: 2 radius: 5 }
   }
   layer Outputs {
     text (1100, 99) "Player 的对外事件" { size: 19 weight: 650 color: C.Ink }
@@ -552,14 +643,9 @@ region Events "交互设计" (1440, 900) {
     path "M1404 418 l5 5 -5 5" { fill: none stroke: C.Sub strokeWidth: 1.6 }
     rect (1100, 473, 320, 1) { fill: C.Line radius: 0 }
     rect openQueue (1100, 387, 320, 82) { fill: C.Paper radius: 0 opacity: 0 }
-    text (1100, 563) "未连接的状态" { size: 14 weight: 600 color: C.Sub }
-    text (1100, 602) "Loading   ·   缓冲中" { size: 15 weight: 500 color: C.Ink }
-    text (1420, 602) "预览  ↗" { size: 14 weight: 600 color: C.Brand align: end }
-    rect loading (1100, 575, 320, 44) { fill: C.Paper opacity: 0 }
-    rect (1100, 641, 320, 1) { fill: C.Line }
-    text (1100, 689) "组件实例" { size: 14 weight: 600 color: C.Sub }
-    text (1100, 728) "Content.button    /    Control  →" { size: 15 weight: 600 color: C.Brand }
-    rect child (1100, 701, 320, 44) { fill: C.Paper opacity: 0 }
+    text (1100, 529) "组件实例" { size: 14 weight: 600 color: C.Sub }
+    text (1100, 568) "Content.button    /    Control  →" { size: 15 weight: 600 color: C.Brand }
+    rect child (1100, 541, 320, 44) { fill: C.Paper opacity: 0 }
     rect flow (1100, 837, 320, 38) { fill: C.Brand radius: 8 }
     text (1260, 861) "查看页面流程" { size: 14 weight: 600 color: C.Paper align: center }
   }
@@ -624,7 +710,7 @@ region Events "交互设计" (1440, 900) {
     text (917, 190) "click → openQueue" { size: 14 weight: 600 color: C.Brand align: center }
   }
   layer Map {
-    Window window (0, 0, 1440, 900) { state: "EventFlow" }
+    Window window (0, 0, 1440, 900) { state: "EventFlow" desktopChrome: desktopChrome projectChrome: projectChrome webChrome: webChrome }
     PlaybackMap map (0, 0, 1440, 900)
     rect canvas (614, 7, 72, 38) { fill: C.Paper radius: 0 opacity: 0 }
     text (873, 481) "openQueue" { size: 13 weight: 650 color: C.Brand align: center }
@@ -699,7 +785,7 @@ region Events "交互设计" (1440, 900) {
     rect (0, 0, 1440, 900) { fill: C.Canvas radius: 0 }
     rect (0, 0, 1440, 59) { fill: C.Paper radius: 0 }
     rect (1080, 60, 360, 840) { fill: C.Paper radius: 0 }
-    text (28, 37) "Wave    /    主窗口" { size: 16 weight: 650 color: C.Ink }
+    text (246, 37) "Wave    /    主窗口" { size: 16 weight: 650 color: C.Ink }
     text (540, 37) "运行预览" { size: 15 weight: 650 color: C.Green align: center }
     rect reset (860, 11, 91, 38) { fill: C.Paper radius: 8 stroke: C.Line }
     text (905, 35) "重新开始" { size: 14 weight: 600 color: C.Ink align: center }
@@ -862,33 +948,44 @@ region Events "交互设计" (1440, 900) {
     rect source (1098, 312, 320, 36) { fill: C.Paper radius: 0 opacity: 0 }
   }
 
-  default state Bindings "按钮的事件" { Frame Object Art List }
-  state Edit "编辑播放中绑定" { Frame Object Art Form }
-  state Reverse "编辑暂停绑定" { Frame Object Art BackForm }
-  state Add "选择组件或宿主事件" { Frame Object Art New }
-  state Draft "仅输出事件" { Frame Object Art Draft }
-  state Actions "选择动作" { Frame Object Art Draft Actions }
-  state ActionDraft "添加状态动作" { Frame Object Art ActionDraft }
-  state ActionSaved "带动作的绑定" { Frame Object Art List ActionSaved }
-  state Added "新增后撤销" { Frame Object Art List Added }
-  state Definition "组件对外声明" { Frame Object Art Definition }
-  state Targets "动作目标" { Frame Object Art Form TargetMenu }
-  state Scopes "条件范围" { Frame Object Art Form ScopeMenu }
-  state Conflict "重复绑定" { Frame Object Art Form Problem }
-  state Invalid "目标失效" { Frame Object Art Form Invalid }
-  state Note "添加自定义注解" { Frame Object Art Note }
-  state Annotated "保留注解顺序" { Frame Object Art Form Annotated }
-  state Delete "删除确认" { Frame Object Art Form Confirm }
-  state Removed "删除后撤销" { Frame Object Art List Removed }
-  state Graph "页面状态机图" { Graph Diagram Summary Outputs }
-  state ComponentGraph "组件 · 仅输出" { Graph Child }
-  state QueueGraph "播放队列 · 无切换" { Graph QueuePage QueueOverview }
-  state ViewQueue "画布 · 播放队列" { QueueCanvas QueuePage }
-  state ViewPlaying "画布 · 播放中" { Node ShowPlaying }
-  state ViewPaused "画布 · 暂停" { Node ShowPaused }
-  state ViewLoading "画布 · 未连接状态" { Node ShowLoading }
-  state Connect "连接已有目标" { Graph Diagram Summary Connect }
-  state Output "页面根事件" { Frame Object Art Output }
+  state Bindings "按钮的事件" { Frame Art List }
+  state Edit "编辑播放中绑定" { Frame Art Form }
+  state Reverse "编辑暂停绑定" { Frame Art BackForm }
+  state Add "选择组件或宿主事件" { Frame Art New }
+  state Draft "仅输出事件" { Frame Art Draft }
+  state Actions "选择动作" { Frame Art Draft Actions }
+  state ActionDraft "添加状态动作" { Frame Art ActionDraft }
+  state ActionSaved "带动作的绑定" { Frame Art List ActionSaved }
+  state Added "新增后撤销" { Frame Art List Added }
+  state Definition "组件对外声明" { Frame Art Definition }
+  state Targets "动作目标" { Frame Art Form TargetMenu }
+  state Scopes "条件范围" { Frame Art Form ScopeMenu }
+  state Conflict "重复绑定" { Frame Art Form Problem }
+  state Invalid "目标失效" { Frame Art Form Invalid }
+  state Note "添加自定义注解" { Frame Art Note }
+  state Annotated "保留注解顺序" { Frame Art Form Annotated }
+  state Delete "删除确认" { Frame Art Form Confirm }
+  state Removed "删除后撤销" { Frame Art List Removed }
+  default state ViewPlaying "俯瞰 · 播放中" { Node PlayingChoice ShowPlaying OverheadTools }
+  state ViewPaused "俯瞰 · 暂停" { Node PausedChoice ShowPaused OverheadTools }
+  state ViewLoading "俯瞰 · 缓冲中" { Node LoadingChoice ShowLoading OverheadTools }
+  state StackPlaying "3D · 播放中" { Node PlayingChoice StackPlaying SpatialTools }
+  state StackPaused "3D · 暂停" { Node PausedChoice StackPaused SpatialTools }
+  state StackLoading "3D · 缓冲中" { Node LoadingChoice StackLoading SpatialTools }
+  state FocusPlaying "封面 · 播放中" { Node PlayingChoice ArtworkFocus OverheadTools }
+  state FocusPaused "封面 · 暂停" { Node PausedChoice ArtworkFocus OverheadTools }
+  state FocusLoading "封面 · 缓冲中" { Node LoadingChoice ArtworkFocus OverheadTools }
+  state Graph "状态机 · 播放中" { Graph Summary Diagram ActivePlaying Outputs MachineTools }
+  state GraphPaused "状态机 · 暂停" { Graph Summary Diagram ActivePaused Outputs MachineTools }
+  state GraphLoading "状态机 · 缓冲中" { Graph Summary Diagram ActiveLoading Outputs MachineTools }
+  state ComponentGraph "组件 · 仅输出" { Graph Child MachineTools }
+  state ComponentPaused "组件 · 从暂停进入" { Graph Child MachineTools }
+  state ComponentLoading "组件 · 从缓冲中进入" { Graph Child MachineTools }
+  state ViewQueue "俯瞰 · 播放队列" { QueueCanvas QueuePage QueueArt OverheadTools }
+  state StackQueue "3D · 播放队列" { QueueCanvas QueuePage QueueDepth SpatialTools }
+  state QueueGraph "状态机 · 播放队列" { Graph QueuePage QueueOverview MachineTools }
+  state Connect "连接已有目标" { Graph Summary Diagram ActivePlaying Connect MachineTools }
+  state Output "页面根事件" { Frame Art Output }
   state Flow "页面连线" { Map }
   state Choices "选择页面事件" { Map Choices }
   state Manual "省略流程事件" { Map Manual }
@@ -920,48 +1017,238 @@ region Events "交互设计" (1440, 900) {
   @behavior("无热点时保留提示开关的偏好。")
   state PinnedQueue "队列 · 无交互热点" { Live Queue HintOn Empty }
 
-  on click Frame.design -> backToCanvas
+  on openOverview Node.window -> openOverview
+  on openOverview QueueCanvas.window -> openOverview
+  on openOverview Frame.window -> openOverview
+  on openOverview Graph.window -> openOverview
+  on openOverview Map.window -> openOverview
+  on click Node.task -> openTask
+  @setState("Bindings")
+  on editEvents Node.window
+  @setState("Reverse")
+  on editEvents Node.window in ViewPaused
+  @setState("ViewPlaying")
+  on click Frame.design
+  @setState("ViewPaused")
+  on click Frame.design in Reverse
   @setState("Run")
   on click Frame.run -> Frame_run
   @setState("Flow")
   on click Frame.flow -> Frame_flow
+  @setState("Flow")
+  on openFlow Node.window
+  @setState("Flow")
+  on openFlow Graph.window
+  @setState("Flow")
+  on openFlow QueueCanvas.window
   @setState("Graph")
-  on openMachine Frame.window
+  on showMachine Frame.tools
+  @setState("GraphPaused")
+  on showMachine Frame.tools in Reverse
+  @setState("StackPlaying")
+  on showSpatial Frame.tools
+  @setState("StackPaused")
+  on showSpatial Frame.tools in Reverse
+  @setState("ViewPlaying")
+  on showOverhead Frame.tools
+  @setState("ViewPaused")
+  on showOverhead Frame.tools in Reverse
+  @setState("StackPlaying")
+  on showSpatial OverheadTools.tools in ViewPlaying
   @setState("Graph")
-  on openMachine Map.window
+  on showMachine OverheadTools.tools in ViewPlaying
+  @setState("ViewPlaying")
+  on showOverhead SpatialTools.tools in StackPlaying
   @setState("Graph")
-  on click Object.Graph
+  on showMachine SpatialTools.tools in StackPlaying
+  @setState("ViewPlaying")
+  on showOverhead MachineTools.tools in Graph
+  @setState("StackPlaying")
+  on showSpatial MachineTools.tools in Graph
+  @setState("ViewPlaying")
+  on click Node.playing
+  @setState("StackPlaying")
+  on click Node.playing in StackPlaying
+  @setState("StackPlaying")
+  on click Node.playing in StackPaused
+  @setState("StackPlaying")
+  on click Node.playing in StackLoading
+  @setState("ViewPlaying")
+  on selectPlaying PlayingChoice.rail
+  @setState("StackPlaying")
+  on selectPlaying PlayingChoice.rail in StackPlaying
+  @setState("ViewPlaying")
+  on selectPlaying PausedChoice.rail
+  @setState("StackPlaying")
+  on selectPlaying PausedChoice.rail in StackPaused
+  @setState("ViewPlaying")
+  on selectPlaying LoadingChoice.rail
+  @setState("StackPlaying")
+  on selectPlaying LoadingChoice.rail in StackLoading
+  @setState("FocusPlaying")
+  on click ShowPlaying.artwork
+  @setState("FocusPlaying")
+  on focusArtwork PlayingChoice.layers in ViewPlaying
+  @setState("ViewPlaying")
+  on click ArtworkFocus.back in FocusPlaying
+  @setState("StackPlaying")
+  on showSpatial OverheadTools.tools in FocusPlaying
+  @setState("Graph")
+  on showMachine OverheadTools.tools in FocusPlaying
+  @setState("ViewPlaying")
+  on click Diagram.playingNode
+  @setState("ViewPlaying")
+  on click Diagram.playingView
   @setState("ComponentGraph")
-  on click Outputs.child
+  on click Outputs.child in Graph
   @setState("Graph")
-  on click Child.parent
+  on click Child.parent in ComponentGraph
+  @setState("ViewPlaying")
+  on showOverhead MachineTools.tools in ComponentGraph
+  @setState("StackPlaying")
+  on showSpatial MachineTools.tools in ComponentGraph
+  @setState("StackPaused")
+  on showSpatial OverheadTools.tools in ViewPaused
+  @setState("GraphPaused")
+  on showMachine OverheadTools.tools in ViewPaused
+  @setState("ViewPaused")
+  on showOverhead SpatialTools.tools in StackPaused
+  @setState("GraphPaused")
+  on showMachine SpatialTools.tools in StackPaused
+  @setState("ViewPaused")
+  on showOverhead MachineTools.tools in GraphPaused
+  @setState("StackPaused")
+  on showSpatial MachineTools.tools in GraphPaused
+  @setState("ViewPaused")
+  on click Node.paused
+  @setState("StackPaused")
+  on click Node.paused in StackPlaying
+  @setState("StackPaused")
+  on click Node.paused in StackPaused
+  @setState("StackPaused")
+  on click Node.paused in StackLoading
+  @setState("ViewPaused")
+  on selectPaused PlayingChoice.rail
+  @setState("StackPaused")
+  on selectPaused PlayingChoice.rail in StackPlaying
+  @setState("ViewPaused")
+  on selectPaused PausedChoice.rail
+  @setState("StackPaused")
+  on selectPaused PausedChoice.rail in StackPaused
+  @setState("ViewPaused")
+  on selectPaused LoadingChoice.rail
+  @setState("StackPaused")
+  on selectPaused LoadingChoice.rail in StackLoading
+  @setState("FocusPaused")
+  on click ShowPaused.artwork
+  @setState("FocusPaused")
+  on focusArtwork PausedChoice.layers in ViewPaused
+  @setState("ViewPaused")
+  on click ArtworkFocus.back in FocusPaused
+  @setState("StackPaused")
+  on showSpatial OverheadTools.tools in FocusPaused
+  @setState("GraphPaused")
+  on showMachine OverheadTools.tools in FocusPaused
+  @setState("ViewPaused")
+  on click Diagram.pausedNode
+  @setState("ViewPaused")
+  on click Diagram.pausedView
+  @setState("ComponentPaused")
+  on click Outputs.child in GraphPaused
+  @setState("GraphPaused")
+  on click Child.parent in ComponentPaused
+  @setState("ViewPaused")
+  on showOverhead MachineTools.tools in ComponentPaused
+  @setState("StackPaused")
+  on showSpatial MachineTools.tools in ComponentPaused
+  @setState("StackLoading")
+  on showSpatial OverheadTools.tools in ViewLoading
+  @setState("GraphLoading")
+  on showMachine OverheadTools.tools in ViewLoading
+  @setState("ViewLoading")
+  on showOverhead SpatialTools.tools in StackLoading
+  @setState("GraphLoading")
+  on showMachine SpatialTools.tools in StackLoading
+  @setState("ViewLoading")
+  on showOverhead MachineTools.tools in GraphLoading
+  @setState("StackLoading")
+  on showSpatial MachineTools.tools in GraphLoading
+  @setState("ViewLoading")
+  on click Node.loading
+  @setState("StackLoading")
+  on click Node.loading in StackPlaying
+  @setState("StackLoading")
+  on click Node.loading in StackPaused
+  @setState("StackLoading")
+  on click Node.loading in StackLoading
+  @setState("ViewLoading")
+  on selectLoading PlayingChoice.rail
+  @setState("StackLoading")
+  on selectLoading PlayingChoice.rail in StackPlaying
+  @setState("ViewLoading")
+  on selectLoading PausedChoice.rail
+  @setState("StackLoading")
+  on selectLoading PausedChoice.rail in StackPaused
+  @setState("ViewLoading")
+  on selectLoading LoadingChoice.rail
+  @setState("StackLoading")
+  on selectLoading LoadingChoice.rail in StackLoading
+  @setState("FocusLoading")
+  on click ShowLoading.artwork
+  @setState("FocusLoading")
+  on focusArtwork LoadingChoice.layers in ViewLoading
+  @setState("ViewLoading")
+  on click ArtworkFocus.back in FocusLoading
+  @setState("StackLoading")
+  on showSpatial OverheadTools.tools in FocusLoading
+  @setState("GraphLoading")
+  on showMachine OverheadTools.tools in FocusLoading
+  @setState("ViewLoading")
+  on click Diagram.loadingNode
+  @setState("ViewLoading")
+  on click Diagram.loadingView
+  @setState("ComponentLoading")
+  on click Outputs.child in GraphLoading
+  @setState("GraphLoading")
+  on click Child.parent in ComponentLoading
+  @setState("ViewLoading")
+  on showOverhead MachineTools.tools in ComponentLoading
+  @setState("StackLoading")
+  on showSpatial MachineTools.tools in ComponentLoading
+  @setState("ViewQueue")
+  on click Node.queue
+  @setState("StackQueue")
+  on click Node.queue in StackPlaying
+  @setState("StackQueue")
+  on click Node.queue in StackPaused
+  @setState("StackQueue")
+  on click Node.queue in StackLoading
   @setState("QueueGraph")
   on click Graph.queue
+  @setState("ViewPlaying")
+  on click QueuePage.player in ViewQueue
+  @setState("StackPlaying")
+  on click QueuePage.player in StackQueue
   @setState("Graph")
   on click QueuePage.player in QueueGraph
-  @setState("ViewPlaying")
-  on click Summary.leftNode
-  @setState("ViewPaused")
-  on click Summary.rightNode
-  @setState("ViewPlaying")
-  on click Summary.playing
-  @setState("ViewPaused")
-  on click Summary.paused
-  @setState("ViewLoading")
-  on click Outputs.loading
-  @setState("Graph")
-  on click Node.back
-  @setState("Graph")
-  on openMachine Node.window
-  @setState("ViewQueue")
-  on click Graph.canvas in QueueGraph
+  @setState("StackQueue")
+  on showSpatial OverheadTools.tools in ViewQueue
   @setState("QueueGraph")
-  on openMachine QueueCanvas.window
-  @setState("Bindings")
-  on click QueuePage.player in ViewQueue
-  on click Graph.canvas -> backToCanvas
-  @setState("Flow")
-  on click Graph.flow
+  on showMachine OverheadTools.tools in ViewQueue
+  @setState("ViewQueue")
+  on showOverhead SpatialTools.tools in StackQueue
+  @setState("QueueGraph")
+  on showMachine SpatialTools.tools in StackQueue
+  @setState("ViewQueue")
+  on showOverhead MachineTools.tools in QueueGraph
+  @setState("StackQueue")
+  on showSpatial MachineTools.tools in QueueGraph
+  @setState("ViewQueue")
+  on click QueueOverview.artboard
+  @setState("ViewPlaying")
+  on showOverhead MachineTools.tools in Connect
+  @setState("StackPlaying")
+  on showSpatial MachineTools.tools in Connect
   @setState("Run")
   on click Graph.run
   @setState("Queue")
@@ -1090,7 +1377,7 @@ region Events "交互设计" (1440, 900) {
   on click Output.edit -> Output_edit
   @setState("Flow")
   on click Output.flow -> Output_flow
-  @setState("Bindings")
+  @setState("ViewPlaying")
   on click Map.canvas -> Map_canvas
   @setState("Choices")
   on click Map.connection -> Map_connection
@@ -1321,12 +1608,109 @@ region Control "播放按钮的输入区域" (68, 68) {
   on click -> press
 }
 
-/// 工程从顶栏直接进入当前页的图，与交互面板共用同一套连线和绑定编辑路径。
-@page("工作区/状态机图")
-@viewport("桌面端")
-region StateMachine "页面状态机图" (1440, 900) {
-  layer Main {
-    Events screen (0, 0, 1440, 900) { state: "Graph" }
+/// 树按绘制顺序显示当前预览状态的可见层，并在内容层下展开封面实例。
+@behavior("选择层或对象后在俯瞰和 3D 中同步高亮。")
+region LayerTree "当前状态的图层" (180, 288) {
+  layer Panel {
+    rect (0, 0, 180, 288) { fill: C.Paper radius: 11 stroke: C.Line }
+    text (16, 28) "图层" { size: 14 weight: 650 color: C.Ink }
+    path "M0 43 H180 M31 89 V225 M31 106 H42 M31 137 H42 M31 168 H42 M31 225 H42" { fill: none stroke: C.Line }
   }
-  on backToCanvas Main.screen -> backToCanvas
+  layer Player {
+    text (16, 73) "▾  Player" { size: 14 weight: 650 color: C.Ink }
+    text (47, 111) "底色" { size: 13 color: C.Sub }
+    text (47, 142) "内容" { size: 13 color: C.Ink }
+    rect (42, 154, 125, 27) { fill: C.Light radius: 5 }
+    text (51, 172) "▾  封面" { size: 13 weight: 600 color: C.Brand }
+    rect artwork (42, 154, 125, 27) { fill: C.Paper opacity: 0 }
+    path "M56 181 V195 H65" { fill: none stroke: C.Line }
+    text (69, 200) "Cover0" { size: 12 color: C.Sub }
+    text (47, 230) "底部指示条" { size: 13 color: C.Sub }
+  }
+  layer Pause {
+    path "M31 225 V258 H42" { fill: none stroke: C.Line }
+    text (47, 263) "暂停控件" { size: 13 color: C.Ink }
+  }
+  layer Wait {
+    path "M31 225 V258 H42" { fill: none stroke: C.Line }
+    text (47, 263) "缓冲控件" { size: 13 color: C.Ink }
+  }
+  layer Queue {
+    rect (10, 141, 156, 99) { fill: C.Paper }
+    path "M31 140 V168 H42" { fill: none stroke: C.Line }
+    text (16, 73) "▾  Queue" { size: 14 weight: 650 color: C.Ink }
+    text (47, 111) "底色" { size: 13 color: C.Sub }
+    text (47, 142) "内容" { size: 13 color: C.Ink }
+    text (47, 173) "底部指示条" { size: 13 color: C.Sub }
+  }
+  default state Playing { Panel Player }
+  state Paused { Panel Player Pause }
+  state Loading { Panel Player Wait }
+  state Queue { Panel Queue }
+  on click Player.artwork -> focusArtwork
+}
+
+/// 用分解示意图表达当前状态的图层及叠放关系。
+@behavior("旋转、平移与展开层距只作用于视图。")
+@data("投影保留当前可见层的顺序，层内组件沿用其所属层。")
+region LayerStack "3D 图层投影" (620, 550) {
+  layer Frame {
+    path "M38 211 L345 211 L486 450 L179 450 Z" { fill: C.Ink stroke: C.Ink strokeWidth: 1.5 }
+    path "M179 450 H486 L486 458 H179 L38 219 V211 Z" { fill: #16161e }
+    path "M444 392 H476 L505 415 H522" { fill: none stroke: C.Muted strokeWidth: 1.2 }
+    text (532, 420) "底色" { size: 14 color: C.Sub }
+    path "M38 211 V142 M345 211 V142 M179 450 V381 M486 450 V381" { fill: none stroke: C.Muted opacity: 0.5 }
+  }
+  layer Content {
+    path "M38 142 L345 142 L486 381 L179 381 Z" { fill: C.Light opacity: 0.92 stroke: C.Brand strokeWidth: 1.5 }
+    path "M209 282 H374 M221 299 H348 M232 316 H358" { fill: none stroke: C.Brand strokeWidth: 2 opacity: 0.45 }
+    path "M470 355 H522" { fill: none stroke: C.Muted strokeWidth: 1.2 }
+    text (532, 360) "内容" { size: 14 color: C.Sub }
+  }
+  layer Artwork {
+    path "M38 111 L345 111 L486 350 L179 350 Z" { fill: none stroke: C.Brand opacity: 0.42 }
+    path "M154 164 L292 164 L344 251 L206 251 Z" { fill: #ff542e stroke: C.Brand strokeWidth: 2 }
+    path "M215 180 C176 183 199 239 253 236 C303 232 283 177 215 180 Z M226 190 C196 191 216 227 250 225 C282 222 268 187 226 190 Z M235 200 C218 202 231 217 250 216 C267 215 260 198 235 200 Z" { fill: none stroke: C.Ink strokeWidth: 3 }
+    path "M346 220 H385 L460 280 H522" { fill: none stroke: C.Brand strokeWidth: 1.4 }
+    text (532, 285) "封面" { size: 14 weight: 650 color: C.Brand }
+  }
+  layer QueueContent {
+    path "M38 142 L345 142 L486 381 L179 381 Z" { fill: C.Paper stroke: C.Brand strokeWidth: 1.5 }
+    path "M104 174 H324 L344 206 H124 Z M133 222 H353 L369 247 H149 Z M160 267 H380 L396 292 H176 Z M188 310 H408 L424 335 H204 Z" { fill: C.Light stroke: C.Line }
+    path "M470 355 H522" { fill: none stroke: C.Muted strokeWidth: 1.2 }
+    text (532, 360) "内容" { size: 14 color: C.Sub }
+  }
+  layer Home {
+    path "M38 85 L345 85 L486 324 L179 324 Z" { fill: none stroke: C.Muted opacity: 0.65 }
+    path "M273 313 H369" { fill: none stroke: C.Ink strokeWidth: 4 }
+    path "M408 313 H441 L504 317 H522" { fill: none stroke: C.Muted strokeWidth: 1.2 }
+    text (532, 322) "底部指示条" { size: 14 color: C.Sub }
+  }
+  layer Pause {
+    path "M38 27 L345 27 L486 266 L179 266 Z" { fill: none stroke: C.Brand opacity: 0.42 }
+    path "M276 210 L301 221 L289 234 Z" { fill: C.Brand }
+    path "M445 198 H473 L510 215 H522" { fill: none stroke: C.Brand strokeWidth: 1.2 }
+    text (532, 220) "暂停控件" { size: 14 color: C.Brand }
+  }
+  layer Wait {
+    path "M38 27 L345 27 L486 266 L179 266 Z" { fill: none stroke: C.Brand opacity: 0.42 }
+    path "M286 210 A13 9 0 1 1 277 220" { fill: none stroke: C.Brand strokeWidth: 3 }
+    path "M445 198 H473 L510 215 H522" { fill: none stroke: C.Brand strokeWidth: 1.2 }
+    text (532, 220) "缓冲控件" { size: 14 color: C.Brand }
+  }
+  default state Playing { Frame Content Artwork Home }
+  state Paused { Frame Content Artwork Home Pause }
+  state Loading { Frame Content Artwork Home Wait }
+  state Queue { Frame QueueContent Home }
+}
+
+
+/// 供带有自己页面树的宿主嵌入画布与检查器。宿主提供工程入口和页面树。
+@layout("从左边裁去桌面页面树，保留同一页面画布和检查器。")
+region EmbeddedPageWorkspace "嵌入式页面工作区" (1220, 900) {
+  layer Page {
+    Events screen (-220, 0, 1440, 900) { desktopChrome: 0 projectChrome: 0 }
+  }
+  on openOverview Page.screen -> openOverview
+  on openTask Page.screen -> openTask
 }

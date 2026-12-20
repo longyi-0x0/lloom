@@ -1,6 +1,9 @@
 import { C, Mark } from "./theme.lloom"
 
 region Window "Design 主窗口" (1440, 900) {
+  prop desktopChrome = 1
+  prop projectChrome = 1
+  prop webChrome = 0
   @behavior("切换右栏标签时保持当前任务运行。")
   @behavior("新建任务后保留旧会话。")
   layer Agent {
@@ -14,13 +17,13 @@ region Window "Design 主窗口" (1440, 900) {
     circle (1410, 26, 1.55) { fill: C.Sub }
   }
   layer Overview {
-    rect (536, 10, 302, 34) { fill: C.Field radius: 9 }
-    rect (539, 13, 74, 28) { fill: C.Paper radius: 7 stroke: C.Line }
-    text (576, 32) "全景" { size: 13 weight: 650 color: C.Ink align: center }
+    rect (494, 10, 312, 34) { fill: C.Field radius: 9 }
+    rect (498, 13, 96, 28) { fill: C.Paper radius: 7 stroke: C.Line }
+    text (546, 32) "全景" { size: 13 weight: 650 color: C.Ink align: center }
     text (650, 32) "画布" { size: 13 weight: 500 color: C.Sub align: center }
-    text (724, 32) "状态机图" { size: 13 weight: 500 color: C.Sub align: center }
-    rect machine (687, 13, 74, 28) { fill: C.Paper opacity: 0 }
-    text (798, 32) "流程" { size: 13 weight: 500 color: C.Sub align: center }
+    rect canvas (594, 10, 112, 34) { fill: C.Paper opacity: 0 }
+    text (754, 32) "流程" { size: 13 weight: 500 color: C.Sub align: center }
+    rect flow (706, 10, 97, 34) { fill: C.Paper opacity: 0 }
   }
   @data("同一页面路径只显示一项。")
   @behavior("新增页面沿用当前目录、平台和空间。")
@@ -79,9 +82,9 @@ region Window "Design 主窗口" (1440, 900) {
     text (43, 744) "调整搜索结果" { size: 14 weight: 500 color: C.Sub }
     icon (19, 852, 18, 18) { name: "settings" color: C.Sub strokeWidth: 1.7 }
     text (47, 867) "设置" { size: 14 weight: 500 color: C.Sub }
-    path "M250 21 l-6 6 6 6 M273 21 l6 6 -6 6" { fill: none stroke: C.Sub strokeWidth: 1.5 }
-    text (305, 32) "Wave" { size: 14 weight: 650 color: C.Ink }
-    path "M355 25 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 }
+    path "M250 21 l-6 6 6 6 M273 21 l6 6 -6 6" { fill: none stroke: C.Sub strokeWidth: 1.5 opacity: projectChrome }
+    text (305, 32) "Wave" { size: 14 weight: 650 color: C.Ink opacity: projectChrome }
+    path "M355 25 l4 4 l4 -4" { fill: none stroke: C.Sub strokeWidth: 1.5 opacity: projectChrome }
     icon (946, 17, 18, 18) { name: "undo" color: C.Sub strokeWidth: 1.7 }
     icon (981, 17, 18, 18) { name: "redo" color: C.Sub strokeWidth: 1.7 }
     icon (1021, 16, 21, 21) { name: "play" color: C.Ink strokeWidth: 1.7 }
@@ -99,30 +102,22 @@ region Window "Design 主窗口" (1440, 900) {
     text (64, 366) "正在播放" { size: 14 weight: 650 color: C.Brand }
   }
   layer Canvas {
-    rect (536, 10, 302, 34) { fill: C.Field radius: 9 }
-    text (576, 32) "全景" { size: 13 weight: 500 color: C.Sub align: center }
-    rect (613, 13, 74, 28) { fill: C.Paper radius: 7 stroke: C.Line }
+    rect (494, 10, 312, 34) { fill: C.Field radius: 9 }
+    rect (594, 13, 112, 28) { fill: C.Paper radius: 7 stroke: C.Line }
+    text (546, 32) "全景" { size: 13 weight: 500 color: C.Sub align: center }
+    rect overview (498, 10, 96, 34) { fill: C.Paper opacity: 0 }
     text (650, 32) "画布" { size: 13 weight: 650 color: C.Ink align: center }
-    text (724, 32) "状态机图" { size: 13 weight: 500 color: C.Sub align: center }
-    rect machine (687, 13, 74, 28) { fill: C.Paper opacity: 0 }
-    text (798, 32) "流程" { size: 13 weight: 500 color: C.Sub align: center }
+    text (754, 32) "流程" { size: 13 weight: 500 color: C.Sub align: center }
+    rect flow (706, 10, 97, 34) { fill: C.Paper opacity: 0 }
   }
   layer Flow {
-    rect (536, 10, 302, 34) { fill: C.Field radius: 9 }
-    text (576, 32) "全景" { size: 13 weight: 500 color: C.Sub align: center }
+    rect (494, 10, 312, 34) { fill: C.Field radius: 9 }
+    rect (706, 13, 97, 28) { fill: C.Paper radius: 7 stroke: C.Line }
+    text (546, 32) "全景" { size: 13 weight: 500 color: C.Sub align: center }
+    rect overview (498, 10, 96, 34) { fill: C.Paper opacity: 0 }
     text (650, 32) "画布" { size: 13 weight: 500 color: C.Sub align: center }
-    rect (761, 13, 74, 28) { fill: C.Paper radius: 7 stroke: C.Line }
-    text (724, 32) "状态机图" { size: 13 weight: 500 color: C.Sub align: center }
-    rect machine (687, 13, 74, 28) { fill: C.Paper opacity: 0 }
-    text (798, 32) "流程" { size: 13 weight: 650 color: C.Ink align: center }
-  }
-  layer Machine {
-    rect (536, 10, 302, 34) { fill: C.Field radius: 9 }
-    text (576, 32) "全景" { size: 13 weight: 500 color: C.Sub align: center }
-    text (650, 32) "画布" { size: 13 weight: 500 color: C.Sub align: center }
-    rect (687, 13, 74, 28) { fill: C.Paper radius: 7 stroke: C.Line }
-    text (724, 32) "状态机图" { size: 13 weight: 650 color: C.Ink align: center }
-    text (798, 32) "流程" { size: 13 weight: 500 color: C.Sub align: center }
+    rect canvas (594, 10, 112, 34) { fill: C.Paper opacity: 0 }
+    text (754, 32) "流程" { size: 13 weight: 650 color: C.Ink align: center }
   }
   @behavior("多选时仅展示公共属性。")
   layer Inspect {
@@ -135,11 +130,14 @@ region Window "Design 主窗口" (1440, 900) {
     circle (1410, 26, 1.55) { fill: C.Sub }
   }
   layer Local {
-    circle (22, 26, 6) { fill: #ff6259 }
-    circle (42, 26, 6) { fill: #ffbe35 }
-    circle (62, 26, 6) { fill: #29c841 }
-    text (135, 867) "登录" { size: 14 weight: 600 color: C.Brand }
-    text (389, 32) "本地工程" { size: 13 color: C.Sub }
+    circle (22, 26, 6) { fill: #ff6259 opacity: desktopChrome }
+    circle (42, 26, 6) { fill: #ffbe35 opacity: desktopChrome }
+    circle (62, 26, 6) { fill: #29c841 opacity: desktopChrome }
+    text (135, 867) "登录" { size: 14 weight: 600 color: C.Brand opacity: desktopChrome }
+    text (389, 32) "本地工程" { size: 13 color: C.Sub opacity: desktopChrome }
+    text (20, 32) "lloom Design" { size: 15 weight: 700 color: C.Ink opacity: webChrome }
+    text (389, 32) "已同步到云端" { size: 13 color: C.Green opacity: webChrome }
+    text (135, 867) "林夏  ▾" { size: 14 weight: 600 color: C.Ink opacity: webChrome }
   }
   layer Online {
     circle (22, 26, 6) { fill: #ff6259 }
@@ -165,10 +163,13 @@ region Window "Design 主窗口" (1440, 900) {
     text events (1272, 32) "交互" { size: 14 weight: 500 color: C.Sub }
   }
   on click EventTab.events -> editEvents
-  on click Canvas.machine -> openMachine
-  on click Overview.machine -> openMachine
-  on click Flow.machine -> openMachine
-  state Machine "页面状态机图" { Base Local Pages Active Machine Events }
+  on click Overview.canvas -> openCanvas
+  on click Flow.canvas -> openCanvas
+  on click Overview.flow -> openFlow
+  on click Canvas.overview -> openOverview
+  on click Flow.overview -> openOverview
+  on click Canvas.flow -> openFlow
+  state PageInspect "画布属性" { Base Local Pages Active Canvas Inspect EventTab }
   state Events "编辑交互" { Base Local Pages Active Canvas Events }
   state EventFlow "流程连线" { Base Local Pages Flow Events }
   state CloudOverview "云端全景" { Base Cloud Pages Overview Agent }
@@ -223,6 +224,92 @@ region StageTools "画布工具" (860, 52) {
     text (773, 26) zoom { size: 13 weight: 600 color: C.Ink align: center }
     path "M725 21 h10 M810 21 h10 M815 16 v10" { fill: none stroke: C.Sub strokeWidth: 1.5 }
   }
+}
+
+region StateTick "状态刻度" (31, 14) {
+  prop label = ""
+
+  layer Control {
+    rect target (0, 0, 31, 14) { fill: C.Canvas opacity: 0 }
+    rect (5, 6, 9, 2) { fill: #9996a4 radius: 1 }
+  }
+  portal Hint (34, -10, 100, 34) {
+    rect (0.5, 0.5, 99, 32) { fill: C.Paper stroke: C.Line radius: 8 }
+    text (11, 21) label { size: 13 weight: 550 color: C.Ink }
+  }
+
+  default state Idle { Control }
+  state Hovered { Control Hint }
+
+  @setState("Hovered")
+  on pointerEnter Control.target in Idle -> showLabel
+  @setState("Idle")
+  on pointerLeave Control.target in Hovered -> hideLabel
+  on click -> press
+}
+
+/// 沿用 Codex 全局画布的状态刻度，包括悬停名称、点击区和选中标记。
+@data("刻度按当前画板的状态声明顺序排列，无具名状态时只显示普通图层的刻度。")
+@behavior("选择刻度后保留当前观察方式。")
+region CanvasStateRail "页面状态刻度" (31, 42) {
+  layer States {
+    StateTick playing (0, 0, 31, 14) { label: "播放中" }
+    StateTick paused (0, 14, 31, 14) { label: "暂停" }
+    StateTick loading (0, 28, 31, 14) { label: "缓冲中" }
+  }
+  layer Ordinary {
+    StateTick combined (0, 0, 31, 14) { label: "普通图层" }
+  }
+  layer Playing {
+    rect (5, 6, 20, 2) { fill: C.Brand radius: 1 }
+  }
+  layer Paused {
+    rect (5, 20, 20, 2) { fill: C.Brand radius: 1 }
+  }
+  layer Loading {
+    rect (5, 34, 20, 2) { fill: C.Brand radius: 1 }
+  }
+  default state Playing { States Playing }
+  state Paused { States Paused }
+  state Loading { States Loading }
+  state Ordinary { Ordinary Playing }
+  on press States.playing -> selectPlaying
+  on press States.paused -> selectPaused
+  on press States.loading -> selectLoading
+}
+
+/// 画板内部的观察方式。工程导航留在窗口顶栏。
+@behavior("切换观察方式时保留当前画板、视口、预览状态和仍有效的选区。")
+@a11y("以可见焦点和选中状态区分当前模式。")
+region PageViewTools "画布视图" (232, 34) {
+  layer Base {
+    rect (0, 0, 90, 34) { fill: C.Paper radius: 8 stroke: C.Line }
+    rect (100, 0, 132, 34) { fill: C.Field radius: 8 stroke: C.Line }
+  }
+  layer Top {
+    rect (103, 3, 65, 28) { fill: C.Paper radius: 6 stroke: C.Line }
+  }
+  layer Depth {
+    rect (168, 3, 61, 28) { fill: C.Paper radius: 6 stroke: C.Line }
+  }
+  layer Diagram {
+    rect (0, 0, 90, 34) { fill: C.Light radius: 8 stroke: C.Brand }
+  }
+  layer Actions {
+    text (45, 22) "状态机" { size: 13 weight: 600 color: C.Brand align: center }
+    text (135, 22) "俯瞰" { size: 13 weight: 600 color: C.Ink align: center }
+    text (199, 22) "3D" { size: 13 weight: 600 color: C.Ink align: center }
+    rect machine (0, 0, 90, 34) { fill: C.Paper opacity: 0 }
+    rect overhead (100, 0, 67, 34) { fill: C.Paper opacity: 0 }
+    rect spatial (167, 0, 65, 34) { fill: C.Paper opacity: 0 }
+  }
+  default state Overhead { Base Top Actions }
+  state Spatial { Base Depth Actions }
+  state Machine { Base Diagram Actions }
+  on click Actions.overhead -> showOverhead
+  on click Actions.spatial -> showSpatial
+  on click Actions.machine -> showMachine
+  on click Actions.machine in Machine -> showOverhead
 }
 
 @behavior("仅在多个视口时显示视口选择器。")

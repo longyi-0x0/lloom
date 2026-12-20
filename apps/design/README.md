@@ -50,7 +50,7 @@ lloom Design 把画布、手动编辑和 Agent 审阅放在同一个工作区。
 | 页面和平台全景、流程、运行、历史 | [project.lloom](docs/pages/project.lloom) | Project、Preview、History |
 | 选区、执行、提案、批注、手动编辑与异常恢复 | [design.lloom](docs/pages/design.lloom) | Design 的 Selected → Working → Review → States → Applied |
 | 设计说明、图层约束与源码定位 | [constraints.lloom](docs/pages/constraints.lloom) | Constraints 的标注与返回路径 |
-| 页面状态机图 | [events.lloom](docs/pages/events.lloom) | [StateMachine 入口与 Events.Graph 走查](docs/README.md#跨视图走查) |
+| 共用页面工作区 | [events.lloom](docs/pages/events.lloom) | [桌面、Web 和 Codex 的入口与宿主职责](docs/README.md#宿主与插件) |
 | 事件和页面跳转 | [events.lloom](docs/pages/events.lloom) | Events 的 Bindings、Connect 与 Flow |
 | 紧凑桌面、授权、搜索、单文件 | [workspace.lloom](docs/pages/workspace.lloom) | Compact、Guard、Search、FileView |
 | Codex 对话预览 | [codex-inline.lloom](docs/hosts/codex-inline.lloom) | 工程引用、会话试稿和临时组合 |
@@ -71,7 +71,7 @@ lloom Design 把画布、手动编辑和 Agent 审阅放在同一个工作区。
 | Plugins | 查看宿主示例、VS Code 工程画布、单文件画廊与窄屏预览 |
 | Navigation | 对照 Design 和 Wave 的按平台导航 |
 | Inspector | 查看宿主、内容区和状态导航的关系 |
-| Editing | 切换分组 → 对照原稿 → 检查封面图层 → 编辑实例 → 查看状态机图 |
+| Editing | 切换分组、对照原稿、隔离封面图层和编辑实例 |
 | Account | 查看个人模型 → 可选登录 → 官方与个人模型并列 |
 | Browser | 强制登录 → 云端工程 → 选择模型 → 后台任务 → 审阅 → 同步 |
 

@@ -1,3 +1,5 @@
+import { EmbeddedPageWorkspace } from "../pages/events.lloom"
+import { EmbeddedProjectOverview } from "../pages/project.lloom"
 import { ReviewDesk } from "./codex-review.lloom"
 import { Acceptance, Capture, EvidenceB, EvidenceC, EvidenceMix, EvidenceOriginal } from "./codex-acceptance.lloom"
 import { C, Mark } from "../shared/theme.lloom"
@@ -1003,10 +1005,12 @@ region GlobalDesign "全局入口 · 设计工程" {
     Choice run (963, 24, 114, 32) { label: "▷  运行流程" bg: C.Light ink: C.Brand }
   }
   layer Main {
-    GlobalPlayerWorkspace workspace (214, 0, 886, 720)
+    rect (838.56, 0, 261.44, 720) { fill: C.Paper }
+    scale EmbeddedPageWorkspace workspace (214, 0, 886, 653.61)
   }
-  layer Focus {
-    GlobalPlayerWorkspace workspace (214, 0, 886, 720) { state: "FocusPlaying" }
+  layer Overview {
+    rect (838.56, 0, 261.44, 720) { fill: C.Paper }
+    scale EmbeddedProjectOverview workspace (214, 0, 886, 653.61)
   }
   layer Mini {
     scale MiniPlayer art (324, 120, 360, 480)
@@ -1084,13 +1088,12 @@ region GlobalDesign "全局入口 · 设计工程" {
     Choice exit (888, 34, 172, 32) { label: "退出运行" }
   }
 
-  state Player "深链接 · 主窗口封面" { Base Tree Main RunAction Footer }
-  state Focus "图层 · 检查封面" { Base Tree Focus RunAction Footer }
+  state Player "主窗口 · 页面工作区" { Base Tree Main Footer }
+  state Overview "工程全景" { Base Tree Overview Footer }
   state Mini "空间 · 菜单栏弹窗" { Base MiniTree Mini RunAction Footer }
   state Widget "空间 · 桌面小组件" { Base WidgetTree Widget RunAction Footer }
   state DesignProject "Design · 会话面板" { Base DesignTree DesignCanvas DesignFooter }
   state PlayerPicker "主窗口 · 打开项目" { Base Picker }
-  state FocusPicker "封面 · 打开项目" { Base Picker }
   state MiniPicker "菜单栏弹窗 · 打开项目" { Base Picker }
   state WidgetPicker "桌面小组件 · 打开项目" { Base Picker }
   state DesignPicker "Design · 打开项目" { Base Picker }
@@ -1107,9 +1110,6 @@ region GlobalDesign "全局入口 · 设计工程" {
   state DiscoverWidget "运行 · Discover / Widget" { Base Run0 }
   state AlbumWidget "运行 · Album / Widget" { Base Run1 }
   state RunPlayerWidget "运行 · RunPlayer / Widget" { Base Run2 }
-  state DiscoverFocus "运行 · Discover / Focus" { Base Run0 }
-  state AlbumFocus "运行 · Album / Focus" { Base Run1 }
-  state RunPlayerFocus "运行 · RunPlayer / Focus" { Base Run2 }
 
   @setState("DiscoverMini")
   on press RunAction.run in Mini -> press_RunAction_run_in_Mini
@@ -1139,32 +1139,16 @@ region GlobalDesign "全局入口 · 设计工程" {
   on press Run2.next in RunPlayerWidget -> press_Run2_next_in_RunPlayerWidget
   @setState("Widget")
   on press Run2.exit in RunPlayerWidget -> press_Run2_exit_in_RunPlayerWidget
-  @setState("DiscoverFocus")
-  on press RunAction.run in Focus -> press_RunAction_run_in_Focus
-  @setState("AlbumFocus")
-  on press Run0.next in DiscoverFocus -> press_Run0_next_in_DiscoverFocus
-  @setState("Focus")
-  on press Run0.exit in DiscoverFocus -> press_Run0_exit_in_DiscoverFocus
-  @setState("RunPlayerFocus")
-  on press Run1.next in AlbumFocus -> press_Run1_next_in_AlbumFocus
-  @setState("Focus")
-  on press Run1.exit in AlbumFocus -> press_Run1_exit_in_AlbumFocus
-  @setState("DiscoverFocus")
-  on press Run2.next in RunPlayerFocus -> press_Run2_next_in_RunPlayerFocus
-  @setState("Focus")
-  on press Run2.exit in RunPlayerFocus -> press_Run2_exit_in_RunPlayerFocus
   @setState("DesignProject")
   on chooseDesign Footer.project -> switchToDesign
   @setState("Player")
   on chooseWave DesignFooter.project -> switchToWave
   @setState("PlayerPicker")
   on openProject Footer.project in Player -> chooseProjectFromPlayer
+  @setState("PlayerPicker")
+  on openProject Footer.project in Overview -> chooseProjectFromOverview
   @setState("Player")
   on press Picker.cancel in PlayerPicker -> cancelPickerToPlayer
-  @setState("FocusPicker")
-  on openProject Footer.project in Focus -> chooseProjectFromFocus
-  @setState("Focus")
-  on press Picker.cancel in FocusPicker -> cancelPickerToFocus
   @setState("MiniPicker")
   on openProject Footer.project in Mini -> chooseProjectFromMini
   @setState("Mini")
@@ -1185,8 +1169,11 @@ region GlobalDesign "全局入口 · 设计工程" {
   on showMini Tree.files -> viewMiniFromMainSpace_mini
   @setState("Widget")
   on showWidget Tree.files -> viewWidgetFromMainSpace_widget
+  @setState("Overview")
+  on openOverview Main.workspace -> openOverview
   @setState("Player")
-  on leaveFocus Focus.workspace -> viewPlayerFromFocus_back
+  on openCanvas Overview.workspace -> openCanvas
+  on openTask Main.workspace -> requestDesignTask
   @setState("Widget")
   on showWidget MiniTree.files -> viewWidgetFromMini_widget
   @setState("Player")
@@ -1751,195 +1738,4 @@ region GlobalProjectFooter "项目切换与工程设置" (214, 720) {
   on press Settings.close -> closeSettings
   on click Menu.panel -> keepProjects
   on click Settings.panel -> keepSettings
-}
-
-region GlobalPlayerWorkspace "播放器状态与检查器" (886, 720) {
-  layer Inspect {
-    rect (580, 0, 306, 720) { fill: C.Paper }
-    text (604, 47) "正在播放" { size: 21 weight: 650 color: C.Ink }
-    text (604, 82) "主窗口" { size: 13 color: C.Sub }
-    text (862, 82) "360 × 720" { size: 13 color: C.Sub align: end }
-    rect (604, 104, 258, 1) { fill: C.Line }
-
-    text (604, 135) "图层" { size: 13 weight: 650 color: C.Sub }
-    text (616, 170) "◇    Frame" { size: 14 color: C.Ink }
-    text (616, 204) "◇    Content" { size: 14 color: C.Ink }
-    text (616, 238) "⌄" { size: 14 color: C.Ink }
-    text (616, 306) "◇    Home" { size: 14 color: C.Ink }
-    rect (604, 352, 258, 1) { fill: C.Line }
-
-    text (604, 381) "属性" { size: 13 weight: 650 color: C.Sub }
-    text (604, 414) "X" { size: 12 color: C.Sub }
-    text (648, 414) "22" { size: 14 color: C.Ink align: end }
-    text (747, 414) "Y" { size: 12 color: C.Sub }
-    text (793, 414) "124" { size: 14 color: C.Ink align: end }
-    text (604, 446) "W" { size: 12 color: C.Sub }
-    text (648, 446) "316" { size: 14 color: C.Ink align: end }
-    text (747, 446) "H" { size: 12 color: C.Sub }
-    text (793, 446) "316" { size: 14 color: C.Ink align: end }
-    rect (604, 470, 258, 1) { fill: C.Line }
-    text (862, 498) "8c21fa3" { size: 12 color: C.Sub align: end }
-  }
-  layer CoverLayer {
-    text (638, 238) "Artwork" { size: 14 color: C.Ink }
-    Choice cover (630, 251, 232, 32) { label: "cover  /  Cover0" bg: C.Light ink: C.Brand }
-  }
-  layer VinylLayer {
-    text (638, 238) "Vinyl" { size: 14 color: C.Ink }
-    Choice cover (630, 251, 232, 32) { label: "disc  /  Record" bg: C.Light ink: C.Brand }
-  }
-  layer Selection {
-    rect (163.6, 171.2, 252.8, 252.8) { fill: none stroke: C.Brand strokeWidth: 2 }
-    rect (159.6, 167.2, 8, 8) { fill: C.Brand }
-    rect (159.6, 420, 8, 8) { fill: C.Brand }
-    rect (412.4, 167.2, 8, 8) { fill: C.Brand }
-    rect (412.4, 420, 8, 8) { fill: C.Brand }
-    text (548, 38) "80%" { size: 13 color: C.Sub align: end }
-  }
-  layer CoverFocus {
-    scale Cover0 cover (53, 125, 474, 474)
-  }
-  layer VinylFocus {
-    scale Record cover (53, 125, 474, 474)
-  }
-  layer FocusSelection {
-    rect (53, 125, 474, 474) { fill: none stroke: C.Brand strokeWidth: 2 }
-    rect (49, 121, 8, 8) { fill: C.Brand }
-    rect (49, 595, 8, 8) { fill: C.Brand }
-    rect (523, 121, 8, 8) { fill: C.Brand }
-    rect (523, 595, 8, 8) { fill: C.Brand }
-    Choice back (186, 623, 208, 32) { label: "返回播放器" bg: C.Paper ink: C.Ink }
-  }
-  layer Rail {
-    GlobalStateTick playing (11, 318, 31, 14) { label: "播放中" }
-    GlobalStateTick paused (11, 332, 31, 14) { label: "暂停" }
-    GlobalStateTick loading (11, 346, 31, 14) { label: "缓冲中" }
-    GlobalStateTick disc (11, 360, 31, 14) { label: "黑胶 · 播放中" }
-    GlobalStateTick discPaused (11, 374, 31, 14) { label: "黑胶 · 暂停" }
-    GlobalStateTick discLoading (11, 388, 31, 14) { label: "黑胶 · 缓冲中" }
-  }
-  layer ViewPlaying {
-    scale Player player (146, 72, 288, 576) { state: "Playing" }
-  }
-  layer MarkPlaying {
-    rect (16, 324, 20, 2) { fill: C.Brand radius: 1 }
-    text (20, 38) "Player / Playing" { size: 13 color: C.Sub }
-    text (604, 498) "Playing" { size: 13 weight: 550 color: C.Sub }
-  }
-  layer ViewPaused {
-    scale Player player (146, 72, 288, 576) { state: "Paused" }
-  }
-  layer MarkPaused {
-    rect (16, 338, 20, 2) { fill: C.Brand radius: 1 }
-    text (20, 38) "Player / Paused" { size: 13 color: C.Sub }
-    text (604, 498) "Paused" { size: 13 weight: 550 color: C.Sub }
-    text (616, 337) "◇    Pause" { size: 14 color: C.Ink }
-  }
-  layer ViewLoading {
-    scale Player player (146, 72, 288, 576) { state: "Loading" }
-  }
-  layer MarkLoading {
-    rect (16, 352, 20, 2) { fill: C.Brand radius: 1 }
-    text (20, 38) "Player / Loading" { size: 13 color: C.Sub }
-    text (604, 498) "Loading" { size: 13 weight: 550 color: C.Sub }
-    text (616, 337) "◇    Wait" { size: 14 color: C.Ink }
-  }
-  layer ViewDisc {
-    scale Player player (146, 72, 288, 576) { state: "Disc" }
-  }
-  layer MarkDisc {
-    rect (16, 366, 20, 2) { fill: C.Brand radius: 1 }
-    text (20, 38) "Player / Disc" { size: 13 color: C.Sub }
-    text (604, 498) "Disc" { size: 13 weight: 550 color: C.Sub }
-  }
-  layer ViewDiscPaused {
-    scale Player player (146, 72, 288, 576) { state: "DiscPaused" }
-  }
-  layer MarkDiscPaused {
-    rect (16, 380, 20, 2) { fill: C.Brand radius: 1 }
-    text (20, 38) "Player / DiscPaused" { size: 13 color: C.Sub }
-    text (604, 498) "DiscPaused" { size: 13 weight: 550 color: C.Sub }
-    text (616, 337) "◇    Pause" { size: 14 color: C.Ink }
-  }
-  layer ViewDiscLoading {
-    scale Player player (146, 72, 288, 576) { state: "DiscLoading" }
-  }
-  layer MarkDiscLoading {
-    rect (16, 394, 20, 2) { fill: C.Brand radius: 1 }
-    text (20, 38) "Player / DiscLoading" { size: 13 color: C.Sub }
-    text (604, 498) "DiscLoading" { size: 13 weight: 550 color: C.Sub }
-    text (616, 337) "◇    Wait" { size: 14 color: C.Ink }
-  }
-
-  default state Playing "播放中" { Inspect CoverLayer Rail ViewPlaying Selection MarkPlaying }
-  state FocusPlaying "播放中 · 封面" { Inspect CoverLayer Rail CoverFocus FocusSelection MarkPlaying }
-  state Paused "暂停" { Inspect CoverLayer Rail ViewPaused Selection MarkPaused }
-  state FocusPaused "暂停 · 封面" { Inspect CoverLayer Rail CoverFocus FocusSelection MarkPaused }
-  state Loading "缓冲中" { Inspect CoverLayer Rail ViewLoading Selection MarkLoading }
-  state FocusLoading "缓冲中 · 封面" { Inspect CoverLayer Rail CoverFocus FocusSelection MarkLoading }
-  state Disc "黑胶 · 播放中" { Inspect VinylLayer Rail ViewDisc Selection MarkDisc }
-  state FocusDisc "黑胶 · 播放中 · 封面" { Inspect VinylLayer Rail VinylFocus FocusSelection MarkDisc }
-  state DiscPaused "黑胶 · 暂停" { Inspect VinylLayer Rail ViewDiscPaused Selection MarkDiscPaused }
-  state FocusDiscPaused "黑胶 · 暂停 · 封面" { Inspect VinylLayer Rail VinylFocus FocusSelection MarkDiscPaused }
-  state DiscLoading "黑胶 · 缓冲中" { Inspect VinylLayer Rail ViewDiscLoading Selection MarkDiscLoading }
-  state FocusDiscLoading "黑胶 · 缓冲中 · 封面" { Inspect VinylLayer Rail VinylFocus FocusSelection MarkDiscLoading }
-
-  @setState("Playing")
-  on press Rail.playing -> selectPlaying
-  @setState("FocusPlaying")
-  on press CoverLayer.cover in Playing -> inspectPlaying
-  @setState("Playing")
-  on press FocusSelection.back in FocusPlaying -> leaveFocus
-  @setState("Paused")
-  on press Rail.paused -> selectPaused
-  @setState("FocusPaused")
-  on press CoverLayer.cover in Paused -> inspectPaused
-  @setState("Paused")
-  on press FocusSelection.back in FocusPaused -> leaveFocus
-  @setState("Loading")
-  on press Rail.loading -> selectLoading
-  @setState("FocusLoading")
-  on press CoverLayer.cover in Loading -> inspectLoading
-  @setState("Loading")
-  on press FocusSelection.back in FocusLoading -> leaveFocus
-  @setState("Disc")
-  on press Rail.disc -> selectDisc
-  @setState("FocusDisc")
-  on press VinylLayer.cover in Disc -> inspectDisc
-  @setState("Disc")
-  on press FocusSelection.back in FocusDisc -> leaveFocus
-  @setState("DiscPaused")
-  on press Rail.discPaused -> selectDiscPaused
-  @setState("FocusDiscPaused")
-  on press VinylLayer.cover in DiscPaused -> inspectDiscPaused
-  @setState("DiscPaused")
-  on press FocusSelection.back in FocusDiscPaused -> leaveFocus
-  @setState("DiscLoading")
-  on press Rail.discLoading -> selectDiscLoading
-  @setState("FocusDiscLoading")
-  on press VinylLayer.cover in DiscLoading -> inspectDiscLoading
-  @setState("DiscLoading")
-  on press FocusSelection.back in FocusDiscLoading -> leaveFocus
-}
-
-region GlobalStateTick "状态刻度" (31, 14) {
-  prop label = ""
-
-  layer Control {
-    rect target (0, 0, 31, 14) { fill: C.Canvas opacity: 0 }
-    rect (5, 6, 9, 2) { fill: #9996a4 radius: 1 }
-  }
-  portal Hint (34, -10, 100, 34) {
-    rect (0.5, 0.5, 99, 32) { fill: C.Paper stroke: C.Line radius: 8 }
-    text (11, 21) label { size: 13 weight: 550 color: C.Ink }
-  }
-
-  default state Idle { Control }
-  state Hovered { Control Hint }
-
-  @setState("Hovered")
-  on pointerEnter Control.target in Idle -> showLabel
-  @setState("Idle")
-  on pointerLeave Control.target in Hovered -> hideLabel
-  on click -> press
 }

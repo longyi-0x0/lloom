@@ -11,6 +11,8 @@ import { Discover, Album, Player, MiniPlayer, Widget, Queue, MiniQueue, Library,
 @behavior("返回全景时恢复原缩放。")
 @behavior("返回全景时恢复原滚动位置。")
 region Project "工程工作区" (1440, 900) {
+  prop desktopChrome = 1
+  prop projectChrome = 1
   layer Idle {
     text (1100, 96) "新建任务" { size: 18 weight: 650 color: C.Ink }
     scale Mark brand1 (1100, 157, 24, 24)
@@ -97,10 +99,10 @@ region Project "工程工作区" (1440, 900) {
     StageTools tools (220, 847, 860, 52) { zoom: "27%" }
   }
   layer Desktop {
-    Window desktop (0, 0, 1440, 900) { state: "Overview" }
+    Window desktop (0, 0, 1440, 900) { state: "Overview" desktopChrome: desktopChrome projectChrome: projectChrome }
   }
   layer Spatial {
-    Window desktop (0, 0, 1440, 900) { state: "Platform" }
+    Window desktop (0, 0, 1440, 900) { state: "Platform" desktopChrome: desktopChrome projectChrome: projectChrome }
     text (252, 111) "Wave" { size: 23 weight: 700 color: C.Ink }
     text (252, 141) "1 个平台    /    3 个空间    /    11 张画板" { size: 14 weight: 500 color: C.Sub }
     rect (832, 87, 213, 34) { fill: C.Field radius: 9 }
@@ -163,7 +165,7 @@ region Project "工程工作区" (1440, 900) {
     Composer input (1100, 750, 320, 128) { scope: "唱片版 · 草稿" hint: "继续调整…" }
   }
   layer Map {
-    Window desktop (0, 0, 1440, 900) { state: "Flow" }
+    Window desktop (0, 0, 1440, 900) { state: "Flow" desktopChrome: desktopChrome projectChrome: projectChrome }
   }
   layer MapCanvas {
     PlaybackMap map (0, 0, 1440, 900)
@@ -201,13 +203,16 @@ region Project "工程工作区" (1440, 900) {
     rect (524, 600, 392, 44) { fill: C.Brand radius: 8 }
     text (720, 627) "开始运行" { size: 14 weight: 600 color: C.Paper align: center }
   }
-  on openMachine Desktop.desktop -> openMachine
-  on openMachine Spatial.desktop -> openMachine
-  on openMachine Map.desktop -> openMachine
-  on openMachine Cloud.web -> openMachine
-  on editEvents Desktop.desktop -> editEvents
-  on editEvents Spatial.desktop -> editEvents
-  on editEvents Map.desktop -> editEvents
+  on openCanvas Desktop.desktop -> openCanvas
+  on openCanvas Spatial.desktop -> openCanvas
+  on openCanvas Map.desktop -> openCanvas
+  on openCanvas Cloud.web -> openCanvas
+  @setState("Flow")
+  on openFlow Desktop.desktop
+  @setState("Flow")
+  on openFlow Spatial.desktop
+  @setState("Flow")
+  on openFlow Cloud.web
   default state Overview "按页面分组" { Desktop Pages Idle LocalInput }
   state Grouping "切换分组" { Desktop Pages Idle LocalInput Grouping }
   state Cloud "云端工程" { Cloud Pages Idle RemoteInput }
@@ -330,4 +335,12 @@ region PlaybackMap "播放流程画布" (1440, 900) {
     text (873, 677) "切换歌曲" { size: 13 weight: 500 color: C.Brand align: center }
     StageTools tools (220, 847, 860, 52) { zoom: "35%" }
   }
+}
+
+/// 宿主自带页面树时复用工程画板区和全景操作。
+region EmbeddedProjectOverview "嵌入式工程全景" (1220, 900) {
+  layer Project {
+    Project overview (-220, 0, 1440, 900) { desktopChrome: 0 projectChrome: 0 }
+  }
+  on openCanvas Project.overview -> openCanvas
 }

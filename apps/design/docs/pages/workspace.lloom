@@ -1,5 +1,5 @@
 import { C, Mark } from "../shared/theme.lloom"
-import { Window, Composer, Decision } from "../shared/shell.lloom"
+import { CanvasStateRail, Window, Composer, Decision, PageViewTools } from "../shared/shell.lloom"
 import { Pair } from "./design.lloom"
 import { Player, Cover0, Record } from "../shared/wave.lloom"
 
@@ -17,14 +17,15 @@ region Compact "紧凑桌面" (1100, 760) {
     circle (62, 26, 6) { fill: #29c841 }
     icon (102, 17, 18, 18) { name: "menu" color: C.Sub strokeWidth: 1.7 }
     text (146, 32) "Wave    /    正在播放" { size: 15 weight: 650 color: C.Ink }
-    rect (399, 10, 298, 34) { fill: C.Field radius: 9 }
-    text (438.5, 32) "全景" { size: 13 weight: 500 color: C.Sub align: center }
-    rect (475, 13, 73, 28) { fill: C.Paper radius: 7 stroke: C.Line }
-    text (511.5, 32) "画布" { size: 13 weight: 650 color: C.Ink align: center }
-    text (584.5, 32) "状态机图" { size: 13 weight: 500 color: C.Sub align: center }
-    text (657.5, 32) "流程" { size: 13 weight: 500 color: C.Sub align: center }
-    scale Pair comparison (20, 76, 700, 622.4) { state: "Compare" }
-    text (367, 723) "主窗口   ·   播放中    /    81%" { size: 13 weight: 500 color: C.Sub align: center }
+    rect (391, 10, 264, 34) { fill: C.Field radius: 9 }
+    text (435, 32) "全景" { size: 13 weight: 500 color: C.Sub align: center }
+    rect (479, 13, 88, 28) { fill: C.Paper radius: 7 stroke: C.Line }
+    text (523, 32) "画布" { size: 13 weight: 650 color: C.Ink align: center }
+    text (611, 32) "流程" { size: 13 weight: 500 color: C.Sub align: center }
+    PageViewTools views (488, 65, 232, 34)
+    CanvasStateRail rail (11, 375, 31, 42)
+    scale Pair comparison (45, 111, 650, 578) { state: "Compare" }
+    text (370, 729) "主窗口   ·   播放中    /    75%" { size: 14 weight: 500 color: C.Sub align: center }
     rect (740, 0, 360, 760) { fill: C.Paper }
     rect (740, 0, 1, 760) { fill: C.Line }
     scale Mark brand1 (761, 16, 22, 22)

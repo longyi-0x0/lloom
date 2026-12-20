@@ -14,7 +14,8 @@
 - [Codex 插件插槽](codex-plugin-slots.md) · 对话工具 UI 与 file、thread、global 入口的宿主背景和插件视口。
 - [Codex 插件实现](codex-plugin-slots.md#插件实现) · 本地 MCP、四个入口、[全局导航与对话全屏](codex-plugin-slots.md#030-设计同步)、验证范围和桌面端待测行为。
 - [自建应用中的设计工作流](design-app-workflows.md) · 从文件画廊、选区对话到 Git 视觉对比和多工作树验收的 14 个用法。
-- [Design 事件与交互设计](../../apps/design/docs/pages/events.lloom) · 对象绑定、普通注解、[页面状态机图](../../apps/design/docs/README.md#跨视图走查)、页面跳转、[运行热点](../../apps/design/docs/pages/events.lloom)与事件记录的设计稿和验证范围。
+- [Design 共用页面工作区](../../apps/design/docs/pages/events.lloom) · 同页查看俯瞰、3D 图层和状态机，详见[桌面、Web 与 Codex 的入口](../../apps/design/docs/README.md#宿主与插件)。
+- [Design 事件与交互设计](../../apps/design/docs/pages/events.lloom) · 对象绑定、普通注解、页面跳转、运行热点与事件记录。
 - [设计说明与事件读取验证](design-handoff.md) · Core 和 MCP 读取差异、Design 工程的状态与事件统计。
 - [约束注解](../annotations.md#约束注解) · [技能选择与交接](../skills.md)、[播放队列示例](../../examples/10-constraints.lloom)和[约束面板走查](../../apps/design/docs/pages/constraints.lloom)。
 - [设计工程](../design-project.md) · 平台、空间、视口与页面流程。

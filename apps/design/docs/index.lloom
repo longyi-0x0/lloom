@@ -1,4 +1,3 @@
-import { Events } from "./pages/events.lloom"
 import { InlinePreview } from "./hosts/codex-inline.lloom"
 import { ThreadPanel, FileGallery, GlobalDesign } from "./hosts/codex-desktop.lloom"
 import { BrowserPreview } from "./hosts/codex-browser.lloom"
@@ -140,29 +139,7 @@ region Editing "手动编辑" (1440, 900) {
   layer Inspect {
     Design screen (0, 0, 1440, 900) { state: "Inspect" }
   }
-  layer Interaction {
-    Events screen (0, 0, 1440, 900)
-  }
-  layer Machine {
-    Events screen (0, 0, 1440, 900) { state: "Graph" }
-  }
-  state Machine "状态机图 · 正在播放" { Machine }
-  @setState("Machine")
-  on openMachine Inspect.screen
-  @setState("Machine")
-  on openMachine Compare.screen
-  @setState("Machine")
-  on openMachine Layers.screen
-  @setState("Machine")
-  on openMachine Group.screen
-  @setState("Inspect")
-  on backToCanvas Machine.screen
-  @setState("Inspect")
-  on backToCanvas Interaction.screen
-  @setState("Interaction")
-  on editEvents Inspect.screen
-  state Interaction "画布 · 编辑交互" { Interaction }
-  state Group "桌面 · 切换分组" { Group }
+  default state Group "桌面 · 切换分组" { Group }
   state Compare "画布 · 对照原稿" { Compare }
   state Layers "画布 · 检查封面" { Layers }
   state Inspect "画布 · 编辑实例" { Inspect }

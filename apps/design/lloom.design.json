@@ -5,42 +5,6 @@
       "surface": { "width": 1440, "height": 900 },
       "flows": [
         {
-          "from": { "page": "工作区/画布" },
-          "to": { "page": "工作区/状态机图" },
-          "event": "openMachine",
-          "label": "查看当前页面状态机图"
-        },
-        {
-          "from": { "page": "工作区/全景" },
-          "to": { "page": "工作区/状态机图" },
-          "event": "openMachine",
-          "label": "查看所选页面状态机图"
-        },
-        {
-          "from": { "page": "工作区/状态机图" },
-          "to": { "page": "工作区/画布" },
-          "event": "backToCanvas",
-          "label": "返回画布"
-        },
-        {
-          "from": { "page": "工作区/画布" },
-          "to": { "page": "工作区/交互" },
-          "event": "editEvents",
-          "label": "编辑交互"
-        },
-        {
-          "from": { "page": "工作区/全景" },
-          "to": { "page": "工作区/交互" },
-          "event": "editEvents",
-          "label": "编辑交互"
-        },
-        {
-          "from": { "page": "工作区/交互" },
-          "to": { "page": "工作区/画布" },
-          "event": "backToCanvas",
-          "label": "返回画布"
-        },
-        {
           "from": { "page": "开始/首页" },
           "to": { "page": "工作区/全景" },
           "event": "openWave",
@@ -54,7 +18,8 @@
         {
           "from": { "page": "工作区/全景" },
           "to": { "page": "工作区/画布" },
-          "label": "选择正在播放"
+          "event": "openCanvas",
+          "label": "打开当前页面画布"
         },
         {
           "from": { "page": "工作区/全景" },
@@ -64,6 +29,7 @@
         {
           "from": { "page": "工作区/画布" },
           "to": { "page": "工作区/全景" },
+          "event": "openOverview",
           "label": "查看工程"
         },
         {
@@ -99,11 +65,13 @@
         {
           "from": { "page": "工作区/全景" },
           "to": { "page": "工作区/画布" },
-          "label": "选择正在播放"
+          "event": "openCanvas",
+          "label": "打开当前页面画布"
         },
         {
           "from": { "page": "工作区/画布" },
           "to": { "page": "工作区/全景" },
+          "event": "openOverview",
           "label": "查看云端工程"
         },
         {
