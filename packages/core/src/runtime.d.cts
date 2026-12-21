@@ -9,6 +9,7 @@ export function readDocuments(source: string, options?: DocumentOptions): Docume
 export function readSourceRegions(source: string): SourceRegion[];
 export function layoutRegion(region: Document, width: number, height: number, path?: string): Document;
 export function layoutRegion(region: Region, width: number, height: number, path?: string): Region;
+export function resolveSlot(region: Region, item: Element, fills?: Element["fills"]): Element & { inline?: Region };
 export function layoutInstance(region: Region, instance: Element, path?: string): Region;
 export function writeDocument(document: RegionInput | Document | { regions: Region[] }, options?: DocumentOptions): string;
 export function replaceRegion(source: string, definition: string, options?: DocumentOptions): { id: string; after: string };
@@ -34,6 +35,7 @@ export function inspect(document: Document, target: string): Omit<ObjectDescript
   definitionReferences: number; sites: string[]; states?: Region["states"] | string[];
   events?: Region["events"];
   props?: Region["props"]; minSize?: Region["minSize"]; maxSize?: Region["maxSize"]; attrs?: Element["attrs"]; content?: Value; bounds?: Rectangle;
+  slots?: Record<string, string | null>; fills?: Record<string, string | { elements: number }>; slot?: true;
   definition?: string; sharedBy?: number;
 };
 export function read(document: Document, options: { target: string; offset?: number }): {

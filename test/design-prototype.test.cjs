@@ -450,3 +450,104 @@ test("desktop window controls follow the desktop condition without changing the 
   assert.doesNotMatch(renderPlan(windows, { state: "Desktop" }).markup, /#ff6259/);
   assert.equal(renderPlan(mac, { state: "Web" }).markup, renderPlan(windows, { state: "Web" }).markup);
 });
+
+test("slot placements relay clicks and child outputs, including repeated and empty fills", () => {
+  const page = fill => createPrototype(readDocument(`
+    region Page (120, 40) {
+      layer L { Card card (0, 0, 120, 40) { ${fill} } }
+      on follow L.card -> received
+      on direct L.card -> tapped
+    }
+    region Card (120, 40) {
+      slot Actions = Button
+      layer L { Actions left (0, 0, 40, 40) Actions right (80, 0, 40, 40) }
+      on press L.left -> follow
+      on click L.left -> direct
+    }
+    region Button (40, 40) {
+      layer Off { rect r (0, 0, 40, 40) }
+      layer On { circle c (20, 20, 16) }
+      default state Idle { Off }
+      state Active { On }
+      @setState("Active")
+      on click -> press
+    }
+    region Actions (40, 40) { layer L {} on click -> unrelated }
+  `));
+  for (const fill of ["", "Actions: Button", "Actions { Button b (0, 0, 40, 40) }"]) {
+    const p = page(fill);
+    const result = p.dispatch("click", p.hit([10, 10], ["click"]));
+    assert.deepEqual(result, { changed: true, output: "received", diagnostics: [] });
+    const [left, right] = p.scene.children[0].children[0].children[0].children;
+    const button = node => node.inline ? node.children[0].children[0] : node;
+    assert.equal(button(left).state, "Active");
+    assert.equal(button(right).state, "Idle");
+  }
+  for (const fill of ["Actions {}", "Actions { rect r (0, 0, 40, 40) }"]) {
+    const p = page(fill);
+    assert.equal(p.dispatch("click", p.hit([10, 10], ["click"])).output, "tapped");
+  }
+});
+
+test("caller binds inline buttons by slot name without implicit click handlers", () => {
+  const source = `
+    region Page (240, 40) {
+      layer Main {
+        Card profile (0, 0, 240, 40) {
+          Actions {
+            Button follow (0, 0, 40, 40)
+            group row (60, 0) { Button message (0, 0, 40, 40) }
+          }
+        }
+      }
+      layer Done {}
+      default state Ready { Main }
+      state Sent { Done }
+      on click Main.profile.Actions.follow -> followUser
+      on pointerEnter Main.profile.Actions.follow -> highlight
+      @setState("Sent")
+      on click Main.profile.Actions.row.message -> sendMessage
+    }
+    region Card (240, 40) {
+      slot Actions
+      layer Footer { Actions left (0, 0, 100, 40) Actions right (120, 0, 100, 40) }
+    }
+    region Button (40, 40) { layer L { rect bg (0, 0, 40, 40) } }
+  `;
+  const p = createPrototype(readDocument(source));
+  const click = x => p.dispatch("click", p.hit([x, 10], ["click"]));
+  assert.equal(click(10).output, "followUser");
+  assert.equal(click(130).output, "followUser");
+  const hovered = p.hit([130, 10], ["pointerEnter"]);
+  assert.equal(p.target("pointerEnter", hovered), "Page.Main.profile.Footer.right.Main.follow");
+  assert.equal(click(50).output, undefined);
+  assert.deepEqual(click(190), { changed: true, output: "sendMessage", diagnostics: [] });
+  assert.equal(p.scene.state, "Sent");
+  assert.equal(click(130).output, undefined);
+
+  const passive = createPrototype(readDocument(source.replace(/      on click Main[\s\S]*?sendMessage/, "")));
+  assert.equal(passive.target("click", passive.hit([10, 10], ["click"])), undefined);
+  assert.deepEqual(passive.dispatch("click", "Page.Main.profile.Footer.left.Main.follow"),
+    { changed: false, output: undefined, diagnostics: [] });
+});
+
+test("nested caller receives named output from inline content before placement fallback", () => {
+  const p = createPrototype(readDocument(`
+    region Page (100, 40) {
+      layer Main { Panel first (0, 0, 40, 40) Panel second (60, 0, 40, 40) }
+      on chosen Main.second -> secondPicked
+    }
+    region Panel (40, 40) {
+      layer Main { Card c (0, 0, 40, 40) { Body { Button b (0, 0, 40, 40) } } }
+      on press Main.c.Body.b -> chosen
+    }
+    region Card (40, 40) {
+      slot Body
+      layer L { Body b (0, 0, 40, 40) }
+      on press L.b -> fallback
+    }
+    region Button (40, 40) { layer L { rect r (0, 0, 40, 40) } on click -> press }
+  `));
+  assert.equal(p.dispatch("click", p.hit([65, 5], ["click"])).output, "secondPicked");
+  assert.equal(p.dispatch("click", p.hit([5, 5], ["click"])).output, undefined);
+});

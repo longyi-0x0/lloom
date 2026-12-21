@@ -24,6 +24,7 @@ function editedRule(rule, n) {
 
 function writeCoordinate(owner, coords, index, fallback) {
   const rule = owner.coordRules?.[index];
+  if (rule && rule.initial === undefined) return ruleSource(rule);
   const edited = rule && editedRule(rule, coords[index]);
   return edited ? ruleSource(edited) : fallback;
 }

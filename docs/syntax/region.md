@@ -12,6 +12,55 @@
 
 声明尺寸用于独立预览。[普通实例](elements.md#region-实例)根据调用位置给定的实际尺寸计算内部坐标。在所有参数之后、图层、状态和事件之前，可用 `minSize (480, 320)` 和 `maxSize (1200, _)` 声明[适用尺寸范围](../responsive-coordinates.md#适用尺寸范围)。`_` 表示不限制这一轴。还可独立声明[行列栅格](../responsive-coordinates.md#行列栅格)。例如 `col (12, 24, 16)` 定义 12 列，`row (8, 20, 10)` 定义 8 行。两者顺序不限，各可声明一次。
 
+## 插槽 slot
+
+组件在图层中为内容划出外框，调用方决定在其中绘制什么。下面的卡片为正文和操作区各留一块空间。完整定义见[创作者名片](../../examples/11-slots.lloom)。
+
+```lloom
+region Card (360, 200) {
+  slot Content
+  slot Actions = Action
+
+  layer Main {
+    Content content (16, 16, toEnd(16), toEnd(64))
+    Actions actions (16, end(16), toEnd(16), 40)
+  }
+  layer Background {
+    rect surface (0, 0, 100%, 100%) { fill: #ffffff radius: 16 }
+  }
+}
+```
+
+和 `prop` 一样，`slot` 写在尺寸范围、栅格、图层、状态和事件之前。插槽名在当前 Region 内唯一，不能与参数、内置图元、`group`、`svg`、`scale` 或 `state` 同名。放置时优先解析当前 Region 的插槽，建议避开同名 Region。上面的 `Content` 是插槽名，`content` 是放置位置的元素 ID。一个插槽可以放置多次，各处独立计算坐标、裁剪和实例路径。放置位置只写外框，不能添加 `scale` 或传参。
+
+在调用方的图层内，可以混用以下写法。
+
+```lloom
+Card first (20, 20, 360, 200) {
+  Content {
+    text title (0, 20) "林晓"
+    rect divider (0, end(0), 100%, 1) { fill: #eeeeee }
+  }
+}
+
+Card second (20, 240, 360, 200) {
+  Content: ProfileContent { author: "苏禾" }
+  Actions {}
+}
+```
+
+| 调用方写法 | 效果 |
+| --- | --- |
+| 省略 | 使用声明中的默认 Region。没有默认值时留空 |
+| `Actions {}` | 显式清空，包括默认内容 |
+| `Content { … }` | 直接写图元、编组和实例。名称、Token 和参数按调用处解析 |
+| `Content: ProfileContent` | 用调用方可见的 Region 填满外框 |
+| `Content: ProfileContent { author: "苏禾" }` | 可同时传入该 Region 的参数、状态及插槽填充 |
+
+调用方可用 [`on click Main.first.Content.title`](events.md#调用方绑定内联内容) 绑定内联元素。每个实例对同一插槽只能填充一次。默认 Region 在声明插槽的模块中解析。内联块直接书写元素，需要自有图层、栅格或状态时请提取为 Region。跨文件填充要先[导入](file.md#跨文件引用)，引用遵守普通实例的循环和展开限制。
+
+两种填充都以外框左上角为原点，百分比、锚点和裁剪使用外框实际尺寸。例中 `Content` 为 328 × 120，分隔线位于局部 y = 119。即使 `ProfileContent` 的设计尺寸是 328 × 168，实例仍按 328 × 120 布局，超出声明的适用范围时给出提示。省略或清空 Actions 不会扩大 Content。放置所在图层决定绘制顺序和可见性，填充 Region 的状态只选择其内部图层。
+
 ## 注解
 
 普通注解 `@name` 写在 `region`、`token`、`layer`、`portal`、`state`（包括 `default state`）或 [`on`](events.md) 声明前，为宿主提供元数据。[条件注解](../annotations.md#条件注解) `@!name("选项")` 用于选择 Region 或 Token 声明。同一条件空间下的不同选项可以定义同名 Region。Core 执行通用的条件校验和名称绑定，宿主解释条件名称与选项的含义。

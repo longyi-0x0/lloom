@@ -10,6 +10,7 @@ interface Scope {
 interface Delivery {
   scope: Scope;
   binding: ResolvedEvent;
+  target: string;
 }
 
 export function stateAction(region: Region, binding: ResolvedEvent) {
@@ -24,18 +25,25 @@ export function createPrototype(document: Document) {
   const definitions = new Map(document.regions.map(region => [region.id, region]));
   const root = part(document.id);
   const scopes = new Map<string, Scope>();
+  const inlineSlots = new Map<string, { owner: string; source: string; layer: string }>();
   let scene = build();
   let index = createSceneIndex(scene);
 
   function build() {
     const result = compileScene(document, { state: states.get(root), instanceState: id => states.get(id) });
     scopes.clear();
+    inlineSlots.clear();
     function add(id: string, region: Region, state: string | null) {
       scopes.set(id, { id, region, state: state ?? undefined, bindings: resolveEvents(region, state ?? undefined) });
     }
     function visit(node: SceneNode) {
       if (node.type === "instance") {
-        add(node.id, definitions.get(node.region)!, node.state);
+        if (node.inline) {
+          const layer = node.children[0];
+          inlineSlots.set(node.id, {
+            owner: node.inlineOwner!, source: layer.source.slice(layer.source.indexOf(".") + 1), layer: layer.id,
+          });
+        } else add(node.id, definitions.get(node.region)!, node.state);
         for (const layer of node.children) layer.children.forEach(visit);
       } else if (node.type === "group") node.children.forEach(visit);
     }
@@ -49,18 +57,39 @@ export function createPrototype(document: Document) {
     let output: string | undefined;
     let current = target;
     let path = target;
+    function match(scope: Scope, relative?: string, prefix?: string) {
+      return scope.bindings.filter(binding => binding.type === type &&
+        (!prefix || binding.target?.startsWith(prefix + ".")) &&
+        (!binding.target || relative === binding.target ||
+          (deliveries.length === 0 && relative?.startsWith(binding.target + "."))))
+        .reduce<ResolvedEvent | undefined>((best, next) =>
+          !best || (next.target?.length ?? 0) > (best.target?.length ?? 0) ? next : best, undefined);
+    }
     while (path) {
-      const scope = scopes.get(path);
+      const slot = inlineSlots.get(path);
+      let scope = scopes.get(path);
+      let binding: ResolvedEvent | undefined;
+      let concrete: string | undefined;
+      if (slot) {
+        // Prefer an explicit caller binding. Keep the physical placement for
+        // hover and focus even when the same fill is drawn more than once.
+        const caller = scopes.get(slot.owner);
+        if (caller && current.startsWith(slot.layer + ".")) {
+          const relative = slot.source + current.slice(slot.layer.length);
+          binding = match(caller, relative, slot.source);
+          if (binding) {
+            scope = caller;
+            path = caller.id;
+            concrete = slot.layer + binding.target!.slice(slot.source.length);
+          }
+        }
+        if (!binding) current = path;
+      }
       if (scope) {
-        const relative = current === path ? undefined : current.slice(path.length + 1);
-        // After crossing an instance, only the instance's published name is visible to the parent.
-        const binding = scope.bindings.filter(binding => binding.type === type &&
-          (!binding.target || relative === binding.target ||
-            (deliveries.length === 0 && relative?.startsWith(binding.target + "."))))
-          .reduce<ResolvedEvent | undefined>((best, next) =>
-            !best || (next.target?.length ?? 0) > (best.target?.length ?? 0) ? next : best, undefined);
+        binding ??= match(scope, current === path ? undefined : current.slice(path.length + 1));
         if (binding) {
-          deliveries.push({ scope, binding });
+          const target = concrete ?? (binding.target ? scope.id + "." + binding.target : scope.id);
+          deliveries.push({ scope, binding, target });
           type = binding.name;
           if (path === root) output = type;
         } else if (deliveries.length) break;
@@ -121,9 +150,7 @@ export function createPrototype(document: Document) {
     target(type: string, id?: string) {
       if (!id) return;
       const delivery = route(type, id).deliveries[0];
-      if (!delivery) return;
-      const { scope, binding } = delivery;
-      return binding.target ? scope.id + "." + binding.target : scope.id;
+      return delivery?.target;
     },
   };
 }

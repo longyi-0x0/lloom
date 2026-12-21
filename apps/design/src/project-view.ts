@@ -895,7 +895,7 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
       });
     } else if (pageView === "machine") {
       const candidate = graphScope ? sceneIndex.findById(graphScope) : undefined;
-      const instance = candidate?.type === "instance" ? candidate : undefined;
+      const instance = candidate?.type === "instance" && !candidate.inline ? candidate : undefined;
       const region = instance && document.regions.find(item => item.id === instance.region);
       const initialInstance = instance && instanceStates.has(instance.id)
         ? createSceneIndex(compileScene(document, { state: localState || undefined })).findById(instance.id)
@@ -948,10 +948,10 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
         }
       } else {
         const paths = new Set(graph.states.flatMap(item => resolveEvents(document, item.id)).map(item => item.target));
-        if (selected?.type === "instance") paths.add(selected.id.slice(scene.id.length + 1));
+        if (selected?.type === "instance" && !selected.inline) paths.add(selected.id.slice(scene.id.length + 1));
         const components = [...paths].flatMap(path => {
           const node = path && sceneIndex.findById(scene.id + "." + path);
-          return node && node.type === "instance" ? [{ path, node }] : [];
+          return node && node.type === "instance" && !node.inline ? [{ path, node }] : [];
         });
         if (components.length) {
           append(inspector, "h3", "组件实例");
@@ -1109,7 +1109,7 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
           }).className = "page-crop-trigger";
         }
       }
-      const definition = selected?.type === "instance" ? document.regions.find(item => item.id === selected.region) : undefined;
+      const definition = selected?.type === "instance" && !selected.inline ? document.regions.find(item => item.id === selected.region) : undefined;
       const constraints = [
         [document.name ?? document.id, document],
         [states.find(item => item.id === localState)?.name, document.states.find(item => item.id === localState)],

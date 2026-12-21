@@ -25,7 +25,7 @@ test("bundles the web gallery and layer stack into offline HTML", t => {
   t.after(() => rmSync(temporary, { recursive: true, force: true }));
   const output = resolve(temporary, "gallery.html");
   const project = resolve(temporary, "project");
-  for (const path of fixturePaths) {
+  for (const path of [...fixturePaths, "examples/11-slots.lloom"]) {
     const destination = resolve(project, path);
     mkdirSync(dirname(destination), { recursive: true });
     copyFileSync(resolve(repo, path), destination);
@@ -49,7 +49,9 @@ region Responsive {
   const data = html.match(/<script type="application\/json" id="gallery-data">([^<]+)<\/script>/);
   assert.ok(data);
   const catalog = JSON.parse(data[1]);
-  assert.equal(catalog.components.length, 10);
+  assert.equal(catalog.components.length, 11);
+  const profiles = catalog.components.find(component => component.id === "Profiles");
+  assert.match(profiles.preview.markup, /查看作品/);
   const responsive = catalog.components.find(component => component.id === "Responsive");
   assert.deepEqual([responsive.width, responsive.height], [390, 844]);
   assert.match(responsive.preview.markup, /width="370" height="824"/);

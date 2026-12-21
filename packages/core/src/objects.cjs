@@ -1,4 +1,4 @@
-const { isInstance, walkElements, writeElement, writeRegion } = require("./document.cjs");
+const { resolveSlot, isInstance, walkElements, writeElement, writeRegion } = require("./document.cjs");
 const { resolveStateLayers } = require("./state.cjs");
 
 const { part, elementPart, address, findNamedElement } = require("./paths.cjs");
@@ -86,6 +86,11 @@ function describe(r, l, e, i, target = address(r, l, e, i)) {
   };
 }
 
+function slotSummary(slots) {
+  return Object.fromEntries(Object.entries(slots).map(([name, fill]) =>
+    [name, fill?.elements ? { elements: fill.elements.length } : fill?.type ?? null]));
+}
+
 function inspect(doc, target) {
   const { r, l, e, index, path } = locate(doc, target);
   const { references } = referenceMap(doc);
@@ -97,6 +102,7 @@ function inspect(doc, target) {
     sites: sites.slice(0, 32),
     ...(e
       ? {
+          ...(e.slot && { slot: true }), ...(e.fills && { fills: slotSummary(e.fills) }),
           attrs: e.attrs,
           content: e.content,
           bounds: bounds(e),
@@ -104,7 +110,7 @@ function inspect(doc, target) {
         }
       : l
         ? { states: r.states.filter((s) => s.layers.includes(l.id)).map((s) => s.id) }
-        : { props: r.props, states: r.states, ...(r.minSize && { minSize: r.minSize }), ...(r.maxSize && { maxSize: r.maxSize }) }),
+        : { ...(r.slots && { slots: slotSummary(r.slots) }), props: r.props, states: r.states, ...(r.minSize && { minSize: r.minSize }), ...(r.maxSize && { maxSize: r.maxSize }) }),
   };
 }
 
@@ -167,11 +173,14 @@ function check(doc, target, { width, height } = {}) {
   function mark(r) {
     if (used.has(r)) return;
     used.add(r);
-    for (const l of r.layers) for (const e of walkElements(l.elements)) if (isInstance(e)) mark(byId.get(e.type));
+    for (const fill of Object.values(r.slots ?? {})) if (fill) mark(byId.get(fill.type));
+    for (const layer of r.layers)
+      for (const item of walkElements(layer.elements, true))
+        if (isInstance(item)) mark(byId.get(item.type));
   }
   mark(doc.regions[0]);
   const scoped = target || width !== undefined || height !== undefined;
-  function checkFrame(r, path, layers) {
+  function checkFrame(r, path, layers, fills) {
     for (const warning of sizeWarnings(r)) problems.push({ target: path, warning });
     for (const layer of layers) {
       const w = layer.portal?.[2] ?? r.width, h = layer.portal?.[3] ?? r.height;
@@ -184,29 +193,32 @@ function check(doc, target, { width, height } = {}) {
           if (exceeds(0, x, w) || exceeds(0, y, h) || exceeds(x + bw, w) || exceeds(y + bh, h))
             problems.push({ target: site, warning: "超出画布", box });
         }
-        checkItem(item, site);
+        checkItem(item, site, r, fills);
       });
     }
   }
-  function checkItem(item, site) {
+  function checkItem(item, site, r, fills) {
     if (item.elements) {
-      item.elements.forEach((child, i) => checkItem(child, site + "." + elementPart(child, i)));
+      item.elements.forEach((child, i) => checkItem(child, site + "." + elementPart(child, i), r, fills));
       return;
     }
+    if (item.slot) item = resolveSlot(r, item, fills);
     if (!isInstance(item)) return;
-    const child = byId.get(item.type);
+    const child = item.inline ?? byId.get(item.type);
     const [, , w, h] = item.coords;
     if (item.scale && Math.abs((w * child.height) / (h * child.width) - 1) > 0.001)
       problems.push({ target: site, warning: "非等比缩放" });
     const instance = layoutInstance(child, item, site);
     // An unscoped check already visits each definition at its declared size.
-    if (!scoped && instance === child) return;
+    if (!scoped && instance === child && !item.fills) return;
     const layers = resolveStateLayers(instance, item.attrs.state) ?? instance.layers.filter(l => !l.portal);
-    checkFrame(instance, site, layers);
+    checkFrame(instance, site, layers, item.fills);
   }
   const roots = scoped ? [locate(doc, target || part(doc.id)).r] : doc.regions;
   for (const r of roots) {
     const path = part(r.id);
+    for (const name of Object.keys(r.slots ?? {}))
+      if (byId.has(name)) problems.push({ target: path, warning: "插槽遮蔽同名 Region " + name });
     if (!used.has(r)) problems.push({ target: path, warning: "入口未引用" });
     const frame = layoutRegion(r, width ?? r.width, height ?? r.height, path);
     checkFrame(frame, path, resolveStateLayers(frame) ?? frame.layers);

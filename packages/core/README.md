@@ -57,3 +57,11 @@ console.log(writeDocument(home, options)); // 保留 region Home { ... }
 从 0.8 迁移时，将 `DocumentOptions.devices` 换成 `resolveRegionSize`，将 `onDeviceError` 换成 `onRegionSizeError`。原有的 `readDesignProject`、`DesignProject` 和 `ProjectDevice` 已移至[应用层](../../docs/design-project.md#宿主解析画布尺寸)，Core 0.9 不再导出这些接口。
 
 文档模型、查询、渲染和补丁逻辑来自 longyi 的 Obsidian 仓库，基线提交为 `1ab8127b22b73e9e26891ecdc27d819580e3729c`，原路径为 `plugins/local-fd-view/`，经授权按 MIT 条款分发。
+
+## 插槽与实例布局
+
+[插槽语法](../../docs/syntax/region.md#插槽-slot)把填充保留在调用方，避免展开后丢失源码归属。`Region.slots` 记录默认 Region 或空值，`Element.slot` 标记放置位置，调用方实例的 `fills` 保存内联元素或具名 Region 及参数。`inspect` 返回声明的默认 Region 名称或空值，并将内联填充摘要为元素数。查看完整内容用 `read` 读取调用方实例。
+
+遍历时先对放置点调用 `resolveSlot(region, item, fills)`，再用其 `inline` 或按 `type` 查到的定义调用 `layoutInstance`。内联内容没有独立的默认尺寸，百分比和锚点留到放置时在副本上求值。编辑时通过调用方实例替换内联块，当前定义路径不支持直接编辑内联块中的单个元素。独立 Region 仍可在原定义中编辑。
+
+[名片示例](../../examples/11-slots.lloom)在 400 和 520 宽的入口上分别给正文 328 × 120 和 448 × 120 的空间，按钮宽度同步变化。两种宽度均已通过 CLI 渲染核对。见[插槽回归测试](../../test/slots.test.cjs)。

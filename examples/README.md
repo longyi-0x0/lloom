@@ -14,6 +14,7 @@
 | [08 周末放映](08-schedule.lloom) | [行列栅格](../docs/responsive-coordinates.md#行列栅格) | 分别传入 `--height 620` 和 `--width 912`，观察跨行、跨列的场次如何变化。 |
 | [09 播放控制](09-events.lloom) | [原生事件与别名](../docs/syntax/events.md) | 用 `resolveEvents` 比较 `Playing` 和 `Paused` 时同一按钮提供的事件名。 |
 | [10 播放队列](10-constraints.lloom) | [文档说明与约束注解](../docs/annotations.md#约束注解) | 比较 `List` 与 `Detail`，找出返回事件同时携带的滚动位置和焦点要求。 |
+| [11 创作者名片](11-slots.lloom) | [插槽与局部空间](../docs/syntax/region.md#插槽-slot) | 将第二张卡片的操作区改为 `Actions {}`，比较两张卡片的正文尺寸。 |
 | [发布面板](../packages/ui/docs/panel.lloom) | 复用图表、按钮和指标卡片 | 比较 `Full`、`DashboardOnly` 和 `BackgroundOnly` 三种状态。 |
 
 [Wave](wave/application.lloom) 是 Design 默认打开的音乐工程。选择 `examples/wave/` 目录可加载[工程配置](wave/lloom.design.json)，按页面或 Surface 浏览 11 张画板。详见[工作区说明](../apps/design/docs/README.md)。

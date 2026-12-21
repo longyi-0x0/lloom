@@ -28,9 +28,73 @@ on 事件类型 [目标路径] [in 状态ID] [-> 对外名称]
 
 - 事件类型由宿主提供，可以是 `click`、`pointerEnter`、`long-press` 或子组件的 `press`。名称区分大小写。Core 没有事件白名单。
 - 省略目标时绑定当前 Region。指定目标时，从当前 Region 的普通图层或浮层开始写，依次列出有 ID 的编组和目标元素，例如 `Content.row.control`。图元、编组和组件实例都可以作为目标。匿名下标不能用于绑定。
-- 路径到组件实例为止。父组件可以接收实例提供的事件，无需访问子组件内部的图层。宿主负责区分同一组件的不同实例，并把事件传给对应的父组件。
+- 路径可以经过调用方自己写的内联插槽。独立 Region 的内部图层仍属于该 Region，父组件可以接收实例提供的事件。宿主负责区分同一组件的不同实例，并把事件传给对应的父组件。
 - 默认名称为 `目标路径.事件类型`，当前 Region 的默认名称为事件类型。`->` 给这条绑定指定唯一的输出名，原来的类型和路径仍保留在绑定中。箭头后只写名称，不执行函数或脚本。
 - 名称沿用[标识符规则](file.md#标识符与对象路径)。包含点的 ID 在源码中用双引号括起。Core 的 `target` 和带路径的默认名称用 `part()` 逐段转义，例如 `on click Content."row.1".ok` 的默认名称为 `Content.row%2E1.ok.click`。
+
+## 插槽上的事件
+
+### 调用方绑定内联内容
+
+元素默认没有事件。调用方可以在自己的 Region 中用 `图层.实例.插槽名.元素` 绑定内联内容。路径写调用处的 `Actions`，无需知道 Card 内部的图层和放置 ID。命名编组和嵌套内联填充按源码层级继续写。
+
+```lloom
+region Page (300, 72) {
+  layer Main {
+    Card profile (0, 0, 300, 72) {
+      Actions {
+        Button follow (0, 0, 120, 40)
+        Button message (136, 0, 120, 40)
+      }
+    }
+  }
+  on click Main.profile.Actions.follow -> followUser
+  on click Main.profile.Actions.message -> sendMessage
+}
+
+region Card (300, 72) {
+  slot Actions
+  layer Footer { Actions controls (16, 16, 268, 40) }
+}
+
+region Button (120, 40) {
+  layer Main { rect surface (0, 0, 120, 40) }
+}
+```
+
+在 Design 原型中，去掉这两条 `on` 后，点击按钮没有输出。若 Button 声明了 `on click -> press`，调用方应改用 `on press Main.profile.Actions.follow` 接收它发布的事件。调用方绑定的 `in` 和 `@setState` 都作用于调用方。同一插槽多处放置时共用声明，每次命中仍对应一个具体位置。
+
+路径不能停在插槽名，也不能穿过 `Actions: ProfileActions` 去引用 ProfileActions 内部元素。独立组件通过事件输出与外部组合。参见[创作者名片](../../examples/11-slots.lloom)中的头像事件。
+
+### 容器接收事件
+
+在 Design 原型中，容器可以绑定[插槽](region.md#插槽-slot)的放置 ID。下面的按钮发布 `press`，Card 在 `Main.actions` 上接收它并发布 `follow`，页面再接收 `follow`。
+
+```lloom
+region Page (120, 40) {
+  layer Main {
+    Card profile (0, 0, 120, 40) {
+      Actions { Button follow (0, 0, 120, 40) }
+    }
+  }
+  on follow Main.profile -> followUser
+}
+
+region Card (120, 40) {
+  slot Actions
+  layer Main { Actions actions (0, 0, 120, 40) }
+  on press Main.actions -> follow
+}
+
+region Button (120, 40) {
+  layer Main { rect surface (0, 0, 120, 40) }
+  on click -> press
+}
+```
+
+改为 `Actions: Button` 也能接收相同输出。内联块没有独立事件作用域。调用方对内联目标的显式绑定优先，未匹配时再尝试容器的放置位置绑定。每个放置位置独立保存子实例状态，`@setState` 修改绑定所在实例。
+
+直接写 `on click Main.actions` 会让整个外框可点，即使填充为空。仅在有按钮时响应操作，可绑定按钮发布的 `press`。
 
 ## 状态和注解
 

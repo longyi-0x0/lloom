@@ -116,7 +116,7 @@ test("stdio exposes the local inspect, propose, preview and apply workflow", asy
       const skill = ["composition", "project"].includes(topic) ? "lloom" : "lloom-design";
       const path = resolve(__dirname, "../skills", skill, "references", topic + ".md");
       assert.equal(page.reference, await readFile(path, "utf8"));
-      references[topic] = page.reference;
+      references[topic] = page.reference.replaceAll("\r\n", "\n");
     }
     const root = join(directory, "library");
     await mkdir(join(root, "components"), { recursive: true });

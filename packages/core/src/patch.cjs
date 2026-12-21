@@ -9,6 +9,8 @@ function requireValue(ok, message) {
 
 function fragment(r, kind, source, doc, options, layerContext) {
   requireValue(typeof source === "string" && source.trim(), "请提供 DSL 片段");
+  // A fragment may refer to a local Region declared outside the parsed snippet.
+  options = { ...options, fragmentSlots: new Map(doc.regions.map(r => [r.id, r.slots])) };
   const prelude = moduleHeader(doc.module).join("\n") + "\n";
   if (kind === "region") {
     const regions = parseRegions(prelude + source, undefined, options);
@@ -279,7 +281,7 @@ async function proposePatch({ source, baseRevision, operations }, validateSvg, d
   if (validateSvg) {
     for (const r of next.regions)
       for (const l of r.layers)
-        for (const e of walkElements(l.elements)) {
+        for (const e of walkElements(l.elements, true)) {
           if (e.type !== "svg") continue;
           requireValue(validateSvg(e.source), "SVG 无效 " + address(r, l));
         }

@@ -1,5 +1,5 @@
 import {
-  geometryBounds, isInstance, layoutInstance, layoutRegion, part, resolveStateId, resolveStateLayers,
+  geometryBounds, isInstance, resolveSlot, layoutInstance, layoutRegion, part, resolveStateId, resolveStateLayers,
   type Document, type Element, type Layer, type Rectangle, type Region, type Value,
 } from "@lonyi/lloom-core";
 import { primitive, type Primitive } from "./primitives.js";
@@ -31,7 +31,7 @@ export interface Portal extends Identity, Viewport {
 export type SceneNode = Identity & (
   | Primitive
   | { type: "group"; offset: [number, number]; children: SceneNode[] }
-  | (Viewport & { type: "instance"; region: string; state: string | null; children: SceneLayer[] })
+  | (Viewport & { type: "instance"; inline?: true; inlineOwner?: string; region: string; state: string | null; children: SceneLayer[] })
 );
 
 export interface Scene extends Viewport {
@@ -91,7 +91,16 @@ function buildScene(document: Document, options: SceneOptions, cache?: Primitive
     id: part(root.id), state: layers ? null : resolveStateId(root, state) ?? null, frame, clip: [...frame],
     bounds: [...(options.bounds ?? frame)], children: [], portals: [],
   };
-  type Context = { owner: string; region: string; props: Region["props"]; world: Transform };
+  type Context = {
+    owner: string;
+    region: Region;
+    props: Region["props"];
+    world: Transform;
+    fills?: Element["fills"];
+    caller?: Context;
+    fillSource?: string;
+    inlineSource?: string;
+  };
   const pending: { layer: Layer; context: Context }[] = [];
   // Limit expansion before any backend allocates output.
   let remaining = 16000000;
@@ -102,8 +111,7 @@ function buildScene(document: Document, options: SceneOptions, cache?: Primitive
 
   function elements(items: Element[], parent: Identity, context: Context, original = items): SceneNode[] {
     const siblings = new Map(original.filter(item => item.id).map(item => [item.id!, item]));
-    const resolve = (value: Value): string | number =>
-      typeof value === "object" ? context.props[value.prop] as string | number : value;
+
     return items.map((item, i): SceneNode => {
       const index = original === items ? i : original.indexOf(item);
       const suffix = "." + (item.id ? part(item.id) : "@" + index);
@@ -115,6 +123,12 @@ function buildScene(document: Document, options: SceneOptions, cache?: Primitive
         const children = elements(item.elements!, ref, { ...context, world: frameAt(context.world, x, y) });
         return { ...ref, type: "group", offset: [x, y], children };
       }
+      // Names come from the caller. The placement supplies geometry and paint order.
+      const scope = item.slot ? context.caller ?? context : context;
+      const binding = item.slot ? resolveSlot(context.region, item, context.fills) : undefined;
+      if (binding) item = binding;
+      const resolve = (value: Value): string | number =>
+        typeof value === "object" ? scope.props[value.prop] as string | number : value;
       const attrs: Record<string, string | number> = Object.fromEntries(Object.entries(item.attrs ?? {}).map(([key, value]) => [key, resolve(value)]));
       if (!isInstance(item)) {
         const content = item.content === undefined ? undefined : resolve(item.content);
@@ -127,21 +141,24 @@ function buildScene(document: Document, options: SceneOptions, cache?: Primitive
         cache.set(item, { key, node });
         return node;
       }
-      const child = layoutInstance(definitions.get(item.type)!, item, ref.id);
+      const child = layoutInstance(binding?.inline ?? definitions.get(item.type)!, item, ref.id);
       const [x, y, w, h] = item.coords!;
-      const state = resolveStateId(child, options.instanceState?.(ref.id) ?? (attrs.state as string | undefined));
+      const state = binding?.inline ? undefined : resolveStateId(child, options.instanceState?.(ref.id) ?? (attrs.state as string | undefined));
+      const fillSource = binding ? (context.fillSource ?? ref.source) + "." + part(items[i].type) : ref.source;
       const children = compose(resolveStateLayers(child, state) ?? defaultLayers(child), {
-        owner: ref.id, region: child.id, props: { ...child.props, ...attrs },
+        owner: ref.id, region: child, caller: scope, fills: item.fills,
+        fillSource, inlineSource: binding?.inline ? fillSource : undefined,
+        props: binding?.inline ? scope.props : { ...child.props, ...attrs },
         world: frameAt(context.world, x, y, w / child.width, h / child.height),
       });
-      return { ...ref, type: "instance", region: child.id, state: state ?? null,
+      return { ...ref, type: "instance", ...(binding?.inline && { inline: true as const, inlineOwner: scope.owner }), region: child.id, state: state ?? null,
         frame: [x, y, w, h], clip: [0, 0, child.width, child.height], children };
     });
   }
 
   function layerData(layer: Layer & { connectionContext?: Element[] }, context: Context) {
     const suffix = "." + part(layer.id);
-    const ref = { id: context.owner + suffix, source: part(context.region) + suffix };
+    const ref = { id: context.owner + suffix, source: context.inlineSource ?? part(context.region.id) + suffix };
     return { ...ref, name: layer.name, children: elements(layer.elements, ref, context, layer.connectionContext) };
   }
 
@@ -156,7 +173,7 @@ function buildScene(document: Document, options: SceneOptions, cache?: Primitive
   }
 
   scene.children = compose(layers ?? resolveStateLayers(root, state) ?? defaultLayers(root), {
-    owner: scene.id, region: root.id, props: root.props, world: [0, 0, 1, 1],
+    owner: scene.id, region: root, props: root.props, world: [0, 0, 1, 1],
   });
   // A portal may itself enqueue more portals. Keep discovery order across instances.
   for (const { layer, context } of pending) {

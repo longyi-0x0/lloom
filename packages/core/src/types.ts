@@ -15,6 +15,8 @@ export interface Element {
   type: string;
   coords?: number[];
   coordRules?: Record<number, CoordinateRule>;
+  slot?: true;
+  fills?: Record<string, { elements: Element[] } | RegionFill>;
   scale?: true;
   attrs?: Record<string, Value>;
   content?: Value;
@@ -64,7 +66,10 @@ export type Annotation = {
   conditional?: boolean;
 };
 
+export type RegionFill = Pick<Element, "type" | "attrs" | "fills">;
+
 export interface Region {
+  slots?: Record<string, RegionFill | null>;
   id: string;
   name?: string;
   description?: string;

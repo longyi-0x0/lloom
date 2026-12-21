@@ -1,0 +1,57 @@
+/// 两张名片共用边距和操作区，内容由使用者提供。
+@gallery("组件")
+region Profiles "创作者名片" (400, 460) {
+  prop author = "林晓"
+
+  layer Main {
+    rect canvas (0, 0, 100%, 100%) { fill: #edf0f6 }
+    Card first (20, 20, toEnd(20), 200) {
+      Content {
+        circle avatar (24, 24, 24) { fill: #c8bafa }
+        text initial (24, 31) "林" { align: center size: 19 color: #30245c }
+        text title (64, 21) author { size: 18 weight: 600 color: #16223a }
+        text role (64, 43) "插画师" { size: 14 color: #52617a }
+        text intro (0, end(26)) "用水彩记录城市里的植物。" { size: 15 color: #344460 }
+      }
+    }
+    Card second (20, 240, toEnd(20), 200) {
+      Content: ProfileContent { author: "苏禾" }
+      Actions: Action { label: "查看作品" }
+    }
+  }
+  on click Main.first.Content.avatar -> openAuthor
+}
+
+region Card (360, 200) {
+  slot Content
+  slot Actions = Action
+
+  layer Main {
+    Content content (16, 16, toEnd(16), toEnd(64))
+    Actions actions (16, end(16), toEnd(16), 40)
+  }
+  layer Background {
+    rect surface (0, 0, 100%, 100%) { fill: #ffffff radius: 16 }
+  }
+}
+
+region ProfileContent (328, 168) {
+  prop author = "作者"
+
+  layer Main {
+    circle avatar (24, 24, 24) { fill: #a7e2d7 }
+    text initial (24, 31) "苏" { align: center size: 19 color: #14463e }
+    text title (64, 21) author { size: 18 weight: 600 color: #16223a }
+    text role (64, 43) "摄影师" { size: 14 color: #52617a }
+    text intro (0, end(26)) "拍下清晨海岸线的光与影。" { size: 15 color: #344460 }
+  }
+}
+
+region Action (328, 40) {
+  prop label = "关注"
+
+  layer Main {
+    rect button (0, 0, 100%, 100%) { fill: #5142bf radius: 10 }
+    text caption (50%, 26) label { size: 15 align: center color: #ffffff }
+  }
+}

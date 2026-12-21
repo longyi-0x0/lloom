@@ -33,7 +33,8 @@
 
 ## 语言与实现
 
-- [语言设计原则](../language-design.md)
+- [语言设计原则](../language-design.md) · [先按空间设计，再按功能划分 Region](../language-design.md#先按空间设计再按功能划分-region)、[从画面反复调整结构](../language-design.md#允许从画面反复调整结构)和[按当前问题选用语法](../syntax/README.md#按当前问题选用语法)。
 - [语法手册](../syntax/README.md)
+- [插槽与局部空间](../syntax/region.md#插槽-slot) · [创作者名片](../../examples/11-slots.lloom)、[实现与验证](../../packages/core/README.md#插槽与实例布局)、[回归测试](../../test/slots.test.cjs)、[调用方事件绑定](../syntax/events.md#调用方绑定内联内容)和 [Design 分发验证](../../test/design-prototype.test.cjs)。
 - [响应式坐标](../responsive-coordinates.md)
 - [仓库架构](../architecture.md)

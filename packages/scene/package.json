@@ -1,6 +1,6 @@
 {
   "name": "@lonyi/lloom-scene",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Platform-independent scene graph for lloom",
   "license": "MIT",
   "type": "module",

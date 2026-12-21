@@ -2,7 +2,7 @@ const { icons } = require("./icons.cjs");
 const { validateConnections } = require("./connector.cjs");
 const { initializeLayout, layoutInstance, writeCoordinate, sizeWarnings } = require("./coordinates.cjs");
 const shapes = new Map([["rect", 4], ["circle", 3], ["text", 2], ["path", 0], ["icon", 4], ["connector", 0]]);
-const isInstance = item => item.type !== "svg" && item.type !== "group" && !shapes.has(item.type);
+const isInstance = item => !item.slot && item.type !== "svg" && item.type !== "group" && !shapes.has(item.type);
 const quote = JSON.stringify;
 const bareId = id => /^[\p{L}_][\p{L}\p{N}_-]*$/u.test(id);
 const token = id => bareId(id) ? id : quote(id);
@@ -178,6 +178,28 @@ function parseModule(source, ranges) {
     }
     return { fields };
   }
+  function attributes(item, props, depth) {
+    if (depth > 32) fail("插槽嵌套超过 32 层");
+    while (!take("}")) {
+      const key = id();
+      if (Object.hasOwn(item.attrs, key) || Object.hasOwn(item.fills ?? {}, key)) fail("重复属性 " + key);
+      if (isInstance(item) && take("{")) {
+        const fill = { elements: [] };
+        while (peek() !== "}") fill.elements.push(parseItem(props, depth + 1));
+        attachTrivia(fill, "end", beforeNextToken());
+        expect("}");
+        (item.fills ??= Object.create(null))[key] = fill;
+        continue;
+      }
+      expect(":");
+      if (isInstance(item) && tokens[i + 1]?.[0] === "{") {
+        const fill = { type: id(), attrs: Object.create(null) };
+        expect("{");
+        attributes(fill, props, depth + 1);
+        (item.fills ??= Object.create(null))[key] = fill;
+      } else item.attrs[key] = value(props);
+    }
+  }
   function element(props, depth = 0) {
     if (depth > 32) fail("编组嵌套超过 32 层");
     const type = id();
@@ -198,14 +220,7 @@ function parseModule(source, ranges) {
     const count = shapes.get(type) ?? 4;
     const item = { type, ...identity, coords: count ? tuple(type === "text" ? [2, 4] : [count]) : [], attrs: Object.create(null) };
     if (type === "path" || (type === "text" && item.coords.length === 2)) item.content = value(props);
-    if (take("{")) {
-      while (!take("}")) {
-        const key = id();
-        if (Object.hasOwn(item.attrs, key)) fail("重复属性 " + key);
-        expect(":");
-        item.attrs[key] = value(props);
-      }
-    }
+    if (take("{")) attributes(item, props, depth);
     return item;
   }
   function parseItem(props, depth) {
@@ -295,10 +310,20 @@ function parseModule(source, ranges) {
     expect("{");
     while (peek() !== "}") {
       const leading = beforeNextToken();
+      if (take("slot")) {
+        const name = id();
+        const slots = region.slots ??= Object.create(null);
+        if (region.minSize || region.maxSize || region.col || region.row || region.layers.length || region.states.length || region.events ||
+            name === "state" || name === "scale" || !isInstance({ type: name }) || Object.hasOwn(props, name) || Object.hasOwn(slots, name))
+          fail("插槽须在尺寸和图层前声明，不能使用保留名或重复名称 " + name);
+        slots[name] = take("=") ? { type: id(), attrs: Object.create(null) } : null;
+        attachTrivia(slots, name, leading);
+        continue;
+      }
       if (take("prop")) {
         const name = id();
         if (region.minSize || region.maxSize || region.col || region.row || region.layers.length || region.states.length || region.events ||
-            name === "state" || Object.hasOwn(props, name))
+            name === "state" || Object.hasOwn(region.slots ?? {}, name) || Object.hasOwn(props, name))
           fail("参数须在尺寸范围、栅格、图层、状态和事件前声明，名称唯一且不能为 state");
         expect("=");
         props[name] = value({});
@@ -366,7 +391,7 @@ function parseModule(source, ranges) {
         attachTrivia(binding, "before", leading);
         (region.events ??= []).push(binding);
         eventRanges.set(binding, [start, end]);
-      } else fail(annotations.length ? "注解后需要 layer、portal、state、default state 或 on" : "需要 layer、portal、state、default state、on 或 prop");
+      } else fail(annotations.length ? "注解后需要 layer、portal、state、default state 或 on" : "需要 layer、portal、state、default state、on、prop 或 slot");
     }
     attachTrivia(region, "end", beforeNextToken());
     expect("}");
@@ -554,14 +579,36 @@ function link(source, ranges, options) {
         throw new Error("坐标须为有限数值，尺寸须为正数");
     });
   }
-  function elements(items, module) {
+  function elements(items, module, slots = {}) {
     for (const item of items) {
       if (item.coords) coordinates(item.coords, Object.keys(item.coords), module, 2, item);
-      for (const key of Object.keys(item.attrs ?? {})) assign(item.attrs, key, module);
+      if (isInstance(item) && Object.hasOwn(slots, item.type)) {
+        if (item.scale || item.fills || Object.keys(item.attrs).length) throw new Error("插槽放置只接受外框 " + item.type);
+        item.slot = true;
+        continue;
+      }
+      const child = isInstance(item) && module.bindings.get(item.type)?.region;
+      const declaredSlots = child?.slots ?? (!child && isInstance(item) ? options.fragmentSlots?.get(item.type) : undefined);
+      for (const key of Object.keys(item.attrs ?? {})) {
+        if (!Object.hasOwn(declaredSlots ?? {}, key)) {
+          assign(item.attrs, key, module);
+          continue;
+        }
+        const ref = item.attrs[key];
+        const type = typeof ref === "string" ? ref : ref?.path?.length === 1 ? ref.path[0] : ref?.prop;
+        if (!type || !isInstance({ type })) throw new Error("插槽需要 Region 引用 " + key);
+        (item.fills ??= Object.create(null))[key] = { type, attrs: Object.create(null) };
+        delete item.attrs[key];
+      }
+      for (const [key, fill] of Object.entries(item.fills ?? {})) {
+        if ((child || declaredSlots) && !Object.hasOwn(declaredSlots ?? {}, key)) throw new Error("未知插槽 " + key);
+        if (fill.type && !isInstance(fill)) throw new Error("插槽需要 Region 引用 " + key);
+        if (fill.elements) elements(fill.elements, module);
+        else elements([fill], module);
+      }
       if (Object.hasOwn(item, "content")) assign(item, "content", module);
-      if (item.elements) elements(item.elements, module);
+      if (item.elements) elements(item.elements, module, slots);
       if (!isInstance(item)) continue;
-      const child = module.bindings.get(item.type)?.region;
       if (!child && !options.allowUnknown) throw new Error("未知 Region " + item.type);
       if (child && regionIds.get(child) !== item.type) {
         originalTypes.set(item, item.type);
@@ -594,9 +641,13 @@ function link(source, ranges, options) {
         if (region[key]) coordinates(region[key], [0, 1, 2], module, 3);
       }
       for (const key of Object.keys(region.props)) assign(region.props, key, module);
+      for (const fill of Object.values(region.slots ?? {})) {
+        if (fill && !isInstance(fill)) throw new Error("插槽默认值需要 Region 引用 " + fill.type);
+        if (fill) elements([fill], module);
+      }
       for (const layer of region.layers) {
         if (layer.portal) coordinates(layer.portal, Object.keys(layer.portal), module, 2, layer);
-        elements(layer.elements, module);
+        elements(layer.elements, module, region.slots);
       }
       region.id = regionIds.get(region);
       initializeLayout(region);
@@ -692,11 +743,25 @@ function validateTokenStyles(attrs) {
 }
 
 const styles = new Set(["fill", "color", "stroke", "strokeWidth", "radius", "size", "weight", "align", "opacity"]);
-function* walkElements(elements) {
+function* walkElements(elements, includeFills = false) {
   for (const element of elements) {
     yield element;
-    if (element.elements) yield* walkElements(element.elements);
+    if (element.elements) yield* walkElements(element.elements, includeFills);
+    if (includeFills) for (const fill of Object.values(element.fills ?? {}))
+      yield* walkElements(fill.elements ?? [fill], true);
   }
+}
+
+// Inline fills have no design size. Evaluate their rules only on a placement copy.
+function inlineRegion(name, elements) {
+  return { id: name, width: 0, height: 0, props: {}, states: [],
+    layers: [{ id: "Main", name: "Main", elements }] };
+}
+
+function resolveSlot(region, item, fills) {
+  const fill = Object.hasOwn(fills ?? {}, item.type) ? fills[item.type] : region.slots[item.type];
+  return fill?.type ? { ...fill, coords: item.coords } :
+    { type: item.type, coords: item.coords, attrs: {}, inline: inlineRegion(item.type, fill?.elements ?? []) };
 }
 
 function validate(regions) {
@@ -718,12 +783,32 @@ function validate(regions) {
     }
     if (region.events) validateEvents(region, layers, states);
     let depth = 1, nodes = layers.size, size = 0;
+    const placements = new Map();
+    function include(item, count = 1, extraDepth = 1) {
+      const child = item.elements ? inlineRegion("slot", item.elements) : index.get(item.type);
+      if (!child) throw new Error("未知 Region " + item.type);
+      for (const [key, val] of Object.entries(item.attrs ?? {})) {
+        if (key === "state") {
+          if (!child.states.some(s => s.id === val)) throw new Error("未知子状态 " + val);
+        } else if (!Object.hasOwn(child.props, key)) throw new Error("未知参数 " + key);
+      }
+      const cost = visit(child);
+      nodes += count * cost.nodes;
+      size += count * cost.size;
+      depth = Math.max(depth, cost.depth + extraDepth);
+      for (const [name, fill] of Object.entries(item.fills ?? {}))
+        include(fill, count * (cost.placements.get(name) ?? 1), extraDepth + 1);
+    }
     for (const layer of region.layers) {
       unique(layer.elements.filter(item => item.id), region.id + "." + layer.id + " 元素");
       validateConnections(layer.elements, require("./objects.cjs").geometryBounds);
       for (const item of walkElements(layer.elements)) {
         nodes++;
         size += JSON.stringify(item).length;
+        if (item.slot) {
+          placements.set(item.type, (placements.get(item.type) ?? 0) + 1);
+          continue;
+        }
         if (item.type === "svg") continue;
         if (item.type === "group") {
           unique(item.elements.filter(element => element.id), "编组元素");
@@ -758,39 +843,32 @@ function validate(regions) {
           for (const key of Object.keys(item.attrs)) if (!styles.has(key) && !(item.type === "text" && item.coords.length === 4 && ["content", "lineHeight", "wrap"].includes(key))) throw new Error("未知图形属性 " + key);
           continue;
         }
-        const child = index.get(item.type);
-        if (!child) throw new Error("未知 Region " + item.type);
-        for (const [key, val] of Object.entries(item.attrs)) {
-          if (key === "state") {
-            if (!child.states.some(s => s.id === val)) throw new Error("未知子状态 " + val);
-          } else if (!Object.hasOwn(child.props, key)) throw new Error("未知参数 " + key);
-        }
-        const cost = visit(child);
-        nodes += cost.nodes;
-        size += cost.size;
-        depth = Math.max(depth, cost.depth + 1);
+        include(item);
       }
     }
+    for (const [name, fill] of Object.entries(region.slots ?? {}))
+      if (fill) include(fill, placements.get(name) ?? 1);
     if (nodes > 20000 || size > 8000000 || depth > 32) throw new Error("Region 展开规模超限 " + region.id);
     visiting.delete(region);
-    const cost = { depth, nodes, size };
+    const cost = { depth, nodes, size, placements };
     costs.set(region, cost);
     return cost;
   }
   regions.forEach(visit);
   // Validate instance sizes only after checking recursion and expansion limits.
-  function checkInstances(items, path) {
+  function checkInstances(items, path, region, fills) {
     items.forEach((item, i) => {
       const target = path + "." + elementPart(item, i);
-      if (item.elements) return checkInstances(item.elements, target);
+      if (item.elements) return checkInstances(item.elements, target, region, fills);
+      if (item.slot) item = resolveSlot(region, item, fills);
       if (!isInstance(item)) return;
-      const child = index.get(item.type);
+      const child = item.inline ?? index.get(item.type);
       const instance = layoutInstance(child, item, target);
-      if (instance !== child) checkLayers(instance, target);
+      if (instance !== child || item.fills) checkLayers(instance, target, item.fills);
     });
   }
-  function checkLayers(region, path) {
-    for (const layer of region.layers) checkInstances(layer.elements, path + "." + part(layer.id));
+  function checkLayers(region, path, fills) {
+    for (const layer of region.layers) checkInstances(layer.elements, path + "." + part(layer.id), region, fills);
   }
   regions.forEach(region => checkLayers(region, part(region.id)));
 }
@@ -821,7 +899,7 @@ function writeElementBody(item, indent) {
     const body = item.source;
     return "svg" + identity + " " + (body.includes('"""') || body.endsWith('"') ? quote(body) : '"""' + body + '"""');
   }
-  const coords = item.coords.length ? " (" + coordinateSource(item, item.coords) + ")" : "";
+  const coords = item.coords?.length ? " (" + coordinateSource(item, item.coords) + ")" : "";
   if (item.type === "group") {
     const inner = indent + "  ";
     return [
@@ -834,6 +912,18 @@ function writeElementBody(item, indent) {
   const text = item.content === undefined ? "" : " " + field(item, "content");
   const attrs = Object.entries(item.attrs).map(([k]) => token(k) + ": " + field(item.attrs, k));
   const type = originalTypes.get(item) ?? item.type;
+  if (item.fills) {
+    const inner = indent + "  ";
+    const lines = [token(type) + identity + coords + " {", ...attrs.map(a => inner + a)];
+    for (const [name, fill] of Object.entries(item.fills)) {
+      const prefix = inner + token(name);
+      if (fill.elements) {
+        lines.push(prefix + " {", ...fill.elements.map(e => writeElement(e, true, true, inner + "  ")),
+          ...commentLines(fill, "end", inner + "  "), inner + "}");
+      } else lines.push(prefix + ": " + writeElementBody(fill, inner));
+    }
+    return [...lines, indent + "}"].join("\n");
+  }
   return (type === "scale" ? quote(type) : token(type)) + identity + coords + text + (attrs.length ? " { " + attrs.join(" ") + " }" : "");
 }
 
@@ -863,6 +953,9 @@ function writeRegion(region) {
   lines.push("region " + heading + size + " {");
   for (const k of Object.keys(region.props ?? {})) {
     lines.push(...commentLines(region.props, k, "  "), "  prop " + token(k) + " = " + field(region.props, k));
+  }
+  for (const [key, fill] of Object.entries(region.slots ?? {})) {
+    lines.push(...commentLines(region.slots, key, "  "), "  slot " + token(key) + (fill ? " = " + token(originalTypes.get(fill) ?? fill.type) : ""));
   }
   for (const key of ["minSize", "maxSize", "col", "row"]) {
     const tuple = region[key];
@@ -935,4 +1028,4 @@ function scrubStates(states, layerIds, layersFor = state => state.layers) {
     .filter(state => state.layers.length);
 }
 
-module.exports = { token, parseRegions, writeElement, moduleHeader, serializeDocument, replaceRegion, readDocument, readDocuments, readSourceRegions, writeDocument, writeRegion, scrubStates, isInstance, walkElements };
+module.exports = { resolveSlot, token, parseRegions, writeElement, moduleHeader, serializeDocument, replaceRegion, readDocument, readDocuments, readSourceRegions, writeDocument, writeRegion, scrubStates, isInstance, walkElements };

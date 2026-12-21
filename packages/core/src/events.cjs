@@ -7,7 +7,7 @@ function validateEvents(region, layers, states) {
     if (state && !states.has(state)) throw new Error(region.id + " 事件引用未知状态 " + state);
     if (target) {
       const [layer, ...ids] = target.split(".").map(decodeURIComponent);
-      if (!findNamedElement(layers.get(layer), ids))
+      if (!findNamedElement(layers.get(layer), ids, true))
         throw new Error(region.id + " 未知事件目标 " + target + "，请使用本 Region 内的命名对象");
     }
     const key = JSON.stringify([type, target, state]);
