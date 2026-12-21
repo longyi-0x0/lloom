@@ -135,6 +135,18 @@
           "to": { "surface": "对话预览", "page": "插件/工程引用" },
           "event": "viewProjectReference",
           "label": "查看原稿"
+        },
+        {
+          "from": { "surface": "全局入口", "page": "工作区/评论" },
+          "to": { "surface": "全局入口", "page": "工作区/画布" },
+          "event": "finishComments",
+          "label": "退出评论"
+        },
+        {
+          "from": { "surface": "全局入口", "page": "工作区/评论" },
+          "to": { "surface": "全局入口", "page": "工作区/全景" },
+          "event": "commentsToOverview",
+          "label": "返回全景"
         }
       ]
     },

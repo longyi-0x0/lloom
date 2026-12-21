@@ -4,6 +4,7 @@ const { dirname, resolve } = require("node:path");
 const { test } = require("node:test");
 const { buildSync } = require("esbuild");
 const { readDocument } = require("@lonyi/lloom-core");
+const { compileScene } = require("@lonyi/lloom-scene");
 const { projectSizeResolver, readDesignProject } = require("../apps/design-project.cjs");
 
 const exportsObject = {};
@@ -26,6 +27,7 @@ test("Codex plugin views stay inside host viewports and verify the selected prop
     ["对话预览", "inline.lloom", "InlineComposition", "插件/组合预览"],
     ["文件查看器", "file.lloom", "FileOverview", "工作区/单文件"],
     ["全局入口", "project.lloom", "GlobalOverview", "工作区/全景"],
+    ["全局入口", "project.lloom", "GlobalComments", "工作区/评论"],
   ];
   assert.deepEqual(Object.keys(surfaces).sort(), [...new Set(views.map(([slot]) => slot)), "全屏预览"].sort());
   const docs = {};
@@ -47,6 +49,44 @@ test("Codex plugin views stay inside host viewports and verify the selected prop
     assert.deepEqual([doc.width, doc.height], [width, height]);
     docs[region] = doc;
   }
+  const commentStates = ["Idle", "Box", "BoxMarked", "Pen", "Arrow", "Point", "Edit", "Marked",
+    "Saved", "Preview", "Failed", "Sent"];
+  assert.deepEqual(docs.GlobalComments.states.map(state => state.id), commentStates);
+  for (const state of commentStates) {
+    const scene = compileScene(docs.GlobalComments, { state });
+    const board = scene.children.flatMap(layer => layer.children).find(node => node.region === "ReviewBoard");
+    assert.equal(board?.state, state);
+  }
+  for (const [point, event, destination] of [
+    [[242, 26], "commentsToOverview", "工作区/全景"],
+    [[625, 59], "finishComments", "工作区/画布"],
+  ]) {
+    const comment = createPrototype(docs.GlobalComments);
+    if (event === "finishComments") comment.dispatch("click", comment.hit(point, ["click"]));
+    const result = comment.dispatch("click", comment.hit(point, ["click"]));
+    assert.equal(result.output, event);
+    const flow = flows.find(item => item.event === event && item.from.page === "工作区/评论");
+    assert.deepEqual(flow?.to, { surface: "全局入口", page: destination });
+  }
+  const comment = createPrototype(docs.GlobalComments);
+  function clickComment(x, y) {
+    const result = comment.dispatch("click", comment.hit([x, y], ["click"]));
+    assert.deepEqual(result.diagnostics, []);
+    assert.ok(result.changed);
+    return result.output;
+  }
+  clickComment(625, 59);
+  clickComment(530, 540);
+  clickComment(320, 686);
+  clickComment(380, 686);
+  clickComment(460, 686);
+  clickComment(530, 540);
+  assert.equal(clickComment(752, 570), undefined);
+  assert.equal(clickComment(777, 686), "addCommentToDraft");
+  clickComment(642, 508);
+  const sent = comment.hit([642, 508], ["draftSent"]);
+  assert.ok(comment.target("draftSent", sent)?.endsWith(".Marker.note"));
+  assert.ok(comment.dispatch("draftSent", sent).changed);
 
   function run(document, ...steps) {
     const session = createPrototype(document);
