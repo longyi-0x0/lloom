@@ -69,6 +69,8 @@ Design 启动时优先打开深链接指定的工程，否则恢复最近打开�
 
 已渲染 `GlobalDesign.NoRecent` 和 `Recent`。Chromium 夹具验证了最近工程恢复、深链接优先、恢复失败、选择、取消后的焦点以及路径输入回退。Windows 已验证系统文件选择框打开和取消。
 
+2026-12-21 Windows 实测中，文件选择成功后，全局 Design 的 `authorize_workspace` 调用在 60 秒后超时，界面未显示 Codex 授权表单。0.4.1 在 Windows 和 macOS 上使用本地系统对话框申请项目目录权限。用户拒绝或请求取消时不保存授权，已有权限时直接打开。没有可用系统对话框时沿用 MCP 表单。已在 Windows 桌面端确认授权并打开工程，重开和 macOS 桌面流程仍待实测。
+
 2026-12-20 在 Codex Desktop 26.1215.41732 的本机日志中发现，打开 Design 工程时 `lloom.remember_project` 两次返回 `Transport closed`。时间均与 macOS 崩溃报告中 `resvgjs.darwin-arm64.node` 触发 Node 进程 `SIGABRT` 一致。宿主面板显示通用错误页，具体线索在桌面日志和系统崩溃报告中。0.2.5 将 PNG 渲染移到限时子进程。封面渲染失败时仍保存工程记录，首页显示默认图标。对话预览的交互结果与验收工具的错误反馈也能在渲染进程退出后正常返回。
 
 ### 0.3.0 设计同步
