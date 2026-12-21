@@ -81,6 +81,8 @@ Design 启动时优先打开深链接指定的工程，否则恢复最近打开�
 
 内嵌卡片移除品牌栏，工程来源在「查看引用」中核对。全屏使用 MCP Apps 的 `ui/request-display-mode`，按宿主回传的实际模式绘制。回到卡片时保留状态、组合取景和草稿反馈。核对日期为 2026-12-20，验证范围是 MCP Apps 夹具，Codex Desktop 的实际全屏承载待验证。[对话预览设计稿](../../apps/design/docs/codex/inline.lloom) · [显示模式规范](https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx)
 
+2026-12-21 在 Windows 的会话记录中发现，重开的内嵌卡片可能收到包装为文本的工具结果，缺少用来绘制交互预览的 `_meta` 快照。0.6.1 收到原工具参数后，通过 `lloom.refresh` 重建预览。服务端令牌过期时沿用同一组参数，并重新检查工作区权限。用 Codex 保存的 `DomainAtlas` 结果在 Chromium MCP Apps 夹具中验证了两种通知顺序、恢复后的状态与尺寸，以及失败后手动重试。另用 MCP 测试了令牌过期、临时源码和目录授权限制。桌面端重开待实测。
+
 全屏承载按宿主在当前会话报告的显示模式决定。支持时调用 `ui/request-display-mode`，以返回的 `mode: "fullscreen"` 为准。未提供或未授予全屏时，设计要求将同一预览交给右侧 `thread` 面板。2026-12-20 核对了[官方显示模式说明](https://github.com/openai/mcp-extensions/blob/main/docs/patterns.md)和[会话标签扩展](https://github.com/openai/mcp-extensions/blob/main/docs/spec.md#thread-entrypoint)。会话面板入口已有登记，从卡片自动打开它以及传递取景状态仍待真机验证。
 
 已用 CLI 检查并渲染相关设计状态。在 Chromium MCP Apps 夹具验证了全局文件树、工程切换、同名页冲突、六个状态的选择、选区放大和返回、全屏接受与拒绝，以及 Wave 画廊的三个分组。状态刻度在 1100、760、520、420 px 下与预览区分开。MCP STDIO 测试确认同名并发创建只写入一次。
