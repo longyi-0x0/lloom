@@ -33,7 +33,7 @@ VS Code 将工程全景和页面画布列为两个任务入口。按页面或平
 | [desktop](desktop/project.lloom) | DesktopProject.Browse | 本地工程，打开画布 |
 | [web](web/project.lloom) | CloudProject.Browse | 登录后打开云端画布 |
 | [mobile](mobile/project.lloom) | MobileProject.Player | 点左上角「页面」选页，预览下方切状态 |
-| [codex](codex/project.lloom) | GlobalDesign.Recent 选择 Wave 后在画布点击「浏览页面」 | 切换工程，保留宿主自己的侧栏 |
+| [codex](codex/project.lloom) | 从 GlobalDesign.Player 在画布点击「浏览页面」 | 切换工程，保留宿主自己的侧栏 |
 | [vscode](vscode/project.lloom) | VSCode.Browse | 打开工程配置，窗口控件由编辑器提供 |
 
 Tour 用于视觉对照。宿主操作从对应画板走查。移动端以 390 × 844 作为设计基准，预览仍显示目标画板的设计尺寸。Codex 的全局视口等比容纳 1320 × 864 的工作区。原型中的「打开画布」以播放页为例，其他页面到编辑器的选区交接仍需宿主验证。

@@ -286,6 +286,11 @@ test("Design shells share page selection and playback while keeping their host a
   ]) {
     const view = open(file, region);
     if (region === "GlobalDesign") {
+      const firstLaunch = open(file, "GlobalRecent");
+      assert.equal(firstLaunch.click("NoRecent.choose"), "chooseWorkspace");
+      assert.equal(firstLaunch.state(region), "NoRecent");
+      assert.equal(view.click("Recent.choose"), "chooseWorkspace");
+      assert.equal(view.state(region), "Recent");
       view.click("Recent.wave");
       assert.equal(view.state(region), "Player");
       view.clickAt(1000, 685);

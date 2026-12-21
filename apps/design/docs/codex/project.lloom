@@ -102,18 +102,23 @@ region GlobalDesign "全局入口 · 共用原型" (1100, 720) {
     text (818, 147) "360 × 360    /    100%" { size: 14 weight: 500 color: C.Ink }
     Choice back (818, 642, 258, 32) { label: "返回主窗口" bg: C.Light ink: C.Brand }
   }
-  layer Recent {
+  layer Entry {
     rect (0, 0, 1100, 720) { fill: C.Paper radius: 0 }
     scale Mark logo (180, 108, 64, 64)
     text (260, 152) "Design" { size: 36 weight: 700 color: C.Ink }
     text (180, 246) "最近工程" { size: 22 weight: 700 color: C.Ink }
+  }
+  layer NoRecent {
+    text (180, 295) "暂无最近工程。" { size: 14 color: C.Muted }
+    Choice choose (180, 345, 224, 32) { label: "选择工作区…" bg: C.Light ink: C.Brand }
+  }
+  layer Recent {
     rect (180, 282, 740, 150) { fill: C.Canvas radius: 16 }
     scale Cover0 cover (202, 305, 104, 104)
     text (330, 343) "Wave" { size: 24 weight: 700 color: C.Ink }
     text (330, 384) "本地工作区   /   Wave   /   lloom.design.json" { size: 15 weight: 500 color: C.Sub }
     Choice wave (748, 340, 144, 32) { label: "继续设计  →" bg: C.Brand ink: C.Paper }
     Choice choose (180, 477, 224, 32) { label: "选择工作区…" bg: C.Light ink: C.Brand }
-    Choice empty (422, 477, 218, 32) { label: "切换到空工作区" }
   }
   @data("按最近打开时间倒序排列其余工程，排除主卡片中的工程。")
   @layout("列表超出可用高度时在列表内纵向滚动，过长的工程名以省略号截断。")
@@ -122,14 +127,6 @@ region GlobalDesign "全局入口 · 共用原型" (1100, 720) {
     RecentLink design (180, 527, 224, 26) { name: "Design" }
     RecentLink atlas (180, 553, 224, 26) { name: "Atlas" }
     RecentLink orbit (180, 579, 224, 26) { name: "Orbit" }
-  }
-  layer Empty {
-    rect (0, 0, 1100, 720) { fill: C.Paper radius: 0 }
-    scale Mark logo (514, 174, 72, 72)
-    text (407, 311) "工作区中没有设计工程" { size: 25 weight: 700 color: C.Ink }
-    text (371, 357) "请选择包含 lloom.design.json 的目录。" { size: 15 weight: 500 color: C.Sub }
-    Choice choose (468, 409, 164, 32) { label: "选择工作区…" bg: C.Brand ink: C.Paper }
-    Choice back (464, 474, 172, 32) { label: "返回最近工程" }
   }
   layer Picker {
     rect (0, 0, 1100, 720) { fill: C.Canvas radius: 0 }
@@ -189,10 +186,9 @@ region GlobalDesign "全局入口 · 共用原型" (1100, 720) {
   state MiniPicker "菜单栏弹窗 · 打开项目" { Base Picker }
   state WidgetPicker "桌面小组件 · 打开项目" { Base Picker }
   state DesignPicker "Design · 打开项目" { Base Picker }
-  default state Recent "最近工程 · 多个" { Base Recent History }
-  state Single "最近工程 · 单个" { Base Recent }
-  state Empty "空工作区 · 手动打开" { Base Empty }
-  state Picker "手动打开 · 工程目录" { Base Picker }
+  state NoRecent "最近工程 · 无记录" { Entry NoRecent }
+  default state Recent "恢复失败 · 多个记录" { Entry Recent History }
+  state Single "恢复失败 · 单个记录" { Entry Recent }
   state Discover "运行 · 发现" { Base Run0 }
   state Album "运行 · 专辑" { Base Run1 }
   state RunPlayer "运行 · 正在播放" { Base Run2 }
@@ -285,18 +281,18 @@ region GlobalDesign "全局入口 · 共用原型" (1100, 720) {
   on open History.design -> openDesignFromHistory
   on open History.atlas -> openAtlas
   on open History.orbit -> openOrbit
-  @setState("Picker")
-  on press Recent.choose -> viewPickerFromRecent_choose
-  @setState("Empty")
-  on press Recent.empty -> viewEmptyFromRecent_empty
-  @setState("Picker")
-  on press Empty.choose -> viewPickerFromEmpty_choose
-  @setState("Recent")
-  on press Empty.back -> viewRecentFromEmpty_back
+  @behavior("点击后直接打开系统文件选择框，选择 lloom.design.json 后打开工程。")
+  @behavior("系统文件选择框取消后保留最近工程页面。")
+  @a11y("关闭系统文件选择框后，仍在当前页面时将焦点归还给选择工作区按钮。")
+  @behavior("没有系统文件选择能力的宿主在当前页面展开工程路径输入框。")
+  on press Recent.choose -> chooseWorkspace
+  @behavior("点击后直接打开系统文件选择框，选择 lloom.design.json 后打开工程。")
+  @behavior("系统文件选择框取消后保留当前页面。")
+  @a11y("关闭系统文件选择框后，仍在当前页面时将焦点归还给选择工作区按钮。")
+  @behavior("没有系统文件选择能力的宿主在当前页面展开工程路径输入框。")
+  on press NoRecent.choose -> chooseWorkspace
   @setState("Player")
   on press Picker.open -> viewPlayerFromPicker_open
-  @setState("Recent")
-  on press Picker.cancel -> viewRecentFromPicker_cancel
   @setState("Album")
   on press Run0.next -> viewAlbumFromRun0_next
   @setState("Player")
@@ -420,13 +416,18 @@ region CodexBrowse (1100, 720) {
   on hostAction Browse.workspace -> hostAction
 }
 
-/// 从「最近工程」开始走查，可继续操作原有原型。
+/// 首次打开 Design 时，在没有历史记录的情况下从这里选择工程。
+@behavior("启动时有明确的项目深链接则打开链接指定的工程。")
+@behavior("启动时没有深链接且有最近工程，直接恢复最后打开的工程。")
+@behavior("没有最近工程时显示无记录的首页。")
+@behavior("恢复最近工程失败时在首页显示原因，并提供最近工程和选择工作区入口。")
 @gallery("Codex")
 @entry
 @page("插件/最近工程")
 @viewport("Codex/全局入口")
 region GlobalRecent "最近工程" {
-  layer Content { GlobalDesign preview (0, 0, 1100, 720) { state: "Recent" } }
+  layer Content { GlobalDesign preview (0, 0, 1100, 720) { state: "NoRecent" } }
+  on chooseWorkspace Content.preview -> chooseWorkspace
   on openAtlas Content.preview -> openAtlas
   on openOrbit Content.preview -> openOrbit
 }
