@@ -147,6 +147,48 @@
           "to": { "surface": "全局入口", "page": "工作区/全景" },
           "event": "commentsToOverview",
           "label": "返回全景"
+        },
+        {
+          "from": { "surface": "全局入口", "page": "工作区/全景" },
+          "to": { "surface": "全局入口", "page": "工作区/画布" },
+          "event": "openCanvas",
+          "label": "画布"
+        },
+        {
+          "from": { "surface": "全局入口", "page": "工作区/全景" },
+          "to": { "surface": "全局入口", "page": "工作区/画廊" },
+          "event": "openGallery",
+          "label": "画廊"
+        },
+        {
+          "from": { "surface": "全局入口", "page": "工作区/画布" },
+          "to": { "surface": "全局入口", "page": "工作区/全景" },
+          "event": "openPlatform",
+          "label": "平台"
+        },
+        {
+          "from": { "surface": "全局入口", "page": "工作区/画布" },
+          "to": { "surface": "全局入口", "page": "工作区/画廊" },
+          "event": "openGallery",
+          "label": "画廊"
+        },
+        {
+          "from": { "surface": "全局入口", "page": "工作区/画廊" },
+          "to": { "surface": "全局入口", "page": "工作区/全景" },
+          "event": "openPlatform",
+          "label": "平台"
+        },
+        {
+          "from": { "surface": "全局入口", "page": "工作区/画廊" },
+          "to": { "surface": "全局入口", "page": "工作区/画布" },
+          "event": "openCanvas",
+          "label": "画布"
+        },
+        {
+          "from": { "surface": "全局入口", "page": "工作区/评论" },
+          "to": { "surface": "全局入口", "page": "工作区/画廊" },
+          "event": "openGallery",
+          "label": "画廊"
         }
       ]
     },

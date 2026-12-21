@@ -27,6 +27,7 @@ test("Codex plugin views stay inside host viewports and verify the selected prop
     ["对话预览", "inline.lloom", "InlineComposition", "插件/组合预览"],
     ["文件查看器", "file.lloom", "FileOverview", "工作区/单文件"],
     ["全局入口", "project.lloom", "GlobalOverview", "工作区/全景"],
+    ["全局入口", "gallery.lloom", "GlobalGallery", "工作区/画廊"],
     ["全局入口", "project.lloom", "GlobalComments", "工作区/评论"],
   ];
   assert.deepEqual(Object.keys(surfaces).sort(), [...new Set(views.map(([slot]) => slot)), "全屏预览"].sort());
@@ -48,6 +49,18 @@ test("Codex plugin views stay inside host viewports and verify the selected prop
     assert.ok(y > 0 && x + width <= surface.width && y + height <= surface.height);
     assert.deepEqual([doc.width, doc.height], [width, height]);
     docs[region] = doc;
+  }
+  const openGallery = createPrototype(docs.GlobalOverview);
+  assert.equal(openGallery.dispatch("click", openGallery.hit([190, 24], ["click"])).output, "openGallery");
+  const gallery = createPrototype(docs.GlobalGallery);
+  for (const [point, expected] of [[[90, 184], "Player"], [[90, 239], "Paused"], [[60, 120], "All"]]) {
+    const result = gallery.dispatch("click", gallery.hit(point, ["click"]));
+    assert.deepEqual(result.diagnostics, []);
+    assert.equal(gallery.scene.state, expected);
+  }
+  for (const [x, event, page] of [[118, "openPlatform", "工作区/全景"], [154, "openCanvas", "工作区/画布"]]) {
+    assert.equal(gallery.dispatch("click", gallery.hit([x, 24], ["click"])).output, event);
+    assert.equal(flows.find(flow => flow.from.page === "工作区/画廊" && flow.event === event)?.to.page, page);
   }
   const commentStates = ["Idle", "Box", "BoxMarked", "Pen", "Arrow", "Point", "Edit", "Marked",
     "Saved", "Preview", "Failed", "Sent"];

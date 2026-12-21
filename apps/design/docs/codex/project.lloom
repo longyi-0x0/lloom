@@ -3,6 +3,7 @@ import { Studio } from "../lib/studio.lloom"
 import { EmbeddedPageWorkspace } from "../lib/events.lloom"
 import { EmbeddedProjectOverview } from "../lib/project.lloom"
 import { ReplyPreview } from "./cards.lloom"
+import { GlobalModes } from "./gallery.lloom"
 import { C, Mark } from "../lib/theme.lloom"
 import { Choice } from "../lib/controls.lloom"
 import { Discover, Album, Player, Recent, MiniPlayer, Widget, Cover0 } from "../lib/wave.lloom"
@@ -434,7 +435,13 @@ region GlobalRecent "最近工程" {
 @page("工作区/全景")
 @viewport("Codex/全局入口")
 region GlobalOverview "工程全景" {
-  layer Content { GlobalDesign preview (0, 0, 1100, 720) { state: "Overview" } }
+  layer Content {
+    GlobalDesign preview (0, 0, 1100, 720) { state: "Overview" }
+    GlobalModes modes (99, 8, 110, 34) { platform: C.Light }
+  }
+  on openCanvas Content.modes -> openCanvas
+  on openCanvas Content.preview -> openCanvas
+  on openGallery Content.modes -> openGallery
 }
 
 /// 从「页面工作区」开始走查，可继续操作原有原型。
@@ -442,7 +449,13 @@ region GlobalOverview "工程全景" {
 @page("工作区/画布")
 @viewport("Codex/全局入口")
 region GlobalCanvas "页面工作区" {
-  layer Content { GlobalDesign preview (0, 0, 1100, 720) { state: "Player" } }
+  layer Content {
+    GlobalDesign preview (0, 0, 1100, 720) { state: "Player" }
+    GlobalModes modes (99, 8, 110, 34) { canvas: C.Light }
+  }
+  on openPlatform Content.modes -> openPlatform
+  on openOverview Content.preview -> openPlatform
+  on openGallery Content.modes -> openGallery
 }
 
 /// 从「流程预演」开始走查，可继续操作原有原型。
@@ -463,7 +476,10 @@ region GlobalComments "页面评论" {
     rect (838.56, 0, 261.44, 720) { fill: C.Paper }
     scale EmbeddedPageWorkspace workspace (214, 0, 886, 653.61)
     GlobalProjectFooter project (0, 0, 1100, 720)
+    GlobalModes modes (99, 8, 110, 34) { canvas: C.Light }
   }
+  on openPlatform Shell.modes -> commentsToOverview
+  on openGallery Shell.modes -> openGallery
   layer Normal { ReviewBoard board (214, 0, 886, 720) { state: "Idle" } }
   layer BoxTool { ReviewBoard board (214, 0, 886, 720) { state: "Box" } }
   layer BoxMarked { ReviewBoard board (214, 0, 886, 720) { state: "BoxMarked" } }
