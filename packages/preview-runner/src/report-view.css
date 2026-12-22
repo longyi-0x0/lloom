@@ -1,0 +1,154 @@
+.lloom-fidelity {
+  --fidelity-border: #e5e7ef;
+  --fidelity-accent: #4933d3;
+  --fidelity-stage: #f5f6fa;
+  color: #1b2036;
+  background: white;
+}
+
+.lloom-fidelity-target label,
+.lloom-fidelity-actions,
+.lloom-fidelity-actions label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.lloom-fidelity-target select,
+.lloom-fidelity-actions button {
+  box-sizing: border-box;
+  font: inherit;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--fidelity-border);
+  border-radius: 8px;
+  background: white;
+  color: inherit;
+}
+
+.lloom-fidelity-actions {
+  margin: 12px 0 16px;
+}
+
+.lloom-fidelity-actions button[aria-pressed="true"] {
+  background: #efedff;
+  border-color: #dcd5ff;
+  color: var(--fidelity-accent);
+}
+
+.lloom-fidelity-pictures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 16px;
+}
+
+.lloom-fidelity figure {
+  margin: 0;
+}
+
+.lloom-fidelity figcaption {
+  margin: 0 0 4px;
+  font-weight: 600;
+}
+
+.lloom-fidelity-image {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  min-height: 180px;
+  overflow: auto;
+  background: var(--fidelity-stage);
+  border-radius: 12px;
+}
+
+.lloom-fidelity-image img {
+  grid-area: 1 / 1;
+  max-width: 100%;
+  height: auto;
+}
+
+.lloom-fidelity-summary {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  margin: 16px 0 0;
+}
+
+.lloom-fidelity-summary > * {
+  margin: 0;
+  padding: 6px 0;
+  border-top: 1px solid var(--fidelity-border);
+}
+
+.lloom-fidelity-summary dd {
+  padding-inline-start: 16px;
+  text-align: end;
+}
+
+.lloom-fidelity-comparisons {
+  display: grid;
+  gap: 20px;
+}
+
+.lloom-fidelity-comparisons header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-bottom: 8px;
+}
+
+.lloom-fidelity-comparisons h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.lloom-fidelity-comparisons h2 a {
+  color: var(--fidelity-accent);
+}
+
+.lloom-fidelity-comparisons header span {
+  color: #69728a;
+}
+
+.lloom-live-source {
+  margin: 0 0 18px;
+  color: #69728a;
+  overflow-wrap: anywhere;
+}
+
+.lloom-fidelity-image iframe {
+  display: block;
+  border: 0;
+}
+
+.lloom-fidelity-comparisons header span {
+  overflow-wrap: anywhere;
+}
+
+.lloom-snapshot-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+}
+
+.lloom-snapshot-toolbar p {
+  margin: 0;
+  color: #69728a;
+}
+
+.lloom-snapshot-toolbar .lloom-fidelity-actions {
+  margin: 0;
+}
+
+.lloom-snapshot-toolbar button[aria-disabled="true"] {
+  opacity: 0.6;
+}
+
+.lloom-fidelity-error {
+  overflow-wrap: anywhere;
+}

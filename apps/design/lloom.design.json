@@ -75,29 +75,43 @@
       "surface": { "width": 390, "height": 844 }
     },
     "网页端": {
-      "surface": { "width": 1440, "height": 900 },
+      "surfaces": {
+        "工作台": { "width": 1440, "height": 900 },
+        "画廊": { "width": 1200, "height": 760 }
+      },
       "flows": [
         {
-          "from": { "page": "开始/登录" },
-          "to": { "page": "工作区/全景" },
+          "from": { "surface": "工作台", "page": "开始/登录" },
+          "to": { "surface": "工作台", "page": "工作区/全景" },
           "label": "登录并打开 Wave"
         },
         {
-          "from": { "page": "工作区/全景" },
-          "to": { "page": "工作区/画布" },
+          "from": { "surface": "工作台", "page": "工作区/全景" },
+          "to": { "surface": "工作台", "page": "工作区/画布" },
           "event": "openCanvas",
           "label": "打开当前页面画布"
         },
         {
-          "from": { "page": "工作区/画布" },
-          "to": { "page": "工作区/全景" },
+          "from": { "surface": "工作台", "page": "工作区/画布" },
+          "to": { "surface": "工作台", "page": "工作区/全景" },
           "event": "openOverview",
           "label": "查看云端工程"
         },
         {
-          "from": { "page": "工作区/全景" },
-          "to": { "page": "开始/登录" },
+          "from": { "surface": "工作台", "page": "工作区/全景" },
+          "to": { "surface": "工作台", "page": "开始/登录" },
           "label": "退出登录"
+        },
+        {
+          "from": { "surface": "工作台", "page": "工作区/全景" },
+          "to": { "surface": "画廊", "page": "工作区/画廊" },
+          "label": "打开画廊"
+        },
+        {
+          "from": { "surface": "画廊", "page": "工作区/画廊" },
+          "to": { "surface": "工作台", "page": "工作区/全景" },
+          "event": "returnWorkbench",
+          "label": "返回工作台"
         }
       ]
     },

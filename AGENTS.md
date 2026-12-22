@@ -17,7 +17,7 @@
 
 - 读稿参照 [lloom](skills/lloom/SKILL.md)，设计和审稿参照 [lloom-design](skills/lloom-design/SKILL.md)，按稿实现和验收参照 [lloom-implement](skills/lloom-implement/SKILL.md)。用 `///` 说明设计理由，画面和事件表达不全的实现要求按[约束注解](docs/annotations.md#约束注解)就近记录。一条约束对应一个独立验收项，同名注解按顺序逐条保留。实现时读取相关声明，在真实宿主中核对行为。
 - `.lloom` 设计稿可以先于实现单独提交，后续实现按对应设计稿跟进。修改 `packages/ui` 的界面结构、样式、文案、可见状态或交互时，必须有与变更对应的设计稿。如果设计稿已覆盖这次变更，直接按稿实现。如果还未覆盖，必须在同一变更中补齐设计稿。新增、重命名和删除同样适用。
-- 核对 `packages/ui/docs/editor.lloom`、`gallery.lloom` 和 `panel.lloom` 中受影响的 Region 与状态。编辑器和画廊的页面组合分别位于 `apps/design/docs/index.lloom` 和 `apps/gallery-web/docs/gallery.lloom`。涉及宿主布局或控件时，同时核对对应应用的设计稿和实现。纯示例内容按设计稿中的用途维护。
+- 核对 `packages/ui/docs/editor.lloom`、`gallery.lloom` 和 `panel.lloom` 中受影响的 Region 与状态。编辑器和画廊的页面组合分别位于 `apps/design/docs/index.lloom` 和 `apps/design/docs/web/gallery.lloom`。涉及宿主布局或控件时，同时核对对应应用的设计稿和实现。纯示例内容按设计稿中的用途维护。
 - 修改设计稿时，对受影响的文件运行 `node apps/cli/cli.cjs check <文件>` 并渲染相关状态。修改 UI 实现时，渲染对应设计状态，并与运行界面逐项比对本次变更涉及的布局、样式、文案和可见状态。需要运行时操作才能验证的行为，在宿主中实际操作。纯内部修改确认可见表现和交互不变后，可以保留原设计稿。
 
 ## npm 包版本

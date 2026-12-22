@@ -52,28 +52,28 @@ view.update(catalog);
 
 ### 注册扩展视图
 
-通过 `views` 注册[画廊视图插槽](../../docs/ui/slots.md)。例如下面的参数视图仅在状态声明了对象类型的 `@args` 时可见。
+通过 `views` 注册[画廊视图插槽](../../docs/ui/slots.md)。例如下面的视图按声明文件和 Region ID 查找宿主提供的实现位置。
 
 ~~~ts
 import type { GalleryExtensionView, GallerySelection } from "@lonyi/lloom-ui/gallery";
 
-function args({ state }: GallerySelection) {
-  return state?.annotations?.find(item => item.name === "args")?.argument;
-}
+const bindings = new Map([["input.lloom#Button", "./src/Button.tsx"]]);
+const lookup = ({ component }: GallerySelection) =>
+  bindings.get(component.path + "#" + component.id);
 
-const parameters: GalleryExtensionView = {
-  id: "parameters",
-  label: "参数",
-  available: selection => typeof args(selection) === "object",
+const implementation: GalleryExtensionView = {
+  id: "implementation",
+  label: "实现位置",
+  available: selection => lookup(selection) !== undefined,
   mount(container, selection) {
-    const code = container.ownerDocument.createElement("pre");
-    code.textContent = JSON.stringify(args(selection), null, 2);
+    const code = container.ownerDocument.createElement("code");
+    code.textContent = lookup(selection) ?? "";
     container.append(code);
     return () => code.remove();
   },
 };
 
-// 初始化时传入 mountGallery(container, { views: [parameters] })。
+// 初始化时传入 mountGallery(container, { views: [implementation] })。
 ~~~
 
 异步扩展可以使用 `mount` 的第三个参数 `AbortSignal` 取消请求。清理函数应同步返回。切换选择或更新目录时，画廊会取消信号、调用清理函数并移除容器。

@@ -20,7 +20,7 @@
     "@lonyi/lloom-renderer-canvas": "workspace:*"
   },
   "scripts": {
-    "build": "esbuild src/index.js --bundle --format=esm --target=es2024 --outdir=dist",
+    "build": "esbuild src/index.js gallery=src/gallery/index.js gallery-design-preview=src/gallery/design-preview.js --bundle --format=esm --target=es2024 --loader:.lloom=text --outdir=dist",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   }
 }

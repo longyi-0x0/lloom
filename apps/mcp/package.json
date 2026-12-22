@@ -1,6 +1,6 @@
 {
   "name": "@lonyi/lloom-mcp",
-  "version": "0.17.1",
+  "version": "0.20.0",
   "mcpName": "io.github.longyi-0x0/lloom",
   "description": "lloom Model Context Protocol server",
   "license": "MIT",
@@ -15,7 +15,8 @@
     "@lonyi/lloom-renderer-svg": "workspace:*",
     "@lonyi/lloom-tools": "workspace:*",
     "@modelcontextprotocol/sdk": "1.32.2",
-    "@resvg/resvg-js": "2.6.2"
+    "@resvg/resvg-js": "2.6.2",
+    "@lonyi/lloom-preview-runner": "workspace:*"
   },
   "exports": {
     ".": {

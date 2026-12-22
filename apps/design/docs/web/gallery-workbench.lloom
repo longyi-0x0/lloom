@@ -1,0 +1,28 @@
+/// 工作台导航底部使用现有按钮样式打开工程画廊。
+@behavior("打开画廊时传入当前工程、条件和选中的组件或画板。")
+region WorkbenchGalleryEntry (220, 76) {
+  layer Base {
+    rect rail (0, 0, 220, 76) { fill: #ffffff }
+    rect create (12, 4, 196, 34) { fill: #f7f8fb radius: 9 }
+    text createLabel (110, 26) "＋  新建页面" { align: center size: 13 weight: 650 color: #1a2435 }
+    text open (16, 61) "打开工程…" { size: 12 color: #667388 }
+    text configure (88, 61) "编辑工程配置" { size: 12 color: #667388 }
+    text gallery (172, 61) "画廊" { size: 12 color: #667388 }
+    rect trigger (168, 42, 32, 31) { fill: #ffffff00 }
+  }
+  on click Base.trigger -> openGallery
+}
+
+/// 工程画廊使用当前工程目录，在原工作台内往返。
+@behavior("返回时恢复工作台的选区、滚动和缩放，并把焦点交回画廊按钮。")
+@layout("工程名过长时截断，返回按钮保持完整。")
+region GalleryWorkbenchFooter (240, 46) {
+  layer Base {
+    rect background (0, 0, 240, 46) { fill: #f8f9fd }
+    path divider "M0 0 H240" { stroke: #e5e7ef fill: none }
+    text project (0, 31) "Wave" { size: 13 color: #50576c }
+    rect back (172, 12, 68, 30) { fill: #f8f9fd radius: 6 }
+    text backLabel (206, 31) "返回工作台" { align: center size: 13 color: #4933d3 }
+  }
+  on click Base.back -> returnWorkbench
+}

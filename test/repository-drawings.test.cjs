@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const { globSync, readFileSync } = require("node:fs");
+const { globSync, readFileSync, realpathSync } = require("node:fs");
 const { dirname, resolve } = require("node:path");
 const test = require("node:test");
 const { readDocuments } = require("@lonyi/lloom-core");
@@ -15,7 +15,7 @@ test("repository designs export portable drawings in every declared state", asyn
   ]).sort();
   assert.ok(files.length >= 20);
   for (const file of files) {
-    const id = resolve(file);
+    const id = realpathSync(resolve(file));
     const project = findProjectConfig(id);
     const platforms = project ? readDesignProject(readFileSync(project, "utf8")).platforms : undefined;
     const documents = readDocuments(readFileSync(id, "utf8"), {

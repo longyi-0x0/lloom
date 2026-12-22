@@ -494,6 +494,16 @@ region RegionPage (920, 760) {
 
     rect stage (32, 150, 856, 578) { radius: 12 fill: Color.Stage }
   }
+  layer AssessmentTabs {
+    text extension (32, 114) "对照" { size: 14 weight: 600 color: Color.Accent }
+    text preview (94, 114) "设计稿" { size: 14 weight: 600 color: Color.Muted }
+    text source (170, 114) "源码" { size: 14 weight: 600 color: Color.Muted }
+    path indicator "M32 128 h30" { stroke: Color.Accent strokeWidth: 2 fill: none }
+  }
+  @layout("状态总览可挂载声明支持总览的宿主视图，并保留预览和源码入口。")
+  layer AssessmentHost {
+    rect area (32, 150, 856, 578) { fill: #ffffff }
+  }
   layer ExtensionTabs {
     text preview (32, 114) "预览" { size: 14 weight: 600 color: Color.Muted }
     text extension (94, 114) "实现" { size: 14 weight: 600 color: Color.Accent }
@@ -671,6 +681,7 @@ region RegionPage (920, 760) {
   state Component { Base ComponentList }
   state Preview { Base Detail ChartPath FullTitle Canvas FullSize FullScale LayerToggle Full }
   state ExtensionPreview { Base Detail ChartPath FullTitle ExtensionCanvas FullSize FullScale LayerToggle Full }
+  state AssessmentSummary { Base Detail ChartPath FullTitle AssessmentTabs AssessmentHost }
   state ExtensionView { Base Detail ChartPath FullTitle ExtensionTabs ExtensionContent }
   state ExtensionError { Base Detail ChartPath FullTitle ExtensionTabs ExtensionFailure }
   state Natural { Base Detail ChartPath FullTitle Canvas FullSize Fit LayerToggle Full }

@@ -1,6 +1,6 @@
 # lloom 示例
 
-按表中顺序阅读，或在 [Gallery](../apps/gallery-web/README.md) 中选择 `examples/` 目录查看编号示例。要查看发布面板，请选择 `packages/ui/docs/`。每个入口的 `@gallery` 用于[画廊分组](../docs/annotations.md#画廊注解gallery)。
+按表中顺序阅读，或在 [Gallery](../apps/design/gallery/README.md) 中选择 `examples/` 目录查看编号示例。要查看发布面板，请选择 `packages/ui/docs/`。每个入口的 `@gallery` 用于[画廊分组](../docs/annotations.md#画廊注解gallery)。
 
 | 入口 | 观察重点 | 动手试试 |
 | --- | --- | --- |

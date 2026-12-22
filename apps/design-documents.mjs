@@ -9,7 +9,7 @@ export const designDocuments = {
   "vscode-gallery": new URL("apps/design/docs/vscode/file.lloom", repository),
   application: new URL("apps/design/docs/lib/project.lloom", repository),
   design: new URL("apps/design/docs/index.lloom", repository),
-  gallery: new URL("apps/gallery-web/docs/gallery.lloom", repository),
+  gallery: new URL("apps/design/docs/web/gallery.lloom", repository),
 };
 
 const designFiles = (...names) => names.map(name => new URL(name + ".lloom", designDocuments.design));
@@ -21,7 +21,7 @@ const dependencies = new Map([
   [designDocuments.application.href, shared],
   [designDocuments.design.href, [...shared, designDocuments.application, designDocuments.vscode, designDocuments["vscode-gallery"],
     ...studio, ...designFiles("lib/panel", "lib/events", "mobile/project", "desktop/project", "lib/design", "desktop/start", "lib/login", "desktop/login", "web/login", "codex/examples", "codex/browser", "codex/inline", "codex/cards", "codex/file", "codex/project", "lib/covers", "desktop/workspace", "web/project")]],
-  [designDocuments.gallery.href, [new URL("packages/ui/docs/gallery.lloom", repository), designDocuments.panel]],
+  [designDocuments.gallery.href, [new URL("packages/ui/docs/gallery.lloom", repository), designDocuments.panel, ...designFiles("web/gallery-workbench")]],
 ]);
 
 async function readSource(url) {
@@ -31,7 +31,7 @@ async function readSource(url) {
 }
 
 export async function loadDesignDocument(url, localSource) {
-  const needsProject = [designDocuments.design, designDocuments.vscode, designDocuments["vscode-gallery"]]
+  const needsProject = [designDocuments.design, designDocuments.vscode, designDocuments["vscode-gallery"], designDocuments.gallery]
     .some(file => url.href === file.href);
   const [config, source, ...imports] = await Promise.all([
     needsProject ? readSource(new URL("apps/design/lloom.design.json", repository)) : undefined,

@@ -1,0 +1,18 @@
+.fixture-modal-trigger {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: 8px;
+  background-color: #604bef;
+}
+
+.fixture-modal-dialog {
+  position: absolute;
+  top: 48px;
+  left: 0;
+  width: 120px;
+  height: 60px;
+  border-radius: 8px;
+  background-color: #efedff;
+}

@@ -1,7 +1,10 @@
+import gallerySource from "@lonyi/lloom-ui/gallery.lloom";
+import panelSource from "@lonyi/lloom-ui/panel.lloom";
 import { LloomEditor } from "./editor.js";
 import { configName, type ArtboardContent, type ProjectFiles } from "./project-data.js";
 import { editProjectConfig } from "./project-config.js";
 import { mountProject } from "./project-view.js";
+import { openProjectGallery } from "./gallery/workbench.js";
 import { append } from "./review.js";
 
 async function fetchText(url: URL) {
@@ -24,11 +27,16 @@ export async function startProject(root: HTMLElement, fileControls: HTMLElement)
   const example = new URL(trails ? "../../examples/design-project/" : "../../examples/wave/", document.baseURI);
   const path = trails ? "trails.lloom" : "application.lloom";
   const [config, artwork] = await Promise.all([configName, path].map(name => fetchText(new URL(name, example))));
-  let files: ProjectFiles = { sources: new Map([[path, artwork]]), overlays: new Map() };
+  const libraries = new Map([
+    ["packages/ui/docs/gallery.lloom", gallerySource],
+    ["packages/ui/docs/panel.lloom", panelSource],
+  ]);
+  let files: ProjectFiles = { libraries, sources: new Map([[path, artwork]]), overlays: new Map() };
   let activeConfig = config;
   let modified = false;
   fileControls.hidden = true;
   const project = mountProject(root, files, config, {
+    gallery: input => openProjectGallery(root, project.view, input),
     saveStatus: () => modified ? "有未下载的修改" : "已保存",
     async createPage(path, source) {
       files.sources.set(path, source);
@@ -43,7 +51,7 @@ export async function startProject(root: HTMLElement, fileControls: HTMLElement)
         validMessage: "配置有效，应用后仅更新当前画布。",
         download: draft => download(draft, configName, "application/json"),
         apply(nextFiles, draft, directoryConfig) {
-          files = nextFiles;
+          files = { ...nextFiles, libraries };
           modified = directoryConfig === undefined ? modified || draft !== activeConfig : draft !== directoryConfig;
           activeConfig = draft;
           apply(files, draft);

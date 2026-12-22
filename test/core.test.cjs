@@ -343,7 +343,7 @@ region Card (10, 10) {
   state A { Main }
   // Preview only
   @flag @custom("value")
-  @args(
+  @meta(
     ${JSON.stringify(object, null, 2)}
   )
   state B { Main Tooltip }
@@ -355,7 +355,7 @@ region Card (10, 10) {
     [{ name: "part", argument: { role: "tooltip" } }],
   ]);
   assert.deepEqual(doc.states[1].annotations, [
-    { name: "flag" }, { name: "custom", argument: "value" }, { name: "args", argument: object },
+    { name: "flag" }, { name: "custom", argument: "value" }, { name: "meta", argument: object },
   ]);
   const [region] = readSourceRegions(design);
   const state = region.states[1];
@@ -376,7 +376,7 @@ region Card (10, 10) {
 
 test("requires strict JSON objects and restricts annotation positions", () => {
   for (const raw of ['{key:1}', '{"x":1,}', '{"x":/*comment*/2}', '{"x":1e999}', '{"x":}', '{"x":1']) {
-    assert.throws(() => readDocument(`region A (10, 10) { layer L {}\n@args(${raw}) state B { L } }`),
+    assert.throws(() => readDocument(`region A (10, 10) { layer L {}\n@meta(${raw}) state B { L } }`),
       /第2行第\d+列：.*JSON/);
   }
   for (const value of ["[]", "null", "true", "42"]) {

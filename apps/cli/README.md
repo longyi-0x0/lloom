@@ -59,3 +59,23 @@ lloom check-drawing example.drawing.json
 `--format drawing` 支持 `--target`、`--state`、`--width`、`--height` 和 `--viewport`。`--font path/to/font.ttf` 可嵌入文字所需的字体。显式指定 `--format svg` 会用同一份绘制指令输出 SVG。省略格式时走既有 SVG 导出入口。
 
 参见 [Drawing Protocol v1](../../spec/drawing/v1/README.md)。
+
+## 组件验收
+
+在带有 `lloom.package.json` 的实现工程中运行 `lloom preview`，CLI 会打印本机快照画廊链接。可以附加设计地址直接进入该组件，或用 `--open` 打开默认浏览器。从其他目录调用时，用 `--package <目录>` 指定实现工程。包括 `list` 在内的实现工程命令可以启动该工程配置的 Runner。
+
+| 命令 | 输出 |
+| --- | --- |
+| `lloom preview list --missing --group '基础控件/操作'` | 按组查看缺失的实现或状态映射 |
+| `lloom preview inspect './controls.lloom#Button'` | 组件的设计输入、状态和实现映射 JSON |
+| `lloom preview render './controls.lloom#Button' --state Disabled --format png > button.png` | 单状态的 PNG，可用 `--output button.png` 直接写文件 |
+| `lloom preview render './controls.lloom#Button' --all-states --output shots/` | 将各状态的 PNG 写入指定目录 |
+| `lloom preview compare './controls.lloom#Button' --output comparison.png` | 并排对照 PNG。指定目录可保存对照产物与验收报告 |
+| `lloom preview check --json` | 严格验收 JSON。缺失、失败或待复核时返回非零退出码 |
+| `lloom preview live './controls.lloom#Button' --open` | 启动 Runner 提供的实时组件预览 |
+| `lloom preview build --single-file --output gallery.html` | 可离线打开的静态快照画廊 |
+| `lloom design pack --root ./design` | 生成可随设计包分发的 `lloom.catalog.json`，可用 `--output` 指定位置 |
+
+用 `--props '{"label":"保存"}'` 覆盖设计参数，用 `--width`、`--height` 指定外框尺寸。需要机器读取报告时使用 `--json`。
+
+原有 `preview dev`、`preview export`、`preview run`、`preview pack` 以及用 `--target` 或 `--evidence` 选定实现的验收命令仍可使用。安装、参数及 React、Vue、Swift 示例见[逐组件验收](../../docs/gallery/preview.md)。

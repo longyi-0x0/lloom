@@ -1,0 +1,14 @@
+import { Card, Action, ProfileContent } from "../../examples/11-slots.lloom"
+
+region SlotCases "名片插槽" (360, 640) {
+  layer Content {
+    Card implicit (0, 0, 360, 200) {
+      Content { text greeting (0, 22) "内联内容" { size: 16 } }
+    }
+    Card filled (0, 220, 360, 200) {
+      Content: ProfileContent { author: "苏禾" }
+      Actions: Action { label: "查看作品" }
+    }
+    Card empty (0, 440, 360, 200) { Actions {} }
+  }
+}

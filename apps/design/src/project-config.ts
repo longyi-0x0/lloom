@@ -118,6 +118,7 @@ export function editProjectConfig(root: HTMLElement, currentFiles: ProjectFiles,
           .map(async file => [file.webkitRelativePath.split("/").slice(1).join("/"), await file.text()] as const)));
         if (request !== viewportRequest || !dialog.open) return;
         draftFiles = {
+          libraries: currentFiles.libraries,
           sources: new Map([...entries].filter(([path]) => /\.lloom$/i.test(path))),
           overlays: new Map([...entries].filter(([path]) => /\.svg$/i.test(path))),
         };

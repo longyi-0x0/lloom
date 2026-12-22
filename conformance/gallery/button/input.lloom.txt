@@ -1,15 +1,16 @@
 @gallery("基础控件/操作")
-@implementation("react:./src/components/Button.tsx#Button")
 region Button "按钮" (120, 40) {
+  prop label = "确定"
   layer Base {
     rect bg (0, 0, 120, 40) { fill: #604bef radius: 8 }
-    text label (46, 25) "确定" { size: 14 color: #ffffff }
+    text title (60, 25) label { align: center size: 14 color: #ffffff }
   }
   layer Mask {
     rect mask (0, 0, 120, 40) { fill: #ffffff80 radius: 8 }
   }
-  @args({"children":"确定","disabled":false})
-  state Default "默认" { Base }
-  @args({"children":"确定","disabled":true})
+  @behavior("激活时只提交一次。")
+  default state Default "默认" { Base }
+  @behavior("禁用时不提交。")
   state Disabled "禁用" { Base Mask }
+  on click Base.bg in Default -> submit
 }

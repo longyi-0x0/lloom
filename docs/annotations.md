@@ -7,8 +7,7 @@
 `readDocument` 将注解保存在对应对象的可选 `annotations` 字段中。普通图层和浮层都位于 `region.layers`。仓库中的应用约定包括以下用途。
 
 - **应用页面索引**（`@page`、`@viewport`、`@entry`）：用于 Design 视角下的多页面、多视口版本组织。
-- **组件画廊**（`@gallery`）：用于 [Gallery](../apps/gallery-web/README.md) 扫描与目录分组。
-- **实现绑定**（`@implementation`、`@args`）：见 [Gallery 协议草案](gallery/protocol.md)。基础画廊在目录中保留这些数据，运行组件由语言宿主负责。
+- **组件画廊**（`@gallery`）：用于 [Gallery](../apps/design/gallery/README.md) 扫描与目录分组。
 - **原型动作**（`@setState`）：Design 在[运行画板事件](design-project.md#运行画板事件)时切换声明该事件的实例状态。
 - **[约束注解](#约束注解)**：设计师和实现者用普通注解记录画面无法充分表达的要求。
 
@@ -212,7 +211,7 @@ region LoginMobile "移动登录" (390, 844) {
 
 ## 画廊注解（`@gallery`）
 
-`@gallery` 将 Region 加入 [Gallery](../apps/gallery-web/README.md) 的组件目录。
+`@gallery` 将 Region 加入 [Gallery](../apps/design/gallery/README.md) 的公开目录。左侧树的分组来自注解路径，组件节点来自 Region，状态子节点来自 State。路径只写分组，最后一段也属于分组。目录由设计稿独立生成，浏览设计无需安装组件实现。
 
 ```lloom
 @gallery("数据展示/图表")
@@ -251,3 +250,5 @@ region BuildTrend "构建趋势" (632, 156) {
 ```
 
 选中分组时显示组件列表；选中组件时列出所有状态的对照预览；选中单个状态时显示「预览」和「源码」；无状态组件直接显示默认预览。
+
+分组和显示名只影响浏览。定位组件使用声明文件和 Region ID，定位状态再加 State ID。收录不代表承诺交付，未收录的内部组件也可作为独立验收对象。设计侧数据见 [Gallery 协议](gallery/protocol.md)，实现侧接入见 [Preview 方案](plan/component-preview.md)。

@@ -9,7 +9,7 @@
 | `ExtensionView` | 选中扩展，内容区交给宿主，隐藏预览与源码专属工具 |
 | `ExtensionError` | 挂载失败时保留页签，显示错误与返回预览的操作 |
 
-见 [RegionPage 和 GalleryView](../../packages/ui/docs/gallery.lloom) 与 [Web 页面组合](../../apps/gallery-web/docs/gallery.lloom)。示例用“实现”演示插槽位置，基础应用默认未注册视图。
+见 [RegionPage 和 GalleryView](../../packages/ui/docs/gallery.lloom) 与 [Web 页面组合](../../apps/design/docs/web/gallery.lloom)。示例用“实现”演示插槽位置，基础应用默认未注册视图。
 
 ## 选择和导航
 
@@ -20,3 +20,5 @@
 ## Web 生命周期
 
 `mountGallery` 通过 `GalleryOptions.views` 接受扩展。每次挂载提供独立的内容容器、只读选择及 AbortSignal。挂载同步返回清理函数。切换视图、切换选择、展示扫描消息、更新目录及销毁时，先取消信号，再清理旧实例，最后移除内容。扩展应停止任务和事件监听，异步结果写入前检查信号。挂载抛错时释放已申请的资源，异步错误由扩展在自己的容器内展示。
+
+证据页的验收视图可声明 `summary: true`，在组件的状态总览中显示映射覆盖和报告入口。见[逐组件验收](../gallery/preview.md)。

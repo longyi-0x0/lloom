@@ -1,0 +1,38 @@
+.project-gallery-surface {
+  --lloom-gallery-height: 100dvh;
+  min-width: 0;
+  height: 100%;
+}
+
+.project-gallery-return {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  font-size: 13px;
+  color: #50576c;
+}
+
+.project-gallery-return span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-gallery-return button {
+  padding: 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
+  color: #4933d3;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.project-gallery-return button:hover {
+  background-color: #efedff;
+}

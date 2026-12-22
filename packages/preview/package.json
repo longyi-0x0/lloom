@@ -1,0 +1,53 @@
+{
+  "name": "@lonyi/lloom-preview",
+  "version": "0.3.0",
+  "description": "Design catalog and coverage for lloom component implementations",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/longyi-0x0/lloom.git",
+    "directory": "packages/preview"
+  },
+  "dependencies": {
+    "@lonyi/lloom-core": "workspace:*",
+    "import-meta-resolve": "4.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8"
+  },
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./sdk": {
+      "import": {
+        "types": "./dist/sdk.d.ts",
+        "default": "./dist/sdk.js"
+      },
+      "require": {
+        "types": "./dist/sdk.d.cts",
+        "default": "./dist/sdk.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node ../../scripts/build-package.mjs --entry=sdk --entry=index",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepack": "pnpm run build"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

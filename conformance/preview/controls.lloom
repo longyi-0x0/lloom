@@ -1,0 +1,52 @@
+@gallery("基础控件/操作")
+region Button "按钮" (120, 40) {
+  prop label = "确定"
+  layer Base {
+    rect bg (0, 0, 120, 40) { fill: #604bef radius: 8 }
+    text title (60, 25) label { align: center size: 14 color: #ffffff }
+  }
+  layer Mask {
+    rect mask (0, 0, 120, 40) { fill: #ffffff80 radius: 8 }
+  }
+  @behavior("激活时只提交一次。")
+  default state Default "默认" { Base }
+  @behavior("禁用时不提交。")
+  state Disabled "禁用" { Base Mask }
+  on click Base.bg in Default -> submit
+}
+
+region Input "输入框" (160, 32) {
+  prop label = "姓名"
+  layer Base {
+    rect field (0, 0, 160, 32) { fill: #ffffff stroke: #767883 strokeWidth: 1 radius: 4 }
+  }
+  on input Base.field -> change
+}
+
+region Switch "开关" (44, 24) {
+  layer Off {
+    rect track (0, 0, 44, 24) { fill: #767883 radius: 12 }
+    circle thumb (12, 12, 9) { fill: #ffffff }
+  }
+  layer On {
+    rect track (0, 0, 44, 24) { fill: #604bef radius: 12 }
+    circle thumb (32, 12, 9) { fill: #ffffff }
+  }
+  default state Rest { Off }
+  state Active { On }
+  @setState("Active")
+  on click Off.track in Rest -> change
+}
+
+region Modal "弹窗" (120, 40) {
+  layer Trigger {
+    rect button (0, 0, 120, 40) { fill: #604bef radius: 8 }
+  }
+  portal Dialog (0, 48, 120, 60) {
+    rect surface (0, 0, 120, 60) { fill: #efedff radius: 8 }
+  }
+  default state Closed { Trigger }
+  state Open { Trigger Dialog }
+  @setState("Open")
+  on click Trigger.button in Closed -> open
+}

@@ -211,10 +211,14 @@ test("Design indexes login entries and independent Codex conversation boards", (
   const collect = pattern => new Map(globSync(pattern, { cwd }).map(file => [file.replaceAll("\\", "/"), read(file)]));
   const index = loadProjectData().indexProject({
     sources: collect("docs/**/*.lloom"), overlays: collect("docs/**/*.svg"),
+    libraries: new Map(["gallery", "panel"].map(name => {
+      const file = `packages/ui/docs/${name}.lloom`;
+      return [file, read("../../" + file)];
+    })),
   }, read("lloom.design.json"));
   assert.deepEqual(index.diagnostics, []);
   const login = index.boards.filter(board => board.page === "开始/登录");
-  assert.deepEqual(login.map(board => [board.space, board.entry]).sort(), [["桌面端", false], ["网页端", true]]);
+  assert.deepEqual(login.map(board => [board.space, board.entry]).sort(), [["桌面端", false], ["网页端/工作台", true]]);
   assert.ok(index.boards.some(board => board.space === "桌面端" && board.page === "开始/首页" && board.entry));
   assert.equal(index.flows.get("桌面端").find(step => step.event === "skipLogin").to.page, "开始/首页");
   for (const [space, count] of [["全局入口", 6], ["文件查看器", 3], ["全屏预览", 4]]) {
@@ -222,6 +226,12 @@ test("Design indexes login entries and independent Codex conversation boards", (
     assert.equal(boards.length, count);
     assert.equal(boards.filter(board => board.entry).length, 1);
   }
+  const gallery = index.boards.find(board => board.space === "网页端/画廊");
+  assert.equal(gallery.page, "工作区/画廊");
+  assert.equal(gallery.document.states.length, 30);
+  assert.equal(gallery.document.width, 1200);
+  assert.equal(gallery.document.height, 760);
+  assert.equal(index.flows.get("网页端").find(step => step.event === "returnWorkbench").to.space, "网页端/工作台");
   const editor = index.boards.filter(board => board.space === "VS Code");
   assert.ok(editor.some(board => board.page === "工作区/画布" && board.document.id === "EditorPageCanvas"));
   assert.deepEqual(index.flows.get("VS Code").map(step => [step.event, step.to.page]), [

@@ -1,6 +1,6 @@
 {
   "name": "@lonyi/lloom-ui",
-  "version": "0.4.7",
+  "version": "0.5.0",
   "description": "Composable lloom preview components",
   "license": "MIT",
   "type": "module",

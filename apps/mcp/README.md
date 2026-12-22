@@ -49,7 +49,7 @@ node apps/mcp/server.mjs
 4. 向 `check` 和 `render` 传入 `proposalId` 查看草稿（也可传入 `file` 查看当前文件）。`render` 默认返回 SVG。指定 `format: "png"` 时返回 MCP 图片（预览最长边 1600 像素）。两者都可传入 `width` 和 `height`，按相同的[画布尺寸](../../docs/responsive-coordinates.md)检查和预览。超出 `minSize` 或 `maxSize` 时，`check` 返回警告，`render` 仍按传入的尺寸绘制。
 5. 对照同一 Region 的多个状态时，向 `render` 传入 Region 路径和 `states: ["Overview", "Selected"]`，或传 `states: "all"` 按声明顺序查看全部状态。默认每页 4 个状态，通过 `comparison.nextOffset` 翻页，首个对照状态是比较基准。省略状态参数单独预览初态时，使用 Region 的 `default state`，没有默认状态时合成全部普通层。用 `inspect` 查看 Region 的状态和事件声明，在 [Design 运行预览](../../docs/design-project.md#运行画板事件)验证 `@setState` 和 `flows` 事件跳转。
 6. 用户授权写回后，调用 `apply` 提交提案。若原文件或已导入文件在生成提案后发生变化，服务会要求重新读取并生成提案。单个服务进程保留最近 8 份尚未使用的提案。
-7. 默认交付可编辑的 `.lloom` 文件链接。用户可以通过 lloom 的 VS Code 扩展或 [Design Web](../design/README.md) 打开预览。需要在 [Gallery](../gallery-web/README.md) 中浏览的 Region 可以用 `@gallery` 收录。渲染用于视觉检查，按用户需求导出 PNG、SVG 或离线画廊 HTML。
+7. 默认交付可编辑的 `.lloom` 文件链接。用户可以通过 lloom 的 VS Code 扩展或 [Design Web](../design/README.md) 打开预览。需要在 [Gallery](../design/gallery/README.md) 中浏览的 Region 可以用 `@gallery` 收录。渲染用于视觉检查，按用户需求导出 PNG、SVG 或离线画廊 HTML。
 8. 使用 `gallery` 查询带 `@gallery` 的 Region，或生成分页联系表。使用 `export` 时显式指定输出路径，单文件可以导出 SVG 或 PNG，按 `targets: "gallery"` 批量导出图片，或导出独立 HTML 画廊。
 9. 使用 `analyze` 检查重叠、间距、对齐、遮挡和文本溢出。使用 `layout` 生成对齐或等距分布提案，仍需通过 `check`、`render` 和用户授权后 `apply` 写回。
 10. 使用 `icons` 查询内置图标。用 `connector` 元素通过同一图层或编组内的元素锚点连接节点，支持直线、正交线、曲线、箭头和虚线。
@@ -82,3 +82,13 @@ export function createPluginServer(renderFromPlugin) {
   return createLloomServer(registry);
 }
 ```
+
+## 组件验收
+
+使用 `lloom.preview.list`、`lloom.preview.inspect`、`lloom.preview.render`、`lloom.preview.compare` 和 `lloom.preview.check` 调用实现工程的 Runner。用 `package` 指定包含 `lloom.package.json` 的目录，缺省使用服务端工作目录。即使只列目录，Runner 也可以执行实现工程代码。用户授权后才传入 `trustImplementation: true`。
+
+- `list` 支持 `missing: true` 和 `group`，用于集中查看映射缺项。
+- `inspect`、`render` 和 `compare` 使用 `address` 选择设计，例如 `./controls.lloom#Button`。可用 `state`、`props`、`width`、`height` 指定输入。
+- `render` 和 `compare` 成功采集后同时返回 `image/png` 内容块及结构化 JSON。读取 `check` 的结构化结果中的 `passed` 判断是否通过验收。
+
+原有 `lloom.preview` 仍支持通过 `export` 导出设计输入、通过 `check` 和 `evidence` 文件验收其他语言仓库的结果，也提供 Web 静态索引和 Chromium 验收。用 `root`、`address` 和 `targets` 指定范围。运行已授权的 Web 实现时设置 `trustImplementation: true`。命令与报告示例见[逐组件验收](../../docs/gallery/preview.md)。

@@ -1,0 +1,7 @@
+{
+  "design": "..",
+  "runner": {
+    "command": "./preview.sh",
+    "args": ["--runner"]
+  }
+}

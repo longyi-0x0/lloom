@@ -30,14 +30,14 @@ test("editor session restores Region navigation and clears selection on source r
 });
 
 test("layer edits and object history keep annotations", async () => {
-  const design = `@implementation("Card")
+  const design = `@gallery("卡片")
 region Card (20, 20) {
   @part("base")
   layer Base { rect box (0, 0, 5, 5) }
   @part("overlay")
   portal Overlay (0, 20, 5, 5) { rect box (0, 0, 5, 5) }
   // State settings
-  @args({"value":[true,null]})
+  @meta({"value":[true,null]})
   state Selected { Base }
 }`;
   const session = new EditorSession(design, { onChange() {} }, {});
@@ -45,7 +45,7 @@ region Card (20, 20) {
   const [{ id, elements }] = layers;
   session.editLayers([{ id, elements, name: "Changed" }]);
   const edited = session.data;
-  assert.match(edited, /\/\/ State settings\n  @args/);
+  assert.match(edited, /\/\/ State settings\n  @meta/);
   session.selection = { region: "Card", layer: "Base", index: 0 };
   const history = session.createHistory();
   await history.apply({ op: "update", target: session.selectionTarget(true), dx: 1 });

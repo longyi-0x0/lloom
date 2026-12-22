@@ -4,6 +4,9 @@
 
 ## 宿主与插件
 
+- [Preview 工程与 Runner v1](component-gallery.md#preview-工程与-runner-v1) · [工程配置与通信协议](../gallery/runner.md)、[CLI 与 MCP](../gallery/preview.md)、React、Vue 和 Swift 的快照与行为验收。
+- [组件 Preview 实测](component-gallery.md#组件-preview) · 页面内取景、离线验收报告及 [React、Vue、Swift 独立运行与故障隔离](component-gallery.md#各仓库独立运行与故障隔离)。
+- [组件画廊与实现对照现状](component-gallery.md) · 目录范围、GalleryCard 运行实测、[同稿双实现按钮](component-gallery.md#同稿双实现按钮走查)、[跨包地址验证](component-gallery.md#跨包设计地址验证)、网页端多空间索引与[插槽输入验证](component-gallery.md#实现引用与插槽输入)。
 - [Design 页面与空间](../../apps/design/docs/README.md#页面与空间) · 五个平台、二十一条页面路径与共用工程树。
 
 - [Design 五端组件与宿主分工](../../apps/design/docs/README.md#组件与宿主分工) · 共用页面列表、状态预览和全景，见[原型验证](design-handoff.md#五端工程浏览)。

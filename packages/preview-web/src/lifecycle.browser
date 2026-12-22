@@ -1,0 +1,137 @@
+const root = document.getElementById("lloom-preview-root");
+const events = [];
+const assertions = [];
+const eventReads = [];
+const constraintResults = [];
+let cleanup;
+let phase = "mount";
+
+const query = (kind, value, options) => ({ query: kind, value, options });
+const browser = (operation, target, value) => window.__lloomBrowser(operation, target, value);
+const canvas = {
+  getByRole: (value, options) => query("role", value, options),
+  getByLabel: value => query("label", value),
+  getByText: value => query("text", value),
+  getByTestId: value => query("testId", value),
+  locator: value => query("css", value),
+};
+
+const user = Object.fromEntries(["click", "hover", "pointerDown", "pointerUp", "fill", "press"]
+  .map(operation => [operation, (target, value) => browser(operation, target, value)]));
+
+function record(promise, assertion) {
+  const result = Promise.resolve(promise).then(
+    actual => Object.is(actual, assertion.expected)
+      ? { ...assertion, actual, observed: actual, status: "passed" }
+      : { ...assertion, actual, observed: actual, status: "failed", error: assertion.assertion + " failed" },
+    error => ({ ...assertion, status: "failed", error: error.message }),
+  );
+  assertions.push(result);
+  const assertionResult = result.then(check => {
+    if (check.status === "failed") throw new Error(check.error);
+    return check.actual;
+  });
+  // Checks are collected even when a callback does not await the assertion.
+  assertionResult.catch(() => {});
+  return assertionResult;
+}
+
+const context = {
+  canvas, user,
+  events: {
+    count(name) {
+      const count = events.filter(event => event.phase === phase && event.name === name).length;
+      eventReads.push({ phase, name, count });
+      return count;
+    },
+  },
+  expect(value) {
+    return {
+      toBe(expected) {
+        record(value, { assertion: "toBe", expected });
+      },
+      ...Object.fromEntries(["toBeDisabled", "toBeVisible", "toBeFocused", "toHaveValue", "toHaveCount"].map(
+        assertion => [assertion, (expected = true) => record(browser(assertion, value, expected), { assertion, expected })],
+      )),
+    };
+  },
+  async checkConstraint(id, verify) {
+    if (phase !== "verify" || !window.__lloomInput.constraints.includes(id))
+      throw new Error("Unknown constraint for this state: " + id);
+    const start = assertions.length;
+    let failure;
+    try {
+      await verify();
+    } catch (error) {
+      failure = error;
+    }
+    for (let index = start; index < assertions.length; index++) {
+      assertions[index] = assertions[index].then(check => ({ ...check, constraint: check.constraint ?? id }));
+    }
+    const checks = await Promise.all(assertions.slice(start));
+    const status = failure || checks.some(check => check.status === "failed")
+      ? "failed" : checks.length ? "passed" : "unverified";
+    constraintResults.push({ id, status, ...(failure && { error: failure.message }) });
+    if (failure) throw failure;
+  },
+};
+
+function runOptions() {
+  const preview = previews[window.__lloomInput.export];
+  if (!preview || preview.design !== window.__lloomInput.address)
+    throw new Error("Runtime Preview does not match the static index.");
+  const { state: stage, stateKeys } = window.__lloomInput;
+  const entries = preview.states ?? {};
+  const keys = Object.keys(entries);
+  if (keys.length !== stateKeys.length || stateKeys.some(key => !Object.hasOwn(entries, key)))
+    throw new Error("Runtime states changed since discovery.");
+  const state = stage !== null && Object.hasOwn(entries, stage) ? entries[stage] : {};
+  if (state === null || typeof state !== "object" || Array.isArray(state))
+    throw new Error("A state mapping must be an object.");
+  return { preview, state };
+}
+
+async function run(step, callback) {
+  phase = step;
+  assertions.length = 0;
+  let error;
+  if (callback) {
+    try { await callback(context); } catch (failure) { error = failure?.message ?? String(failure); }
+  }
+  const checks = await Promise.all(assertions);
+  return {
+    status: error || checks.some(item => item.status === "failed") ? "failed" : checks.length ? "passed" : "unverified",
+    ...(error && { error }), checks,
+  };
+}
+
+window.__lloom = {
+  async mount() {
+    const { preview, state } = runOptions();
+    const { export: name, address, constraints, stateKeys, ...input } = window.__lloomInput;
+    cleanup = mountPreview(root, preview, {
+      ...input,
+      args: { ...preview.args, ...state.args },
+      slots: {},
+      emit(name, payload) {
+        const event = { phase, name };
+        if (payload !== undefined) {
+          try {
+            event.payload = JSON.parse(JSON.stringify(payload));
+          } catch {
+            event.payloadUnavailable = true;
+          }
+        }
+        events.push(event);
+        window.__lloomOnEvent?.(event);
+      },
+    }, state.render ?? preview.render, setup);
+    return run("play", state.play ?? preview.play);
+  },
+  async verify() {
+    const { preview, state } = runOptions();
+    const behavior = await run("verify", state.verify ?? preview.verify);
+    return { behavior, events, eventReads, constraints: constraintResults };
+  },
+  dispose() { cleanup?.(); },
+};

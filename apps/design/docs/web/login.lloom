@@ -4,7 +4,7 @@ import { C } from "../lib/theme.lloom"
 @gallery("Design")
 @entry
 @page("开始/登录")
-@viewport("网页端")
+@viewport("网页端/工作台")
 @behavior("完成邮箱验证后才能进入云端工程。")
 region WebLogin "网页端 · 登录" {
   layer Content {

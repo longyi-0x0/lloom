@@ -5,7 +5,7 @@ const { dirname, resolve } = require("node:path");
 const { spawnSync } = require("node:child_process");
 const { test } = require("node:test");
 
-const fixturePaths = ["packages/ui/docs/panel.lloom", "packages/ui/docs/gallery.lloom", "apps/gallery-web/docs/gallery.lloom"];
+const fixturePaths = ["packages/ui/docs/panel.lloom", "packages/ui/docs/gallery.lloom", "apps/design/docs/web/gallery.lloom", "apps/design/docs/web/gallery-workbench.lloom", "apps/design/lloom.design.json"];
 const repo = resolve(__dirname, "..");
 
 test("the public catalog runs without a DOM and preserves host diagnostics", () => {
@@ -39,7 +39,7 @@ region Responsive {
   row (2, 10, 0)
   layer Main { rect box (1c, 1r, 2c, 2r) }
 }`);
-  const exporter = resolve(__dirname, "../apps/gallery-web/export.mjs");
+  const exporter = resolve(__dirname, "../apps/design/gallery/export.mjs");
   const result = spawnSync(process.execPath, [exporter, project, output], { encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr);
   const html = readFileSync(output, "utf8");
@@ -123,8 +123,8 @@ region Broken (20, 20) { layer Main { Missing (0, 0, 20, 20) } }` },
 });
 
 test("uses the same comparison viewport for both states of a Portal component", async () => {
-  const { scanProject } = await import("@lonyi/lloom-ui/gallery-catalog");
-  const catalog = scanProject(fixturePaths.map(path => ({
+  const { scanDesignProject } = await import("../apps/design/src/gallery/project.js");
+  const catalog = scanDesignProject(fixturePaths.map(path => ({
     path,
     source: readFileSync(resolve(repo, path), "utf8"),
   })));
@@ -147,10 +147,11 @@ test("indexes the language-neutral fixture and isolates diagnostics across files
   ]);
   assert.equal(components.length, 2);
   const [button, other] = JSON.parse(JSON.stringify(components));
-  const argument = (node, name) => node.annotations.find(a => a.name === name).argument;
   assert.deepEqual({
-    path: button.path, id: button.id, group: button.group, implementation: argument(button, "implementation"),
-    states: button.states.map(state => ({ id: state.id, args: argument(state, "args") })),
+    path: button.path, id: button.id, group: button.group, annotations: button.annotations,
+    states: button.states.map(({ id, default: initial, annotations }) => ({
+      id, ...(initial && { default: true }), annotations,
+    })),
     diagnostics: diagnostics.filter(item => item.path === button.path),
   }, expected);
   assert.equal(button.states[0].firstLine, 11);

@@ -1,3 +1,4 @@
+import { executePackage, executePreview, type PackageRequest, type PreviewRequest } from "@lonyi/lloom-preview-runner";
 import { createHash, randomUUID } from "node:crypto";
 import { readFileSync, realpathSync, statSync } from "node:fs";
 import { mkdtemp, rename, rm, writeFile } from "node:fs/promises";
@@ -119,6 +120,60 @@ function renderComparison(document: Document, input: ToolObject) {
   };
 }
 
+function registerPackagePreviewTools(registry: ToolRegistry) {
+  const selection = {
+    package: { type: "string", minLength: 1, description: "Implementation project directory. Defaults to the server's working directory." },
+    root: { type: "string", minLength: 1, description: "Design root for the selected Preview." },
+    address: { type: "string", minLength: 1, description: "Design reference, for example ./controls.lloom#Button." },
+    candidate: { type: "string" },
+    state: { type: "string" },
+    conditions: { type: "object", additionalProperties: { type: "string" } },
+    props: { type: "object", additionalProperties: true },
+    width: { type: "number", exclusiveMinimum: 0 },
+    height: { type: "number", exclusiveMinimum: 0 },
+    timeout: { type: "integer", minimum: 1, maximum: 60000 },
+    trustImplementation: { type: "boolean", description: "Set to true after the user authorizes execution of this implementation's Runner." },
+  };
+  const capture = {
+    instance: { type: "string" },
+    selector: { type: "string" },
+    output: { type: "string", minLength: 1 },
+  };
+  const tolerance = {
+    channelTolerance: { type: "integer", minimum: 0, maximum: 255 },
+    maxDiffRatio: { type: "number", minimum: 0, maximum: 1 },
+    toleranceReason: { type: "string" },
+  };
+  const actions = {
+    list: {
+      description: "List an implementation project's design references, Preview coverage and missing mappings.",
+      properties: { missing: { type: "boolean" }, group: { type: "string" } },
+    },
+    inspect: { description: "Inspect one design, its inputs and its Preview mappings.", properties: {} },
+    render: { description: "Capture one implementation Preview and return its PNG.", properties: capture },
+    compare: { description: "Compare design and implementation across states and return a PNG comparison.", properties: { ...capture, ...tolerance } },
+    check: { description: "Verify Preview coverage, pixels and behaviors. Read passed to determine the outcome.", properties: { ...capture, ...tolerance } },
+  };
+  for (const action of Object.keys(actions) as (keyof typeof actions)[]) {
+    const { description, properties } = actions[action];
+    registry.register({
+      name: "lloom.preview." + action,
+      description: description + " This tool can execute the selected Runner and requires trustImplementation: true.",
+      inputSchema: {
+        type: "object",
+        required: ["inspect", "render", "compare"].includes(action) ? ["address"] : [],
+        additionalProperties: false,
+        properties: { ...selection, ...properties },
+      },
+      outputSchema: { type: "object", properties: {}, additionalProperties: true },
+    }, async input => {
+      const { trustImplementation, ...request } = input;
+      if (trustImplementation !== true) throw new Error("Runner execution requires trustImplementation for the selected implementation.");
+      return await executePackage({ ...request, action } as PackageRequest) as ToolObject;
+    });
+  }
+}
+
 export function createLocalToolRegistry() {
   const registry = new ToolRegistry();
   const proposals = new Map<string, { file: string; baseRevision: string; source: string }>();
@@ -145,6 +200,48 @@ export function createLocalToolRegistry() {
     return load(proposal.file, proposal.source);
   }
 
+  registry.register({
+    name: "lloom.preview",
+    description: "Export design inputs, inspect mappings, check evidence from an independent implementation or run Web Previews. Set trustImplementation only after authorization to run the selected implementation code.",
+    inputSchema: {
+      type: "object",
+      required: ["action", "root"],
+      additionalProperties: false,
+      properties: {
+        action: { enum: ["export", "list", "inspect", "run", "compare", "check"] },
+        evidence: { type: "string", minLength: 1, description: "JSON evidence file from an implementation repository. No implementation code is loaded." },
+        root: { type: "string", description: "Absolute path to the selected design root." },
+        address: { type: "string", description: "Design reference, for example ./controls.lloom#Button." },
+        targets: {
+          type: "array", items: {
+            type: "object", required: ["name", "roots"], additionalProperties: false,
+            properties: { name: { type: "string" }, roots: { type: "array", items: { type: "string" }, minItems: 1 } },
+          },
+        },
+        candidate: { type: "string" },
+        state: { type: "string" },
+        instance: { type: "string" },
+        selector: { type: "string" },
+        conditions: { type: "object", additionalProperties: { type: "string" } },
+        width: { type: "number", exclusiveMinimum: 0 },
+        height: { type: "number", exclusiveMinimum: 0 },
+        timeout: { type: "integer", minimum: 1, maximum: 60000 },
+        output: { type: "string" },
+        channelTolerance: { type: "integer", minimum: 0, maximum: 255 },
+        maxDiffRatio: { type: "number", minimum: 0, maximum: 1 },
+        toleranceReason: { type: "string" },
+        trustImplementation: { type: "boolean" },
+      },
+    },
+    outputSchema: { type: "object", properties: {}, additionalProperties: true },
+  }, async input => {
+    const { trustImplementation, ...request } = input;
+    const action = request.action;
+    if (action !== "export" && action !== "list" && action !== "inspect" && !request.evidence && trustImplementation !== true)
+      throw new Error("Browser execution requires trustImplementation for the selected targets.");
+    return await executePreview(request as unknown as PreviewRequest) as ToolObject;
+  });
+  registerPackagePreviewTools(registry);
   registry.register(toolDefinitions.guide, guide);
   registry.register(toolDefinitions.outline, async input => {
     const { document, revision } = await load(designPath(input.file as string));

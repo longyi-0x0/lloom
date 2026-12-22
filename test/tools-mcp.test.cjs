@@ -72,12 +72,26 @@ test("stdio exposes the local inspect, propose, preview and apply workflow", asy
   assert.equal(client.getServerVersion().version, serverPackage.version);
   assert.deepEqual(client.getServerCapabilities().tools, {});
   const { tools } = await client.listTools();
-  assert.equal(tools.length, 14);
+  assert.equal(tools.length, 20);
   assert.equal(tools.find(tool => tool.name === "lloom.render_source").annotations.readOnlyHint, true);
   assert.equal(tools.find(tool => tool.name === "lloom.render").annotations.readOnlyHint, true);
   assert.equal(tools.find(tool => tool.name === "lloom.apply").annotations.destructiveHint, true);
   assert.match(client.getInstructions(), /lloom\.guide/);
   assert.match(client.getInstructions(), /editable \.lloom file link by default/);
+  await t.test("offers component coverage without executing the Preview", async () => {
+    const root = resolve(__dirname, "../conformance/preview");
+    const targets = [{ name: "react", roots: [join(root, "react")] }];
+    const request = { root, address: "./controls.lloom#Button", targets };
+    const designInputs = await result("preview", { root, address: request.address, action: "export" });
+    assert.deepEqual(designInputs.cases.map(row => row.state), ["Default", "Disabled"]);
+    assert.ok(designInputs.cases[0].png);
+    const indexed = await result("preview", { ...request, action: "inspect" });
+    assert.deepEqual(indexed.coverage.react.states, { mapped: 2, required: 2 });
+    assert.ok(indexed.cases.every(row => row.execution === "not-run"));
+    const denied = await call("preview", { ...request, action: "compare" });
+    assert.equal(denied.isError, true);
+    assert.match(denied.content[0].text, /trustImplementation/);
+  });
   await t.test("renders self-contained source with state-specific diagnostics and no file", async () => {
     const source = `region Inline (120, 80) {
       layer Main { rect (0, 0, 120, 80) { fill: #fff } }

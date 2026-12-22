@@ -78,7 +78,7 @@ region Button "按钮" (120, 36) {
   layer Main { rect bg (0, 0, 120, 36) }
   @part("tooltip")
   portal Tooltip (0, 40, 120, 24) { text (8, 16) "提交表单" }
-  @args({"title":"确定","disabled":false})
+  @meta({"reviewed":false,"tags":["基础控件"]})
   state Default { Main }
   state Hover { Main Tooltip }
 }

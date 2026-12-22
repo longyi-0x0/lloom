@@ -5,11 +5,11 @@ const { mountGallery } = require("@lonyi/lloom-ui/gallery");
 const { scanProject } = require("@lonyi/lloom-ui/gallery-catalog");
 
 const catalog = scanProject([{ path: "ui.lloom", source: `
-  @gallery @implementation("Button")
+  @gallery
   region Button (80, 40) {
     layer Base {}
-    @args({"disabled":false}) state A { Base }
-    @args({"disabled":true}) state B { Base }
+    state A { Base }
+    state B { Base }
     state Other { Base }
   }
   @gallery region Label (80, 40) { layer Base {} }
@@ -60,11 +60,15 @@ test("gallery views validate registrations and leave ordinary navigation intact"
 
 test("gallery views handle deep links, state switches, history, rescan and disposal", () => {
   const events = [];
+  const bindings = new Map([
+    ["ui.lloom#Button", new Map([["A", { disabled: false }], ["B", { disabled: true }]])],
+  ]);
+  const lookup = (component, state) => bindings.get(component.path + "#" + component.id)?.get(state?.id);
   const view = {
     id: "implementation", label: "实现",
-    available: ({ state }) => !!state?.annotations,
+    available: ({ component, state }) => !!lookup(component, state),
     mount(container, { component, state, preview }, signal) {
-      events.push([component.annotations[1].argument, state.id, state.annotations[0].argument.disabled, preview.width]);
+      events.push([component.id, state.id, lookup(component, state).disabled, preview.width]);
       signal.addEventListener("abort", () => events.push("abort"));
       return () => events.push(container.isConnected ? "cleanup" : "detached");
     },

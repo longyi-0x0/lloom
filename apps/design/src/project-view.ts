@@ -38,10 +38,21 @@ interface ProjectAction {
   run: (openDirectory?: boolean) => void;
 }
 
+export interface GallerySelection {
+  file: string;
+  region: string;
+  state?: string;
+  instance?: string;
+}
+
 interface ProjectHost {
   saveStatus?: () => string;
   createPage?: (path: string, source: string) => Promise<void>;
   openProject?: () => void;
+  gallery?: (input: {
+    files: ProjectFiles; config: string; conditions: Record<string, string>;
+    selection?: GallerySelection; from: HTMLElement;
+  }) => void;
   configure: (project: { files: ProjectFiles; config: string; apply: (files: ProjectFiles, config: string) => void }) => ProjectAction;
   source: (board: ArtboardContent, state: string, layer?: string) => ProjectAction & { disabled?: boolean };
 }
@@ -322,6 +333,39 @@ export function mountProject(root: HTMLElement, files: ProjectFiles, config: str
     }
     action(footer, "打开工程…", () => host.openProject ? host.openProject() : configure.run(true)).className = "application-open";
     action(footer, configure.label, () => configure.run()).className = "application-config";
+    if (host.gallery) {
+      const trigger = action(footer, "画廊", () => {
+        const board = opened?.board ?? selectedBoard;
+        const area = board?.areas.find(item => item.name === opened?.area) ?? board;
+        let selection: GallerySelection | undefined;
+        if (area) {
+          const state = opened ? contentState(area, opened.state) : resolveStateId(area.document);
+          selection = { file: area.path, region: area.document.id, state: state || undefined };
+          if (opened && selectedObject) {
+            const states = componentStates.get(boardKey(opened.board, area.name));
+            const scene = createSceneIndex(compileScene(area.document, {
+              state: state || undefined, instanceState: path => states?.get(path),
+            }));
+            let path = selectedObject;
+            while (path.includes(".")) {
+              const object = scene.findById(path);
+              if (object?.type === "instance" && !object.inline) {
+                selection.instance = object.id;
+                const source = files.sources.get(area.path);
+                if (source && readSourceRegions(source).some(region => region.id === object.region)) {
+                  selection.region = object.region;
+                  selection.state = object.state ?? undefined;
+                }
+                break;
+              }
+              path = path.slice(0, path.lastIndexOf("."));
+            }
+          }
+        }
+        host.gallery?.({ files, config, conditions: Object.fromEntries(choices), selection, from: trigger });
+      });
+      trigger.className = "application-gallery";
+    }
   }
 
   function mountConditions(footer: HTMLElement) {

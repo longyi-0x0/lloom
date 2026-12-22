@@ -12,6 +12,7 @@ export const projectSvg = (files: ProjectFiles, path: string) =>
 export interface ProjectFiles {
   sources: Map<string, string>;
   overlays: Map<string, string>;
+  libraries?: ReadonlyMap<string, string>;
 }
 
 export interface ArtboardContent {
@@ -85,7 +86,8 @@ export function indexProject(files: ProjectFiles, source: string, conditions?: D
     if (!/^\.\.?\//.test(path)) return;
     const id = new URL(path, importer).href;
     if (!id.startsWith(base)) return;
-    const source = files.sources.get(assetPath(id));
+    const key = assetPath(id);
+    const source = files.sources.get(key) ?? files.libraries?.get(key);
     if (source !== undefined) return { id, source };
   };
   for (const [path, source] of files.sources) {

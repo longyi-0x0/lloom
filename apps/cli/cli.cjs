@@ -10,10 +10,28 @@ const { renderDrawingSvg, renderPlan } = require("@lonyi/lloom-renderer-svg");
 
 const { compileDrawing, decodeDrawing, encodeDrawing } = require("@lonyi/lloom-drawing");
 
-const usage = "Usage: lloom <check|outline|render|check-drawing|propose> <file> [--target path] [--state id] [--width n] [--height n] [--viewport visible|design] [--format svg|drawing] [--font file] [--operations file]";
+const usage = "Usage: lloom <check|outline|render|check-drawing|propose> <file> [--target path] [--state id] [--width n] [--height n] [--viewport visible|design] [--format svg|drawing] [--font file] [--operations file]\n       lloom preview --help\n       lloom design pack [--root directory] [--output catalog.json]";
 const isDocumentFile = file => file.toLowerCase().endsWith(".lloom");
 
+async function runDesign(args) {
+  const { values, positionals: [action, ...extra] } = parseArgs({
+    args,
+    allowPositionals: true,
+    options: {
+      help: { type: "boolean", short: "h" },
+      root: { type: "string" },
+      output: { type: "string" },
+    },
+  });
+  if (values.help) return "Usage: lloom design pack [--root directory] [--output catalog.json]";
+  if (action !== "pack" || extra.length) throw new Error(usage);
+  const { packDesign } = require("@lonyi/lloom-preview-runner");
+  return packDesign({ root: values.root, output: values.output });
+}
+
 async function run(args) {
+  if (args[0] === "preview") return require("./preview.cjs").runPreview(args.slice(1));
+  if (args[0] === "design") return runDesign(args.slice(1));
   const { values, positionals: [command, file, ...extra] } = parseArgs({
     args,
     allowPositionals: true,
@@ -86,7 +104,8 @@ async function run(args) {
 }
 
 run(process.argv.slice(2)).then(output => {
-  process.stdout.write(output + "\n");
+  if (Buffer.isBuffer(output)) process.stdout.write(output);
+  else if (output !== undefined) process.stdout.write(output + "\n");
 }).catch(error => {
   process.stderr.write(error.message + "\n");
   process.exitCode = 1;

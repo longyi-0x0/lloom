@@ -1,7 +1,7 @@
 import { readDocuments, readSourceRegions, resolveStateLayers } from "@lonyi/lloom-core";
 import { stackedFrames } from "@lonyi/lloom-renderer-svg";
 
-import type { Annotation, Document, RegionSizeResolver, SourceRegion } from "@lonyi/lloom-core";
+import type { Annotation, Document, DocumentOptions, RegionSizeResolver, SourceRegion } from "@lonyi/lloom-core";
 import { buildRegionPreview, type LayerStack } from "./preview.js";
 
 export interface GalleryPreview {
@@ -54,6 +54,7 @@ export interface GalleryCatalog {
 export interface GalleryFile {
   path: string;
   source: string;
+  dependency?: true;
 }
 
 const messageOf = (error: unknown) => error instanceof Error ? error.message : String(error);
@@ -77,12 +78,16 @@ function parseGalleryAnnotation(region: SourceRegion) {
 export const isRegionFile = (name: string) => name.toLowerCase().endsWith(".lloom");
 
 export function scanProject(files: readonly GalleryFile[], readErrors: readonly GalleryDiagnostic[] = [],
-  options: { resolveRegionSize?: RegionSizeResolver } = {}): GalleryCatalog {
+  options: {
+    resolveRegionSize?: RegionSizeResolver;
+    conditions?: DocumentOptions["conditions"];
+    include?: (region: SourceRegion, path: string) => boolean;
+  } = {}): GalleryCatalog {
   const diagnostics = [...readErrors];
   const components: GalleryComponent[] = [];
   const modules = new Map<string, GalleryFile & { regions?: SourceRegion[] }>();
-  for (const { path, source } of files) {
-    if (isRegionFile(path)) modules.set(fileUrl(path), { path, source });
+  for (const file of files) {
+    if (isRegionFile(file.path)) modules.set(fileUrl(file.path), { ...file });
   }
   for (const file of modules.values()) {
     try {
@@ -102,14 +107,14 @@ export function scanProject(files: readonly GalleryFile[], readErrors: readonly 
     if (file) return { id, source: file.source };
   }
 
-  for (const [id, { path, source, regions }] of modules) {
-    if (!regions) continue;
+  for (const [id, { path, source, regions, dependency }] of modules) {
+    if (!regions || dependency) continue;
     let documents: Map<string, Document> | undefined;
     let problem;
     try {
       const { resolveRegionSize } = options;
       documents = new Map(readDocuments(source, {
-        id, resolveImport,
+        id, resolveImport, conditions: options.conditions,
         resolveRegionSize: resolveRegionSize && ((region, moduleId) => resolveRegionSize(region, modules.get(moduleId)!.path)),
       }).map(doc => [doc.id, doc]));
     } catch (error) {
@@ -124,13 +129,13 @@ export function scanProject(files: readonly GalleryFile[], readErrors: readonly 
         diagnostics.push({ path, line: lineAt(source, region.range[0]), message: messageOf(error) });
         continue;
       }
-      if (!group) continue;
+      if (!group && !options.include?.(region, path)) continue;
       const doc = documents?.get(region.id);
       const condition = region.annotations?.find(item => item.conditional);
       if (condition && doc && !doc.annotations?.some(item => item.conditional &&
         item.name === condition.name && item.argument === condition.argument)) continue;
       const result = buildRegionPreview(source, region, doc, problem);
-      const component: GalleryComponent = { ...result.component, path, group };
+      const component: GalleryComponent = { ...result.component, path, group: group ?? [] };
       diagnostics.push(...result.diagnostics.map(issue => ({ path, ...issue })));
       if (doc) {
         if (component.states.length === 2 && component.states.every(state => state.preview) &&

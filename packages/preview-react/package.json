@@ -1,0 +1,54 @@
+{
+  "name": "@lonyi/lloom-react",
+  "version": "0.3.0",
+  "description": "React adapter for lloom component Previews",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/longyi-0x0/lloom.git",
+    "directory": "packages/preview-react"
+  },
+  "dependencies": {
+    "@lonyi/lloom-preview": "workspace:*",
+    "@lonyi/lloom-preview-web": "workspace:*"
+  },
+  "bin": {
+    "lloom-preview-react": "./bin/lloom-preview-react.cjs"
+  },
+  "peerDependencies": {
+    "react": ">=18 <20",
+    "react-dom": ">=18 <20"
+  },
+  "devDependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "@types/react": "18.3.28",
+    "@types/react-dom": "18.3.7"
+  },
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "bin",
+    "dist",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node ../../scripts/build-package.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepack": "pnpm run build"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

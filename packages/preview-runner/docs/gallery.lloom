@@ -1,0 +1,274 @@
+/// 画廊状态详情的「对照」视图。左侧目录、预览、源码与复制链接沿用 Gallery。
+/// 归档证据可以来自浏览器或原生仓库。两张图保持相同缩放，便于观察偏差。
+@behavior("单目标报告保留目标名称，仅多目标报告显示选择器。")
+@a11y("选择目标、切换视图和调整实现透明度都支持键盘。")
+@behavior("切换目标时保留当前状态和对照模式。")
+@behavior("叠加时在相同取景中调整实现图的透明度。")
+@behavior("当前状态缺少映射时显示原因。")
+@layout("单列宽度不足 230px 时预览改为纵向排列，图片保持比例。")
+region FidelityEvidence "验收证据" (856, 420) {
+  layer Target {
+    rect background (0, 0, 856, 420) { fill: #ffffff }
+    text label (0, 23) "实现目标" { size: 14 color: #1b2036 }
+    rect select (64, 0, 77, 36) { fill: #ffffff radius: 8 stroke: #e5e7ef strokeWidth: 1 }
+    text target (77, 23) "react" { size: 14 color: #1b2036 }
+    path caret "M121 16 l4 4 4 -4" { fill: none stroke: #1b2036 }
+  }
+  layer Single {
+    text origin (0, 20) "验收报告 · macOS" { size: 14 color: #69728a }
+  }
+  layer Tabs {
+    Mode split (0, 48, 54, 36) { label: "并排" }
+    Mode overlay (62, 48, 54, 36) { label: "叠加" }
+    Mode diff (124, 48, 54, 36) { label: "差异" }
+  }
+  layer SplitActive {
+    Mode selected (0, 48, 54, 36) { label: "并排" state: "Active" }
+  }
+  layer OverlayActive {
+    Mode selected (62, 48, 54, 36) { label: "叠加" state: "Active" }
+    text alpha (186, 72) "实现透明度" { size: 14 color: #1b2036 }
+    path track "M265 66 H385" { fill: none stroke: #dcd5ff strokeWidth: 4 }
+    circle thumb (325, 66, 6) { fill: #4933d3 }
+  }
+  layer DiffActive {
+    Mode selected (124, 48, 54, 36) { label: "差异" state: "Active" }
+  }
+  layer SplitImages {
+    text design (0, 115) "设计" { size: 14 weight: 600 color: #1b2036 }
+    text implementation (436, 115) "实现" { size: 14 weight: 600 color: #1b2036 }
+    rect left (0, 126, 420, 180) { radius: 12 fill: #f5f6fa }
+    rect right (436, 126, 420, 180) { radius: 12 fill: #f5f6fa }
+    Sample baseline (150, 196, 120, 40)
+    Sample actual (586, 196, 120, 40)
+  }
+  layer OverlayImage {
+    text caption (0, 115) "设计与实现" { size: 14 weight: 600 color: #1b2036 }
+    rect stage (0, 126, 856, 180) { radius: 12 fill: #f5f6fa }
+    Sample combined (368, 196, 120, 40)
+  }
+  layer DiffImage {
+    text caption (0, 115) "像素差异" { size: 14 weight: 600 color: #1b2036 }
+    rect stage (0, 126, 856, 180) { radius: 12 fill: #f5f6fa }
+    Sample diff (368, 196, 120, 40) { state: "Difference" }
+  }
+  layer Summary {
+    path lines "M0 322 H856 M0 356 H856 M0 390 H856" { fill: none stroke: #e5e7ef }
+    text visual (0, 345) "视觉" { size: 14 color: #1b2036 }
+    text ratio (856, 345) "待复核 · 6.33%" { size: 14 align: end color: #1b2036 }
+    text behavior (0, 379) "行为" { size: 14 color: #1b2036 }
+    text behaviorResult (856, 379) "通过" { size: 14 align: end color: #1b2036 }
+    text constraint (0, 413) "激活时只提交一次。" { size: 14 color: #1b2036 }
+    text constraintResult (856, 413) "通过" { size: 14 align: end color: #1b2036 }
+  }
+  layer MissingMessage {
+    text design (0, 69) "设计" { size: 14 weight: 600 color: #1b2036 }
+    text implementation (436, 69) "实现" { size: 14 weight: 600 color: #1b2036 }
+    rect baseline (0, 80, 420, 180) { radius: 12 fill: #f5f6fa }
+    rect actual (436, 80, 420, 180) { radius: 12 fill: #f5f6fa }
+    Sample sample (150, 150, 120, 40)
+    text message (646, 175) "状态未覆盖" { align: center size: 14 color: #1b2036 }
+  }
+  layer Geometry {
+    path lines "M0 322 H856 M0 356 H856 M0 390 H856" { fill: none stroke: #e5e7ef }
+    text visual (0, 345) "视觉" { size: 14 color: #1b2036 }
+    text review (856, 345) "待复核" { size: 14 align: end color: #1b2036 }
+    text bounds (0, 379) "外框" { size: 14 color: #1b2036 }
+    text geometry (856, 379) "通过" { size: 14 align: end color: #1b2036 }
+    text behavior (0, 413) "行为" { size: 14 color: #1b2036 }
+    text result (856, 413) "通过" { size: 14 align: end color: #1b2036 }
+  }
+  default state Split { Target Tabs SplitActive SplitImages Summary }
+  state Report { Single Tabs SplitActive SplitImages Summary }
+  state Overlay { Target Tabs OverlayActive OverlayImage Summary }
+  state Difference { Target Tabs DiffActive DiffImage Summary }
+  state Focused { Target Tabs SplitActive SplitImages Geometry }
+  state Missing { Target MissingMessage }
+}
+
+/// 选中组件即显示各状态的并排画面。目标选择作用于本页的全部状态。
+@behavior("点击状态标题进入该状态的并排、叠加和差异视图。")
+@behavior("保留没有实现的设计状态，并在相同位置显示原因。")
+region FidelityOverview (856, 560) {
+  layer Overview {
+    rect background (0, 0, 856, 560) { fill: #ffffff }
+    text label (0, 23) "实现目标" { size: 14 color: #1b2036 }
+    rect select (64, 0, 77, 36) { fill: #ffffff radius: 8 stroke: #e5e7ef strokeWidth: 1 }
+    text target (77, 23) "react" { size: 14 color: #1b2036 }
+    path caret "M121 16 l4 4 4 -4" { fill: none stroke: #1b2036 }
+    text coverage (0, 65) "状态映射 1 / 2" { size: 14 color: #1b2036 }
+    ComparisonRow normal (0, 82, 856, 220)
+    ComparisonRow disabled (0, 322, 856, 220) { state: "Missing" title: "禁用" }
+  }
+}
+
+region ComparisonRow (856, 220) {
+  prop title = "默认"
+  layer Common {
+    text title (0, 17) title { size: 16 weight: 650 color: #4933d3 }
+    text baseline (0, 35) "设计" { size: 14 weight: 600 color: #1b2036 }
+    text actual (436, 35) "实现" { size: 14 weight: 600 color: #1b2036 }
+    rect left (0, 40, 420, 180) { radius: 12 fill: #f5f6fa }
+    rect right (436, 40, 420, 180) { radius: 12 fill: #f5f6fa }
+    Sample design (150, 110, 120, 40)
+  }
+  layer Captured {
+    text result (856, 17) "视觉待复核 7.65% · 行为未验证" { size: 14 align: end color: #69728a }
+    Sample actual (586, 110, 120, 40)
+  }
+  layer MutedDesign { rect mask (150, 110, 120, 40) { fill: #ffffff80 radius: 8 } }
+  layer Unmapped {
+    text reason (646, 135) "状态未覆盖" { size: 14 align: center color: #1b2036 }
+  }
+  layer Unimplemented {
+    text reason (646, 135) "缺少实现" { align: center size: 14 color: #1b2036 }
+  }
+  layer Pending {
+    text reason (646, 135) "正在采集…" { align: center size: 14 color: #1b2036 }
+  }
+  layer Failed {
+    text reason (646, 135) "失败" { align: center size: 14 color: #1b2036 }
+  }
+  default state Captured { Common Captured }
+  state Missing { Common MutedDesign Unmapped }
+  state NoImplementation { Common Unimplemented }
+  state Capturing { Common Pending }
+  state Failed { Common Failed }
+}
+
+/// 复用 Gallery 导航和验收图像视图。工作区头部提供采集状态及实时预览入口。
+@behavior("目录和设计稿页只显示设计。")
+@behavior("首次打开组件对照时采集该组件的全部状态。")
+@behavior("在状态详情或目录间往返时复用已完成的采集。")
+@behavior("重新采集更新当前组件的全部状态。")
+@behavior("刷新浏览器后重新扫描设计和实现覆盖范围。")
+@behavior("检测到工程中设计或实现源码变化后，清除快照并重新加载当前选区。")
+@behavior("可选的实时预览在新标签页打开当前组件和状态。")
+@behavior("缺少实时预览能力时隐藏实时预览入口。")
+@behavior("无可采集状态时隐藏重新采集入口。")
+@behavior("采集失败时保留设计图并显示原因。")
+@layout("操作区在剩余宽度不足时允许换行。")
+@a11y("采集进度和错误通过状态区域播报。")
+region SnapshotPreview "快照对照" (856, 618) {
+  layer Toolbar {
+    rect background (0, 0, 856, 618) { fill: #ffffff }
+    Mode refresh (650, 0, 90, 36) { label: "重新采集" }
+    Mode live (748, 0, 108, 36) { label: "实时预览" }
+  }
+  layer DesignOnlyToolbar {
+    rect background (0, 0, 856, 618) { fill: #ffffff }
+    text status (0, 23) "缺少实现" { size: 14 color: #69728a }
+  }
+  layer CapturedRows {
+    text status (0, 23) "实现快照 · react" { size: 14 color: #69728a }
+    text coverage (0, 74) "状态映射 1 / 2" { size: 14 color: #1b2036 }
+    ComparisonRow normal (0, 88, 856, 220)
+    ComparisonRow disabled (0, 328, 856, 220) { state: "Missing" title: "禁用" }
+  }
+  layer PendingRows {
+    text status (0, 23) "正在采集…" { size: 14 color: #69728a }
+    text coverage (0, 74) "状态映射 1 / 2" { size: 14 color: #1b2036 }
+    ComparisonRow normal (0, 88, 856, 220) { state: "Capturing" }
+    ComparisonRow disabled (0, 328, 856, 220) { state: "Missing" title: "禁用" }
+  }
+  layer FailedRows {
+    text status (0, 23) "采集失败" { size: 14 color: #69728a }
+    text coverage (0, 74) "状态映射 1 / 2" { size: 14 color: #1b2036 }
+    ComparisonRow normal (0, 88, 856, 220) { state: "Failed" }
+    ComparisonRow disabled (0, 328, 856, 220) { state: "Missing" title: "禁用" }
+    text reason (0, 576) "实现运行时发生错误。" { size: 14 color: #1b2036 }
+  }
+  layer DesignRows {
+    text coverage (0, 74) "状态映射 0 / 2" { size: 14 color: #1b2036 }
+    ComparisonRow normal (0, 88, 856, 220) { state: "NoImplementation" }
+    ComparisonRow disabled (0, 328, 856, 220) { state: "NoImplementation" title: "禁用" }
+  }
+  default state Captured { Toolbar CapturedRows }
+  state Capturing { Toolbar PendingRows }
+  state Failed { Toolbar FailedRows }
+  state DesignOnly { DesignOnlyToolbar DesignRows }
+  @setState("Capturing")
+  on click Toolbar.refresh in Captured -> recapture
+  @setState("Capturing")
+  on click Toolbar.refresh in Failed -> recapture
+  on click Toolbar.live -> openLive
+}
+
+region Mode (54, 36) {
+  prop label = "并排"
+  layer Common {
+    rect bg (0, 0, toEnd(0), toEnd(0)) { fill: #ffffff radius: 8 stroke: #e5e7ef strokeWidth: 1 }
+    text title (50%, 23) label { size: 14 align: center color: #1b2036 }
+  }
+  layer Accent {
+    rect bg (0, 0, toEnd(0), toEnd(0)) { fill: #efedff radius: 8 stroke: #dcd5ff strokeWidth: 1 }
+    text title (50%, 23) label { size: 14 align: center color: #4933d3 }
+  }
+  default state Normal { Common }
+  state Active { Accent }
+}
+
+region Sample (120, 40) {
+  layer Button {
+    rect background (0, 0, 120, 40) { fill: #604bef radius: 8 }
+    text caption (60, 25) "确定" { align: center size: 14 color: #ffffff }
+  }
+  layer Difference {
+    rect background (0, 0, 120, 40) { fill: #dcdcdc }
+    text caption (60, 25) "确定" { align: center size: 14 color: #dc2660 }
+  }
+  default state Normal { Button }
+  state Difference { Difference }
+}
+
+/// 实现仓库的画廊只加载本仓库的组件。目录、状态标题和左侧基准由设计提供。
+@behavior("点击右侧真实组件时，仅该状态的事件计数跟随回调更新。")
+@behavior("切换组件或状态时卸载旧实例。")
+@behavior("选择设计稿或源码后不挂载实现。")
+@behavior("单状态详情保留同一组设计与真实组件。")
+@layout("窄屏时两列上下排列并保留组件实际尺寸。")
+region LocalPreview (856, 540) {
+  layer Header {
+    text origin (0, 20) "React · controls.lloom.tsx#ButtonPreview" { size: 14 color: #69728a }
+  }
+  layer Rows {
+    LiveRow normal (0, 42, 856, 220)
+    LiveRow disabled (0, 282, 856, 220) { title: "禁用" state: "Disabled" }
+  }
+  layer Detail {
+    LiveRow focused (0, 42, 856, 220) { state: "Clicked" }
+  }
+  layer Error {
+    LiveRow missing (0, 42, 856, 220) { title: "禁用" state: "Missing" }
+  }
+  default state Overview { Header Rows }
+  state Clicked { Header Detail }
+  state Missing { Header Error }
+}
+
+region LiveRow (856, 220) {
+  prop title = "默认"
+  layer Common {
+    text heading (0, 16) title { size: 16 weight: 650 color: #4933d3 }
+    text baseline (0, 36) "设计" { size: 14 weight: 600 color: #1b2036 }
+    text actual (436, 36) "实时组件" { size: 14 weight: 600 color: #1b2036 }
+    rect left (0, 40, 420, 180) { radius: 12 fill: #f5f6fa }
+    rect right (436, 40, 420, 180) { radius: 12 fill: #f5f6fa }
+    Sample design (150, 110, 120, 40)
+  }
+  layer Mounted { Sample actual (586, 110, 120, 40) }
+  layer Muted {
+    rect left (150, 110, 120, 40) { fill: #ffffff80 radius: 8 }
+    rect right (586, 110, 120, 40) { fill: #ffffff80 radius: 8 }
+  }
+  layer Event {
+    text result (856, 16) "submit × 1" { size: 14 align: end color: #69728a }
+  }
+  layer Missing {
+    text reason (646, 135) "状态未覆盖" { size: 14 align: center color: #1b2036 }
+  }
+  default state Normal { Common Mounted }
+  state Clicked { Common Mounted Event }
+  state Disabled { Common Mounted Muted }
+  state Missing { Common Missing }
+}

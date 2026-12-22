@@ -1,0 +1,50 @@
+{
+  "name": "@lonyi/lloom-vue",
+  "version": "0.3.0",
+  "description": "Vue adapter for lloom component Previews",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/longyi-0x0/lloom.git",
+    "directory": "packages/preview-vue"
+  },
+  "dependencies": {
+    "@lonyi/lloom-preview": "workspace:*",
+    "@lonyi/lloom-preview-web": "workspace:*"
+  },
+  "bin": {
+    "lloom-preview-vue": "./bin/lloom-preview-vue.cjs"
+  },
+  "peerDependencies": {
+    "vue": "^3.3.0"
+  },
+  "devDependencies": {
+    "vue": "3.5.13"
+  },
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "bin",
+    "dist",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node ../../scripts/build-package.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepack": "pnpm run build"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

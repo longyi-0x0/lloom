@@ -190,3 +190,7 @@ node apps/cli/cli.cjs render apps/design/docs/index.lloom > lloom.svg
 ## 来源
 
 图层视图、引用图和对应样式来自 `longyi-0x0/frontend-components` 的 `e395ae93633551ca85ee8250a900e807e797892e`，原路径为 `components/fd-view/`。工具栏、表单和源码编辑界面来自 `longyi-0x0/obsidian` 的 `7253572c95b72a04f3c49dd38efc62106c67c2ca`，原路径为 `plugins/local-fd-view/`。经维护者授权按 MIT 发布。
+
+## Web 画廊
+
+[独立画廊入口](gallery/index.html)支持选取目录、重扫和深链。可用 `node apps/design/gallery/export.mjs <项目目录> <输出.html>` 导出纯设计目录。实现的运行与对照见[逐组件验收](../../docs/gallery/preview.md)。

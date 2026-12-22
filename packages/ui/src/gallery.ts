@@ -27,12 +27,14 @@ export interface GallerySelection {
 export interface GalleryExtensionView {
   readonly id: string;
   readonly label: string;
+  readonly summary?: boolean;
   available(selection: GallerySelection): boolean;
   mount(container: HTMLElement, selection: GallerySelection, signal: AbortSignal): () => void;
 }
 
 export interface GalleryOptions {
   views?: readonly GalleryExtensionView[];
+  defaultView?: string;
   navigation?: GalleryNavigation;
   footer?: HTMLElement;
   emptyMessage?: GalleryMessage;
@@ -199,7 +201,7 @@ export function mountGallery(container: HTMLElement, options: GalleryOptions = {
     const view = current.get("view");
     current.delete("view");
     const target = new URLSearchParams(params);
-    if (view && views.has(view) && target.has("state") &&
+    if (view && (views.has(view) || (view === "preview" && options.defaultView)) && target.has("state") &&
         target.get("file") === current.get("file") && target.get("region") === current.get("region"))
       target.set("view", view);
     const node = link("", target, "row-link", ...(symbol ? [icon(symbol)] : []), caption);
@@ -448,28 +450,30 @@ export function mountGallery(container: HTMLElement, options: GalleryOptions = {
     const state = component.states.find(item => item.id === params.get("state"));
     const selection: GallerySelection = { component, state, preview: (state ?? component).preview };
     const available: GalleryExtensionView[] = [];
-    if (state || !component.states.length) {
-      for (const view of views.values()) {
-        try {
-          if (view.available(selection)) available.push(view);
-        } catch (error) {
-          console.error("无法判断画廊视图是否可用", view.id, error);
-        }
+    for (const view of views.values()) {
+      if (!state && component.states.length && !view.summary) continue;
+      try {
+        if (view.available(selection)) available.push(view);
+      } catch (error) {
+        console.error("无法判断画廊视图是否可用", view.id, error);
       }
     }
     const requested = params.get("view");
-    const active = available.find(view => view.id === requested);
     const source = requested === "source";
-    if (requested !== null && !source && !active) {
+    const preview = requested === "preview";
+    const defaultView = available.find(view => view.id === options.defaultView);
+    const selected = available.find(view => view.id === requested);
+    if (requested !== null && !source && !preview && !selected) {
       params.delete("view");
       currentHash = href(params);
       navigation?.go(currentHash, true);
     }
-    return { component, state, selection, available, active, source };
+    const active = selected ?? (source || preview ? undefined : defaultView);
+    return { component, state, selection, available, active, source, defaultView };
   }
 
   function renderComponent(detail: ReturnType<typeof resolveDetail>) {
-    const { component, state, selection, available, active, source } = detail;
+    const { component, state, selection, available, active, source, defaultView } = detail;
     const title = state?.name ?? component.name;
     const summary = !state && component.states.length && !component.problem;
     const size = componentSize(component);
@@ -481,7 +485,7 @@ export function mountGallery(container: HTMLElement, options: GalleryOptions = {
     if (shareUrl) top.append(button("复制链接", () => copy(shareUrl)));
     main.append(top);
 
-    if (summary) {
+    function renderSummary() {
       if (component.description) main.append(el("p", "description", component.description));
       const compare = component.states.some(item => item.comparison);
       const list = el("div", compare ? "state-list compare" : "state-list");
@@ -494,6 +498,9 @@ export function mountGallery(container: HTMLElement, options: GalleryOptions = {
         list.append(el("section", "", label, frame));
       }
       main.append(list);
+    }
+    if (summary && !available.length) {
+      renderSummary();
       return;
     }
 
@@ -501,9 +508,12 @@ export function mountGallery(container: HTMLElement, options: GalleryOptions = {
     const preview = item.preview;
     const problem = item.problem ?? component.problem;
     const routeParams = route(component, state);
+    const previewTab = link(defaultView ? "设计稿" : "预览",
+      defaultView ? { ...routeParams, view: "preview" } : routeParams, "tab" + (source || active ? "" : " active"));
+    const extensionTabs = available.map(view =>
+      link(view.label, { ...routeParams, view: view.id }, "tab" + (active === view ? " active" : "")));
     const tabs = el("div", "tabs",
-      link("预览", routeParams, "tab" + (source || active ? "" : " active")),
-      ...available.map(view => link(view.label, { ...routeParams, view: view.id }, "tab" + (active === view ? " active" : ""))),
+      ...(defaultView ? [...extensionTabs, previewTab] : [previewTab, ...extensionTabs]),
       link("源码", { ...routeParams, view: "source" }, "tab" + (source ? " active" : "")));
     const info = source ? component.path + " / " + component.id : size ?
       size + (preview?.hasPortals ?
@@ -528,7 +538,7 @@ export function mountGallery(container: HTMLElement, options: GalleryOptions = {
         controller.abort();
         host.remove();
         notice("无法加载「" + active.label + "」", error instanceof Error ? error.message : String(error),
-          link("返回预览", routeParams, "control"), "warning");
+          link("返回预览", defaultView ? { ...routeParams, view: "preview" } : routeParams, "control"), "warning");
       }
     } else if (source) {
       tools.append(button("复制源码", () => copy(component.source)));
@@ -537,6 +547,8 @@ export function mountGallery(container: HTMLElement, options: GalleryOptions = {
       const first = code.querySelector(".highlighted");
       if (first && first.getBoundingClientRect().bottom > code.getBoundingClientRect().bottom)
         code.scrollTop = first.getBoundingClientRect().top - code.getBoundingClientRect().top - code.clientHeight / 2;
+    } else if (summary) {
+      renderSummary();
     } else if (preview) {
       const frame = stage(preview, title, "full-preview");
       const scale = button("原始尺寸", () => {

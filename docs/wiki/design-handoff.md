@@ -110,7 +110,7 @@ region Queue (360, 640) {
 
 ### Codex 页面评论
 
-Codex 全局入口提供「平台、画布、画廊」切换。画廊沿用 [gallery-web](../../apps/gallery-web/README.md) 的分组、组件和状态目录，点组件对照状态，点状态单独预览。Codex 目录还收录没有 `@gallery` 的组件，放在「未分组」。插件 0.6.0 通过工程扫描索引组件，并按可见范围加载预览。Chromium 通过构建产物验证了标签切换、目录搜索、折叠、状态预览和保存后的刷新。[组件画廊设计](../../apps/design/docs/codex/gallery.lloom)
+Codex 全局入口提供「平台、画布、画廊」切换。画廊沿用 [Design 画廊](../../apps/design/gallery/README.md) 的分组、组件和状态目录，点组件对照状态，点状态单独预览。Codex 目录还收录没有 `@gallery` 的组件，放在「未分组」。插件 0.6.0 通过工程扫描索引组件，并按可见范围加载预览。Chromium 通过构建产物验证了标签切换、目录搜索、折叠、状态预览和保存后的刷新。[组件画廊设计](../../apps/design/docs/codex/gallery.lloom)
 
 2026-12-20 在 [Codex 插件工作树](https://github.com/longyi-0x0/lloom-codex)按 [ReviewBoard](../../apps/design/docs/codex/project.lloom)接入页面评论。评论按工程、页面、视口、状态及源码修订存于当前插件实例。框选以页面逻辑像素记录位置，确认后显示编号，原来编号可再次打开编辑。附件包含编号整页 PNG、逐条标注 PNG、评论与页面定位 JSON。
 
