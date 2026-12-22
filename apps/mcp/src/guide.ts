@@ -62,7 +62,7 @@ region TaskCard "Task card" (328, 80) {
 }
 `,
     steps: [
-      "For a design project, call guide with topic project for lloom.design.json, @page, @viewport, flows and a multi-file example. Split complex screens by feature and import shared Regions and Tokens using relative paths.",
+      "Split designs into files by page and feature by default. Keep a large design in one named folder with an entry file and relative imports for its modules. See topic project for lloom.design.json, @page, @viewport, flows and a multi-file example.",
       "For a single file, save starterSource as UTF-8. The first Region is the entry. Customize instances with props. Use topic design for UI decisions and composition for DSL syntax. Use icons to find built-in names.",
       "A state lists layers bottom to top. Declare at most one default state per Region. Explicit state selection overrides it. With neither selection nor default, ordinary layers are visible and portals are hidden.",
       "TaskCard emits press with on click -> press. Design handles @setState on the receiving instance. For navigation, bind the page output to event in the Surface's flows. See topic project for a working round trip.",
@@ -70,7 +70,7 @@ region TaskCard "Task card" (328, 80) {
       "For many screens, use gallery with states all and format png for paged previews of local @gallery Regions. Inspect details with render. See topic verification for paging, sizes and comparisons.",
       "For edits, see topic editing. Inspect the instance, its containing layer and the shared definition to identify affected states and references. Preserve the user's scope. Keep reviews read-only.",
       "Use outline or inspect for exact targets and revision. Use propose, then check and render the proposalId against the original file at the same state and size. Only apply authorized edits.",
-      "Share the editable .lloom link as the default design deliverable and include lloom.design.json for projects. Preview in VS Code or Design Web. Export PNG, SVG or offline Gallery HTML on request.",
+      "Share the editable .lloom link as the default design deliverable and include lloom.design.json for projects. Preview in VS Code or Design Web. Export PNG or SVG only when the task needs static evidence.",
     ],
   };
 }

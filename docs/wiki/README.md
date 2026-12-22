@@ -27,6 +27,7 @@
 - [Design Web 与 VS Code 画布实现](design-handoff.md#design-web-与-vs-code-实现) · 俯瞰、3D、状态机与浏览器验收。
 - [Codex 页面评论](design-handoff.md#codex-页面评论) · 框选、回编与附件导出。
 - [Codex 全局工作区实现验证](design-handoff.md#codex-全局工作区实现验证) · Wave 画布、状态机、选区草稿的夹具覆盖与真机待验项。
+- [设计稿默认交付边界](lloom-design-scope.md) · 默认按功能拆文件、大稿目录组织与场景示例范围。
 - [约束注解](../annotations.md#约束注解) · [技能选择与交接](../skills.md)、[播放队列示例](../../examples/10-constraints.lloom)和[约束面板走查](../../apps/design/docs/lib/constraints.lloom)。
 - [设计工程](../design-project.md) · 平台、空间、视口与页面流程。
 - [lloom MCP](../../apps/mcp/README.md) · 设计文件检查、渲染与提案工具。

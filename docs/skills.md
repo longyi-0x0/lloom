@@ -24,4 +24,6 @@
 
 ## 维护位置
 
+设计技能默认按页面和独立功能拆文件，大稿的入口与各模块放在同一个文件夹中。交付可编辑的 `.lloom` 源稿，不导出 HTML。页面、状态和示例数量按任务目标确定。
+
 通用技能与参考资料在主仓的 [skills](../skills) 下维护。[MCP guide](../apps/mcp/README.md) 打包五个参考主题。宿主技能分别在 [VS Code 插件仓库](https://github.com/longyi-0x0/lloom-vscode)的 `skills/lloom-vscode` 与 [Codex 插件仓库](https://github.com/longyi-0x0/lloom-codex)的 `skills/lloom-codex` 维护。VS Code 构建时复制通用技能，Codex 通过同步工作流镜像三个目录。
