@@ -2,6 +2,8 @@
 
 这里记录项目现状、决策依据、验证结论和已知限制。按主题查阅和更新条目，已有详细文档的主题可直接从索引进入原文。新提案和后续计划放在 [docs/plan](../plan/README.md)。
 
+- [仓库迁移记录](repository-migration.md) · 各模块的维护位置、依赖边界与跨仓验证入口。
+
 ## 宿主与插件
 
 - [Preview 工程与 Runner v1](component-gallery.md#preview-工程与-runner-v1) · [工程配置与通信协议](../gallery/runner.md)、[CLI 与 MCP](../gallery/preview.md)、React、Vue 和 Swift 的快照与行为验收。

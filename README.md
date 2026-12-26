@@ -7,6 +7,8 @@
 
 **lloom 是一门空间优先的 UI 设计语言，让人和 AI 在同一份设计稿上协作。**
 
+现在从 [lloom-workspace](https://github.com/longyi-0x0/lloom-workspace) 检出和联调各模块。语言、引擎、SDK、共享 UI、宿主、工具和技能的维护位置见[仓库迁移记录](docs/wiki/repository-migration.md)。
+
 你可以在画布上调整布局，也可以让 AI 直接编辑 `.lloom` 文本。先确定对象如何对齐、重叠，切换状态时哪些内容可见，再决定怎样拆分组件、用什么技术实现。
 
 [快速开始](#快速开始) · [接入 AI](#接入-ai) · [在浏览器预览](#在浏览器预览) · [示例库](examples/README.md) · [语法手册](docs/syntax/README.md) · [开发文档](#文档导航)
